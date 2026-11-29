@@ -121,3 +121,17 @@ it("reports HTTP failure separately and permits retry", async () => {
   await waitFor(() => expect(screen.getByRole("button", { name: "Calculate" })).toBeEnabled());
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it("shows the funded final age for a fractional job-change age", async () => {
+  const inputs = fireInputs();
+  inputs.accounts.forEach(a => { a.openingBalance = 0; });
+  inputs.person.employmentIncomePhases.forEach(phase => { phase.annualNetCashToday = 12000; });
+  inputs.surplusAllocation.excess = { mode: "retain_as_cash" };
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init))));
+  render(<EmploymentIncome inputs={inputs} definitions={[]} />);
+  fireEvent.change(screen.getByLabelText("Annual salary (CAD)"), { target: { value: "14000" } });
+  fireEvent.change(screen.getByLabelText("Age when you change jobs"), { target: { value: "40.5" } });
+  calculate();
+  await screen.findByText(/Earliest retirement age that works: 44/);
+  expect(screen.getByLabelText("Career independence summary")).not.toHaveTextContent("Retirement does not work by age 44");
+});

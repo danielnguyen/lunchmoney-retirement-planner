@@ -441,6 +441,24 @@ function jobRequest(p = fireInputs()): JobEvaluationRequest {
   return { ...r, annualSalary: 30000, jobAge: p.person.currentAge, extraMonthlySaving: 0 };
 }
 describe("job salary and funded earlier saving", () => {
+  it("tests the supported endpoint after a fractional job-change age", () => {
+    const p = fireInputs();
+    p.accounts.forEach(a => { a.openingBalance = 0; });
+    p.person.employmentIncomePhases.forEach(phase => { phase.annualNetCashToday = 12000; });
+    p.surplusAllocation.excess = { mode: "retain_as_cash" };
+    const r = { ...jobRequest(p), annualSalary: 14000, jobAge: 40.5, retirementAge: 42 };
+    const result = calculateJobEvaluation(p, r).job!.currentPlan;
+    expect(result.tested.map(t => t.retirementAge)).toEqual([41.5, 42, 42.5, 43.5, 44]);
+    expect(result.tested.slice(0, -1).every(t => t.status === "shortfall")).toBe(true);
+    const candidate = materializeIncomeCandidate(p, { ...r, retirementAge: 44 }, r.jobAge, r.annualSalary);
+    const forward = evaluateCareerFunding(candidate, r.jobAge, 44, "accumulation", careerPhasesForInterval(r.career!, r.jobAge, 44));
+    expect(forward.passes).toBe(true);
+    expect(forward.terminalFinancialAssetsToday).not.toBeNull();
+    expect(result.tested.at(-1)!.terminalFinancialAssetsToday).toBeCloseTo(forward.terminalFinancialAssetsToday!, 2);
+    expect(result.earliestRetirementAge).toBe(44);
+    expect(result.lastRetirementAge).toBe(44);
+  });
+
   it("evaluates the actual salary, reconciles forward pay/deposits and verifies earlier annual failures", () => {
     const p = fireInputs(), r = jobRequest(p);
     p.accounts[0].openingBalance = 0; p.accounts[1].openingBalance = 0;

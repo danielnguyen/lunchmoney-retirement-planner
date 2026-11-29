@@ -751,3 +751,16 @@ Run after `npm run build`:
 - Application and financial diffs were self-reviewed separately; this is not
   independent review. The draft PR requests fresh desktop use and exact-head
   review through `openhands-review`. No readiness, merge or deployment action.
+
+- PR #63 review correction: include the supported retirement endpoint in the
+  annual search when the job-change age is fractional. The synthetic age-40.5
+  job at CAD 14,000 fails at 41.5, 42, 42.5 and 43.5 but passes at 44; the result
+  reconciles with an independent forward evaluation and the page displays 44.
+  Focused domain/API/UI regressions passed (47 tests). No financial policy or
+  saved-plan changes. Exact-head independent review will be requested again.
+
+- Review correction validation: 833 tests in 49 files passed; both new fractional
+  age regressions passed again after the test's nullable-value assertion was
+  clarified. Typecheck, lint, production build, production desktop browser checks,
+  eight HTTP/export privacy checks and Compose validation passed. Local Docker
+  remains denied at its socket; hosted checks on the revised head are required.

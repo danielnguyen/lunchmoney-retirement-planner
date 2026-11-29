@@ -804,7 +804,7 @@ exact-head review and owner-controlled merge/deployment remain required.
 Career independence evaluates an entered annual salary, job-change age and
 retirement goal with the existing career materializer, Ontario payroll estimate
 and monthly funding checks. Show deposited take-home at job start and actual
-monthly investment/cash deposits. Check annual retirement ages (plus the goal)
+monthly investment/cash deposits. Check annual retirement ages (plus the goal and supported endpoint)
 through the lesser of age 65 and the plan horizon, including ages beyond the
 original retirement target. Stop at unavailable evidence; never infer an earliest
 age across an unchecked date. Check annual later job changes within the current

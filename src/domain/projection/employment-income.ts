@@ -310,7 +310,8 @@ export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, 
     const tested: JobTrial[] = [];
     const lastRetirementAge = Math.min(65, inputs.endAge);
     let earliestRetirementAge: number | null = null;
-    const ages = [request.retirementAge];
+    // Include the supported endpoint even when annual steps start at a fractional age.
+    const ages = [request.retirementAge, lastRetirementAge];
     for (let age = request.jobAge + 1; age <= lastRetirementAge + 1e-8; age++) ages.push(age);
     for (const age of [...new Set(ages)].sort((a, b) => a - b)) {
       const trial = age === request.retirementAge ? target : evaluate(plan, request.jobAge, age);
