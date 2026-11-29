@@ -8,6 +8,8 @@ Public tracking must remain generic and must not contain private financial value
 
 - Active presentation correction: #56, `openhands/issue-56`, from clean main
   `beefa3a545e462c5307ef7500c2bb4eaf6e5caac`. No open PR at execution start.
+- Draft [PR #57](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/57)
+  contains #56. GitHub owns its current head, hosted checks and independent review.
 - #54 is merged in [PR #55](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/55).
   #56 removes the remaining normal-path configuration prerequisites.
 - #48 remains open for separate owner deployed financial acceptance.
@@ -633,3 +635,6 @@ Run after `npm run build`:
 - Local Docker build was attempted and denied at the Docker socket. No escalation;
   existing hosted Docker must pass on the final head. #48 financial acceptance,
   independent first-use review and owner-controlled merge/deployment remain separate.
+
+- Published draft PR #57 from tested implementation `57bc28f`. This documentation
+  follow-up records the link; apply `openhands-review` after pushing the final head.
