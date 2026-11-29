@@ -2,7 +2,7 @@ import type { ProjectionInputsWithReturnPaths } from "./return-path-model";
 import type { CareerTransitionConfig, CareerPhaseConfig } from "@/src/config/types";
 import { parseCareerTransition } from "@/src/config/scenario-comparison";
 import { applyCareerTransition, careerPhasesForInterval } from "@/src/domain/scenario/career";
-import { evaluateMilestoneFunding, openingReserveShortfall } from "./calculate";
+import { evaluateMilestoneFunding, openingReserveShortfall, type ComparisonProjectionOptions } from "./calculate";
 import { validateProjectionInputs, type ProjectionInputs, type FundingFailure } from "./types";
 
 export type FireKind = "coast" | "barista" | "full";
@@ -91,7 +91,7 @@ export function evaluateFireCandidate(baseline: ProjectionInputs, request: FireM
 }
 
 /** Shared forward constraints for milestones and income candidates. */
-export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, retirementAge: number, kind: FireKind | "accumulation", phases?: CareerPhaseConfig | CareerPhaseConfig[]): Omit<FireCandidate, "date"> & { livingCostsFunded: boolean; livingCostsFailure: FundingFailure | null } {
+export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, retirementAge: number, kind: FireKind | "accumulation", phases?: CareerPhaseConfig | CareerPhaseConfig[], onMonth?: ComparisonProjectionOptions["onMonth"]): Omit<FireCandidate, "date"> & { livingCostsFunded: boolean; livingCostsFailure: FundingFailure | null } {
   const phaseAt = (at: number) => Array.isArray(phases) ? phases.find(p => at >= p.startAge - 1e-8 && at < p.endAge - 1e-8) : phases;
   let livingCostsFunded = true;
   let observedCareerMonths = 0;
@@ -116,7 +116,9 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
     retainSurplusAtAge: at => kind !== "full" && inCareer(at) && phaseAt(at)?.surplusInvesting === "retain_as_cash",
     // Coast must survive without adding uncommitted cash to retirement savings.
     consumeUncommittedSurplusAtAge: at => kind === "coast" && inCareer(at),
-    onMonth: ({ date, age: at, working, inflationFactor, flow, reserveShortfall, targetedEventDeposits }) => {
+    onMonth: (month) => {
+      onMonth?.(month);
+      const { date, age: at, working, inflationFactor, flow, reserveShortfall, targetedEventDeposits } = month;
       const phase = phaseAt(at);
       lastDate = date;
       const evidence = (category: FundingFailure["category"], shortfall: number, message: string, action: string): FundingFailure =>

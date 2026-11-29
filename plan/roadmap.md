@@ -798,3 +798,39 @@ directly implicated synthetic tests/browser captures and existing docs. Preserve
 engine, API, exports, persistence and dependencies. Full repository checks and
 production browser/API/privacy evidence remain required. #48 stays open; independent
 exact-head review and owner-controlled merge/deployment remain required.
+
+## Practical job and retirement decisions (#62)
+
+Career independence evaluates an entered annual salary, job-change age and
+retirement goal with the existing career materializer, Ontario payroll estimate
+and monthly funding checks. Show deposited take-home at job start and actual
+monthly investment/cash deposits. Check annual retirement ages (plus the goal)
+through the lesser of age 65 and the plan horizon, including ages beyond the
+original retirement target. Stop at unavailable evidence; never infer an earliest
+age across an unchecked date. Check annual later job changes within the current
+working plan for the selected goal. No salary applies at retirement.
+
+An optional temporary extra-monthly-saving comparison uses an existing personal
+contribution route before the selected change. Preserve original dated deposits
+and indexing. Compare actual investment deposits month by month against unchanged
+saving, reject borrowing and reserve deterioration, and report the largest monthly
+missing increment. Already-invested surplus cannot count twice. Limited cash or
+room produces no claimed improvement. Funded comparisons reuse the same retirement
+and waiting searches; they do not change employment income or saved configuration.
+
+The inverse salary chart remains optional in Advanced settings with its existing
+bounds and short-period audit. Existing income API callers remain compatible;
+`jobEvaluation` is an additive option on the same projection route. Both paths
+retain the 30-second / two-million-month budget and existing financial policies.
+
+FIRE leads with stopping saving, working less and stopping work. Dates and distinct
+funding failures remain tied to returned evidence; matching failures appear once.
+Spending capacity leads with monthly amounts, differences from the plan, bills and
+needs versus lifestyle and wants, and actual historical category examples. Future
+category amounts are not invented. All three keep explicit Calculate, temporary
+state, the existing drawer, flat audit, navigation and export privacy.
+
+Scope: existing analysis views/CSS/hooks, career and projection helpers/route,
+direct synthetic tests and production captures, and roadmap/index. No financial
+policy, dependencies, persistence, private configuration, tax rewrite, workflow,
+merge or deployment changes. #48 remains open for deployed financial acceptance.

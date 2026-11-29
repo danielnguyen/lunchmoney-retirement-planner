@@ -6,17 +6,18 @@ import { useEffect, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ComparisonScenarioConfig } from "@/src/config/types";
 import type { ProjectionInputsWithReturnPaths } from "@/src/domain/projection/return-path-model";
-import type { EmploymentIncomeRequest, EmploymentIncomeResult, IncomeBoundary } from "@/src/domain/projection/employment-income";
+import type { EmploymentIncomeResult, IncomeBoundary, JobEvaluationRequest, JobPlanResult } from "@/src/domain/projection/employment-income";
 import { careerPreset } from "@/src/domain/scenario/career";
 import { CareerTransitionEditor } from "./career-transition";
+import { FundingExplanation } from "./fire-milestones";
 import { PathRates } from "./spending-capacity";
 
 const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
 const amount = (n: number | null) => n === null ? "Unavailable" : money.format(n);
 export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[] }) {
-  const initial = (): EmploymentIncomeRequest => ({ retirementAge: inputs.person.retirementAge, stepMonths: 12,
+  const initial = (): JobEvaluationRequest => ({ annualSalary: 60000, jobAge: inputs.person.currentAge, extraMonthlySaving: 0, retirementAge: inputs.person.retirementAge, stepMonths: 12,
     maxAnnualGrossToday: 500000, resolutionAnnualGrossToday: 100, career: null });
-  const [settings, setRequest] = useState<EmploymentIncomeRequest | null>(null);
+  const [settings, setRequest] = useState<JobEvaluationRequest | null>(null);
   const [explicit, setExplicit] = useState(false);
   const defaults = initial();
   if (inputs.person.employmentIncomePhases.length && inputs.person.retirementAge > inputs.person.currentAge) {
@@ -28,7 +29,9 @@ export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithRe
   const [submission, setSubmission] = useState<{ key: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [response, setResponse] = useState<{ key: string; result?: EmploymentIncomeResult; error?: string } | null>(null);
-  const key = JSON.stringify({ inputs, employmentIncome: request });
+  const [inverse, setInverse] = useState(false);
+  const { annualSalary, jobAge, extraMonthlySaving, ...curveRequest } = request;
+  const key = JSON.stringify(inverse ? { inputs, employmentIncome: curveRequest } : { inputs, jobEvaluation: { ...curveRequest, annualSalary, jobAge, extraMonthlySaving } });
   useEffect(() => {
     if (!submission) return;
     const controller = new AbortController();
@@ -36,28 +39,23 @@ export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithRe
     void fetch("/api/v1/projections", { method: "POST", headers: { "Content-Type": "application/json" }, body: submittedKey, signal: controller.signal })
       .then(async res => {
         const body = await res.json();
-        if (!res.ok) throw new Error(body.message ?? "Income curve unavailable.");
+        if (!res.ok) throw new Error(body.message ?? "The calculation could not finish. Review your inputs and try again.");
         if (!controller.signal.aborted) setResponse({ key: submittedKey, result: body });
-      }).catch((error: unknown) => { if (!controller.signal.aborted) setResponse({ key: submittedKey, error: error instanceof Error ? error.message : "Income curve unavailable." }); })
+      }).catch((error: unknown) => { if (!controller.signal.aborted) setResponse({ key: submittedKey, error: error instanceof Error ? error.message : "The calculation could not finish. Try again." }); })
       .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [submission]);
   const current = response?.key === key ? response : null;
-  const [selectedDate, setSelectedDate] = useState("");
-  return { stale: !!response && response.key !== key, request, explicit, setExplicit, setRequest, assumptionSource, setAssumptionSource, busy, setBusy, setSubmission, key, current, selectedDate, setSelectedDate };
+  return { inverse, setInverse, stale: !!response && response.key !== key, request, explicit, setExplicit, setRequest, assumptionSource, setAssumptionSource, busy, setBusy, setSubmission, key, current };
 }
 export function EmploymentIncome(props: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[] }) {
   return <EmploymentIncomeView {...props} state={useEmploymentIncome(props)} />;
 }
 export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[]; state: ReturnType<typeof useEmploymentIncome> }) {
-  const { stale, request, setExplicit, setRequest, assumptionSource, setAssumptionSource, busy, setBusy, setSubmission, key, current, selectedDate, setSelectedDate } = state;
-  const field = (label: string, name: "retirementAge" | "maxAnnualGrossToday") => <label>{label}<input type="number" step="any" value={request[name]} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, [name]: e.target.valueAsNumber }); }} /></label>;
+  const { inverse, setInverse, stale, request, setExplicit, setRequest, assumptionSource, setAssumptionSource, busy, setBusy, setSubmission, key, current } = state;
+  const field = (label: string, name: "retirementAge" | "maxAnnualGrossToday" | "annualSalary" | "jobAge" | "extraMonthlySaving") => <label>{label}<input type="number" step="any" value={request[name]} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, [name]: e.target.valueAsNumber }); }} /></label>;
   const regularPoint = (age: number) => Math.abs((age - inputs.person.currentAge) - Math.round(age - inputs.person.currentAge)) < 1e-7 && Math.round((request.retirementAge - age) * 12) >= 12;
   const regularPoints = current?.result?.points.filter(p => regularPoint(p.age)) ?? [];
-  const auditPoints = current?.result?.points.filter(p => !regularPoint(p.age)) ?? [];
-  const selectedPoint = regularPoints.find(p => p.path === "baseline" && p.date === selectedDate)
-    ?? regularPoints.find(p => p.path === "baseline" && p.required.status === "available")
-    ?? regularPoints.find(p => p.path === "baseline");
   const evidence = (boundary: IncomeBoundary) => {
     const failure = boundary.status === "not_found" ? boundary.tested.at(-1)?.failure : null;
     return <>
@@ -71,40 +69,46 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
     </>;
   };
   return <section className="report-card analysis-panel comparison-panel fire-panel income-panel" aria-labelledby="income-heading">
-    <div className="explainable-title-row"><h2 id="income-heading" tabIndex={-1}>Career independence</h2><InfoTooltip title="Career independence" content="The gross salary tested to fund your selected retirement lifestyle while working until the retirement target. Estimated take-home is after illustrative payroll deductions; returns, taxes and future job terms remain uncertain." /></div>
-    <p>How much would I need to earn if I changed jobs before retiring?</p>
+    <div className="explainable-title-row"><h2 id="income-heading" tabIndex={-1}>Career independence</h2><InfoTooltip title="Career independence" content="Test a job salary against your retirement plan. Estimates use your spending, debt, benefits and saving rules." /></div>
+    <p>Can I take this job and still retire when I want?</p>
+    <div className="career-editor">
+      {field("Annual salary (CAD)", "annualSalary")}
+      {field("Age when you change jobs", "jobAge")}
+      {field("Retirement age", "retirementAge")}
+    </div>
+    <details className="analysis-comparison"><summary>Save more before changing jobs</summary>
+      <p>Compare extra monthly saving from age {inputs.person.currentAge} to age {request.jobAge}. Your saved plan stays unchanged.</p>
+      <div className="career-editor">{field("Extra saving per month (CAD)", "extraMonthlySaving")}</div>
+    </details>
+    <p>Amounts are in today’s Canadian dollars. {assumptionSource === "Illustrative Ontario payroll estimate; no employer match" ? "Take-home pay uses an Ontario estimate with no employer match." : "Uses your selected job terms."} Future returns and taxes may differ.</p>
+    <button className="button" type="button" disabled={busy} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate</button>
     <div className="analysis-summary" aria-live="polite" aria-label="Career independence summary">
-      <p>Current age {inputs.person.currentAge}. Full retirement target: age {request.retirementAge}.</p>
-      {!current?.result && <p>{busy ? "Calculating…" : "Calculate to see the income needed before full retirement."}</p>}
-      {current?.result && <>
-        <label>Tested transition age<select disabled={!selectedPoint} value={selectedPoint?.date ?? ""} onChange={e => setSelectedDate(e.target.value)}>
-          {regularPoints.filter(p => p.path === "baseline").map(p => <option key={p.date} value={p.date}>{p.age.toFixed(2)} ({p.date})</option>)}
-        </select></label>
-        <p>Primary choices are yearly transitions with at least 12 working months left. Shorter and intermediate intervals remain in Calculation details, not career recommendations. No employment salary applies at retirement.</p>
-        {!!auditPoints.length && <p>Additional interval audit: {auditPoints.filter(p => p.required.status === "available").length} tested passing, {auditPoints.filter(p => p.required.status === "not_found").length} with no passing salary, {auditPoints.filter(p => p.required.status === "unavailable").length} unavailable. See Calculation details for their dates and causes.</p>}
-        <div className="comparison-cards">{(["baseline", "stress"] as const).filter(path => path === "baseline" || current.result!.stressConfigured).map(path => {
-          const date = selectedPoint?.date;
-          const point = current.result!.points.find(p => p.path === path && p.date === date);
-          return <article key={path}><h3>{path === "baseline" ? "Baseline" : "Configured stress"}</h3>
-            {point ? <><p>Change jobs at age {point.age.toFixed(2)}; retire fully at {current.result!.request.retirementAge}.</p>
-              <div className="income-answers">{[{ label: "Salary needed to retire at target age", boundary: point.required }, { label: "Salary to cover living costs", boundary: point.livingCosts }].map(({ label, boundary }) => <div key={label}>
-                <div className="explainable-title-row"><h4>{label}</h4><InfoTooltip title={label} content={boundary === point.required ? "Funds the retirement lifestyle and terminal balance in your plan. Inherited personal saving targets remain subject to cash affordability and contribution room, using your configured allocation." : "Covers working-life spending, debt and incremental tax. This comparison excludes additional saving, reserve building and retirement funding, so it does not establish that retirement is affordable."} /></div>{boundary.status === "available" ? <p><strong>{amount(boundary.annualGrossToday)} gross / year</strong><br />{amount(boundary.annualNetCashToday)} estimated take-home / year</p> : <p>{boundary.status === "not_found" ? "No passing income found within the search cap." : /budget|not completed/i.test(boundary.reason) ? "Calculation incomplete." : "Result unavailable."} {boundary.reason}</p>}
-                {boundary.status === "not_found" && boundary.tested.at(-1)?.failure && <p>{boundary.tested.at(-1)!.failure!.date}: {boundary.tested.at(-1)!.failure!.message} {boundary.tested.at(-1)!.failure!.action}</p>}
-              </div>)}</div>
-            </> : <p>{selectedPoint ? "No result returned for this transition age." : "No full working-year transition is available. Review the short-period audit below; a last-minute annualized salary is not a viable career recommendation."}</p>}
-          </article>;
-        })}</div>
-        <p>Annual amounts in today’s Canadian dollars. Living costs exclude saving, reserve building and retirement funding.</p>
-      </>}
-      <p>Each point is a separate hypothetical job change, not a recommended income trajectory. Your configured employment and savings stay unchanged up to that transition.</p>
-      <p>If that baseline leaves retirement underfunded, waiting can leave fewer earning years to close the gap and require a higher later salary. More saving early can change these results.</p>
-      <p>To compare front-loaded plans, edit the early employment-income and contribution phases in Planner Config, then recalculate. Check that extra saving is funded by take-home income and reaches investments under your allocation and contribution-room rules.</p>
+      {!current?.result && <p>{busy ? "Calculating…" : "Enter a salary and calculate to see when retirement could work."}</p>}
+      {current?.result?.job && (() => {
+        const job = current.result.job;
+        const answer = (plan: JobPlanResult) => <>
+          <p><strong>{plan.target.status === "funded" ? `Retirement at age ${plan.target.retirementAge} works with this salary.` : plan.target.status === "shortfall" ? `Retirement at age ${plan.target.retirementAge} needs more funding.` : "This job could not be checked."}</strong></p>
+          {plan.target.status === "unavailable" && <p>Review the job terms in Advanced settings. The payroll estimate supports work through age 64.</p>}
+          {plan.target.annualTakeHome !== null && <p>Take-home pay at job start: <strong>{amount(plan.target.annualTakeHome)} / year</strong>, after payroll deductions and selected workplace saving.</p>}
+          {plan.target.monthlyInvested !== null && <p>Investment deposits: <strong>{amount(plan.target.monthlyInvested)} / month</strong> on average while in this job, using your plan’s saving choices and account limits.</p>}
+          {plan.target.monthlyCashSaved !== null && <p>Kept as cash: <strong>{amount(plan.target.monthlyCashSaved)} / month</strong> on average, including reserve deposits.</p>}
+          {plan.target.failure && <FundingExplanation failure={plan.target.failure} inputs={inputs} />}
+          <p>{plan.earliestRetirementAge !== null ? `Earliest retirement age that works: ${plan.earliestRetirementAge}.` : plan.tested.some(t => t.status === "unavailable") ? "Some retirement ages could not be checked; an earliest age is not available." : `Retirement does not work by age ${plan.lastRetirementAge}.`}</p>
+          <p>{plan.waitYears === 0 ? "You do not need to postpone this job change to meet the goal." : plan.waitYears !== null ? `Staying at your current income for ${plan.waitYears} more ${plan.waitYears === 1 ? "year" : "years"} and changing jobs at age ${job.request.jobAge + plan.waitYears} meets your retirement goal.` : plan.waiting.some(t => t.trial.status === "unavailable") || plan.target.status === "unavailable" ? "The effect of waiting could not be fully checked." : !plan.waiting.length ? "There is no later job-change age with a full working year before this goal." : "Waiting longer within your current working plan did not meet this retirement goal. Try a higher salary or a later retirement age."}</p>
+        </>;
+        return <><div className="comparison-cards"><article className={job.currentPlan.target.status === "funded" ? "milestone-success" : "milestone-failure"}><h3>With your current saving plan</h3>{answer(job.currentPlan)}</article>
+          {job.earlySaving && <article className={job.earlySaving.comparison?.target.status === "funded" ? "milestone-success" : "milestone-failure"}><h3>With extra saving before the job change</h3>
+            <p>{job.earlySaving.reason}</p>
+            {job.earlySaving.status === "funded" ? <><p>Additional investment deposits: {amount(job.earlySaving.monthlyAdded)} / month on average.</p>{job.earlySaving.comparison && answer(job.earlySaving.comparison)}</> : <p>{amount(job.earlySaving.monthlyMissing)} / month of the requested extra saving could not be added in at least one month. More available cash or contribution room is needed. No improved retirement date is assumed.</p>}
+          </article>}</div>
+          <p>We check retirement ages yearly and at your goal, after at least one year in the job. <a href="#/spending-capacity">Explore monthly retirement spending</a>.</p>
+        </>;
+      })()}
+      {inverse && current?.result && <p>The chart shows the salary needed for each job-change age. Each point keeps your current plan up to that age.</p>}
     </div>
     <>
-      <div className="career-editor">{field("Full retirement age", "retirementAge")}</div>
-      <p>{assumptionSource === "Illustrative Ontario payroll estimate; no employer match" ? "Uses an illustrative Ontario payroll estimate with no employer match, not actual job benefits." : "Uses your selected job terms and temporary edits; review them in Advanced settings."}</p>
-      <button className="button" type="button" disabled={busy} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate income curve</button>
       <AnalysisSettings title="Career independence">
+      <label><input type="checkbox" checked={inverse} onChange={e => setInverse(e.target.checked)} /> Show required-salary chart instead of job evaluation</label>
       <div className="career-editor">
         <label>Income curve employment template<select value="" onChange={e => { const selected = definitions.find(s => s.id === e.target.value); if (selected?.careerTransition) { setExplicit(true); setAssumptionSource(`Configured scenarioComparison: ${selected.label}; temporary selection`); setRequest({ ...request, career: structuredClone(selected.careerTransition) }); } }}><option value="">Select configured job terms</option>{definitions.filter(s => s.careerTransition?.phases.every(p => p.kind !== "coast" && p.kind === s.careerTransition!.phases[0].kind)).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
       </div>
@@ -114,7 +118,7 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
       }}>Use illustrative Ontario terms (no match)</button>
       <button type="button" onClick={() => { setRequest(null); setExplicit(false); setAssumptionSource("Illustrative Ontario payroll estimate; no employer match"); }}>Reset income assumptions</button>
       <section><h3>Income curve search limits</h3><div className="career-editor">
-        {field("Maximum annual gross income today", "maxAnnualGrossToday")}
+        {field("Maximum salary to test", "maxAnnualGrossToday")}
         <label>Income curve transition spacing<select value={request.stepMonths} onChange={e => setRequest({ ...request, stepMonths: Number(e.target.value) })}><option value={12}>12 months</option><option value={3}>3 months</option><option value={1}>1 month</option></select></label>
         <label>Annual gross income resolution<select value={request.resolutionAnnualGrossToday} onChange={e => setRequest({ ...request, resolutionAnnualGrossToday: Number(e.target.value) })}>{[1, 10, 100, 1000].map(n => <option key={n} value={n}>{n} today</option>)}</select></label>
       </div><p>Search cap and resolution are computational limits, not salary forecasts. Up to 61 dates, 2 million simulated months and 30 seconds per request; uncomputed points are unavailable.</p></section>
@@ -125,10 +129,10 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
       </section>}
 
       </AnalysisSettings>
-      {!current && (busy || stale) && <p role="status">{busy ? "Calculating…" : "Assumptions changed. Calculate to update the curve."}</p>}
+      {!current && (busy || stale) && <p role="status">{busy ? "Calculating…" : "Assumptions changed. Calculate to update the answer."}</p>}
       {current?.error && <p role="alert">{current.error}</p>}
-      {current?.result && <div className="report-column">{(["baseline", "stress"] as const).filter(path => path === "baseline" || current.result!.stressConfigured).map(path => <article className="report-card" key={path}>
-        <h3>{path === "baseline" ? "Baseline income curve" : "Configured stress income curve"}</h3>
+      {current?.result && inverse && <div className="report-column">{(["baseline", "stress"] as const).filter(path => path === "baseline" || current.result!.stressConfigured).map(path => <article className="report-card" key={path}>
+        <h3>{path === "baseline" ? "Required salary by job-change age" : "Required salary with your return scenario"}</h3>
         <p>Salary by yearly job-change age, in today’s Canadian dollars. Gaps are failed or unavailable results; every computed point remains in Calculation details.</p>
             <div className="income-curve" role="img" aria-label={`${path} annual gross income by transition age; exact values in table`}>
               <ResponsiveContainer width="100%" height={300}><LineChart data={regularPoints.filter(p => p.path === path).map(p => ({ age: p.age, required: p.required.annualGrossToday, living: p.livingCosts.annualGrossToday }))} margin={{ left: 15, right: 15, bottom: 20 }}>
@@ -139,8 +143,15 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
             </div>
       </article>)}</div>}
       {current?.result && <details className="analysis-audit"><summary>Calculation details</summary><div aria-live="polite">
-        {!current.result.stressConfigured && <p>Stress unavailable: no explicit return or inflation path configured.</p>}
-        {(["baseline", "stress"] as const).filter(path => path === "baseline" || current.result!.stressConfigured).map(path => {
+        {current.result.job && <>
+          <p>Job results use the active plan’s configured return and inflation paths. Investment deposits include actual personal, workplace and surplus deposits into investment accounts, averaged over the observed job months. Take-home is the annual rate at job start, after selected employee withholding.</p>
+          {[{ label: "Current saving plan", plan: current.result.job.currentPlan }, ...(current.result.job.earlySaving?.comparison ? [{ label: "Extra saving", plan: current.result.job.earlySaving.comparison }] : [])].map(({ label, plan }) => <section key={label}>
+            <h3>{label}: forward checks</h3>
+            <ul>{[{ jobAge: request.jobAge, trial: plan.target }, ...plan.tested.map(trial => ({ jobAge: request.jobAge, trial })), ...plan.waiting].map(({ jobAge, trial }, i) => <li key={i}>Change jobs at {jobAge}; retire at {trial.retirementAge}: {trial.status}. {trial.reason} Ending assets: {amount(trial.terminalFinancialAssetsToday)}.</li>)}</ul>
+          </section>)}
+        </>}
+        {!current.result.job && !current.result.stressConfigured && <p>Stress unavailable: no explicit return or inflation path configured.</p>}
+        {(["baseline", "stress"] as const).filter(path => !current.result!.job && (path === "baseline" || current.result!.stressConfigured)).map(path => {
           const points = current.result!.points.filter(p => p.path === path);
           return <article key={path}>
             <h3>{path === "baseline" ? "Baseline audit" : "Configured stress audit"}</h3>

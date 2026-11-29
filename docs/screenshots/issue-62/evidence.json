@@ -1,0 +1,193 @@
+{
+  "fixture": "Synthetic annualTaxCareerInputs and underfunded fireInputs; no private configuration",
+  "productionProjectionRoute": true,
+  "projectionResponses": [
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    }
+  ],
+  "evidence": [
+    {
+      "capture": "income-1440-initial",
+      "projectionRequests": 1,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\n\nEnter a salary and calculate to see when retirement could work.\n\nAdvanced settings"
+    },
+    {
+      "capture": "income-1440-busy-edited",
+      "projectionRequests": 2,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\n\nCalculating…\n\nAdvanced settings\n\nCalculating…"
+    },
+    {
+      "capture": "income-1440-completed",
+      "projectionRequests": 2,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\nWith your current saving plan\n\nRetirement at age 65 needs more funding.\n\nTake-home pay at job start: $46,453.14 / year, after payroll deductions and selected workplace saving.\n\nInvestment deposits: $0.00 / month on average while in this job, using your plan’s saving choices and account limits.\n\nKept as cash: $2.45 / month on average, including reserve deposits.\n\nYour cash reserve runs short by $1,127.26 (2026-01). This is a monthly gap, not the total savings needed. Build your reserve before changing jobs.\n\nRetirement does not work by age 65.\n\nWaiting longer within your current working plan did not meet this retirement goal. Try a higher salary or a later retirement age.\n\nWe check retirement ages yearly and at your goal, after at least one year in the job. Explore monthly retirement spending.\n\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "income-1440-drawer",
+      "projectionRequests": 2,
+      "text": "Temporary assumptions\nCareer independence settings\n×\nShow required-salary chart instead of job evaluation\nIncome curve employment template\nSelect configured job terms\nUse illustrative Ontario terms (no match)\nReset income assumptions\nIncome curve search limits\nMaximum salary to test\nIncome curve transition spacing\n12 months\n3 months\n1 month\nAnnual gross income resolution\n1 today\n10 today\n100 today\n1000 today\n\nSearch cap and resolution are computational limits, not salary forecasts. Up to 61 dates, 2 million simulated months and 30 seconds per request; uncomputed points are unavailable.\n\nIncome sources and interpretation\n\nSource: Illustrative Ontario payroll estimate; no employer match. Effective baseline date: 2026-01-01. Edits below are temporary overrides. The solver replaces salary and the outer interval dates. Internal phase ages stay fixed; edge terms extend when retirement moves. Illustrations preserve configured working spending and surplus routing, and optional personal saving. Workplace saving and employer match require explicit terms. All amounts on this curve remain annual today’s dollars, regardless of the main report’s dollar mode. Income inflates to transition, then follows the selected local growth.\n\nIncome curve job terms and payroll sources\n\nThe salary field is replaced by the search. All other terms remain fixed. Only the dated Ontario gross estimate defines a supported salary relation; independent net overrides and employer match return unavailable. Accumulation prohibits working-life withdrawals; Barista permits spending withdrawals during the selected interval.\n\nEditable assumptions in today’s dollars. Intervals include their start and exclude their end. Explicit income and saving overrides inflate to each phase’s start, then use its local annual growth. Inherited personal saving keeps its original schedule and indexing. Presets illustrate half the current income and zero match; these are not market averages or affordability recommendations. Missing baseline taxable or room-eligible earnings start at zero; replace those unknown placeholders before relying on a result.\n\nCPP lower-benefit multiplier (0–1)\n\nCPP entitlement is not calculated from future earnings. Retain your own estimate or explicitly test a lower benefit. Pension valuation and unknown insurance benefits are unavailable.\n\naccumulation: Historical full-projection spending (editable illustration)\n\nTemplate ages 40–50; internal boundaries stay fixed, edge dates follow the calculation.\n\nPhase name\nStrategy\nAccumulation / lower-income work\nCoast: no retirement saving or withdrawals\nBarista: spending withdrawals allowed in this interval\nPhase annual growth (decimal)\nEmployment assumption\nExplicit net, taxable and room-eligible earnings\nSelect estimated Ontario gross-to-net (2026)\nAnnual gross pay today\nAnnual pension adjustment today\nAnnual other RRSP-room reduction today\nCareer essential spending multiplier\nCareer discretionary spending multiplier\nSurplus investing\nRetain cash; no automatic investing\nUse baseline surplus investing\n\nAccumulation and Barista keep configured personal cash-funded saving for accounts without an override below, subject to affordability and room. Enter zero to stop saving to an account. Coast removes baseline saving; any entered saving counts when verifying Coast. Net overrides already include employee withholding. Employer match defaults to zero; any entered match is an illustration, not known employer terms. Gross estimates with employer match are unavailable; use explicit tax and net overrides.\n\nAdd savings assumptionSplit career phase\naccumulation: Historical full-projection spending (editable illustration)\n\nTemplate ages 50–65; internal boundaries stay fixed, edge dates follow the calculation.\n\nPhase name\nStrategy\nAccumulation / lower-income work\nCoast: no retirement saving or withdrawals\nBarista: spending withdrawals allowed in this interval\nPhase annual growth (decimal)\nEmployment assumption\nExplicit net, taxable and room-eligible earnings\nSelect estimated Ontario gross-to-net (2026)\nAnnual gross pay today\nAnnual pension adjustment today\nAnnual other RRSP-room reduction today\nCareer essential spending multiplier\nCareer discretionary spending multiplier\nSurplus investing\nRetain cash; no automatic investing\nUse baseline surplus investing\n\nAccumulation and Barista keep configured personal cash-funded saving for accounts without an override below, subject to affordability and room. Enter zero to stop saving to an account. Coast removes baseline saving; any entered saving counts when verifying Coast. Net overrides already include employee withholding. Employer match defaults to zero; any entered match is an illustration, not known employer terms. Gross estimates with employer match are unavailable; use explicit tax and net overrides.\n\nAdd savings assumptionSplit career phase\nPayroll estimate provenance and limits"
+    },
+    {
+      "capture": "income-1440-stale",
+      "projectionRequests": 2,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\n\nEnter a salary and calculate to see when retirement could work.\n\nAdvanced settings\n\nAssumptions changed. Calculate to update the answer."
+    },
+    {
+      "capture": "income-1440-low-salary",
+      "projectionRequests": 3,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\nWith your current saving plan\n\nRetirement at age 65 needs more funding.\n\nTake-home pay at job start: $25,088.61 / year, after payroll deductions and selected workplace saving.\n\nInvestment deposits: $0.00 / month on average while in this job, using your plan’s saving choices and account limits.\n\nKept as cash: $0.00 / month on average, including reserve deposits.\n\nYour cash reserve runs short by $2,907.63 (2026-01). This is a monthly gap, not the total savings needed. Build your reserve before changing jobs.\n\nRetirement does not work by age 65.\n\nWaiting longer within your current working plan did not meet this retirement goal. Try a higher salary or a later retirement age.\n\nWe check retirement ages yearly and at your goal, after at least one year in the job. Explore monthly retirement spending.\n\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "income-1440-funded-extra-saving",
+      "projectionRequests": 5,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nCompare extra monthly saving from age 40 to age 45. Your saved plan stays unchanged.\n\nExtra saving per month (CAD)\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\nWith your current saving plan\n\nRetirement at age 55 needs more funding.\n\nTake-home pay at job start: $32,275.61 / year, after payroll deductions and selected workplace saving.\n\nInvestment deposits: $0.00 / month on average while in this job, using your plan’s saving choices and account limits.\n\nKept as cash: $689.63 / month on average, including reserve deposits.\n\nSpending, tax or debt runs short by $1,243.90 (2049-06). This is a monthly gap, not the total savings needed. Try a higher salary or lower spending.\n\nEarliest retirement age that works: 57.\n\nStaying at your current income for 3 more years and changing jobs at age 48 meets your retirement goal.\n\nWith extra saving before the job change\n\nExtra deposits are covered by your current cash flow.\n\nAdditional investment deposits: $500.00 / month on average.\n\nRetirement at age 55 works with this salary.\n\nTake-home pay at job start: $32,275.61 / year, after payroll deductions and selected workplace saving.\n\nInvestment deposits: $0.00 / month on average while in this job, using your plan’s saving choices and account limits.\n\nKept as cash: $689.63 / month on average, including reserve deposits.\n\nEarliest retirement age that works: 53.\n\nYou do not need to postpone this job change to meet the goal.\n\nWe check retirement ages yearly and at your goal, after at least one year in the job. Explore monthly retirement spending.\n\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "income-1440-unfunded-extra-saving",
+      "projectionRequests": 6,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nCompare extra monthly saving from age 40 to age 45. Your saved plan stays unchanged.\n\nExtra saving per month (CAD)\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\nWith your current saving plan\n\nRetirement at age 55 needs more funding.\n\nTake-home pay at job start: $32,275.61 / year, after payroll deductions and selected workplace saving.\n\nInvestment deposits: $0.00 / month on average while in this job, using your plan’s saving choices and account limits.\n\nKept as cash: $689.63 / month on average, including reserve deposits.\n\nSpending, tax or debt runs short by $1,243.90 (2049-06). This is a monthly gap, not the total savings needed. Try a higher salary or lower spending.\n\nEarliest retirement age that works: 57.\n\nStaying at your current income for 3 more years and changing jobs at age 48 meets your retirement goal.\n\nWith extra saving before the job change\n\nYour current cash flow and saving routes cannot add the full amount. Existing automatic investments count as saving already; contribution room may also limit extra deposits.\n\n$10,000.00 / month of the requested extra saving could not be added in at least one month. More available cash or contribution room is needed. No improved retirement date is assumed.\n\nWe check retirement ages yearly and at your goal, after at least one year in the job. Explore monthly retirement spending.\n\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "income-1440-secondary-curve",
+      "projectionRequests": 8,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\n\nThe chart shows the salary needed for each job-change age. Each point keeps your current plan up to that age.\n\nAdvanced settings\nRequired salary by job-change age\n\nSalary by yearly job-change age, in today’s Canadian dollars. Gaps are failed or unavailable results; every computed point remains in Calculation details.\n\nLiving-cost annual gross today\nRequired annual gross today\n40.0\n40.3\n40.5\n40.8\n41.0\nTransition age\n$0\n$4K\n$7K\n$11K\n$14K\nCalculation details"
+    },
+    {
+      "capture": "income-1440-reserve",
+      "projectionRequests": 10,
+      "text": "Career independence\ni\n\nCan I take this job and still retire when I want?\n\nAnnual salary (CAD)\nAge when you change jobs\nRetirement age\nSave more before changing jobs\n\nAmounts are in today’s Canadian dollars. Take-home pay uses an Ontario estimate with no employer match. Future returns and taxes may differ.\n\nCalculate\nWith your current saving plan\n\nRetirement at age 42 needs more funding.\n\nTake-home pay at job start: $46,453.14 / year, after payroll deductions and selected workplace saving.\n\nInvestment deposits: $0.00 / month on average while in this job, using your plan’s saving choices and account limits.\n\nKept as cash: $2,871.10 / month on average, including reserve deposits.\n\nYour cash reserve runs short by $1,000.00 (2026-01). This is a monthly gap, not the total savings needed. Build your reserve before changing jobs.\n\nRetirement does not work by age 44.\n\nStaying at your current income for 1 more year and changing jobs at age 41 meets your retirement goal.\n\nWe check retirement ages yearly and at your goal, after at least one year in the job. Explore monthly retirement spending.\n\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "fire-1440-positive-initial",
+      "projectionRequests": 11,
+      "text": "FIRE milestones\ni\n\nWhen could I stop saving for retirement, work less, or stop working?\n\nEstimates depend on your plan’s spending, returns and job terms; they are not guarantees.\n\nRetirement goal: age 42.\n\nCalculate to see when each option could work with your plan.\n\nRetirement age\nAnnual salary — stop saving (CAD)\nAnnual salary — work less (CAD)\n\nBoth hypothetical salaries use an illustrative Ontario payroll estimate with no employer match, in today’s Canadian dollars.\n\nCalculate\nAdvanced settings"
+    },
+    {
+      "capture": "fire-1440-positive",
+      "projectionRequests": 12,
+      "text": "FIRE milestones\ni\n\nWhen could I stop saving for retirement, work less, or stop working?\n\nEstimates depend on your plan’s spending, returns and job terms; they are not guarantees.\n\nRetirement goal: age 42.\n\nWhen can I stop saving for retirement? — Current plan\n\nAge 40\n\nKeep working to cover living costs without adding retirement savings.\n\nWhen can I work less? — Current plan\n\nAge 40\n\nWork at the salary below, using savings to help cover spending.\n\nWhen can I stop working? — Current plan\n\nAge 40\n\nStop work and use savings and benefits.\n\nTry a job salary or review retirement spending.\n\nRetirement age\nAnnual salary — stop saving (CAD)\nAnnual salary — work less (CAD)\n\nBoth hypothetical salaries use an illustrative Ontario payroll estimate with no employer match, in today’s Canadian dollars.\n\nCalculate\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "fire-1440-positive-drawer",
+      "projectionRequests": 12,
+      "text": "Temporary assumptions\nFIRE milestones settings\n×\nSearch and benefit settings\nCandidate spacing\n12 months\n3 months\n1 month\nFull FIRE CPP multiplier\nHow milestones are tested\n\nSearch starts in the baseline month and ends at the earlier of baseline retirement and chosen full retirement. Spacing is explicit; no dates between tested points are certified. CPP entitlement is not recomputed from earnings. Baseline uses constant fallback returns/inflation; stress uses only your explicitly configured dated paths, which need not be adverse.\n\nCoast employment assumptions and sources\n\nSource: Illustrative Ontario payroll estimate; no employer match. Selected intervals supply dated job and spending terms. Internal phase ages stay fixed; edge terms extend when the candidate or full retirement age moves.\n\ncoast configured template\nSelect configured terms\n\nIllustrations use the visible hypothetical gross salaries and no employer match. They are editable placeholders, not known future job terms. Coast must fund living costs without withdrawals or retirement saving, including surplus saving. Barista may withdraw for spending but must meet required contributions and liquidity.\n\nEditable assumptions in today’s dollars. Intervals include their start and exclude their end. Explicit income and saving overrides inflate to each phase’s start, then use its local annual growth. Inherited personal saving keeps its original schedule and indexing. Presets illustrate half the current income and zero match; these are not market averages or affordability recommendations. Missing baseline taxable or room-eligible earnings start at zero; replace those unknown placeholders before relying on a result.\n\nCPP lower-benefit multiplier (0–1)\n\nCPP entitlement is not calculated from future earnings. Retain your own estimate or explicitly test a lower benefit. Pension valuation and unknown insurance benefits are unavailable.\n\ncoast: Historical full-projection spending (editable illustration)\n\nTemplate ages 40–42; internal boundaries stay fixed, edge dates follow the calculation.\n\nPhase name\nStrategy\nAccumulation / lower-income work\nCoast: no retirement saving or withdrawals\nBarista: spending withdrawals allowed in this interval\nPhase annual growth (decimal)\nEmployment assumption\nExplicit net, taxable and room-eligible earnings\nSelect estimated Ontario gross-to-net (2026)\nAnnual gross pay today\nAnnual pension adjustment today\nAnnual other RRSP-room reduction today\nCareer essential spending multiplier\nCareer discretionary spending multiplier\nSurplus investing\nRetain cash; no automatic investing\nUse baseline surplus investing\n\nAccumulation and Barista keep configured personal cash-funded saving for accounts without an override below, subject to affordability and room. Enter zero to stop saving to an account. Coast removes baseline saving; any entered saving counts when verifying Coast. Net overrides already include employee withholding. Employer match defaults to zero; any entered match is an illustration, not known employer terms. Gross estimates with employer match are unavailable; use explicit tax and net overrides.\n\nAdd savings assumptionSplit career phase\nPayroll estimate provenance and limits\nBarista employment assumptions and sources\n\nSource: Illustrative Ontario payroll estimate; no employer match. Selected intervals supply dated job and spending terms. Internal phase ages stay fixed; edge terms extend when the candidate or full retirement age moves.\n\nbarista configured template\nSelect configured terms\n\nIllustrations use the visible hypothetical gross salaries and no employer match. They are editable placeholders, not known future job terms. Coast must fund living costs without withdrawals or retirement saving, including surplus saving. Barista may withdraw for spending but must meet required contributions and liquidity.\n\nEditable assumptions in today’s dollars. Intervals include their start and exclude their end. Explicit income and saving overrides inflate to each phase’s start, then use its local annual growth. Inherited personal saving keeps its original schedule and indexing. Presets illustrate half the current income and zero match; these are not market averages or affordability recommendations. Missing baseline taxable or room-eligible earnings start at zero; replace those unknown placeholders before relying on a result.\n\nCPP lower-benefit multiplier (0–1)\n\nCPP entitlement is not calculated from future earnings. Retain your own estimate or explicitly test a lower benefit. Pension valuation and unknown insurance benefits are unavailable.\n\nbarista: Historical full-projection spending (editable illustration)\n\nTemplate ages 40–42; internal boundaries stay fixed, edge dates follow the calculation.\n\nPhase name\nStrategy\nAccumulation / lower-income work\nCoast: no retirement saving or withdrawals\nBarista: spending withdrawals allowed in this interval\nPhase annual growth (decimal)\nEmployment assumption\nExplicit net, taxable and room-eligible earnings\nSelect estimated Ontario gross-to-net (2026)\nAnnual gross pay today\nAnnual pension adjustment today\nAnnual other RRSP-room reduction today\nCareer essential spending multiplier\nCareer discretionary spending multiplier\nSurplus investing\nRetain cash; no automatic investing\nUse baseline surplus investing\n\nAccumulation and Barista keep configured personal cash-funded saving for accounts without an override below, subject to affordability and room. Enter zero to stop saving to an account. Coast removes baseline saving; any entered saving counts when verifying Coast. Net overrides already include employee withholding. Employer match defaults to zero; any entered match is an illustration, not known employer terms. Gross estimates with employer match are unavailable; use explicit tax and net overrides.\n\nAdd savings assumptionSplit career phase\nPayroll estimate provenance and limits\nReset milestone assumptions"
+    },
+    {
+      "capture": "fire-1440-near-funded-initial",
+      "projectionRequests": 13,
+      "text": "FIRE milestones\ni\n\nWhen could I stop saving for retirement, work less, or stop working?\n\nEstimates depend on your plan’s spending, returns and job terms; they are not guarantees.\n\nRetirement goal: age 42.\n\nCalculate to see when each option could work with your plan.\n\nRetirement age\nAnnual salary — stop saving (CAD)\nAnnual salary — work less (CAD)\n\nBoth hypothetical salaries use an illustrative Ontario payroll estimate with no employer match, in today’s Canadian dollars.\n\nCalculate\nAdvanced settings"
+    },
+    {
+      "capture": "fire-1440-near-funded",
+      "projectionRequests": 14,
+      "text": "FIRE milestones\ni\n\nWhen could I stop saving for retirement, work less, or stop working?\n\nEstimates depend on your plan’s spending, returns and job terms; they are not guarantees.\n\nRetirement goal: age 42.\n\nCurrent plan: retirement needs more funding\n\nMore savings needed at the end of your plan by $4,999.99 (2060-12). Save more or retire later to leave your chosen amount at age 75.\n\nWhen can I stop saving for retirement? — Current plan\n\nNot by age 42\n\nKeep working to cover living costs without adding retirement savings.\n\nWhen can I work less? — Current plan\n\nNot by age 42\n\nWork at the salary below, using savings to help cover spending.\n\nWhen can I stop working? — Current plan\n\nNot by age 42\n\nStop work and use savings and benefits.\n\nTry a job salary or review retirement spending.\n\nRetirement age\nAnnual salary — stop saving (CAD)\nAnnual salary — work less (CAD)\n\nBoth hypothetical salaries use an illustrative Ontario payroll estimate with no employer match, in today’s Canadian dollars.\n\nCalculate\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "fire-1440-near-funded-drawer",
+      "projectionRequests": 14,
+      "text": "Temporary assumptions\nFIRE milestones settings\n×\nSearch and benefit settings\nCandidate spacing\n12 months\n3 months\n1 month\nFull FIRE CPP multiplier\nHow milestones are tested\n\nSearch starts in the baseline month and ends at the earlier of baseline retirement and chosen full retirement. Spacing is explicit; no dates between tested points are certified. CPP entitlement is not recomputed from earnings. Baseline uses constant fallback returns/inflation; stress uses only your explicitly configured dated paths, which need not be adverse.\n\nCoast employment assumptions and sources\n\nSource: Illustrative Ontario payroll estimate; no employer match. Selected intervals supply dated job and spending terms. Internal phase ages stay fixed; edge terms extend when the candidate or full retirement age moves.\n\ncoast configured template\nSelect configured terms\n\nIllustrations use the visible hypothetical gross salaries and no employer match. They are editable placeholders, not known future job terms. Coast must fund living costs without withdrawals or retirement saving, including surplus saving. Barista may withdraw for spending but must meet required contributions and liquidity.\n\nEditable assumptions in today’s dollars. Intervals include their start and exclude their end. Explicit income and saving overrides inflate to each phase’s start, then use its local annual growth. Inherited personal saving keeps its original schedule and indexing. Presets illustrate half the current income and zero match; these are not market averages or affordability recommendations. Missing baseline taxable or room-eligible earnings start at zero; replace those unknown placeholders before relying on a result.\n\nCPP lower-benefit multiplier (0–1)\n\nCPP entitlement is not calculated from future earnings. Retain your own estimate or explicitly test a lower benefit. Pension valuation and unknown insurance benefits are unavailable.\n\ncoast: Historical full-projection spending (editable illustration)\n\nTemplate ages 40–42; internal boundaries stay fixed, edge dates follow the calculation.\n\nPhase name\nStrategy\nAccumulation / lower-income work\nCoast: no retirement saving or withdrawals\nBarista: spending withdrawals allowed in this interval\nPhase annual growth (decimal)\nEmployment assumption\nExplicit net, taxable and room-eligible earnings\nSelect estimated Ontario gross-to-net (2026)\nAnnual gross pay today\nAnnual pension adjustment today\nAnnual other RRSP-room reduction today\nCareer essential spending multiplier\nCareer discretionary spending multiplier\nSurplus investing\nRetain cash; no automatic investing\nUse baseline surplus investing\n\nAccumulation and Barista keep configured personal cash-funded saving for accounts without an override below, subject to affordability and room. Enter zero to stop saving to an account. Coast removes baseline saving; any entered saving counts when verifying Coast. Net overrides already include employee withholding. Employer match defaults to zero; any entered match is an illustration, not known employer terms. Gross estimates with employer match are unavailable; use explicit tax and net overrides.\n\nAdd savings assumptionSplit career phase\nPayroll estimate provenance and limits\nBarista employment assumptions and sources\n\nSource: Illustrative Ontario payroll estimate; no employer match. Selected intervals supply dated job and spending terms. Internal phase ages stay fixed; edge terms extend when the candidate or full retirement age moves.\n\nbarista configured template\nSelect configured terms\n\nIllustrations use the visible hypothetical gross salaries and no employer match. They are editable placeholders, not known future job terms. Coast must fund living costs without withdrawals or retirement saving, including surplus saving. Barista may withdraw for spending but must meet required contributions and liquidity.\n\nEditable assumptions in today’s dollars. Intervals include their start and exclude their end. Explicit income and saving overrides inflate to each phase’s start, then use its local annual growth. Inherited personal saving keeps its original schedule and indexing. Presets illustrate half the current income and zero match; these are not market averages or affordability recommendations. Missing baseline taxable or room-eligible earnings start at zero; replace those unknown placeholders before relying on a result.\n\nCPP lower-benefit multiplier (0–1)\n\nCPP entitlement is not calculated from future earnings. Retain your own estimate or explicitly test a lower benefit. Pension valuation and unknown insurance benefits are unavailable.\n\nbarista: Historical full-projection spending (editable illustration)\n\nTemplate ages 40–42; internal boundaries stay fixed, edge dates follow the calculation.\n\nPhase name\nStrategy\nAccumulation / lower-income work\nCoast: no retirement saving or withdrawals\nBarista: spending withdrawals allowed in this interval\nPhase annual growth (decimal)\nEmployment assumption\nExplicit net, taxable and room-eligible earnings\nSelect estimated Ontario gross-to-net (2026)\nAnnual gross pay today\nAnnual pension adjustment today\nAnnual other RRSP-room reduction today\nCareer essential spending multiplier\nCareer discretionary spending multiplier\nSurplus investing\nRetain cash; no automatic investing\nUse baseline surplus investing\n\nAccumulation and Barista keep configured personal cash-funded saving for accounts without an override below, subject to affordability and room. Enter zero to stop saving to an account. Coast removes baseline saving; any entered saving counts when verifying Coast. Net overrides already include employee withholding. Employer match defaults to zero; any entered match is an illustration, not known employer terms. Gross estimates with employer match are unavailable; use explicit tax and net overrides.\n\nAdd savings assumptionSplit career phase\nPayroll estimate provenance and limits\nReset milestone assumptions"
+    },
+    {
+      "capture": "fire-1440-mixed-unavailable",
+      "projectionRequests": 16,
+      "text": "FIRE milestones\ni\n\nWhen could I stop saving for retirement, work less, or stop working?\n\nEstimates depend on your plan’s spending, returns and job terms; they are not guarantees.\n\nRetirement goal: age 67.\n\nWhen can I stop saving for retirement? — Current plan\n\nCould not be checked\n\nKeep working to cover living costs without adding retirement savings.\n\nThe payroll illustration only supports ages 18–64. Review the job terms.\n\nWhen can I work less? — Current plan\n\nCould not be checked\n\nWork at the salary below, using savings to help cover spending.\n\nThe payroll illustration only supports ages 18–64. Review the job terms.\n\nWhen can I stop working? — Current plan\n\nNot by age 67\n\nStop work and use savings and benefits.\n\nMore savings needed at the end of your plan by $9,684,009.90 (2029-12). Save more or retire later to leave your chosen amount at age 69.\n\nTry a job salary or review retirement spending.\n\nRetirement age\nAnnual salary — stop saving (CAD)\nAnnual salary — work less (CAD)\n\nBoth hypothetical salaries use an illustrative Ontario payroll estimate with no employer match, in today’s Canadian dollars.\n\nCalculate\nAdvanced settings\nCalculation details"
+    },
+    {
+      "capture": "capacity-1440-initial",
+      "projectionRequests": 17,
+      "text": "Spending capacity\ni\n\nHow much can I spend each month in retirement?\n\nRetirement age: 42. Amounts are monthly, in today’s Canadian dollars. Future returns and taxes may differ.\n\nCalculate to see the monthly spending your plan could support.\n\nCalculate\nAdvanced settings\nWhat your spending includes\n\nThese are past monthly averages from your transactions. They show what each spending group includes; they are not future category budgets.\n\nBills and needs\nHousing: $1,200.00 / month\nGroceries: $500.00 / month\n\nHistorical category total: $1,700.00 / month.\n\nStarting allowance in your plan: $1,000.00 / month.\n\nYour plan uses a different total from past spending. That difference has not been assigned to individual categories.\n\nLifestyle and wants\nTravel: $400.00 / month\nDining: $100.00 / month\n\nHistorical category total: $500.00 / month.\n\nStarting allowance in your plan: $1,000.00 / month.\n\nYour plan uses a different total from past spending. That difference has not been assigned to individual categories."
+    },
+    {
+      "capture": "capacity-1440-completed",
+      "projectionRequests": 18,
+      "text": "Spending capacity\ni\n\nHow much can I spend each month in retirement?\n\nRetirement age: 42. Amounts are monthly, in today’s Canadian dollars. Future returns and taxes may differ.\n\nSynthetic retirement: ages 42–43\n\n$67,177.77 / month\n\n$1,000.00 for bills and needs + $66,177.77 for lifestyle and wants.\n\nUses your planned allowance for essentials.\n\n$65,177.77 above planned monthly spending.\n\nLater retirement: ages 43–44\n\n$34,488.89 / month\n\n$1,400.00 for bills and needs + $33,088.89 for lifestyle and wants.\n\nYour plan allows more for essentials in this period.\n\n$32,588.89 above planned monthly spending.\n\nUses your plan’s returns and inflation.\n\nCalculate\nAdvanced settings\nSupported monthly lifestyle\n\nThe periods below work together as one retirement budget. Bills and needs keep their planned allowances. The calculation adjusts lifestyle spending across the selected periods.\n\nPeriods can differ because your plan allows more or less spending at different ages.\n\nDiscretionary\nEssentials\n42–43\n43–44\n$0\n$20K\n$40K\n$60K\n$80K\nWhat your spending includes\n\nThese are past monthly averages from your transactions. They show what each spending group includes; they are not future category budgets.\n\nBills and needs\nHousing: $1,200.00 / month\nGroceries: $500.00 / month\n\nHistorical category total: $1,700.00 / month.\n\nStarting allowance in your plan: $1,000.00 / month.\n\nYour plan uses a different total from past spending. That difference has not been assigned to individual categories.\n\nLifestyle and wants\nTravel: $400.00 / month\nDining: $100.00 / month\n\nHistorical category total: $500.00 / month.\n\nStarting allowance in your plan: $1,000.00 / month.\n\nYour plan uses a different total from past spending. That difference has not been assigned to individual categories.\n\nCalculation details"
+    },
+    {
+      "capture": "capacity-1440-drawer",
+      "projectionRequests": 18,
+      "text": "Temporary assumptions\nSpending capacity settings\n×\nSelect retirement spending phases\nSynthetic retirement (ages 42–43)\nLater retirement (ages 43–44)"
+    },
+    {
+      "capture": "capacity-1440-unavailable",
+      "projectionRequests": 20,
+      "text": "Spending capacity\ni\n\nHow much can I spend each month in retirement?\n\nRetirement age: 42. Amounts are monthly, in today’s Canadian dollars. Future returns and taxes may differ.\n\nResult unavailable. Try lower spending or a later retirement age. Details are below.\n\nUses your plan’s returns and inflation.\n\nCalculate\nAdvanced settings\nWhat your spending includes\n\nThese are past monthly averages from your transactions. They show what each spending group includes; they are not future category budgets.\n\nBills and needs\nHousing: $1,200.00 / month\nGroceries: $500.00 / month\n\nHistorical category total: $1,700.00 / month.\n\nStarting allowance in your plan: $1,000.00 / month.\n\nYour plan uses a different total from past spending. That difference has not been assigned to individual categories.\n\nLifestyle and wants\nTravel: $400.00 / month\nDining: $100.00 / month\n\nHistorical category total: $500.00 / month.\n\nStarting allowance in your plan: $0.00 / month.\n\nYour plan uses a different total from past spending. That difference has not been assigned to individual categories.\n\nCalculation details"
+    }
+  ]
+}

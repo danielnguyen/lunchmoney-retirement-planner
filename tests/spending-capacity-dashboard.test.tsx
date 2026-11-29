@@ -25,7 +25,7 @@ describe("optional spending capacity dashboard", () => {
     const { rerender } = render(<SpendingCapacity inputs={input} />);
     expect(fetcher).not.toHaveBeenCalled();
     expect(fetcher).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
     await screen.findByText("Monthly spending table");
     fireEvent.click(screen.getByText("Calculation details"));
     fireEvent.click(screen.getByText("Monthly spending table"));
@@ -39,7 +39,7 @@ describe("optional spending capacity dashboard", () => {
     rerender(<SpendingCapacity inputs={changed} />);
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     expect(await screen.findByText(/minimum ending assets \$10,000.00/)).toBeInTheDocument();
   });
@@ -50,7 +50,7 @@ describe("optional spending capacity dashboard", () => {
     const input = fixture();
     input.monthlyDiscretionarySpendingToday = 0;
     rerender(<SpendingCapacity inputs={input} />);
-    fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
     expect(await screen.findByText(/positive configured discretionary spending base/)).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
@@ -70,7 +70,7 @@ it("selects all retirement periods by default, displays exact API amounts and ho
   render(<SpendingCapacity inputs={input} />);
   expect(fetcher).not.toHaveBeenCalled();
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   await screen.findByText("Monthly spending table");
   expect(JSON.parse(fetcher.mock.calls[0][1].body as string).spendingCapacity.phaseIds).toEqual(["retired", "later"]);
   const summary = screen.getByLabelText("Spending capacity summary");
@@ -81,7 +81,7 @@ it("selects all retirement periods by default, displays exact API amounts and ho
   fireEvent.click(screen.getByLabelText(/Later retirement/));
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("Monthly spending table")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   await screen.findByText("Monthly spending table");
   expect(JSON.parse(fetcher.mock.calls[1][1].body as string).spendingCapacity.phaseIds).toEqual(["retired"]);
 });
@@ -90,9 +90,9 @@ it("shows request failure and permits retry without making requests on selection
   const fetcher = vi.fn(async () => Response.json({}, { status: 500 }));
   vi.stubGlobal("fetch", fetcher);
   render(<SpendingCapacity inputs={fixture()} />);
-  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   await screen.findByText("Capacity analysis unavailable for these inputs.");
-  expect(screen.getByRole("button", { name: "Calculate spending capacity" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Calculate" })).toBeEnabled();
   expect(screen.queryByText("Monthly spending table")).not.toBeInTheDocument();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
@@ -119,14 +119,14 @@ it("groups historical categories across accounts without allocating active overr
   expect(categories).toHaveTextContent("Groceries: $500.00 / month");
   expect(categories).toHaveTextContent("Housing: $1,200.00 / month");
   expect(categories).toHaveTextContent("Historical category total: $1,700.00");
-  expect(categories).toHaveTextContent("Active plan before phase multipliers: $2,000.00");
-  expect(categories).toHaveTextContent("not predicted category budgets");
-  expect(categories).toHaveTextContent("Overrides or other baseline adjustments are not allocated");
+  expect(categories).toHaveTextContent("Starting allowance in your plan: $2,000.00");
+  expect(categories).toHaveTextContent("not future category budgets");
+  expect(categories).toHaveTextContent("That difference has not been assigned to individual categories");
   expect(categories.innerHTML).not.toMatch(/private-|Hidden synthetic account/);
-  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   await screen.findByText("Monthly spending table");
   const summary = screen.getByLabelText("Spending capacity summary");
-  expect(summary).toHaveTextContent("essentials ×1.4, discretionary ×0.5");
+  expect(summary).toHaveTextContent("Your plan allows more for essentials in this period.");
   for (const phase of responses[0].phases) {
     expect(summary).toHaveTextContent(new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(phase.monthlyLifestyleCapacityToday!));
   }
@@ -134,7 +134,7 @@ it("groups historical categories across accounts without allocating active overr
   const higherEssentials = structuredClone(input);
   higherEssentials.spendingPhases[2].essentialMultiplier = 1.8;
   rerender(<SpendingCapacity inputs={higherEssentials} cashFlowAudit={audit} />);
-  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   await screen.findByText("Monthly spending table");
   expect(responses[1].status).toBe("available");
   for (let i = 0; i < responses[0].phases.length; i++) {

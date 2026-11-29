@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { calculateEmploymentIncome, materializeIncomeCandidate, parseEmploymentIncomeRequest, solveIncomeBoundary, type EmploymentIncomeRequest } from "@/src/domain/projection/employment-income";
 import { evaluateCareerFunding } from "@/src/domain/projection/fire-milestones";
 import { calculateProjection, evaluateMilestoneFunding, type ComparisonProjectionOptions } from "@/src/domain/projection/calculate";
-import { careerPreset } from "@/src/domain/scenario/career";
+import { careerPhasesForInterval, careerPreset } from "@/src/domain/scenario/career";
 import { estimateOntarioEmployment } from "@/src/domain/scenario/payroll";
 import { fireInputs } from "./fixtures/fire-milestones";
 
@@ -432,3 +432,164 @@ it.each([5000, 150000])("explains front-loaded accumulation against a $%s termin
   expect(salaries[1][0]).toBeLessThan(salaries[0][0]);
   expect(salaries[1][1]).toBeLessThan(salaries[0][1]);
 }, 30000);
+
+// Fixed-salary decisions use forward ledgers, independently of inverse bounds.
+import { calculateJobEvaluation, materializeEarlySaving, type JobEvaluationRequest } from "@/src/domain/projection/employment-income";
+function jobRequest(p = fireInputs()): JobEvaluationRequest {
+  const r = request(p);
+  r.career!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
+  return { ...r, annualSalary: 30000, jobAge: p.person.currentAge, extraMonthlySaving: 0 };
+}
+describe("job salary and funded earlier saving", () => {
+  it("evaluates the actual salary, reconciles forward pay/deposits and verifies earlier annual failures", () => {
+    const p = fireInputs(), r = jobRequest(p);
+    p.accounts[0].openingBalance = 0; p.accounts[1].openingBalance = 0;
+    const result = calculateJobEvaluation(p, r).job!.currentPlan;
+    expect(result.target.annualTakeHome).toBe(estimateOntarioEmployment(r.annualSalary).annualNetCashToday);
+    const candidate = materializeIncomeCandidate(p, r, r.jobAge, r.annualSalary);
+    let deposited = 0;
+    const forward = evaluateMilestoneFunding(candidate, { cashConstrainedPersonalContributionsAtAge: age => age >= r.jobAge, onMonth: m => {
+      if (m.age < r.retirementAge) deposited += m.flow.income.employment / m.inflationFactor;
+    } });
+    expect(deposited).toBeCloseTo(result.target.annualTakeHome! * 2, 2);
+    expect(result.target.terminalFinancialAssetsToday).toBeCloseTo(forward.terminalFinancialAssetsToday, 2);
+    expect(result.earliestRetirementAge).not.toBeNull();
+    expect(result.tested.at(-1)!.status).toBe("funded");
+    expect(result.tested.slice(0, -1).every(t => t.status === "shortfall")).toBe(true);
+    expect(calculateJobEvaluation(p, { ...r, maxAnnualGrossToday: 1000 }).job).toEqual(calculateJobEvaluation(p, r).job && { ...calculateJobEvaluation(p, r).job!, request: { ...r, maxAnnualGrossToday: 1000 } });
+  });
+  it("finds later retirement beyond the original goal and does not invent a date for low income", () => {
+    const p = fireInputs(), r = jobRequest(p);
+    p.accounts.forEach(a => { a.openingBalance = 0; });
+    r.annualSalary = 18000;
+    const result = calculateJobEvaluation(p, r).job!.currentPlan;
+    expect(result.target.status).toBe("shortfall");
+    expect(result.earliestRetirementAge).toBeGreaterThan(42);
+    const no = calculateJobEvaluation(p, { ...r, annualSalary: 0 }).job!.currentPlan;
+    expect(no.earliestRetirementAge).toBeNull();
+    expect(no.tested.every(t => t.status === "shortfall")).toBe(true);
+  });
+  it("retains opening reserve and rejects unsupported terms without salary extrapolation", () => {
+    const p = fireInputs(), r = jobRequest(p);
+    p.accounts[0].openingBalance = 0; p.surplusAllocation.targetCashReserveToday = 1000;
+    expect(calculateJobEvaluation(p, r).job!.currentPlan.target.failure?.category).toBe("reserve");
+    expect(calculateJobEvaluation(p, { ...r, career: null }).job!.currentPlan.target.status).toBe("unavailable");
+    r.career!.phases[0].employment = { mode: "net_override", annualNetCashToday: 20000, annualTaxableEmploymentIncomeToday: 30000, annualEligibleEarnedIncomeToday: 30000 };
+    expect(calculateJobEvaluation(p, r).job!.currentPlan.earliestRetirementAge).toBeNull();
+    expect(() => calculateJobEvaluation(p, { ...r, retirementAge: 66 })).toThrow(/65/);
+  });
+  it("adds only cash-funded extra deposits, preserves original indexed deposits, and never double counts surplus", () => {
+    const p = fireInputs(), r = { ...jobRequest(p), jobAge: 41, extraMonthlySaving: 100 };
+    p.accounts[1].contributionPhases[0].monthlyAmountToday = 50;
+    p.accounts[1].contributionPhases[0].indexingRate = .03;
+    p.annualInflation = .02;
+    p.surplusAllocation.excess = { mode: "retain_as_cash" };
+    const original = structuredClone(p);
+    const modified = materializeEarlySaving(p, 41, 100);
+    const deposits = (input: typeof p) => {
+      const amounts: number[] = [];
+      evaluateMilestoneFunding(structuredClone(input), { onMonth: m => amounts.push((m.flow.accountContributions[p.accounts[1].id] ?? 0) / m.inflationFactor) });
+      return amounts;
+    };
+    const before = deposits(p), after = deposits(modified);
+    before.forEach((n, i) => expect(after[i] - n).toBeCloseTo(i < 12 ? 100 : 0, 2));
+    const result = calculateJobEvaluation(p, r).job!.earlySaving!;
+    expect(result.status, result.reason).toBe("funded");
+    expect(result.monthlyAdded).toBeCloseTo(100, 2);
+    expect(result.comparison).not.toBeNull();
+    expect(p).toEqual(original);
+    p.surplusAllocation.excess = { mode: "allocate_through_contribution_waterfall" };
+    p.contributionWaterfall.mode = "canonical";
+    p.contributionWaterfall.surplusDestinationAccountIds = [p.accounts[1].id];
+    const swept = calculateJobEvaluation(p, r).job!.earlySaving!;
+    expect(swept.status, swept.reason).toBe("not_funded");
+    expect(swept.monthlyMissing).toBeCloseTo(100, 2);
+    expect(swept.comparison).toBeNull();
+  });
+  it("does not fund extra saving with investments, exhausted room or fictitious income", () => {
+    const p = fireInputs(), r = { ...jobRequest(p), jobAge: 41, extraMonthlySaving: 1000 };
+    p.person.employmentIncomePhases[0].annualNetCashToday = 12000;
+    p.surplusAllocation.excess = { mode: "retain_as_cash" };
+    const noCash = calculateJobEvaluation(p, r).job!.earlySaving!;
+    expect(noCash.status, noCash.reason).toBe("not_funded");
+    expect(noCash.comparison).toBeNull();
+    p.person.employmentIncomePhases[0].annualNetCashToday = 100000;
+    p.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = 0;
+    const noRoom = calculateJobEvaluation(p, { ...r, extraMonthlySaving: 10000 }).job!.earlySaving!;
+    expect(noRoom.status, noRoom.reason).toBe("not_funded");
+    expect(noRoom.comparison).toBeNull();
+  });
+});
+
+it("funded early investment advances retirement while delaying a well-paid job can worsen the goal", () => {
+  const p = fireInputs();
+  p.person.retirementAge = 50; p.endAge = 65;
+  p.person.employmentIncomePhases[0].endAge = 50;
+  p.person.employmentIncomePhases[0].annualNetCashToday = 48000;
+  p.spendingPhases[0].endAge = 65;
+  p.accounts.forEach(a => { a.openingBalance = 0; a.contributionPhases.forEach(c => { c.endAge = 50; }); });
+  p.accounts[1].annualReturn = .08;
+  p.monthlyEssentialSpendingToday = 2000;
+  p.surplusAllocation.excess = { mode: "retain_as_cash" };
+  const r = { ...jobRequest(p), retirementAge: 55, annualSalary: 40000, jobAge: 45, extraMonthlySaving: 500 };
+  const result = calculateJobEvaluation(p, r).job!;
+  expect(result.currentPlan.earliestRetirementAge).toBe(57);
+  expect(result.earlySaving!.status).toBe("funded");
+  expect(result.earlySaving!.comparison!.earliestRetirementAge).toBe(53);
+  expect(result.currentPlan.target.status).toBe("shortfall");
+  expect(result.earlySaving!.comparison!.target.status).toBe("funded");
+  const modified = materializeEarlySaving(p, 45, 500);
+  for (const [plan, retirementAge, passes] of [[p, 56, false], [p, 57, true], [modified, 52, false], [modified, 53, true]] as const) {
+    const terms = { ...r, retirementAge };
+    const candidate = materializeIncomeCandidate(plan, terms, 45, 40000);
+    const forward = evaluateCareerFunding(candidate, 45, retirementAge, "accumulation", careerPhasesForInterval(r.career!, 45, retirementAge));
+    expect(forward.passes).toBe(passes);
+  }
+  const lowerCurrentIncome = fireInputs();
+  lowerCurrentIncome.accounts.forEach(a => { a.openingBalance = 0; });
+  lowerCurrentIncome.person.employmentIncomePhases[0].annualNetCashToday = 12000;
+  const now = calculateJobEvaluation(lowerCurrentIncome, jobRequest(lowerCurrentIncome)).job!.currentPlan;
+  const later = calculateJobEvaluation(lowerCurrentIncome, { ...jobRequest(lowerCurrentIncome), jobAge: 41 }).job!.currentPlan;
+  expect(now.target.status).toBe("funded");
+  expect(later.target.status).toBe("shortfall");
+  expect(later.waitYears).toBeNull();
+});
+
+it("reconciles realistic annual-tax job deposits and cash saving with an independent forward ledger", async () => {
+  const { annualTaxCareerInputs } = await import("./fixtures/fire-milestones");
+  const p = annualTaxCareerInputs();
+  const r = { ...jobRequest(p), jobAge: 50, retirementAge: 65, annualSalary: 90000 };
+  const job = calculateJobEvaluation(p, r).job!.currentPlan;
+  const candidate = materializeIncomeCandidate(p, r, 50, 90000);
+  let employment = 0, investments = 0, cash = 0, months = 0;
+  const forward = evaluateMilestoneFunding(candidate, { cashConstrainedPersonalContributionsAtAge: age => age >= 50, onMonth: m => {
+    if (m.age >= 50 && m.age < 65) {
+      employment += m.flow.income.employment / m.inflationFactor;
+      investments += (Object.values(m.flow.accountContributions).reduce((a, b) => a + b, 0) + (m.flow.accountSurplusAllocations["synthetic-taxable"] ?? 0)) / m.inflationFactor;
+      cash += m.flow.surplusAllocation.retainedAsCash / m.inflationFactor;
+      months++;
+    }
+  } });
+  expect(months).toBe(180);
+  expect(job.target.annualTakeHome).toBe(estimateOntarioEmployment(90000).annualNetCashToday);
+  expect(employment).toBeCloseTo(job.target.annualTakeHome! * 15, 2);
+  expect(job.target.monthlyInvested).toBeGreaterThan(0);
+  expect(job.target.monthlyInvested).toBeCloseTo(investments / months, 2);
+  expect(job.target.monthlyCashSaved).toBeCloseTo(cash / months, 2);
+  expect(job.target.terminalFinancialAssetsToday).toBeCloseTo(forward.terminalFinancialAssetsToday, 2);
+});
+
+it("uses simple personal saving routes and treats insufficient withholding as a shortfall", async () => {
+  const { constrainedSavingInputs } = await import("./fixtures/fire-milestones");
+  const p = constrainedSavingInputs("cash");
+  p.accounts[1].contributionPhases[0].monthlyAmountToday = 50;
+  const result = calculateJobEvaluation(p, { ...jobRequest(p), jobAge: 41, extraMonthlySaving: 100 }).job!;
+  expect(result.earlySaving!.status, result.earlySaving!.reason).toBe("funded");
+  expect(result.earlySaving!.monthlyAdded).toBeCloseTo(100, 2);
+  const other = fireInputs(), r = jobRequest(other);
+  r.career!.phases[0].contributions = [{ accountId: other.accounts[1].id, monthlyAmountToday: 5000, employerMonthlyAmountToday: 0, funding: "income_withheld", requirement: "required", sourceDescription: "Synthetic withholding" }];
+  const low = calculateJobEvaluation(other, r).job!.currentPlan;
+  expect(low.target.status).toBe("shortfall");
+  expect(low.target.failure?.category).toBe("required_savings");
+  expect(low.earliestRetirementAge).toBeNull();
+});
