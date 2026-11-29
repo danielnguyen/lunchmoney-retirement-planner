@@ -1,3 +1,5 @@
+import { buildInflationFactors } from "./return-path";
+import type { ComparisonProjectionOptions } from "./calculate";
 import type { CareerTransitionConfig } from "@/src/config/types";
 import { parseCareerTransition } from "@/src/config/scenario-comparison";
 import { applyCareerTransition, careerPhasesForInterval } from "@/src/domain/scenario/career";
@@ -29,6 +31,7 @@ export type EmploymentIncomePoint = {
 };
 export type EmploymentIncomeResult = {
   request: EmploymentIncomeRequest; effectiveDate: string; stressConfigured: boolean;
+  job?: JobEvaluationResult;
   points: EmploymentIncomePoint[];
   work: { simulations: number; simulatedMonths: number };
 };
@@ -175,4 +178,187 @@ export function calculateEmploymentIncome(inputs: ProjectionInputsWithReturnPath
     }
   }));
   return { request, effectiveDate: inputs.startDate, stressConfigured, points, work: { simulations, simulatedMonths } };
+}
+
+export type JobEvaluationRequest = EmploymentIncomeRequest & {
+  annualSalary: number;
+  jobAge: number;
+  extraMonthlySaving: number;
+};
+type CareerMonth = Parameters<NonNullable<ComparisonProjectionOptions["onMonth"]>>[0];
+export type JobTrial = {
+  retirementAge: number;
+  status: "funded" | "shortfall" | "unavailable";
+  failure: FundingFailure | null;
+  reason: string | null;
+  annualTakeHome: number | null;
+  monthlyInvested: number | null;
+  monthlyCashSaved: number | null;
+  terminalFinancialAssetsToday: number | null;
+};
+export type JobPlanResult = {
+  target: JobTrial;
+  earliestRetirementAge: number | null;
+  tested: JobTrial[];
+  lastRetirementAge: number;
+  waitYears: number | null;
+  waiting: Array<{ jobAge: number; trial: JobTrial }>;
+};
+export type JobEvaluationResult = {
+  request: JobEvaluationRequest;
+  currentPlan: JobPlanResult;
+  earlySaving: null | {
+    status: "funded" | "not_funded" | "unavailable";
+    reason: string;
+    monthlyAdded: number;
+    monthlyMissing: number;
+    comparison: JobPlanResult | null;
+  };
+};
+
+export function parseJobEvaluationRequest(raw: unknown): JobEvaluationRequest {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Enter the job salary and ages.");
+  const { annualSalary, jobAge, extraMonthlySaving, ...rest } = raw as Record<string, unknown>;
+  const request = parseEmploymentIncomeRequest(rest);
+  if (typeof annualSalary !== "number" || !Number.isFinite(annualSalary) || annualSalary < 0 || annualSalary > 1000000) throw new Error("Annual salary must be between 0 and 1,000,000 CAD.");
+  if (typeof jobAge !== "number" || !Number.isFinite(jobAge)) throw new Error("Enter the age when you change jobs.");
+  if (typeof extraMonthlySaving !== "number" || !Number.isFinite(extraMonthlySaving) || extraMonthlySaving < 0 || extraMonthlySaving > 100000) throw new Error("Extra monthly saving must be between 0 and 100,000 CAD.");
+  return { ...request, annualSalary, jobAge, extraMonthlySaving };
+}
+
+/** Deposits into investments, including direct surplus but never counting a
+ * waterfall deposit twice. This is saving actually routed by the monthly engine. */
+export function careerInvestmentDeposits(inputs: ProjectionInputs, month: CareerMonth): number {
+  const direct = inputs.savingsPolicy.mode === "advanced" && inputs.surplusAllocation.excess.mode === "allocate_to_account"
+    && inputs.accounts.find(a => inputs.surplusAllocation.excess.mode === "allocate_to_account" && a.id === inputs.surplusAllocation.excess.destinationAccountId)?.type !== "cash"
+    ? month.flow.surplusAllocation.redirected : 0;
+  return (inputs.accounts.filter(a => a.type !== "cash").reduce((sum, a) => sum + (month.flow.accountContributions[a.id] ?? 0), direct)) / month.inflationFactor;
+}
+
+/** Temporary addition to an existing personal contribution route. Monthly
+ * intervals preserve the exact original deposits, gaps and indexing. */
+export function materializeEarlySaving(inputs: ProjectionInputs, endAge: number, monthly: number): ProjectionInputs {
+  const modified = structuredClone(inputs);
+  const account = modified.savingsPolicy.mode === "simple"
+    ? modified.accounts.find(a => modified.savingsPolicy.mode === "simple" && a.id === modified.savingsPolicy.personalTfsaAccountId)
+    : modified.accounts.find(a => a.type !== "cash" && a.contributionPhases.some(p => p.funding === "cash") && modified.contributionWaterfall.routes.some(r => r.sourceAccountId === a.id));
+  if (!account || !modified.contributionWaterfall.routes.some(r => r.sourceAccountId === account.id)) throw new Error("No personal saving route is configured for extra deposits.");
+  if (account.contributionPhases.some(p => p.startAge < endAge && p.funding !== "cash")) throw new Error("Extra saving needs a personal cash-funded contribution route.");
+  const start = inputs.person.currentAge;
+  const original = account.contributionPhases;
+  const inflation = buildInflationFactors({ fallbackAnnualInflation: inputs.annualInflation,
+    path: (inputs as ProjectionInputsWithReturnPaths).returnScenario?.inflationPath,
+    startYear: Number(inputs.startDate.slice(0, 4)), startMonth: Number(inputs.startDate.slice(5, 7)),
+    totalMonths: Math.round((inputs.endAge - start) * 12) });
+  const phases = [] as typeof original;
+  // A single monthly phase represents the sum without changing either term's
+  // indexing. Preserve original nominal deposits exactly, including gaps.
+  for (let i = 0; i < Math.round((inputs.person.retirementAge - start) * 12); i++) {
+    const age = start + i / 12;
+    const phase = original.find(p => p.startAge <= age + 1e-8 && p.endAge > age + 1e-8);
+    const extra = age < endAge - 1e-8 ? monthly * inflation[i + 1] : 0;
+    if (!phase && !extra) continue;
+    const originalStart = phase ? Math.round((phase.startAge - start) * 12) : 0;
+    const nominal = phase ? phase.monthlyAmountToday * (phase.phaseLocalIndexing ? inflation[originalStart] : 1)
+      * Math.pow(1 + phase.indexingRate, (i + 1 - originalStart) / 12) : 0;
+    phases.push({ id: `early-saving:${i}`, label: "Temporary saving comparison", startAge: age, endAge: start + (i + 1) / 12,
+      monthlyAmountToday: nominal + extra, funding: phase?.funding ?? "cash", indexingRate: 0 });
+  }
+  account.contributionPhases = phases;
+  return validateProjectionInputs(modified);
+}
+
+/** Fixed salary and chronological annual searches share the existing forward
+ * evaluator. A search ceiling is never substituted for the entered salary. */
+export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, raw: unknown): EmploymentIncomeResult {
+  const request = parseJobEvaluationRequest(raw);
+  const start = inputs.person.currentAge;
+  if (request.jobAge < start || request.jobAge > inputs.person.retirementAge || request.jobAge < 18 || request.jobAge >= 65 || Math.abs((request.jobAge - start) * 12 - Math.round((request.jobAge - start) * 12)) > 1e-7) throw new Error("Job-change age must fall within your current working plan and supported payroll ages 18–64.");
+  if (request.retirementAge < request.jobAge + 1 || request.retirementAge > Math.min(65, inputs.endAge) || Math.abs((request.retirementAge - start) * 12 - Math.round((request.retirementAge - start) * 12)) > 1e-7) throw new Error("Choose retirement at least one year after changing jobs, no later than age 65 or the end of your plan.");
+  const deadline = Date.now() + 30000;
+  let simulations = 0, simulatedMonths = 0;
+  const evaluate = (plan: ProjectionInputs, jobAge: number, retirementAge: number, observe?: (month: CareerMonth) => void): JobTrial => {
+    try {
+      if (Date.now() > deadline || simulatedMonths + Math.round((plan.endAge - start) * 12) > 2000000) throw new Error("Calculation limit reached. Some ages could not be checked.");
+      const terms = { ...request, retirementAge };
+      const candidate = materializeIncomeCandidate(plan, terms, jobAge, request.annualSalary);
+      const phases = careerPhasesForInterval(request.career!, jobAge, retirementAge);
+      let invested = 0, cashSaved = 0, months = 0;
+      simulations++;
+      simulatedMonths += Math.round((candidate.endAge - start) * 12);
+      const result = evaluateCareerFunding(candidate, jobAge, retirementAge, phases[0].kind, phases, month => {
+        observe?.(month);
+        if (month.age >= jobAge - 1e-8 && month.age < retirementAge - 1e-8) { invested += careerInvestmentDeposits(candidate, month); cashSaved += candidate.accounts.filter(a => a.type === "cash").reduce((sum, a) => sum + (month.flow.accountSurplusAllocations[a.id] ?? 0), 0) / month.inflationFactor; months++; }
+      });
+      const employment = candidate.person.employmentIncomePhases.find(p => Math.abs(p.startAge - jobAge) < 1e-8)!;
+      return { retirementAge, status: result.passes ? "funded" : "shortfall", failure: result.failure ?? null, reason: result.reason,
+        annualTakeHome: employment.annualNetCashToday, monthlyInvested: months === Math.round((retirementAge - jobAge) * 12) ? invested / months : null, monthlyCashSaved: months === Math.round((retirementAge - jobAge) * 12) ? cashSaved / months : null, terminalFinancialAssetsToday: result.terminalFinancialAssetsToday };
+    } catch (error) {
+      if (error instanceof Error && error.message === "Employee withholding exceeds estimated net cash.") {
+        const net = estimateOntarioEmployment(request.annualSalary).annualNetCashToday;
+        const phase = careerPhasesForInterval(request.career!, jobAge, retirementAge).find(p => p.contributions.filter(c => c.funding === "income_withheld").reduce((n, c) => n + c.monthlyAmountToday * 12, 0) > net)!;
+        const offset = Math.round((phase.startAge - start) * 12);
+        const date = new Date(Date.UTC(Number(inputs.startDate.slice(0, 4)), Number(inputs.startDate.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
+        const shortfallToday = (phase.contributions.filter(c => c.funding === "income_withheld").reduce((n, c) => n + c.monthlyAmountToday * 12, 0) - net) / 12;
+        return { retirementAge, status: "shortfall", failure: { date, category: "required_savings", shortfallToday, message: "Salary cannot cover required workplace saving.", action: "Increase salary or review workplace saving." }, reason: error.message, annualTakeHome: null, monthlyInvested: null, monthlyCashSaved: null, terminalFinancialAssetsToday: null };
+      }
+      return { retirementAge, status: "unavailable", failure: null, reason: error instanceof Error ? error.message : "Job calculation unavailable.", annualTakeHome: null, monthlyInvested: null, monthlyCashSaved: null, terminalFinancialAssetsToday: null };
+    }
+  };
+  const search = (plan: ProjectionInputs): JobPlanResult => {
+    const target = evaluate(plan, request.jobAge, request.retirementAge);
+    const tested: JobTrial[] = [];
+    const lastRetirementAge = Math.min(65, inputs.endAge);
+    let earliestRetirementAge: number | null = null;
+    // Include the supported endpoint even when annual steps start at a fractional age.
+    const ages = [request.retirementAge, lastRetirementAge];
+    for (let age = request.jobAge + 1; age <= lastRetirementAge + 1e-8; age++) ages.push(age);
+    for (const age of [...new Set(ages)].sort((a, b) => a - b)) {
+      const trial = age === request.retirementAge ? target : evaluate(plan, request.jobAge, age);
+      tested.push(trial);
+      if (trial.status === "unavailable") break;
+      if (trial.status === "funded") { earliestRetirementAge = age; break; }
+    }
+    const waiting: JobPlanResult["waiting"] = [];
+    let waitYears: number | null = target.status === "funded" ? 0 : null;
+    if (target.status !== "unavailable" && waitYears === null) for (let age = request.jobAge + 1; age <= Math.min(inputs.person.retirementAge, request.retirementAge - 1) + 1e-8; age++) {
+      const trial = evaluate(plan, age, request.retirementAge);
+      waiting.push({ jobAge: age, trial });
+      if (trial.status === "unavailable") break;
+      if (trial.status === "funded") { waitYears = age - request.jobAge; break; }
+    }
+    return { target, tested, earliestRetirementAge, lastRetirementAge, waitYears, waiting };
+  };
+  const currentPlan = search(inputs);
+  let earlySaving: JobEvaluationResult["earlySaving"] = null;
+  if (request.extraMonthlySaving > 0) {
+    earlySaving = { status: "unavailable", reason: "Choose a later job-change age to save more beforehand.", monthlyAdded: 0, monthlyMissing: request.extraMonthlySaving, comparison: null };
+    if (request.jobAge > start) try {
+      const modified = materializeEarlySaving(inputs, request.jobAge, request.extraMonthlySaving);
+      const before: CareerMonth[] = [], after: CareerMonth[] = [];
+      const beforeTrial = evaluate(inputs, request.jobAge, request.retirementAge, m => { if (m.age < request.jobAge - 1e-8) before.push(structuredClone(m)); });
+      const afterTrial = evaluate(modified, request.jobAge, request.retirementAge, m => { if (m.age < request.jobAge - 1e-8) after.push(structuredClone(m)); });
+      if (beforeTrial.status === "unavailable" || afterTrial.status === "unavailable") throw new Error(beforeTrial.status === "unavailable" ? beforeTrial.reason! : afterTrial.reason!);
+      const months = Math.round((request.jobAge - start) * 12);
+      if (before.length !== months || after.length !== months) throw new Error("The plan could not fund all months before the job change.");
+      let minimumAdded = request.extraMonthlySaving, totalAdded = 0;
+      for (let i = 0; i < months; i++) {
+        const added = careerInvestmentDeposits(modified, after[i]) - careerInvestmentDeposits(inputs, before[i]);
+        const out = after[i].flow.outflows;
+        const available = (after[i].flow.income.total - after[i].targetedEventDeposits - out.essential - out.discretionary - out.liabilityCashPayment - out.oneTime - out.tax) / after[i].inflationFactor;
+        const overspent = Math.max(0, after[i].flow.contributions.cashFunded / after[i].inflationFactor - available, after[i].flow.withdrawals.total / after[i].inflationFactor,
+          (after[i].reserveShortfall - before[i].reserveShortfall) / after[i].inflationFactor);
+        minimumAdded = Math.min(minimumAdded, added - overspent);
+        totalAdded += added;
+      }
+      const missing = Math.max(0, request.extraMonthlySaving - Math.max(0, minimumAdded));
+      const funded = missing <= .01;
+      earlySaving = { status: funded ? "funded" : "not_funded", monthlyAdded: Math.max(0, totalAdded / months), monthlyMissing: missing,
+        reason: funded ? "Extra deposits are covered by your current cash flow." : "Your current cash flow and saving routes cannot add the full amount. Existing automatic investments count as saving already; contribution room may also limit extra deposits.",
+        comparison: funded ? search(modified) : null };
+    } catch (error) {
+      earlySaving.reason = error instanceof Error ? error.message : "Extra saving could not be checked.";
+    }
+  }
+  return { request, effectiveDate: inputs.startDate, stressConfigured: false, points: [], work: { simulations, simulatedMonths }, job: { request, currentPlan, earlySaving } };
 }

@@ -525,3 +525,7 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
 .analysis-panel > .explainable-title-row h2 { font-size: 1.75rem; }
 
 .analysis-panel .comparison-cards .milestone-failure strong { color: var(--text); }
+
+/* Keep the three practical analysis inputs together on the existing desktop grid. */
+.income-panel > .career-editor, .fire-panel > .career-editor { max-width: 1050px; }
+.analysis-comparison .career-editor { max-width: 340px; }

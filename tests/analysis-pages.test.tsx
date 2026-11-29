@@ -20,14 +20,14 @@ it("keeps inputs, edits and in-flight results across page switches without mount
   expect(container).toBeEmptyDOMElement();
   expect(fetcher).not.toHaveBeenCalled();
   rerender(<AnalysisPages {...props} page="fire-milestones" />);
-  fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value: "41" } });
-  fireEvent.click(screen.getByRole("button", { name: "Calculate FIRE milestones" }));
+  fireEvent.change(screen.getByLabelText("Retirement age"), { target: { value: "41" } });
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   rerender(<AnalysisPages {...props} page="career-independence" />);
   expect(screen.queryByRole("heading", { name: "FIRE milestones" })).not.toBeInTheDocument();
   await act(async () => { await finish(); });
   rerender(<AnalysisPages {...props} page="fire-milestones" />);
-  expect(screen.getByLabelText("Full retirement age")).toHaveValue(41);
-  await screen.findByText("Full FIRE — Baseline");
+  expect(screen.getByLabelText("Retirement age")).toHaveValue(41);
+  await screen.findByText("When can I stop working? — Current plan");
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(JSON.parse(fetcher.mock.calls[0][1].body as string).inputs).toEqual(inputs);
   rerender(<AnalysisPages {...props} page="overview" />);
@@ -38,7 +38,7 @@ it("keeps inputs, edits and in-flight results across page switches without mount
   rerender(<AnalysisPages {...props} inputs={changed} page="overview" />);
   await waitFor(() => expect(onResult).toHaveBeenLastCalledWith(JSON.stringify(changed), null));
   rerender(<AnalysisPages {...props} inputs={changed} page="fire-milestones" />);
-  expect(screen.queryByText("Full FIRE — Baseline")).not.toBeInTheDocument();
+  expect(screen.queryByText("When can I stop working? — Current plan")).not.toBeInTheDocument();
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(localStorage.length + sessionStorage.length).toBe(0);
 });
@@ -58,15 +58,15 @@ it("retains capacity work across navigation and suppresses its late result after
   const props = { inputs, definitions: [], onResult: vi.fn() };
   const { rerender } = render(<AnalysisPages {...props} page="spending-capacity" />);
   expect(fetcher).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
-  expect(screen.getByRole("button", { name: "Calculate spending capacity" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  expect(screen.getByRole("button", { name: "Calculate" })).toBeDisabled();
   rerender(<AnalysisPages {...props} page="overview" />);
   rerender(<AnalysisPages {...props} page="spending-capacity" />);
   fireEvent.click(screen.getByText("Advanced settings"));
   fireEvent.click(screen.getByLabelText(/Synthetic retirement/));
   await act(async () => { await finish(); });
   expect(screen.queryByText("Monthly spending table")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Calculate spending capacity" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Calculate" })).toBeDisabled();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
@@ -92,7 +92,7 @@ it.each(["career-independence", "fire-milestones", "spending-capacity"] as const
   expect(document.body.style.overflow).not.toBe("hidden");
   const help = container.querySelector<HTMLButtonElement>(".info-tooltip-button")!;
   fireEvent.focus(help);
-  expect(screen.getByRole("tooltip").textContent!.length).toBeGreaterThan(100);
+  expect(screen.getByRole("tooltip")).toHaveTextContent(/plan|spending/i);
   fireEvent.blur(help);
   expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 });

@@ -6,16 +6,17 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active correction: #60, `openhands/issue-60`, from clean main
-  `396640178af6724e8e63370dcd74dd05ce9db580`. No open PR at execution start.
-- Draft [PR #61](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/61)
-  contains #60; GitHub owns its exact head, hosted checks and independent review.
-- #58 is merged in PR #59. #48 remains open for owner deployed financial acceptance.
-- Scope: career tradeoff explanation, concise FIRE results, historical capacity
-  categories, existing synthetic tests and production captures, CSS and docs.
-- Financial engine, API/schema, dependencies, persistence and export contracts are unchanged.
-- Validation/publication record for #60 follows below. Hosted Docker and independent
-  review must confirm the exact PR head. Owner retains readiness, merge and deployment.
+- Active correction: #62 on `openhands/issue-62`, from main
+  `a74fea059c1c1bab58eda94ebf52c07431c9aa54`. No open PR at execution start.
+- Draft [PR #63](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/63)
+  contains #62. GitHub owns its exact head, hosted checks and independent review.
+- #60 is merged in PR #61. #48 remains open for owner deployed financial acceptance
+  and the outstanding CRA cross-check.
+- Scope: fixed job salary and funded early saving with the existing forward engine,
+  practical summaries on all three analysis pages, directly affected tests/CSS,
+  production captures and this roadmap/index. No saved-plan or financial-policy change.
+- Local validation and draft publication are recorded below. Hosted Docker and
+  independent review must verify the exact PR head. Owner retains merge/deployment.
 
 ## Planned implementation sequence
 
@@ -73,7 +74,7 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #60 on its existing branch/PR; verify its exact head, checks and independent
+Continue #62 on its existing branch/PR; verify its exact head, checks and independent
 review. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
@@ -712,3 +713,54 @@ Run after `npm run build`:
   a valid age-65 payroll-unavailable fixture resolved the harness timeout.
 - Hosted CI/Docker and independent review remain PR gates. Independent reviewer
   must repeat fresh first use and inspect the exact head; no merge or deployment.
+
+## Issue #62 execution record
+
+- Verified the live issue body against the trusted SHA-256 and read comments,
+  #48, PR #61 and its review, target rules, roadmap/index, architecture, financial
+  materializers/evaluators and relevant tests. Shared AGENTS/WORKFLOW/AUTHORITY/
+  ENGINEERING and ChatGPT/OpenHands guidance read at `f3e6191`.
+- Separate clean checkout at current main; expected repository and branch verified.
+  Credential-free origin; automation bundle and private configuration untouched.
+- Fixed-salary evaluation and temporary early saving use the existing monthly
+  engine. Deposits follow existing routes, room, withholding, cash and reserve
+  checks. No invented income or automatic investment of all surplus.
+- Synthetic example: CAD 40,000 salary at age 45, chosen retirement goal 55 (original plan 50),
+  and CAD 500 additional saving monthly before the change. Earliest funded annual
+  retirement moves from 57 to 53. Independent forward checks fail at 56/52 and
+  pass at 57/53 respectively. The chosen age 55 fails with current saving and passes
+  with funded extra saving. This is a synthetic illustration, not personal advice.
+- Negative cases cover insufficient cash/room, already-invested surplus, missing
+  terms, opening reserves, insufficient workplace withholding, no passing age,
+  and a later job change worsening the retirement goal. Simple and advanced
+  allocation and realistic Canadian annual-tax ledgers are exercised.
+- Production desktop captures are in `docs/screenshots/issue-62/`. Actual API
+  responses back salary, saving, FIRE and spending amounts. Browser checks cover
+  fresh use, extra-saving edits, busy/stale results, drawer keyboard wrapping,
+  navigation, print and no browser persistence. No mobile redesign or Firefox claim.
+- Initial checks caught outdated UI assertions and invalid synthetic waterfall/
+  employer-source fixtures; corrected within scope without relaxing safeguards.
+  Screenshot review led to a compact desktop input row and side-by-side comparisons.
+- Local Docker build was denied at its socket; Compose configuration passed.
+  Hosted Docker on the final head remains required, with independent review and
+  owner acceptance separate from implementation delivery.
+- Final local validation: 831 tests in 49 files passed. The final analysis wording
+  checks passed all 26 UI tests, and the strengthened age-55 early-saving comparison
+  passed its focused regression. Typecheck, lint, production build, Compose,
+  production desktop Chromium and eight HTTP export/privacy checks passed.
+- Application and financial diffs were self-reviewed separately; this is not
+  independent review. The draft PR requests fresh desktop use and exact-head
+  review through `openhands-review`. No readiness, merge or deployment action.
+
+- PR #63 review correction: include the supported retirement endpoint in the
+  annual search when the job-change age is fractional. The synthetic age-40.5
+  job at CAD 14,000 fails at 41.5, 42, 42.5 and 43.5 but passes at 44; the result
+  reconciles with an independent forward evaluation and the page displays 44.
+  Focused domain/API/UI regressions passed (47 tests). No financial policy or
+  saved-plan changes. Exact-head independent review will be requested again.
+
+- Review correction validation: 833 tests in 49 files passed; both new fractional
+  age regressions passed again after the test's nullable-value assertion was
+  clarified. Typecheck, lint, production build, production desktop browser checks,
+  eight HTTP/export privacy checks and Compose validation passed. Local Docker
+  remains denied at its socket; hosted checks on the revised head are required.

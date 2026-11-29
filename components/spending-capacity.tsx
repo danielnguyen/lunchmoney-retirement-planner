@@ -53,27 +53,27 @@ export function SpendingCapacity(props: { inputs: ProjectionInputs; cashFlowAudi
 export function SpendingCapacityView({ state, cashFlowAudit }: { state: ReturnType<typeof useSpendingCapacity>; cashFlowAudit?: CashFlowAudit }) {
   const { inputs, stale, busy, setBusy, setSubmission, key, setSelected, eligible, phaseIds, requested, current, result } = state;
   return <section className="report-card analysis-panel comparison-panel capacity-panel" aria-labelledby="capacity-heading">
-    <div className="explainable-title-row"><h2 id="capacity-heading" tabIndex={-1}>Spending capacity</h2><InfoTooltip title="Spending capacity" content="Monthly lifestyle spending the selected plan can fund. Essentials are the plan’s fixed essential spending; discretionary spending is the adjustable part. Selected periods are solved together with one shared scale, not as independent budgets." /></div>
-    <p>How much could I spend each month in retirement?</p>
+    <div className="explainable-title-row"><h2 id="capacity-heading" tabIndex={-1}>Spending capacity</h2><InfoTooltip title="Spending capacity" content="See the monthly retirement budget your plan can fund. Bills and needs keep their planned allowances; lifestyle spending can change. All selected periods must work together." /></div>
+    <p>How much can I spend each month in retirement?</p>
     <div className="analysis-summary" aria-live="polite" aria-label="Spending capacity summary">
-      <p>Monthly Canadian dollars, adjusted for inflation. Essentials stay fixed; discretionary spending is adjustable. Selected periods are solved together, not independent budgets. This is not a safety guarantee.</p>
+      <p>Retirement age: {inputs.person.retirementAge}. Amounts are monthly, in today’s Canadian dollars. Future returns and taxes may differ.</p>
       {result && <div aria-live="polite">
-        {result.status !== "available" && <p><strong>{result.status === "unavailable" ? "Result unavailable." : "No funded discretionary budget found."}</strong> {result.reason}</p>}
+        {result.status !== "available" && <p><strong>{result.status === "unavailable" ? "Result unavailable." : "No funded discretionary budget found."}</strong> Try lower spending or a later retirement age. Details are below.</p>}
         {result.status === "available" && <>
           <div className="comparison-cards">{result.phases.map(phase => <article key={phase.phaseId}>
             <h3>{eligible.find(p => p.id === phase.phaseId)?.label ?? "Retirement spending"}: ages {phase.startAge}–{phase.endAge}</h3>
             <p><strong>{money.format(phase.monthlyLifestyleCapacityToday!)} / month</strong></p>
-            <p>{money.format(phase.monthlyEssentialToday)} essentials + {money.format(phase.monthlyDiscretionaryCapacityToday!)} discretionary.</p>
-            <p>Configured allowances: essentials ×{eligible.find(p => p.id === phase.phaseId)?.essentialMultiplier}, discretionary ×{eligible.find(p => p.id === phase.phaseId)?.discretionaryMultiplier}.</p>
+            <p>{money.format(phase.monthlyEssentialToday)} for bills and needs + {money.format(phase.monthlyDiscretionaryCapacityToday!)} for lifestyle and wants.</p>
+            <p>{phase.monthlyEssentialToday > result.phases[0].monthlyEssentialToday ? "Your plan allows more for essentials in this period." : phase.monthlyEssentialToday < result.phases[0].monthlyEssentialToday ? "Your plan allows less for essentials in this period." : "Uses your planned allowance for essentials."}</p>
             <p>{money.format(Math.abs(phase.monthlyDifferenceToday!))} {phase.monthlyDifferenceToday! >= 0 ? "above" : "below"} planned monthly spending.</p>
           </article>)}</div>
 </>}
       </div>}
       {!result && <p>{busy ? "Calculating…" : "Calculate to see the monthly spending your plan could support."}</p>}
-      {result && <p>{result.effectiveInputs.inflationPath || result.effectiveInputs.accounts.some(account => account.returnPath) ? "Configured stress: explicit return or inflation paths; not necessarily adverse." : "Baseline: configured constant returns and inflation."}</p>}
+      {result && <p>{result.effectiveInputs.inflationPath || result.effectiveInputs.accounts.some(account => account.returnPath) ? "Uses your plan’s changing returns and inflation." : "Uses your plan’s returns and inflation."}</p>}
     </div>
     <>
-      <button className="button" type="button" disabled={busy || !requested} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate spending capacity</button>
+      <button className="button" type="button" disabled={busy || !requested} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate</button>
       <AnalysisSettings title="Spending capacity">
       <fieldset><legend>Select retirement spending phases</legend>
         {eligible.map((phase) => <label key={phase.id}>
@@ -87,8 +87,8 @@ export function SpendingCapacityView({ state, cashFlowAudit }: { state: ReturnTy
       {current?.error && <p role="status">{current.error}</p>}
       {result?.status === "available" && <article className="report-card">
         <h3>Supported monthly lifestyle</h3>
-        <p>Your phase multipliers set each period’s essential allowance and relative discretionary budget. Essentials stay fixed at those allowances; one common adjustment scales discretionary spending across all selected periods. Different totals and mixes reflect those configured allowances, not a forecast of category purchases.</p>
-        <p>Increasing an essential allowance leaves less funding available for discretionary spending across the plan. Recalculate after changing it to see the actual effect.</p>
+        <p>The periods below work together as one retirement budget. Bills and needs keep their planned allowances. The calculation adjusts lifestyle spending across the selected periods.</p>
+        <p>Periods can differ because your plan allows more or less spending at different ages.</p>
         <div className="income-curve" role="img" aria-label="Monthly essential and discretionary spending capacity by retirement age interval">
           <ResponsiveContainer width="100%" height={300}><BarChart data={result.phases.map(p => ({ age: `${p.startAge}–${p.endAge}`, essential: p.monthlyEssentialToday, discretionary: p.monthlyDiscretionaryCapacityToday }))}>
             <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} /><XAxis dataKey="age" /><YAxis stroke="var(--chart-axis)" width={85} tickFormatter={n => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", notation: "compact", maximumFractionDigits: 0 }).format(Number(n))} /><Tooltip contentStyle={{ background: "var(--surface-2)", borderColor: "var(--border)", color: "var(--text)" }} formatter={n => money.format(Number(n))} /><Legend />
@@ -98,7 +98,7 @@ export function SpendingCapacityView({ state, cashFlowAudit }: { state: ReturnTy
       </article>}
       <section aria-label="Historical spending categories">
         <h3>What your spending includes</h3>
-        <p>Historical monthly averages from the baseline’s classified transactions, grouped across accounts. These are context for your plan, not predicted category budgets.</p>
+        <p>These are past monthly averages from your transactions. They show what each spending group includes; they are not future category budgets.</p>
         <div className="comparison-cards">{(["essentialSpending", "discretionarySpending"] as const).map(kind => {
           const audit = cashFlowAudit?.[kind];
           const groups = new Map<string, { name: string; amount: number }>();
@@ -109,17 +109,17 @@ export function SpendingCapacityView({ state, cashFlowAudit }: { state: ReturnTy
           }
           const active = kind === "essentialSpending" ? inputs.monthlyEssentialSpendingToday : inputs.monthlyDiscretionarySpendingToday;
           const historical = [...groups.values()].reduce((sum, group) => sum + group.amount, 0);
-          return <article key={kind}><h4>{kind === "essentialSpending" ? "Essentials" : "Discretionary"}</h4>
+          return <article key={kind}><h4>{kind === "essentialSpending" ? "Bills and needs" : "Lifestyle and wants"}</h4>
             {groups.size ? <><ul>{[...groups.values()].sort((a, b) => b.amount - a.amount).map((group, index) => <li key={index}>{group.name}: {money.format(group.amount)} / month</li>)}</ul>
               <p>Historical category total: {money.format(historical)} / month.</p></> : <p>Historical category breakdown unavailable.</p>}
-            <p>Active plan before phase multipliers: {money.format(active)} / month.</p>
-            {!!groups.size && Math.abs(historical - active) > .01 && <p>The active total differs from the historical categories. Overrides or other baseline adjustments are not allocated to categories here.</p>}
+            <p>Starting allowance in your plan: {money.format(active)} / month.</p>
+            {!!groups.size && Math.abs(historical - active) > .01 && <p>Your plan uses a different total from past spending. That difference has not been assigned to individual categories.</p>}
           </article>;
         })}</div>
       </section>
       {result && <div>
         <details className="analysis-audit"><summary>Calculation details</summary>
-        {result.status === "available" && <p>{result.reason}</p>}
+        <p>{result.reason}</p>
         {result.status === "available" && <>
           <section><h3>Monthly spending table</h3><div className="income-table"><table>
           <caption>Inflation-adjusted monthly retirement lifestyle capacity</caption>

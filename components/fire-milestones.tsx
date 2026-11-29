@@ -12,24 +12,26 @@ import { PathRates } from "./spending-capacity";
 import { CareerTransitionEditor } from "./career-transition";
 
 const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
-function FundingExplanation({ failure, inputs }: { failure: FundingFailure; inputs: ProjectionInputs }) {
-  const months = (Number(failure.date.slice(0, 4)) - Number(inputs.startDate.slice(0, 4))) * 12
-    + Number(failure.date.slice(5, 7)) - Number(inputs.startDate.slice(5, 7));
-  const age = inputs.person.currentAge + months / 12;
+function displayAge(age: number) {
+  const totalMonths = Math.round(age * 12);
+  const years = Math.floor(totalMonths / 12), months = totalMonths % 12;
+  return months ? `${years} years, ${months} ${months === 1 ? "month" : "months"}` : String(years);
+}
+export function FundingExplanation({ failure, inputs }: { failure: FundingFailure; inputs: ProjectionInputs }) {
   const descriptions: Record<FundingFailure["category"], string> = {
-    terminal_floor: "Missing from your chosen ending balance",
-    required_outflow: "First reported monthly shortfall for spending, tax or debt",
-    reserve: "First reported gap in your protected cash reserve",
-    spendable_cash: "First reported monthly difference from your spendable cash target",
-    required_savings: "First reported monthly saving commitment that cannot be funded",
-    withdrawals: "First reported month relying on withdrawals outside the selected job terms",
-    coast_saving: "First reported month requiring saving or withdrawals under Coast terms",
-    living_costs: "First reported monthly living costs not covered by income",
-    incomplete: "Projection could not reach the end of the plan",
+    terminal_floor: "More savings needed at the end of your plan",
+    required_outflow: "Spending, tax or debt runs short",
+    reserve: "Your cash reserve runs short",
+    spendable_cash: "Your spending allowance runs short",
+    required_savings: "Required saving cannot be covered",
+    withdrawals: "Income cannot cover spending and saving without using investments",
+    coast_saving: "This plan still needs saving or withdrawals",
+    living_costs: "Income cannot cover living costs",
+    incomplete: "The calculation stopped before the end of your plan",
   };
-  return <p>{descriptions[failure.category]}{failure.shortfallToday !== null ? `: ${money.format(failure.shortfallToday)} in today’s dollars` : ""} ({failure.date}, age {age.toFixed(2)}).
-    {failure.category !== "terminal_floor" && " This is one reported month, not a total lifetime funding gap."}
-    {" "}<a href="#/spending-capacity">Review spending capacity</a> or revise your {failure.category === "reserve" ? "reserve" : failure.category === "terminal_floor" ? "ending balance or retirement" : "spending and job"} target.
+  return <p>{descriptions[failure.category]}{failure.shortfallToday !== null ? ` by ${money.format(failure.shortfallToday)}` : ""} ({failure.date}).
+    {failure.category !== "terminal_floor" && " This is a monthly gap, not the total savings needed."}
+    {" "}{failure.category === "reserve" ? "Build your reserve before changing jobs." : failure.category === "terminal_floor" ? `Save more or retire later to leave your chosen amount at age ${inputs.endAge}.` : "Try a higher salary or lower spending."}
   </p>;
 }
 
@@ -92,42 +94,41 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
     return same ? [{ path, failure: boundary.failure }] : [];
   });
   return <section className="report-card analysis-panel comparison-panel fire-panel" aria-labelledby="fire-heading">
-    <div className="explainable-title-row"><h2 id="fire-heading" tabIndex={-1}>FIRE milestones</h2><InfoTooltip title="FIRE milestones" content="Each option tests when assets and future income can fund the selected spending and ending balance. A date is the earliest tested pass, not a guarantee or a claim about untested dates." /></div>
+    <div className="explainable-title-row"><h2 id="fire-heading" tabIndex={-1}>FIRE milestones</h2><InfoTooltip title="FIRE milestones" content="See when you can stop saving, work less or stop working while funding your plan." /></div>
     <p>When could I stop saving for retirement, work less, or stop working?</p>
     <p>Estimates depend on your plan’s spending, returns and job terms; they are not guarantees.</p>
     <div className="analysis-summary" aria-live="polite" aria-label="FIRE milestones summary">
-      <p>Desired full retirement: age {request.retirementAge}.</p>
+      <p>Retirement goal: age {request.retirementAge}.</p>
       {current?.result ? <>
         {sharedFailures.map(({ path, failure }) => <div key={path} className="funding-explanation">
-          <h3>{path === "baseline" ? "Baseline" : "Configured stress"}: no tested strategy meets the target</h3>
-          <p>All three share this funding problem at the full-retirement boundary.</p>
+          <h3>{path === "baseline" ? "Current plan" : "Your return scenario"}: retirement needs more funding</h3>
+
           <FundingExplanation failure={failure} inputs={inputs} />
         </div>)}
         <div className="comparison-cards">{current.result.results.map(r => <article className={r.candidate ? "milestone-success" : "milestone-failure"} key={`${r.path}-${r.kind}`}>
-          <h3>{r.kind === "full" ? "Full FIRE" : r.kind === "coast" ? "Coast FIRE" : "Barista FIRE"} — {r.path === "baseline" ? "Baseline" : "Configured stress"}</h3>
-          <p><strong>{r.status === "met_at_start" ? "Condition met at modeled start" : r.status === "future" ? "Earliest tested date" : r.status === "not_found" ? "No milestone in tested range" : "Unavailable"}{r.candidate ? `: ${r.candidate.date}, age ${r.candidate.age.toFixed(2)}` : ""}.</strong></p>
-          <p>{r.kind === "coast" ? "Stop retirement saving; employment still covers living costs." : r.kind === "barista" ? "Work with the selected income and use permitted withdrawals for spending." : "Stop employment and retirement saving."}</p>
+          <h3>{r.kind === "full" ? "When can I stop working?" : r.kind === "coast" ? "When can I stop saving for retirement?" : "When can I work less?"} — {r.path === "baseline" ? "Current plan" : "Your return scenario"}</h3>
+          <p><strong>{r.candidate ? `Age ${displayAge(r.candidate.age)}` : r.status === "not_found" ? `Not by age ${displayAge(current.result!.lastCandidateAge)}` : "Could not be checked"}</strong></p>
+          <p>{r.kind === "coast" ? "Keep working to cover living costs without adding retirement savings." : r.kind === "barista" ? "Work at the salary below, using savings to help cover spending." : "Stop work and use savings and benefits."}</p>
           {r.status === "unavailable" && <p>{/18–64/.test(r.reason) ? "The payroll illustration only supports ages 18–64. Review the job terms." : "Review job terms or calculation limits in Advanced settings; details are below."}</p>}
           {r.kind !== "full" && r.candidate && r.candidate.age >= request.retirementAge && <p>This date is full retirement: there is no remaining paid-work interval.</p>}
           {r.status === "not_found" && !sharedFailures.some(s => s.path === r.path) && (() => {
             const boundary = r.tested.at(-1);
-            return boundary?.failure ? <><p>For the last tested transition: age {boundary.age.toFixed(2)} ({boundary.date}).</p><FundingExplanation failure={boundary.failure} inputs={inputs} /></> : <p>No passing date was returned. Review calculation details.</p>;
+            return boundary?.failure ? <><FundingExplanation failure={boundary.failure} inputs={inputs} /></> : <p>No passing date was returned. Review calculation details.</p>;
           })()}
 
         </article>)}</div>
-        {current.result.results.some(r => r.tested.some(c => c.provisionalTax)) && <p>Tax estimates are provisional under your plan’s tax assumptions.</p>}
+        <p><a href="#/career-independence">Try a job salary</a> or <a href="#/spending-capacity">review retirement spending</a>.</p>
 </> : <p>{busy ? "Calculating…" : "Calculate to see when each option could work with your plan."}</p>}
     </div>
     <>
       <div className="career-editor">
-        <label>Full retirement age<input type="number" step="any" value={request.retirementAge} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, retirementAge: e.target.valueAsNumber }); }} /></label>
-      </div>
-      <div className="career-editor">{(["coast", "barista"] as const).map(kind => {
+        <label>Retirement age<input type="number" step="any" value={request.retirementAge} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, retirementAge: e.target.valueAsNumber }); }} /></label>
+      {(["coast", "barista"] as const).map(kind => {
         const phases = request[kind]?.phases ?? [];
         const gross = phases[0]?.employment.mode === "gross_estimate" ? phases[0].employment.annualGrossToday : null;
         const uniformGross = phases.length > 0 && phases.every(p => p.employment.mode === "gross_estimate" && p.employment.annualGrossToday === gross);
         return <div key={kind}>
-          {!explicit[kind] || uniformGross ? <label>{kind === "coast" ? "Coast" : "Barista"} hypothetical annual gross salary
+          {!explicit[kind] || uniformGross ? <label>Annual salary — {kind === "coast" ? "stop saving" : "work less"} (CAD)
             <input type="number" min="0" step="any" value={explicit[kind] ? gross! : salaries[kind]} onChange={e => {
               if (!Number.isFinite(e.target.valueAsNumber)) return;
               if (explicit[kind]) {
@@ -141,7 +142,7 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
         </div>;
       })}</div>
       {(!explicit.coast || !explicit.barista) && <p>{!explicit.coast && !explicit.barista ? "Both hypothetical salaries use" : !explicit.coast ? "The Coast hypothetical salary uses" : "The Barista hypothetical salary uses"} an illustrative Ontario payroll estimate with no employer match, in today’s Canadian dollars.</p>}
-      <button className="button" type="button" disabled={busy} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate FIRE milestones</button>
+      <button className="button" type="button" disabled={busy} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate</button>
       <AnalysisSettings title="FIRE milestones">
       <section><h3>Search and benefit settings</h3><div className="career-editor"><label>Candidate spacing<select value={request.stepMonths} onChange={e => setRequest({ ...request, stepMonths: Number(e.target.value) })}><option value={12}>12 months</option><option value={3}>3 months</option><option value={1}>1 month</option></select></label>
         <label>Full FIRE CPP multiplier<input type="number" min="0" max="1" step="0.05" value={request.fullCppBenefitMultiplier} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, fullCppBenefitMultiplier: e.target.valueAsNumber }); }} /></label>
