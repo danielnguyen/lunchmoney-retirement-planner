@@ -4,8 +4,21 @@ import { useEffect, useRef, useState, useCallback, useId, type ReactNode } from 
 
 export function focusableDrawerElements(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )].filter((element) => !element.hasAttribute("hidden"));
+    'button, [href], input, select, textarea, summary, [tabindex]',
+  )].filter((element) => {
+    if (element.tabIndex < 0 || element.matches(":disabled")) return false;
+    for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
+      if (ancestor.hidden || ancestor.hasAttribute("inert")) return false;
+      const style = getComputedStyle(ancestor);
+      if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false;
+      // A closed disclosure exposes only its first summary and that summary's children.
+      if (ancestor instanceof HTMLDetailsElement && !ancestor.open) {
+        const summary = ancestor.querySelector(":scope > summary");
+        if (!summary?.contains(element)) return false;
+      }
+    }
+    return true;
+  });
 }
 
 export function RightSideDrawer({

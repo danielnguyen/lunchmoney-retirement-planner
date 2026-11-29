@@ -670,3 +670,19 @@ Run after `npm run build`:
   near-funded FIRE/capacity captures. Retained evidence in `docs/screenshots/issue-58`.
   Removed scratch source and restored generated next-env changes; dependency/build
   outputs are ignored. No private configuration was accessed.
+
+### PR #59 keyboard review correction
+
+- Recovered clean exact head `c79caab` and current review/discussion/checks directly
+  from GitHub; shared policy remains `f3e6191`. CI and hosted Docker passed on that
+  reviewed head. The single material finding was focus escaping Career settings
+  because closed payroll details contributed hidden links and omitted the summary.
+- Updated the shared focus helper to include native summary controls and exclude
+  disabled, negative-tabindex, hidden/inert and closed-disclosure descendants.
+  No financial, API, layout or dependency changes.
+- Added production Chromium forward and reverse Tab wrapping assertions with payroll
+  details both closed and open, at 390px and 1440px, alongside existing drawer edits,
+  Escape/focus return, navigation, stale state, projection parity and print checks.
+- Revision validation: 821 tests passed; typecheck, lint, production build, Compose
+  and all eight HTTP export/privacy checks passed. Local Docker remains denied at
+  its socket; hosted Docker and independent review must verify the revised head.

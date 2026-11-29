@@ -94,6 +94,29 @@ async function main() {
       assert.equal(await evaluate('document.querySelectorAll("[role=dialog] details details").length'), 0);
       assert.equal(await evaluate('document.querySelector("[role=dialog]").contains(document.activeElement)'), true);
       assert.equal(await evaluate('document.querySelector("[role=dialog]").getBoundingClientRect().right <= innerWidth + 1'), true);
+      if (panel === ".income-panel") {
+        await send("Page.bringToFront");
+        const tab = async (reverse = false) => {
+          const key = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, modifiers: reverse ? 8 : 0 };
+          await send("Input.dispatchKeyEvent", { type: "keyDown", ...key });
+          await send("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+        };
+        for (const open of [false, true]) {
+          await evaluate(`(() => {
+            const dialog = document.querySelector('[role=dialog]');
+            const details = dialog.querySelector('details');
+            details.open = ${open};
+            window.drawerLastControl = ${open} ? Array.from(details.querySelectorAll('a[href]')).at(-1) : details.querySelector('summary');
+            window.drawerLastControl.focus();
+          })()`);
+          assert.equal(await evaluate('document.activeElement === window.drawerLastControl'), true);
+          await tab();
+          assert.equal(await evaluate('document.activeElement === document.querySelector("[role=dialog] .drawer-close")'), true, `Forward wrap with payroll disclosure open=${open}`);
+          await tab(true);
+          assert.equal(await evaluate('document.activeElement === window.drawerLastControl'), true, `Reverse wrap with payroll disclosure open=${open}`);
+        }
+        await evaluate('document.querySelector("[role=dialog] details").open = false');
+      }
       const countBeforeEdit = projections;
       const edit = async (restore: boolean) => evaluate(`(() => {
         const dialog = document.querySelector('[role=dialog]');
