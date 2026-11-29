@@ -7,6 +7,8 @@ Public tracking must remain generic and must not contain private financial value
 ## Current position
 
 - Active correction: #64 on `openhands/issue-64`, from main `72a984d4889fdf0e4fced8dc2f47a5e7cc0eaa99`.
+- Draft [PR #66](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/66)
+  contains #64. GitHub owns its exact head, hosted checks and independent review.
 - #62 is merged in PR #63. No open implementation PR existed at execution start.
 - Scope: separate job-change reserve readiness from conditional retirement, and
   show forward-verified FIRE asset/budget adjustments through existing solvers.
@@ -806,3 +808,7 @@ Run after `npm run build`:
 - Restored generated next-env output. Build/dependency artifacts are ignored.
   Commit attribution uses existing OpenHands identity through command environment,
   without changing Git configuration.
+
+- Published draft PR #66 from tested implementation `7b2bde9`. This documentation
+  update records the link. Apply `openhands-review` to the final pushed head;
+  hosted checks and independent review remain gates, with #48 acceptance separate.
