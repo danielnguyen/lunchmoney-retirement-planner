@@ -435,3 +435,64 @@ See [Overview](screenshots/issue-58/overview-1440.png),
 [FIRE](screenshots/issue-58/fire-1440-completed.png), and
 [capacity](screenshots/issue-58/capacity-1440-completed.png), plus each page's
 `*-1440-drawer.png` and `*-1440-near-funded.png` captures in the same directory.
+
+### Front-loaded saving and result interpretation (#60)
+
+Each career point asks a separate question: keep the configured plan until that
+job-change date, then earn the tested salary until full retirement. Connecting
+those points does not recommend a rising salary trajectory. An underfunded baseline
+can leave a larger catch-up requirement per remaining earning year. Funded extra
+saving early can reduce that later requirement; increasing a contribution target
+without enough deposited income or room does not establish extra accumulation.
+Use existing employment-income and contribution phases in Planner Config to compare
+an early higher-income/saving interval, then recalculate the analysis. No new input,
+recommended salary, or optimization strategy is introduced.
+
+The synthetic regression uses ages 40–50 working, retirement through 85, Canadian
+annual taxes, registered room, taxable distributions and actual inflation indexing.
+It compares a baseline ending target $5,000 or $150,000 above the ordinary result
+with five early years of $12,000 additional annual deposited pay, $18,000 additional
+taxable pay, and a $1,000/month TFSA contribution phase, indexed at 2%. These are
+explicit synthetic net/taxable inputs, not a claim of a gross-pay relationship.
+
+| Ending target gap | Baseline gross at transition 45 / 49 | With additional early saving at 45 / 49 |
+| --- | --- | --- |
+| $5,000 | $118,000 / $120,700 | $95,200 / $71,700 |
+| $150,000 | $136,500 / $223,200 | $111,100 / $87,800 |
+
+Every boundary has a failing $100-lower salary. Monthly ledgers preserve the entire
+pre-transition path and show higher accumulated assets after the funded early phase.
+Transition pay divided by actual inflation agrees with the existing payroll estimate.
+The full ordinary forward result agrees within one cent **when the same contribution
+policy is applied**. Inverse career analysis caps optional personal saving to available
+cash; an ordinary fixed-contribution plan can continue that saving from assets. The
+latter is a different policy, and its terminal result is explicitly compared in the
+test, not silently treated as equivalent. Required saving, reserves and unauthorized
+withdrawal protections remain unchanged. Existing benefit, withheld-contribution,
+room, employer-match-unavailable and CPP timing tests remain in the suite. No narrow
+engine defect was established; these fixtures do not diagnose the owner's plan or
+complete the outstanding CRA cross-check and deployed acceptance under #48.
+
+FIRE now shows a common failure once when all three strategies return the same
+funding problem at the full-retirement boundary. A monthly amount is the first
+reported monthly problem for that tested scenario, not a summed lifetime funding
+gap or evidence of asset depletion. An ending-balance gap is separately labelled.
+Mixed outcomes stay separate; exact candidate evidence remains in Calculation
+details, without a tested-date tile visualization in ordinary use.
+
+Capacity categories come from the baseline's classified transaction audit, aggregated
+by category across accounts. Historical monthly averages are not future allocations.
+Active spending overrides and phase multipliers remain separate; differing totals
+are disclosed without distributing overrides to categories. A single discretionary
+scale preserves the configured phase shape. Synthetic tests increase a later
+essential allowance and verify lower discretionary room across both selected periods.
+The export allowlist is unchanged and excludes these temporary analysis summaries.
+
+Production captures: [career](screenshots/issue-60/income-1440-completed.png),
+[FIRE near miss](screenshots/issue-60/fire-milestones-1440-near-funded.png),
+[mixed unavailable/failure](screenshots/issue-60/fire-1440-mixed-unavailable.png),
+[capacity phase comparison and categories](screenshots/issue-60/capacity-1440-completed.png),
+and [near-funded capacity](screenshots/issue-60/spending-capacity-1440-near-funded.png).
+These use synthetic fixtures and the real production projection API. The evidence
+record also includes 390px compatibility and shared drawer checks. The independent
+reviewer still needs to repeat fresh first use on the submitted head.

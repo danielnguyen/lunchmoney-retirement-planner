@@ -775,3 +775,26 @@ export privacy; inspect synthetic desktop pages and open drawers beside Overview
 Test one-month annualization, adjacent failures/cap changes, ordinary/FIRE/capacity
 parity and retained reserve safeguards. Owner acceptance under #48 stays open;
 independent exact-head review and owner-controlled merge/deployment remain required.
+
+## Career funding tradeoffs and concise summaries (#60)
+
+Career points are separate hypothetical transitions preserving the configured path
+before each date. A rising required salary may reflect an underfunded baseline and
+fewer earning years; compare additional early employment and contribution phases
+through the existing engine. Do not force a declining curve or label taxable income
+as baseline gross pay. Verify Canadian-tax long-horizon boundaries, monthly ledgers,
+real-dollar indexing and ordinary forward policies before diagnosing a defect.
+
+FIRE leads with the desired age and concise outcome. Consolidate matching failures
+at the full-retirement boundary once per path. Describe the returned dated amount
+as a monthly funding problem or ending-balance gap as appropriate, never inferred
+asset depletion or a lifetime gap. Keep tested-date evidence only in the flat audit.
+Use neutral failure styling. Capacity shows historical classified category amounts
+grouped across accounts, separately from active overrides and phase allowances.
+Explain common discretionary scaling without inventing future category allocations.
+
+Scope: existing analysis components and shared baseline audit plumbing, CSS,
+directly implicated synthetic tests/browser captures and existing docs. Preserve
+engine, API, exports, persistence and dependencies. Full repository checks and
+production browser/API/privacy evidence remain required. #48 stays open; independent
+exact-head review and owner-controlled merge/deployment remain required.

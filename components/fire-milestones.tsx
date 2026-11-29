@@ -4,12 +4,34 @@ import { AnalysisSettings } from "./right-side-drawer";
 import { InfoTooltip } from "./explanations";
 import { useEffect, useState } from "react";
 import type { ComparisonScenarioConfig } from "@/src/config/types";
-import type { ProjectionInputs } from "@/src/domain/projection/types";
+import type { ProjectionInputs, FundingFailure } from "@/src/domain/projection/types";
 import type { FireMilestoneRequest, FireMilestoneResult } from "@/src/domain/projection/fire-milestones";
 import { careerPreset } from "@/src/domain/scenario/career";
 import type { ProjectionInputsWithReturnPaths } from "@/src/domain/projection/return-path-model";
 import { PathRates } from "./spending-capacity";
 import { CareerTransitionEditor } from "./career-transition";
+
+const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+function FundingExplanation({ failure, inputs }: { failure: FundingFailure; inputs: ProjectionInputs }) {
+  const months = (Number(failure.date.slice(0, 4)) - Number(inputs.startDate.slice(0, 4))) * 12
+    + Number(failure.date.slice(5, 7)) - Number(inputs.startDate.slice(5, 7));
+  const age = inputs.person.currentAge + months / 12;
+  const descriptions: Record<FundingFailure["category"], string> = {
+    terminal_floor: "Missing from your chosen ending balance",
+    required_outflow: "First reported monthly shortfall for spending, tax or debt",
+    reserve: "First reported gap in your protected cash reserve",
+    spendable_cash: "First reported monthly difference from your spendable cash target",
+    required_savings: "First reported monthly saving commitment that cannot be funded",
+    withdrawals: "First reported month relying on withdrawals outside the selected job terms",
+    coast_saving: "First reported month requiring saving or withdrawals under Coast terms",
+    living_costs: "First reported monthly living costs not covered by income",
+    incomplete: "Projection could not reach the end of the plan",
+  };
+  return <p>{descriptions[failure.category]}{failure.shortfallToday !== null ? `: ${money.format(failure.shortfallToday)} in today’s dollars` : ""} ({failure.date}, age {age.toFixed(2)}).
+    {failure.category !== "terminal_floor" && " This is one reported month, not a total lifetime funding gap."}
+    {" "}<a href="#/spending-capacity">Review spending capacity</a> or revise your {failure.category === "reserve" ? "reserve" : failure.category === "terminal_floor" ? "ending balance or retirement" : "spending and job"} target.
+  </p>;
+}
 
 export function useFireMilestones({ inputs, onResult }: {
   inputs: ProjectionInputs;
@@ -61,23 +83,35 @@ export function FireMilestones(props: FireProps) {
 }
 export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProps, "onResult"> & { state: ReturnType<typeof useFireMilestones> }) {
   const { stale, request, setRequest, salaries, setSalaries, explicit, setExplicit, busy, setBusy, setSubmission, key, current, activePaths } = state;
+  const sharedFailures = (["baseline", "stress"] as const).flatMap(path => {
+    const results = current?.result?.results.filter(r => r.path === path) ?? [];
+    const boundary = results[0]?.tested.at(-1);
+    if (results.length !== 3 || !boundary?.failure || boundary.age !== request.retirementAge) return [];
+    const same = results.every(r => r.status === "not_found" && r.tested.at(-1)?.age === boundary.age
+      && JSON.stringify(r.tested.at(-1)?.failure) === JSON.stringify(boundary.failure));
+    return same ? [{ path, failure: boundary.failure }] : [];
+  });
   return <section className="report-card analysis-panel comparison-panel fire-panel" aria-labelledby="fire-heading">
     <div className="explainable-title-row"><h2 id="fire-heading" tabIndex={-1}>FIRE milestones</h2><InfoTooltip title="FIRE milestones" content="Each option tests when assets and future income can fund the selected spending and ending balance. A date is the earliest tested pass, not a guarantee or a claim about untested dates." /></div>
     <p>When could I stop saving for retirement, work less, or stop working?</p>
     <p>Estimates depend on your plan’s spending, returns and job terms; they are not guarantees.</p>
     <div className="analysis-summary" aria-live="polite" aria-label="FIRE milestones summary">
-      {current?.result ? <>        <div className="comparison-cards">{current.result.results.map(r => <article key={`${r.path}-${r.kind}`}>
+      <p>Desired full retirement: age {request.retirementAge}.</p>
+      {current?.result ? <>
+        {sharedFailures.map(({ path, failure }) => <div key={path} className="funding-explanation">
+          <h3>{path === "baseline" ? "Baseline" : "Configured stress"}: no tested strategy meets the target</h3>
+          <p>All three share this funding problem at the full-retirement boundary.</p>
+          <FundingExplanation failure={failure} inputs={inputs} />
+        </div>)}
+        <div className="comparison-cards">{current.result.results.map(r => <article className={r.candidate ? "milestone-success" : "milestone-failure"} key={`${r.path}-${r.kind}`}>
           <h3>{r.kind === "full" ? "Full FIRE" : r.kind === "coast" ? "Coast FIRE" : "Barista FIRE"} — {r.path === "baseline" ? "Baseline" : "Configured stress"}</h3>
           <p><strong>{r.status === "met_at_start" ? "Condition met at modeled start" : r.status === "future" ? "Earliest tested date" : r.status === "not_found" ? "No milestone in tested range" : "Unavailable"}{r.candidate ? `: ${r.candidate.date}, age ${r.candidate.age.toFixed(2)}` : ""}.</strong></p>
           <p>{r.kind === "coast" ? "Stop retirement saving; employment still covers living costs." : r.kind === "barista" ? "Work with the selected income and use permitted withdrawals for spending." : "Stop employment and retirement saving."}</p>
-          {!r.candidate && <p>{r.reason}</p>}
+          {r.status === "unavailable" && <p>{/18–64/.test(r.reason) ? "The payroll illustration only supports ages 18–64. Review the job terms." : "Review job terms or calculation limits in Advanced settings; details are below."}</p>}
           {r.kind !== "full" && r.candidate && r.candidate.age >= request.retirementAge && <p>This date is full retirement: there is no remaining paid-work interval.</p>}
-          {r.status === "not_found" && (() => {
-            const failures = r.tested.filter(c => c.failure?.category === "terminal_floor");
-            const closest = failures.length === r.tested.length ? failures.reduce((best, c) => c.failure!.shortfallToday! < best.failure!.shortfallToday! ? c : best, failures[0]) : undefined;
-            const boundary = closest ?? r.tested.at(-1);
-            const failure = boundary?.failure;
-            return boundary && <p>{closest ? "Closest tested ending-balance result" : "Last tested transition"} ({boundary.date}, age {boundary.age.toFixed(2)}): {failure ? <>{failure.category === "terminal_floor" ? `The plan ends below the amount you chose to keep at age ${inputs.endAge}.` : failure.category === "reserve" ? "The protected cash reserve is not fully funded at this transition." : failure.message} {failure.shortfallToday !== null && <>{failure.category === "terminal_floor" ? "Missing from the ending balance:" : failure.category === "reserve" ? "Missing from the reserve:" : "Shortfall or disallowed funding:"} {new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(failure.shortfallToday)} in today’s dollars ({failure.date}). </>}{failure.action}</> : boundary.reason ?? "No passing result was returned; review the candidate evidence."} This does not establish that earlier untested dates work. {failure?.category === "terminal_floor" && <a href="#/spending-capacity">Check Spending capacity to see how close the monthly budget is to your plan.</a>}</p>;
+          {r.status === "not_found" && !sharedFailures.some(s => s.path === r.path) && (() => {
+            const boundary = r.tested.at(-1);
+            return boundary?.failure ? <><p>For the last tested transition: age {boundary.age.toFixed(2)} ({boundary.date}).</p><FundingExplanation failure={boundary.failure} inputs={inputs} /></> : <p>No passing date was returned. Review calculation details.</p>;
           })()}
 
         </article>)}</div>
@@ -123,14 +157,6 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
       </AnalysisSettings>
       {!current && (busy || stale) && <p role="status">{busy ? "Calculating…" : "Assumptions changed. Calculate to update milestones."}</p>}
       {current?.error && <p role="alert">{current.error}</p>}
-      {current?.result && <article className="report-card">
-        <h3>Tested transition dates</h3>
-        <p>Each mark is one tested month: a funded date, a failed funding check, or an unavailable calculation. Earlier untested dates are not certified.</p>
-        {current.result.results.map(r => <div key={`${r.kind}-${r.path}`} className="milestone-track">
-          <h4>{r.kind} — {r.path}</h4>
-          <div className="milestone-points">{r.tested.map(c => <span key={c.date} className={c.passes ? "passing" : c.failure ? "failing" : "unavailable"} title={`${c.date}, age ${c.age.toFixed(2)}: ${c.passes ? "Funded" : c.reason ?? "Unavailable"}`} aria-label={`${c.date}, age ${c.age.toFixed(2)}: ${c.passes ? "Funded" : c.reason ?? "Unavailable"}`}>{c.age.toFixed(1)}</span>)}</div>
-        </div>)}
-      </article>}
       {current?.result && <details className="analysis-audit"><summary>Calculation details</summary><div aria-live="polite">
         {current.result.results.map(r => <article key={`${r.path}-${r.kind}`}><h3>{r.kind} — {r.path}</h3><p>{r.reason}</p>
           <section><h3>Candidate evidence ({r.tested.length} tested)</h3><ul>{r.tested.map(c => <li key={c.date}>{c.date}: {c.passes ? "Pass" : c.reason}{c.failure && <> Shortfall / disallowed funding: {c.failure.shortfallToday?.toFixed(2) ?? "unavailable"} today ({c.failure.category}).</>}; terminal financial assets today {c.terminalFinancialAssetsToday?.toFixed(2) ?? "unavailable"}.</li>)}</ul></section>

@@ -96,3 +96,49 @@ it("shows request failure and permits retry without making requests on selection
   expect(screen.queryByText("Monthly spending table")).not.toBeInTheDocument();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it("groups historical categories across accounts without allocating active overrides or future phase budgets", async () => {
+  const { currentBaselineFixture } = await import("./fixtures/projection");
+  const audit = structuredClone(currentBaselineFixture.cashFlowAudit);
+  const row = (categoryId: string, categoryName: string, accountId: string, monthlyAverage: number) => ({
+    categoryId, categoryName, accountId, accountName: "Hidden synthetic account", monthlyAverage, trailingTotal: monthlyAverage * 12, transactionCount: 12,
+  });
+  audit.essentialSpending.breakdown = [row("private-food-id", "Groceries", "private-a", 300), row("private-food-id", "Groceries", "private-b", 200), row("private-housing-id", "Housing", "private-a", 1200)];
+  audit.discretionarySpending.breakdown = [row("private-travel-id", "Travel", "private-a", 400), row("private-dining-id", "Dining", "private-b", 100)];
+  const input = fixture();
+  input.monthlyEssentialSpendingToday = 2000;
+  input.spendingPhases[1].endAge = 75;
+  input.spendingPhases.push({ ...input.spendingPhases[1], id: "later", label: "Later retirement", startAge: 75, endAge: input.endAge, essentialMultiplier: 1.4, discretionaryMultiplier: .5 });
+  const responses: import("@/src/domain/projection/spending-capacity").SpendingCapacityResult[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    const res = await POST(new Request("http://localhost/api/v1/projections", init));
+    responses.push(await res.clone().json()); return res;
+  }));
+  const { rerender } = render(<SpendingCapacity inputs={input} cashFlowAudit={audit} />);
+  const categories = screen.getByLabelText("Historical spending categories");
+  expect(categories).toHaveTextContent("Groceries: $500.00 / month");
+  expect(categories).toHaveTextContent("Housing: $1,200.00 / month");
+  expect(categories).toHaveTextContent("Historical category total: $1,700.00");
+  expect(categories).toHaveTextContent("Active plan before phase multipliers: $2,000.00");
+  expect(categories).toHaveTextContent("not predicted category budgets");
+  expect(categories).toHaveTextContent("Overrides or other baseline adjustments are not allocated");
+  expect(categories.innerHTML).not.toMatch(/private-|Hidden synthetic account/);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  await screen.findByText("Monthly spending table");
+  const summary = screen.getByLabelText("Spending capacity summary");
+  expect(summary).toHaveTextContent("essentials ×1.4, discretionary ×0.5");
+  for (const phase of responses[0].phases) {
+    expect(summary).toHaveTextContent(new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(phase.monthlyLifestyleCapacityToday!));
+  }
+  expect(screen.getAllByText(/Groceries:/)).toHaveLength(1);
+  const higherEssentials = structuredClone(input);
+  higherEssentials.spendingPhases[2].essentialMultiplier = 1.8;
+  rerender(<SpendingCapacity inputs={higherEssentials} cashFlowAudit={audit} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  await screen.findByText("Monthly spending table");
+  expect(responses[1].status).toBe("available");
+  for (let i = 0; i < responses[0].phases.length; i++) {
+    expect(responses[1].phases[i].monthlyDiscretionaryCapacityToday!).toBeLessThan(responses[0].phases[i].monthlyDiscretionaryCapacityToday!);
+  }
+  expect(categories).toHaveTextContent("Groceries: $500.00");
+});

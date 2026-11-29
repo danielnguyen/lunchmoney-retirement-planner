@@ -5,6 +5,7 @@ import { AnalysisSettings } from "./right-side-drawer";
 import { InfoTooltip } from "./explanations";
 import { useEffect, useState } from "react";
 import type { DeterministicInflationPath, DeterministicReturnPath } from "@/src/domain/projection/return-path";
+import type { CashFlowAudit } from "@/src/domain/baseline/types";
 import type { ProjectionInputs } from "@/src/domain/projection/types";
 import type { SpendingCapacityResult } from "@/src/domain/projection/spending-capacity";
 
@@ -44,13 +45,13 @@ export function useSpendingCapacity({ inputs }: { inputs: ProjectionInputs }) {
   }, [submission]);
   const current = requested && response?.key === key ? response : null;
   const result = current?.result;
-  return { stale: !!response && response.key !== key, busy, setBusy, setSubmission, key, selected, setSelected, eligible, phaseIds, requested, current, result };
+  return { inputs, stale: !!response && response.key !== key, busy, setBusy, setSubmission, key, selected, setSelected, eligible, phaseIds, requested, current, result };
 }
-export function SpendingCapacity(props: { inputs: ProjectionInputs }) {
-  return <SpendingCapacityView state={useSpendingCapacity(props)} />;
+export function SpendingCapacity(props: { inputs: ProjectionInputs; cashFlowAudit?: CashFlowAudit }) {
+  return <SpendingCapacityView state={useSpendingCapacity(props)} cashFlowAudit={props.cashFlowAudit} />;
 }
-export function SpendingCapacityView({ state }: { state: ReturnType<typeof useSpendingCapacity> }) {
-  const { stale, busy, setBusy, setSubmission, key, setSelected, eligible, phaseIds, requested, current, result } = state;
+export function SpendingCapacityView({ state, cashFlowAudit }: { state: ReturnType<typeof useSpendingCapacity>; cashFlowAudit?: CashFlowAudit }) {
+  const { inputs, stale, busy, setBusy, setSubmission, key, setSelected, eligible, phaseIds, requested, current, result } = state;
   return <section className="report-card analysis-panel comparison-panel capacity-panel" aria-labelledby="capacity-heading">
     <div className="explainable-title-row"><h2 id="capacity-heading" tabIndex={-1}>Spending capacity</h2><InfoTooltip title="Spending capacity" content="Monthly lifestyle spending the selected plan can fund. Essentials are the plan’s fixed essential spending; discretionary spending is the adjustable part. Selected periods are solved together with one shared scale, not as independent budgets." /></div>
     <p>How much could I spend each month in retirement?</p>
@@ -63,6 +64,7 @@ export function SpendingCapacityView({ state }: { state: ReturnType<typeof useSp
             <h3>{eligible.find(p => p.id === phase.phaseId)?.label ?? "Retirement spending"}: ages {phase.startAge}–{phase.endAge}</h3>
             <p><strong>{money.format(phase.monthlyLifestyleCapacityToday!)} / month</strong></p>
             <p>{money.format(phase.monthlyEssentialToday)} essentials + {money.format(phase.monthlyDiscretionaryCapacityToday!)} discretionary.</p>
+            <p>Configured allowances: essentials ×{eligible.find(p => p.id === phase.phaseId)?.essentialMultiplier}, discretionary ×{eligible.find(p => p.id === phase.phaseId)?.discretionaryMultiplier}.</p>
             <p>{money.format(Math.abs(phase.monthlyDifferenceToday!))} {phase.monthlyDifferenceToday! >= 0 ? "above" : "below"} planned monthly spending.</p>
           </article>)}</div>
 </>}
@@ -85,7 +87,8 @@ export function SpendingCapacityView({ state }: { state: ReturnType<typeof useSp
       {current?.error && <p role="status">{current.error}</p>}
       {result?.status === "available" && <article className="report-card">
         <h3>Supported monthly lifestyle</h3>
-        <p>All selected periods share the same spending adjustment. Exact amounts appear above and in Calculation details.</p>
+        <p>Your phase multipliers set each period’s essential allowance and relative discretionary budget. Essentials stay fixed at those allowances; one common adjustment scales discretionary spending across all selected periods. Different totals and mixes reflect those configured allowances, not a forecast of category purchases.</p>
+        <p>Increasing an essential allowance leaves less funding available for discretionary spending across the plan. Recalculate after changing it to see the actual effect.</p>
         <div className="income-curve" role="img" aria-label="Monthly essential and discretionary spending capacity by retirement age interval">
           <ResponsiveContainer width="100%" height={300}><BarChart data={result.phases.map(p => ({ age: `${p.startAge}–${p.endAge}`, essential: p.monthlyEssentialToday, discretionary: p.monthlyDiscretionaryCapacityToday }))}>
             <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} /><XAxis dataKey="age" /><YAxis stroke="var(--chart-axis)" width={85} tickFormatter={n => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", notation: "compact", maximumFractionDigits: 0 }).format(Number(n))} /><Tooltip contentStyle={{ background: "var(--surface-2)", borderColor: "var(--border)", color: "var(--text)" }} formatter={n => money.format(Number(n))} /><Legend />
@@ -93,6 +96,27 @@ export function SpendingCapacityView({ state }: { state: ReturnType<typeof useSp
           </BarChart></ResponsiveContainer>
         </div>
       </article>}
+      <section aria-label="Historical spending categories">
+        <h3>What your spending includes</h3>
+        <p>Historical monthly averages from the baseline’s classified transactions, grouped across accounts. These are context for your plan, not predicted category budgets.</p>
+        <div className="comparison-cards">{(["essentialSpending", "discretionarySpending"] as const).map(kind => {
+          const audit = cashFlowAudit?.[kind];
+          const groups = new Map<string, { name: string; amount: number }>();
+          for (const row of audit?.breakdown ?? []) {
+            const group = groups.get(row.categoryId) ?? { name: row.categoryName, amount: 0 };
+            group.amount += row.monthlyAverage;
+            groups.set(row.categoryId, group);
+          }
+          const active = kind === "essentialSpending" ? inputs.monthlyEssentialSpendingToday : inputs.monthlyDiscretionarySpendingToday;
+          const historical = [...groups.values()].reduce((sum, group) => sum + group.amount, 0);
+          return <article key={kind}><h4>{kind === "essentialSpending" ? "Essentials" : "Discretionary"}</h4>
+            {groups.size ? <><ul>{[...groups.values()].sort((a, b) => b.amount - a.amount).map((group, index) => <li key={index}>{group.name}: {money.format(group.amount)} / month</li>)}</ul>
+              <p>Historical category total: {money.format(historical)} / month.</p></> : <p>Historical category breakdown unavailable.</p>}
+            <p>Active plan before phase multipliers: {money.format(active)} / month.</p>
+            {!!groups.size && Math.abs(historical - active) > .01 && <p>The active total differs from the historical categories. Overrides or other baseline adjustments are not allocated to categories here.</p>}
+          </article>;
+        })}</div>
+      </section>
       {result && <div>
         <details className="analysis-audit"><summary>Calculation details</summary>
         {result.status === "available" && <p>{result.reason}</p>}
