@@ -8,7 +8,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { currentBaselineFixture } from "./fixtures/projection";
-import { annualTaxCareerInputs, fireInputs } from "./fixtures/fire-milestones";
+import { annualTaxCareerInputs, fireInputs, nearFundedAnnualTaxInputs } from "./fixtures/fire-milestones";
 
 async function port() {
   const server = createServer().listen(0, "127.0.0.1");
@@ -88,6 +88,57 @@ async function main() {
       evidence.push({ capture: name, projectionRequests: projections,
         text: await evaluate(`document.querySelector(${JSON.stringify(selector)}).innerText`) });
     };
+    const checkDrawer = async (panel: string, name: string) => {
+      await evaluate(`Array.from(document.querySelectorAll('${panel} button')).find(b => b.textContent === 'Advanced settings').click()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      assert.equal(await evaluate('document.querySelectorAll("[role=dialog] details details").length'), 0);
+      assert.equal(await evaluate('document.querySelector("[role=dialog]").contains(document.activeElement)'), true);
+      assert.equal(await evaluate('document.querySelector("[role=dialog]").getBoundingClientRect().right <= innerWidth + 1'), true);
+      if (panel === ".income-panel") {
+        await send("Page.bringToFront");
+        const tab = async (reverse = false) => {
+          const key = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, modifiers: reverse ? 8 : 0 };
+          await send("Input.dispatchKeyEvent", { type: "keyDown", ...key });
+          await send("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+        };
+        for (const open of [false, true]) {
+          await evaluate(`(() => {
+            const dialog = document.querySelector('[role=dialog]');
+            const details = dialog.querySelector('details');
+            details.open = ${open};
+            window.drawerLastControl = ${open} ? Array.from(details.querySelectorAll('a[href]')).at(-1) : details.querySelector('summary');
+            window.drawerLastControl.focus();
+          })()`);
+          assert.equal(await evaluate('document.activeElement === window.drawerLastControl'), true);
+          await tab();
+          assert.equal(await evaluate('document.activeElement === document.querySelector("[role=dialog] .drawer-close")'), true, `Forward wrap with payroll disclosure open=${open}`);
+          await tab(true);
+          assert.equal(await evaluate('document.activeElement === window.drawerLastControl'), true, `Reverse wrap with payroll disclosure open=${open}`);
+        }
+        await evaluate('document.querySelector("[role=dialog] details").open = false');
+      }
+      const countBeforeEdit = projections;
+      const edit = async (restore: boolean) => evaluate(`(() => {
+        const dialog = document.querySelector('[role=dialog]');
+        const input = dialog.querySelector('${panel === ".income-panel" ? "input[type=number]" : panel.includes("capacity") ? "fieldset label:last-child input" : "select"}');
+        if (!${restore}) window.drawerOriginalValue = input.value;
+        if (input.type === 'checkbox') input.click();
+        else {
+          const value = ${restore} ? window.drawerOriginalValue : (input.tagName === 'SELECT' ? '3' : '400000');
+          Object.getOwnPropertyDescriptor(input.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype, 'value').set.call(input, value);
+          input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+        }
+      })()`);
+      await edit(false);
+      await until(() => evaluate('!document.querySelector(".analysis-summary .comparison-cards")'), Boolean);
+      await edit(true);
+      await until(() => evaluate('!!document.querySelector(".analysis-summary .comparison-cards")'), Boolean);
+      assert.equal(projections, countBeforeEdit, "Drawer edits invalidate results without submitting calculations");
+      await capture(`${name}-drawer`, '[role=dialog]');
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+      await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+      assert.equal(await evaluate('document.activeElement.textContent'), 'Advanced settings');
+    };
     const changeAge = async (panel: string, age: number) => evaluate(`(() => {
       const input = document.querySelector('${panel} input[type=number]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '${age}');
@@ -111,6 +162,7 @@ async function main() {
       await send("Page.navigate", { url: `http://127.0.0.1:${appPort}` });
       await until(() => evaluate('!!document.querySelector("#overview")'), Boolean);
       assert.equal(await evaluate('document.querySelectorAll(".income-panel, .fire-panel, .capacity-panel").length'), 0, "Overview must not mount analyses");
+      await capture(`overview-${width}`, "#overview");
       const beforeNavigation = projections;
       await evaluate('location.hash = "/career-independence"');
       await until(() => evaluate('!!document.querySelector(".income-panel input[type=number]")'), Boolean);
@@ -144,6 +196,7 @@ async function main() {
         return [point.required.annualGrossToday, point.required.annualNetCashToday, point.livingCosts.annualGrossToday, point.livingCosts.annualNetCashToday].every(n => text.includes(money(n)));
       })()`), true, "Income summary matches the real response");
       await capture(`income-${width}-completed`, '.income-panel');
+      await checkDrawer(".income-panel", `income-${width}`);
       const beforeSelection = projections;
       await evaluate(`(() => { const select = document.querySelector('.analysis-summary select'); select.value = select.options[1].value; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
       assert.equal(projections, beforeSelection, "Selecting an existing point must not calculate");
@@ -154,7 +207,7 @@ async function main() {
       assert.equal(projections, beforeSelection, "Back must retain results without requests");
       assert.equal(await evaluate('document.querySelector(".analysis-summary select").selectedIndex'), 1);
       await evaluate('[...document.querySelectorAll(".income-panel details")].filter(x=>["Calculation details", "Advanced settings", "Chart and tested income details"].includes(x.querySelector("summary").textContent)).forEach(x => x.open = true)');
-      await evaluate('[...document.querySelectorAll(".income-panel details")].find(x=>x.querySelector("summary").textContent.includes("Income curve job terms")).open = true');
+
       const geometry = await evaluate(`(() => {
         const panel = document.querySelector('.income-panel');
         const controls = [...panel.querySelectorAll('input, select')];
@@ -194,6 +247,7 @@ async function main() {
         return result.results.every((r, i) => (r.candidate || cards[i].textContent.includes(r.reason)) && (!r.candidate || cards[i].textContent.includes(r.candidate.age.toFixed(2))));
       })()`), true, "FIRE summary matches the real response");
       await capture(`fire-${width}-completed`, '.fire-panel:not(.income-panel)');
+      await checkDrawer(".fire-panel:not(.income-panel)", `fire-${width}`);
       await changeAge('.fire-panel:not(.income-panel)', 64);
       await until(() => evaluate('!document.querySelector(".fire-panel:not(.income-panel) .comparison-cards")'), Boolean);
       await capture(`fire-${width}-stale`, '.fire-panel:not(.income-panel)');
@@ -215,8 +269,7 @@ async function main() {
       assert.equal(await evaluate('document.querySelectorAll(".income-panel details[open]").length'), 0);
       await capture(`income-${width}-unavailable`, '.income-panel');
       await evaluate('[...document.querySelectorAll(".income-panel details")].filter(x=>["Calculation details", "Advanced settings", "Chart and tested income details"].includes(x.querySelector("summary").textContent)).forEach(x => x.open = true)');
-      await evaluate('document.querySelector(".income-table details summary").click()');
-      assert.equal(await evaluate('!!document.querySelector(".income-table details[open]")'), true);
+      assert.equal(await evaluate('document.querySelectorAll(".analysis-audit details").length'), 0);
       await capture(`income-${width}-failure`, '.income-panel');
       await evaluate('location.hash = "/fire-milestones"');
       await until(() => evaluate('!!document.querySelector(".fire-panel:not(.income-panel) input[type=number]")'), Boolean);
@@ -238,7 +291,7 @@ async function main() {
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/#/spending-capacity` });
       await until(() => evaluate('!!document.querySelector(".capacity-panel")'), Boolean);
-      await until(() => evaluate('!!document.querySelector(".capacity-panel fieldset input")'), Boolean);
+      await until(() => evaluate('!!document.querySelector(".capacity-panel button")'), Boolean);
       await capture(`capacity-${width}-initial`, ".capacity-panel");
       await evaluate('[...document.querySelectorAll(".capacity-panel button")].find(x=>x.textContent === "Calculate spending capacity").click()');
       await until(() => evaluate('!!document.querySelector(".capacity-panel .comparison-cards")'), Boolean, 35000);
@@ -248,6 +301,7 @@ async function main() {
         return result.phases.every(p => [p.monthlyLifestyleCapacityToday, p.monthlyEssentialToday, p.monthlyDiscretionaryCapacityToday, p.monthlyDifferenceToday].every(n => text.includes(new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n))));
       })()`), true, "Capacity summary matches the real response");
       await capture(`capacity-${width}-completed`, '.capacity-panel');
+      await checkDrawer(".capacity-panel", `capacity-${width}`);
       assert.equal(await evaluate('document.querySelectorAll(".capacity-panel details[open]").length'), 0);
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, "No page overflow");
       assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0, "No financial values persisted");
@@ -297,12 +351,36 @@ async function main() {
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
       await until(() => evaluate('document.activeElement.id === "income-heading"'), Boolean);
+      // A near-funded plan can fail every milestone while missing spending by only a few dollars.
+      baseline.projectionInputs = nearFundedAnnualTaxInputs();
+      for (const [page, panel, button] of [
+        ["career-independence", ".income-panel", "Calculate income curve"],
+        ["fire-milestones", ".fire-panel", "Calculate FIRE milestones"],
+        ["spending-capacity", ".capacity-panel", "Calculate spending capacity"],
+      ]) {
+        await send("Page.navigate", { url: "about:blank" });
+        await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/#/${page}` });
+        await until(() => evaluate(`!!document.querySelector('${panel}')`), Boolean);
+        await evaluate(`Array.from(document.querySelectorAll('${panel} button')).find(b => b.textContent === '${button}').click()`);
+        await until(() => evaluate(`!!document.querySelector('${panel} .comparison-cards')`), Boolean, 35000);
+        if (page === "career-independence") {
+          assert.equal(await evaluate('document.querySelector(".analysis-summary select").options.length'), 2);
+          assert.equal(await evaluate('document.querySelector(".analysis-summary").textContent.includes("41.92")'), false);
+        }
+        if (page === "fire-milestones") assert.equal(await evaluate(`(() => {
+          const result = window.syntheticRequests.at(-1).result;
+          const text = document.querySelector('.analysis-summary').textContent;
+          return result.results.every(r => r.status === 'not_found' && text.includes(new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(r.tested.at(-1).failure.shortfallToday)));
+        })()`), true);
+        if (page === "spending-capacity") assert.equal(await evaluate('document.querySelector(".analysis-summary").textContent.includes("$6.10 below")'), true);
+        await capture(`${page}-${width}-near-funded`, panel);
+      }
       // A valid zero-base fixture must explain unavailability, not invent capacity.
       baseline.projectionInputs.monthlyDiscretionarySpendingToday = 0;
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/#/spending-capacity` });
       await until(() => evaluate('!!document.querySelector(".capacity-panel")'), Boolean);
-      await until(() => evaluate('!!document.querySelector(".capacity-panel fieldset input")'), Boolean);
+      await until(() => evaluate('!!document.querySelector(".capacity-panel button")'), Boolean);
       await evaluate('[...document.querySelectorAll(".capacity-panel button")].find(x=>x.textContent === "Calculate spending capacity").click()');
       await until(() => evaluate('document.querySelector(".capacity-panel .analysis-summary")?.textContent.includes("positive configured discretionary spending base")'), Boolean);
       assert.equal(await evaluate('!!document.querySelector(".capacity-panel .comparison-cards")'), false);

@@ -6,18 +6,16 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active presentation correction: #56, `openhands/issue-56`, from clean main
-  `beefa3a545e462c5307ef7500c2bb4eaf6e5caac`. No open PR at execution start.
-- Draft [PR #57](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/57)
-  contains #56. GitHub owns its current head, hosted checks and independent review.
-- #54 is merged in [PR #55](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/55).
-  #56 removes the remaining normal-path configuration prerequisites.
-- #48 remains open for separate owner deployed financial acceptance.
-- Scope: existing analysis views/hooks, existing preset/request fields, directly
-  implicated synthetic UI/browser tests and roadmap/index. No financial engine,
-  API/schema, dependency, workflow, persistence, merge or deployment changes.
-- Local Docker socket access is denied; hosted Docker and independent review must
-  validate the final PR head. Owner retains readiness, merge and deployment.
+- Active correction: #58, `openhands/issue-58`, from clean main
+  `8dc9e7f46ca4edce93e6055a770a7391ab8713a5`. No open PR at execution start.
+- Draft [PR #59](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/59)
+  contains #58. GitHub owns its current head, hosted checks and independent review.
+- #56 is merged in PR #57. #48 remains open for owner deployed financial acceptance.
+- Scope: existing analysis presentation, shared drawer/help, directly implicated
+  synthetic regressions, documentation and production captures. Financial engine,
+  API/schema, dependencies, persistence and exports remain unchanged.
+- Validation/publication record for #58 follows below. Hosted Docker and independent
+  review must confirm the exact PR head. Owner retains readiness, merge and deployment.
 
 ## Planned implementation sequence
 
@@ -75,9 +73,8 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #56 on its existing branch/PR and verify the current head, checks and
-independent review. Keep #48 open for owner deployed financial acceptance.
-Do not begin another capability, merge or deploy.
+Continue #58 on its existing branch/PR; verify its exact head, checks and independent
+review. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
 
@@ -638,3 +635,54 @@ Run after `npm run build`:
 
 - Published draft PR #57 from tested implementation `57bc28f`. This documentation
   follow-up records the link; apply `openhands-review` after pushing the final head.
+
+## Issue #58 execution record
+
+- Verified the live issue SHA-256 against the trusted dispatch and read shared
+  AGENTS/WORKFLOW/AUTHORITY/ENGINEERING/ChatGPT/OpenHands at `f3e6191`, target rules,
+  roadmap/index, architecture, relevant source and #48/PR #57 history.
+- Clean main `8dc9e7f` in a separate checkout; expected identity, credential-free
+  origin and `openhands/issue-58` verified before edits. Automation bundle untouched.
+- Reused Overview's drawer and InfoTooltip, report surfaces and chart colors.
+  Charts are visible; detailed evidence is one flat disclosure per page. Settings
+  preserve temporary state and require explicit Calculate after edits.
+- Annual job-change choices exclude sub-year endpoints; the full exact grid and
+  failures remain in the short-period audit, with visible omitted-result counts.
+  Annualized gross and monthly rate equivalents are distinguished from actual
+  partial-year take-home. No financial engine, API/schema or policy changed.
+- Synthetic annual-tax investigation reconciles passing/adjacent failing income
+  with ordinary projections within one cent. Cap changes show a search bound,
+  not assumed income. Funded/near-funded FIRE and joint-capacity cases agree;
+  see `docs/retirement-strategy.md` for numerical evidence and limitations.
+- Initial validation caught old disclosure assertions, a below-minimum font size,
+  JSX syntax and an assertion comparing raw evidence with a rounded report.
+  Corrected these without weakening financial safeguards or existing test budgets.
+- Local Docker build was attempted and denied at `/var/run/docker.sock`; no
+  escalation or waiver. Compose config passed. Hosted Docker must verify the
+  eventual exact PR head; independent review and #48 owner acceptance remain pending.
+- Final local checks: 821 tests in 49 files passed, plus final focused presentation
+  checks. Typecheck, lint and production build passed. All eight production HTTP
+  export/privacy checks passed. Chromium passed at 390px and 1440px against the
+  production server/real projection API, including editable drawers, stale-result
+  removal/restoration without submissions, Escape/focus return, navigation,
+  print visibility, no overflow/storage and exact near-miss response amounts.
+- Inspected synthetic desktop Overview, all three pages and their drawers, plus
+  near-funded FIRE/capacity captures. Retained evidence in `docs/screenshots/issue-58`.
+  Removed scratch source and restored generated next-env changes; dependency/build
+  outputs are ignored. No private configuration was accessed.
+
+### PR #59 keyboard review correction
+
+- Recovered clean exact head `c79caab` and current review/discussion/checks directly
+  from GitHub; shared policy remains `f3e6191`. CI and hosted Docker passed on that
+  reviewed head. The single material finding was focus escaping Career settings
+  because closed payroll details contributed hidden links and omitted the summary.
+- Updated the shared focus helper to include native summary controls and exclude
+  disabled, negative-tabindex, hidden/inert and closed-disclosure descendants.
+  No financial, API, layout or dependency changes.
+- Added production Chromium forward and reverse Tab wrapping assertions with payroll
+  details both closed and open, at 390px and 1440px, alongside existing drawer edits,
+  Escape/focus return, navigation, stale state, projection parity and print checks.
+- Revision validation: 821 tests passed; typecheck, lint, production build, Compose
+  and all eight HTTP export/privacy checks passed. Local Docker remains denied at
+  its socket; hosted Docker and independent review must verify the revised head.

@@ -744,3 +744,34 @@ parity, production desktop/mobile screenshots, keyboard/overflow/navigation and
 exports, plus the full repository gates. Independent exact-head review must repeat
 first use without instructions or opening advanced controls. #48 remains separate
 for owner deployed financial acceptance; no merge or deployment authority.
+
+
+## Understandable analysis results (#58)
+
+Supersede the collapsed-chart and inline Advanced settings presentation above.
+Reuse Overview report surfaces, chart colors/currency axes and keyboard-accessible
+help, and extract its existing RightSideDrawer for all three analysis settings.
+Keep charts visible and technical evidence in one flat secondary disclosure.
+Preserve separate navigation, temporary state, explicit Calculate and stale-result
+invalidation. No new persistence, financial policy, API/schema or dependencies.
+
+The primary career chart/selector shows annual transitions with at least a full
+working year remaining. Retain every fractional/short-period result in audit,
+label its working months, annualized rate and monthly gross-rate equivalent;
+do not infer actual partial-year take-home from that annual rate. A numerical
+search ceiling is not realistic earning capacity. No salary applies at retirement.
+Explain whole-plan funding versus current living costs, illustrative payroll and
+no employer match, inherited optional savings/room and configured allocation.
+
+FIRE explains the dated constraint and returned amount when no candidate passes;
+when all failures concern ending assets, show the smallest tested shortfall.
+Spending capacity explains fixed essentials, adjustable discretionary spending,
+the difference from plan and joint solving across selected periods.
+
+Scope: existing analysis views/hooks, shared drawer/explanation seam, stylesheet,
+directly implicated synthetic UI/financial/browser tests, documentation and index.
+Validate npm test/typecheck/lint/build, Docker/Compose, production browser and
+export privacy; inspect synthetic desktop pages and open drawers beside Overview.
+Test one-month annualization, adjacent failures/cap changes, ordinary/FIRE/capacity
+parity and retained reserve safeguards. Owner acceptance under #48 stays open;
+independent exact-head review and owner-controlled merge/deployment remain required.

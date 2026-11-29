@@ -335,3 +335,30 @@ it("reports budget-limited FIRE searches as unfinished, never financially infeas
     expect(result.results.every(r => r.status === "unavailable" && r.reason.includes("not computed") && r.tested.length === 0)).toBe(true);
   } finally { now.mockRestore(); }
 });
+
+it("reconciles near-funded and just-underfunded retirement boundaries with ordinary funding and joint capacity (#58)", async () => {
+  const { nearFundedAnnualTaxInputs } = await import("./fixtures/fire-milestones");
+  const { calculateSpendingCapacity } = await import("@/src/domain/projection/calculate");
+  const p = nearFundedAnnualTaxInputs();
+  const ordinary = calculateProjection(p);
+  for (const gap of [-5000, 5000]) {
+    p.retirementRequirement.minimumEndingFinancialAssetsToday = ordinary.summary.endingFinancialAssetsToday! + gap;
+    const req = fireRequest(p);
+    const boundary = evaluateFireCandidate(p, req, "full", 42);
+    expect(boundary.passes).toBe(gap < 0);
+    expect(Math.abs(boundary.terminalFinancialAssetsToday! - ordinary.summary.endingFinancialAssetsToday!)).toBeLessThanOrEqual(.01);
+    const forward = calculateProjection(p);
+    expect(forward.retirementRequirement.fundingMarginToday! > 0).toBe(gap < 0);
+    const capacity = calculateSpendingCapacity(p, { phaseIds: ["retirement"] });
+    expect(capacity.status).toBe("available");
+    expect(capacity.phases[0].monthlyDifferenceToday! > 0).toBe(gap < 0);
+    expect(Math.abs(capacity.phases[0].monthlyDifferenceToday!)).toBeLessThan(10);
+    if (gap > 0) {
+      expect(boundary.failure?.category).toBe("terminal_floor");
+      expect(Math.abs(boundary.failure!.shortfallToday! - 5000)).toBeLessThanOrEqual(.01);
+      const milestones = calculateFireMilestones(p, req);
+      expect(milestones.results.every(r => r.status === "not_found")).toBe(true);
+      expect(milestones.results.every(r => r.tested.at(-1)?.failure?.category === "terminal_floor")).toBe(true);
+    }
+  }
+}, 30000);

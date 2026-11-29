@@ -184,3 +184,25 @@ it("shows unsupported illustrative payroll ages without requiring a salary for F
   expect(summary).toHaveTextContent(/18–64/);
   expect(within(summary).getByText("Full FIRE — Baseline").closest("article")).toHaveTextContent("Condition met at modeled start");
 });
+
+it("explains the actual ending-balance constraint without opening a ledger", async () => {
+  const inputs = fireInputs();
+  inputs.retirementRequirement.minimumEndingFinancialAssetsToday = 10000000;
+  const responses: import("@/src/domain/projection/fire-milestones").FireMilestoneResult[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", init));
+    responses.push(await response.clone().json());
+    return response;
+  }));
+  const { container } = render(<FireMilestones inputs={inputs} definitions={[]} onResult={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate FIRE milestones" }));
+  await screen.findByText("Full FIRE — Baseline");
+  const card = within(screen.getByLabelText("FIRE milestones summary")).getByText("Full FIRE — Baseline").closest("article")!;
+  const result = responses[0].results.find(r => r.kind === "full")!;
+  const closest = result.tested.reduce((a, b) => a.failure!.shortfallToday! < b.failure!.shortfallToday! ? a : b);
+  expect(card).toHaveTextContent("The plan ends below the amount you chose to keep at age 44");
+  expect(card).toHaveTextContent(new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(closest.failure!.shortfallToday!));
+  expect(within(card).getByRole("link")).toHaveAttribute("href", "#/spending-capacity");
+  expect(container.querySelector("details details")).toBeNull();
+  expect(container.querySelector(".analysis-audit")).not.toHaveAttribute("open");
+});

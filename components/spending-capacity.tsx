@@ -1,5 +1,8 @@
 "use client";
 
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AnalysisSettings } from "./right-side-drawer";
+import { InfoTooltip } from "./explanations";
 import { useEffect, useState } from "react";
 import type { DeterministicInflationPath, DeterministicReturnPath } from "@/src/domain/projection/return-path";
 import type { ProjectionInputs } from "@/src/domain/projection/types";
@@ -48,19 +51,19 @@ export function SpendingCapacity(props: { inputs: ProjectionInputs }) {
 }
 export function SpendingCapacityView({ state }: { state: ReturnType<typeof useSpendingCapacity> }) {
   const { stale, busy, setBusy, setSubmission, key, setSelected, eligible, phaseIds, requested, current, result } = state;
-  return <section className="comparison-panel capacity-panel" aria-labelledby="capacity-heading">
-    <h2 id="capacity-heading" tabIndex={-1}>Spending capacity</h2>
+  return <section className="report-card analysis-panel comparison-panel capacity-panel" aria-labelledby="capacity-heading">
+    <div className="explainable-title-row"><h2 id="capacity-heading" tabIndex={-1}>Spending capacity</h2><InfoTooltip title="Spending capacity" content="Monthly lifestyle spending the selected plan can fund. Essentials are the plan’s fixed essential spending; discretionary spending is the adjustable part. Selected periods are solved together with one shared scale, not as independent budgets." /></div>
     <p>How much could I spend each month in retirement?</p>
     <div className="analysis-summary" aria-live="polite" aria-label="Spending capacity summary">
-      <p>Monthly Canadian dollars, adjusted for inflation. Essentials stay fixed; this is not a safety guarantee.</p>
+      <p>Monthly Canadian dollars, adjusted for inflation. Essentials stay fixed; discretionary spending is adjustable. Selected periods are solved together, not independent budgets. This is not a safety guarantee.</p>
       {result && <div aria-live="polite">
-        {result.status !== "available" && <p>{result.reason}</p>}
+        {result.status !== "available" && <p><strong>{result.status === "unavailable" ? "Result unavailable." : "No funded discretionary budget found."}</strong> {result.reason}</p>}
         {result.status === "available" && <>
           <div className="comparison-cards">{result.phases.map(phase => <article key={phase.phaseId}>
             <h3>{eligible.find(p => p.id === phase.phaseId)?.label ?? "Retirement spending"}: ages {phase.startAge}–{phase.endAge}</h3>
             <p><strong>{money.format(phase.monthlyLifestyleCapacityToday!)} / month</strong></p>
             <p>{money.format(phase.monthlyEssentialToday)} essentials + {money.format(phase.monthlyDiscretionaryCapacityToday!)} discretionary.</p>
-            <p>{money.format(phase.monthlyDifferenceToday!)} difference from configured spending.</p>
+            <p>{money.format(Math.abs(phase.monthlyDifferenceToday!))} {phase.monthlyDifferenceToday! >= 0 ? "above" : "below"} planned monthly spending.</p>
           </article>)}</div>
 </>}
       </div>}
@@ -69,42 +72,52 @@ export function SpendingCapacityView({ state }: { state: ReturnType<typeof useSp
     </div>
     <>
       <button className="button" type="button" disabled={busy || !requested} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate spending capacity</button>
-      <details><summary>Advanced settings</summary>
+      <AnalysisSettings title="Spending capacity">
       <fieldset><legend>Select retirement spending phases</legend>
         {eligible.map((phase) => <label key={phase.id}>
           <input type="checkbox" checked={phaseIds.includes(phase.id)} onChange={(event) => setSelected(event.target.checked ? [...phaseIds, phase.id] : phaseIds.filter((id) => id !== phase.id))} />
           {phase.label} (ages {phase.startAge}–{phase.endAge})
         </label>)}
-      </fieldset></details>
+      </fieldset></AnalysisSettings>
       {!eligible.length && <p>Your plan has no spending periods entirely within retirement. Add a retirement spending period in Planner Config to calculate capacity.</p>}
       {!!eligible.length && !phaseIds.length && <p>Select at least one retirement phase.</p>}
       {requested && !current && (busy || stale) && <p role="status">{busy ? "Calculating…" : "Assumptions changed. Calculate to update capacity."}</p>}
       {current?.error && <p role="status">{current.error}</p>}
+      {result?.status === "available" && <article className="report-card">
+        <h3>Supported monthly lifestyle</h3>
+        <p>All selected periods share the same spending adjustment. Exact amounts appear above and in Calculation details.</p>
+        <div className="income-curve" role="img" aria-label="Monthly essential and discretionary spending capacity by retirement age interval">
+          <ResponsiveContainer width="100%" height={300}><BarChart data={result.phases.map(p => ({ age: `${p.startAge}–${p.endAge}`, essential: p.monthlyEssentialToday, discretionary: p.monthlyDiscretionaryCapacityToday }))}>
+            <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} /><XAxis dataKey="age" /><YAxis stroke="var(--chart-axis)" width={85} tickFormatter={n => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", notation: "compact", maximumFractionDigits: 0 }).format(Number(n))} /><Tooltip contentStyle={{ background: "var(--surface-2)", borderColor: "var(--border)", color: "var(--text)" }} formatter={n => money.format(Number(n))} /><Legend />
+            <Bar isAnimationActive={false} dataKey="essential" name="Essentials" stackId="spending" fill="var(--chart-blue)" /><Bar isAnimationActive={false} dataKey="discretionary" name="Discretionary" stackId="spending" fill="var(--accent)" />
+          </BarChart></ResponsiveContainer>
+        </div>
+      </article>}
       {result && <div>
-        <details><summary>Calculation details</summary>
+        <details className="analysis-audit"><summary>Calculation details</summary>
         {result.status === "available" && <p>{result.reason}</p>}
         {result.status === "available" && <>
-          <details><summary>Monthly spending table</summary><div className="income-table"><table>
+          <section><h3>Monthly spending table</h3><div className="income-table"><table>
           <caption>Inflation-adjusted monthly retirement lifestyle capacity</caption>
           <thead><tr><th>Phase ages</th><th>Essential</th><th>Discretionary capacity</th><th>Total lifestyle</th><th>Difference from configured</th></tr></thead>
           <tbody>{result.phases.map((phase) => <tr key={phase.phaseId}>
             <th>{phase.startAge}–{phase.endAge}</th><td>{money.format(phase.monthlyEssentialToday)}</td>
             <td>{money.format(phase.monthlyDiscretionaryCapacityToday!)}</td><td>{money.format(phase.monthlyLifestyleCapacityToday!)}</td><td>{money.format(phase.monthlyDifferenceToday!)}</td>
           </tr>)}</tbody>
-        </table></div></details>
+        </table></div></section>
         </>}
         <p>Terminal financial assets: {result.terminalFinancialAssetsToday === null ? "Unavailable" : money.format(result.terminalFinancialAssetsToday)}.
           {result.status !== "unavailable" && <> First funding shortfall age: {result.firstShortfallAge ?? "None"}. Depletion age: {result.depletionAge ?? "None"}.</>}</p>
         <p>Effective {result.effectiveInputs.effectiveDate}; retirement age {result.effectiveInputs.retirementAge}; terminal age {result.effectiveInputs.terminalAge}; minimum ending assets {money.format(result.effectiveInputs.minimumEndingFinancialAssetsToday)} ({result.effectiveInputs.terminalFloorSource}). Projected retirement assets {money.format(result.effectiveInputs.projectedRetirementAssetsToday)}.</p>
         <p>Source: active resolved plan and temporary scenario overrides. {result.effectiveInputs.returnPath}. Tax mode: {result.effectiveInputs.taxMode}. Withdrawal strategy: configured static priority.</p>
-        <details><summary>Effective return and inflation assumptions</summary>
+        <section><h3>Effective return and inflation assumptions</h3>
           <p>Fallback annual inflation: {result.effectiveInputs.annualInflation * 100}%.</p>
           {result.effectiveInputs.inflationPath && <PathRates path={result.effectiveInputs.inflationPath} />}
           <ul>{result.effectiveInputs.accounts.map((account, index) => <li key={index}>
             {account.accountType}: withdrawal priority {account.withdrawalPriority}, fallback annual return {account.annualReturn * 100}%.
             {account.returnPath && <PathRates path={account.returnPath} />}
           </li>)}</ul>
-        </details>
+        </section>
         <ul>{result.limitations.map((text) => <li key={text}>{text}</li>)}</ul></details>
       </div>}
     </>

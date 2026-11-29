@@ -33,9 +33,11 @@ type ExplainHandler = (target: ExplanationTarget, opener: HTMLButtonElement) => 
 export function InfoTooltip({
   target,
   title,
+  content,
 }: {
-  target: ExplanationTarget;
+  target?: ExplanationTarget;
   title: string;
+  content?: string;
 }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -55,7 +57,7 @@ export function InfoTooltip({
       </button>
       {visible ? (
         <span className="info-tooltip" id={id} role="tooltip">
-          {explanationTooltips[target]}
+          {content ?? (target ? explanationTooltips[target] : "")}
         </span>
       ) : null}
     </span>

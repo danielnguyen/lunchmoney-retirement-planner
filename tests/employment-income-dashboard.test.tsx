@@ -29,7 +29,9 @@ it("calculates from a fresh page, edits retirement and invalidates baseline over
   expect(JSON.parse(fetcher.mock.calls[0][1].body as string).employmentIncome.maxAnnualGrossToday).toBe(500000);
   await screen.findAllByText("Tested boundary");
   expect(screen.getByText(/Stress unavailable/)).toBeInTheDocument();
+  fireEvent.click(screen.getByText("Advanced settings"));
   expect(screen.getByText(/all amounts on this curve remain annual today/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText("Close advanced settings"));
   fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value: "41" } });
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await waitFor(() => expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body as string).employmentIncome.retirementAge).toBe(41));
@@ -87,12 +89,11 @@ it("shows actionable dated failures and keeps quantified trial evidence collapse
     date: "2027-01", category: "reserve",
   });
   const evidence = screen.getAllByText("No passing sampled income")[0].closest("details")!;
-  fireEvent.click(screen.getByText("Calculation details"));
   expect(evidence.open).toBe(false);
-  fireEvent.click(evidence.querySelector("summary")!);
+  fireEvent.click(screen.getByText("Calculation details"));
   expect(evidence.open).toBe(true);
-  expect(screen.getByText("Advanced settings").closest("details")).not.toHaveAttribute("open");
-  expect(screen.getByText("Income curve active funding assumptions").closest("details")).not.toHaveAttribute("open");
+  expect(evidence.querySelector("details")).toBeNull();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Full retirement age").closest("details")).toBeNull();
 });
 
@@ -158,18 +159,20 @@ it("summarizes exact returned points, including caps and incomplete work, withou
   await screen.findByLabelText("Tested transition age");
   const summary = screen.getByLabelText("Career independence summary");
   expect(summary).toHaveTextContent("$24,500.00 gross / year");
-  expect(summary).toHaveTextContent("$20,500.25 estimated net / year");
+  expect(summary).toHaveTextContent("$20,500.25 estimated take-home / year");
   expect(summary).toHaveTextContent("$16,000.00 gross / year");
-  expect(summary).toHaveTextContent("$15,000.12 estimated net / year");
+  expect(summary).toHaveTextContent("$15,000.12 estimated take-home / year");
   expect(summary).toHaveTextContent("$30,000.00 gross / year");
   expect(summary).toHaveTextContent("retire fully at 42");
-  expect(screen.getByLabelText("Tested transition age").querySelectorAll("option")).toHaveLength(3);
+  expect(screen.getByLabelText("Tested transition age").querySelectorAll("option")).toHaveLength(2);
   fireEvent.change(screen.getByLabelText("Tested transition age"), { target: { value: "2027-01" } });
   expect(summary).toHaveTextContent("Synthetic cap reached");
   expect(summary).not.toHaveTextContent("$24,500.00");
   expect(summary).toHaveTextContent("No result returned for this transition age");
-  fireEvent.change(screen.getByLabelText("Tested transition age"), { target: { value: "2027-12" } });
-  expect(summary).toHaveTextContent("Synthetic work budget exhausted");
+  expect(summary).not.toHaveTextContent("Synthetic work budget exhausted");
+  fireEvent.click(screen.getByText("Calculation details"));
+  expect(screen.getAllByText("Synthetic work budget exhausted").length).toBeGreaterThan(0);
+  expect(screen.getByText(/1 working months remaining/)).toBeInTheDocument();
   expect(summary).not.toHaveTextContent("$0.00 gross / year");
   expect(fetcher).toHaveBeenCalledTimes(1);
   fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value: "43" } });
@@ -187,7 +190,7 @@ it("chooses an available tested age when the opening reserve blocks now, without
   vi.stubGlobal("fetch", fetcher);
   render(<EmploymentIncome inputs={inputs} definitions={[]} />);
   expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-  expect(screen.getByText("Advanced settings").closest("details")).not.toHaveAttribute("open");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await screen.findByLabelText("Tested transition age");
   expect(screen.getByLabelText("Tested transition age")).toHaveValue("2027-01");
