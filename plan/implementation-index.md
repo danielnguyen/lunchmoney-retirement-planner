@@ -8,6 +8,8 @@ Public tracking must remain generic and must not contain private financial value
 
 - Active correction: #58, `openhands/issue-58`, from clean main
   `8dc9e7f46ca4edce93e6055a770a7391ab8713a5`. No open PR at execution start.
+- Draft [PR #59](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/59)
+  contains #58. GitHub owns its current head, hosted checks and independent review.
 - #56 is merged in PR #57. #48 remains open for owner deployed financial acceptance.
 - Scope: existing analysis presentation, shared drawer/help, directly implicated
   synthetic regressions, documentation and production captures. Financial engine,
