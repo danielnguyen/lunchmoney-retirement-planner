@@ -6,16 +6,16 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active presentation work: #54, `openhands/issue-54`, from clean main
-  `198ad5dd82b86aa585bb89c558129d9f9c0d39cf`. No open PR at execution start.
-- Draft [PR #55](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/55)
-  contains #54. Current head/check/review state is owned by GitHub.
-- PR #53 is merged. #48 remains open for owner deployed financial acceptance.
-- Scope: existing dashboard state and analysis views, navigation/CSS, synthetic
-  tests/browser evidence and documentation. No financial-domain, API, schema,
-  dependency, workflow, persistence, merge or deployment changes.
-- Local validation and independent exact-head review are tracked below. Local
-  Docker socket access is denied; existing hosted Docker must pass on the PR head.
+- Active presentation correction: #56, `openhands/issue-56`, from clean main
+  `beefa3a545e462c5307ef7500c2bb4eaf6e5caac`. No open PR at execution start.
+- #54 is merged in [PR #55](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/55).
+  #56 removes the remaining normal-path configuration prerequisites.
+- #48 remains open for separate owner deployed financial acceptance.
+- Scope: existing analysis views/hooks, existing preset/request fields, directly
+  implicated synthetic UI/browser tests and roadmap/index. No financial engine,
+  API/schema, dependency, workflow, persistence, merge or deployment changes.
+- Local Docker socket access is denied; hosted Docker and independent review must
+  validate the final PR head. Owner retains readiness, merge and deployment.
 
 ## Planned implementation sequence
 
@@ -73,7 +73,7 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #54 on its existing branch/PR and verify the current head, checks and
+Continue #56 on its existing branch/PR and verify the current head, checks and
 independent review. Keep #48 open for owner deployed financial acceptance.
 Do not begin another capability, merge or deploy.
 
@@ -589,3 +589,47 @@ Run after `npm run build`:
 | Capacity unavailable | [Capture](../docs/screenshots/issue-54/capacity-390-unavailable.png) | [Capture](../docs/screenshots/issue-54/capacity-1440-unavailable.png) |
 
 [Capture text and HTTP status evidence](../docs/screenshots/issue-54/evidence.json).
+
+## Issue #56 execution record
+
+- Live issue body matched SHA-256
+  `4e75699631e6aa93cd39acb1b146a299bf848550f5f60bd5b0407df83b80b655`.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and ChatGPT/OpenHands
+  guidance at `f3e619116a87fa872269460aa70c74ef9157ee4f`, target AGENTS,
+  roadmap/index, architecture, #54/PR #55 review and merge evidence, #48,
+  existing views/hooks, preset construction, request contracts and affected tests.
+- Separate clean checkout, expected identity/branch, credential-free origin and
+  main baseline verified before editing. No private configuration accessed.
+- Career income constructs the existing Ontario gross illustration automatically,
+  uses the active retirement target and a 500,000 gross ceiling, and defaults its
+  summary to an available tested age when possible. Exact tested-age selection
+  never recalculates. Explicit template/editor overrides remain authoritative.
+- FIRE uses visible hypothetical 100,000/60,000 gross starting salaries across all
+  applicable illustrative phases, retaining the existing dated spending and
+  investment assumptions. Explicit advanced templates are preserved. Full FIRE
+  uses no hypothetical salary; incomplete baseline inputs still return API errors.
+- Capacity defaults to every eligible explicit retirement period. Advanced
+  deselection is optional; summaries use returned monthly totals and differences.
+- Enable controls removed. Each page has one primary Calculate action, optional
+  Advanced settings and Calculation details. Edits/navigation do not submit work;
+  stale/late responses are suppressed and shared temporary state remains intact.
+- Initial checks caught a JSX typo, obsolete test queries, and an incorrect test
+  assumption that an invalid missing-employment baseline could calculate. Corrected
+  these without changing financial behavior or weakening validation.
+- Final local validation: 815 tests in 49 files passed; typecheck, lint,
+  production build, Compose configuration and all eight production HTTP/export
+  privacy checks passed. A focused navigation/capacity check also passed.
+- Production Chromium acceptance passed at 390px and 1440px with fresh synthetic
+  baselines and the real projection HTTP route. Verified one-click defaults,
+  response parity, salary/age edits, busy/stale/error states, multiple retirement
+  periods, navigation/back/forward/direct links, keyboard navigation, overview
+  print visibility, no overflow, no unexpected requests and empty browser storage.
+- Inspected desktop/mobile initial, completed, busy and failure captures. Retained
+  only synthetic evidence in `docs/screenshots/issue-56/`; no private values.
+  Screenshot review prompted primary button styling and consolidated caveats.
+- Restored the generated next-env change; other build/dependency artifacts are
+  ignored. Git identity uses the existing OpenHands attribution per command,
+  without changing Git configuration.
+- Local Docker build was attempted and denied at the Docker socket. No escalation;
+  existing hosted Docker must pass on the final head. #48 financial acceptance,
+  independent first-use review and owner-controlled merge/deployment remain separate.
