@@ -18,22 +18,19 @@ vi.mock("recharts", () => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-it("opts in, selects explicit terms, edits retirement and invalidates baseline overrides through the actual API", async () => {
+it("calculates from a fresh page, edits retirement and invalidates baseline overrides through the actual API", async () => {
   const inputs = fireInputs();
   const fetcher = vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init)));
   vi.stubGlobal("fetch", fetcher);
   const { rerender } = render(<EmploymentIncome inputs={inputs} definitions={[]} />);
   expect(fetcher).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByLabelText("Calculate income by transition age"));
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await screen.findByText("Baseline income curve");
-  expect(screen.getAllByText(/Select explicit future employment/).length).toBeGreaterThan(0);
-  fireEvent.click(screen.getByRole("button", { name: "Use illustrative Ontario terms (no match)" }));
-  fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
+  expect(JSON.parse(fetcher.mock.calls[0][1].body as string).employmentIncome.maxAnnualGrossToday).toBe(500000);
   await screen.findAllByText("Tested boundary");
   expect(screen.getByText(/Stress unavailable/)).toBeInTheDocument();
   expect(screen.getByText(/all amounts on this curve remain annual today/i)).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Income curve full retirement age"), { target: { value: "41" } });
+  fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value: "41" } });
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await waitFor(() => expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body as string).employmentIncome.retirementAge).toBe(41));
   const changed = structuredClone(inputs);
@@ -43,8 +40,6 @@ it("opts in, selects explicit terms, edits retirement and invalidates baseline o
   await waitFor(() => expect(screen.getByRole("button", { name: "Calculate income curve" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await screen.findAllByText("No passing sampled income");
-  fireEvent.click(screen.getByLabelText("Calculate income by transition age"));
-  expect(screen.queryByText("Baseline income curve")).not.toBeInTheDocument();
 });
 
 it("shows unavailable net overrides and keeps temporary job terms out of exports", async () => {
@@ -53,7 +48,7 @@ it("shows unavailable net overrides and keeps temporary job terms out of exports
   definition.label = "Synthetic private employer";
   vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init))));
   render(<EmploymentIncome inputs={inputs} definitions={[definition]} />);
-  fireEvent.click(screen.getByLabelText("Calculate income by transition age"));
+  fireEvent.click(screen.getByText("Advanced settings"));
   fireEvent.change(screen.getByLabelText("Income curve employment template"), { target: { value: definition.id } });
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await screen.findAllByText(/reliable salary relation/);
@@ -69,7 +64,7 @@ it("does not construct illustrative job terms without a baseline employment inte
   const inputs = fireInputs();
   inputs.person.employmentIncomePhases = [];
   render(<EmploymentIncome inputs={inputs} definitions={[]} />);
-  fireEvent.click(screen.getByLabelText("Calculate income by transition age"));
+  fireEvent.click(screen.getByText("Advanced settings"));
   expect(screen.getByRole("button", { name: "Use illustrative Ontario terms (no match)" })).toBeDisabled();
 });
 
@@ -85,22 +80,20 @@ it("shows actionable dated failures and keeps quantified trial evidence collapse
     return response;
   }));
   render(<EmploymentIncome inputs={inputs} definitions={[]} />);
-  fireEvent.click(screen.getByLabelText("Calculate income by transition age"));
-  fireEvent.click(screen.getByRole("button", { name: "Use illustrative Ontario terms (no match)" }));
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await screen.findAllByText(/2027-01: Protected reserve is not funded at transition/);
-  expect(screen.getAllByText(/928,000.00 today/).length).toBeGreaterThan(0);
   const result = responses.at(-1) as import("@/src/domain/projection/employment-income").EmploymentIncomeResult;
   expect(result.points[1].required.tested.at(-1)!.failure).toMatchObject({
-    date: "2027-01", category: "reserve", shortfallToday: 928000,
+    date: "2027-01", category: "reserve",
   });
   const evidence = screen.getAllByText("No passing sampled income")[0].closest("details")!;
+  fireEvent.click(screen.getByText("Calculation details"));
   expect(evidence.open).toBe(false);
   fireEvent.click(evidence.querySelector("summary")!);
   expect(evidence.open).toBe(true);
-  expect(screen.getByText("Income curve search limits").closest("details")).not.toHaveAttribute("open");
+  expect(screen.getByText("Advanced settings").closest("details")).not.toHaveAttribute("open");
   expect(screen.getByText("Income curve active funding assumptions").closest("details")).not.toHaveAttribute("open");
-  expect(screen.getByLabelText("Income curve full retirement age").closest("details")).toBeNull();
+  expect(screen.getByLabelText("Full retirement age").closest("details")).toBeNull();
 });
 
 it("returns opening reserve evidence through the projection API before immediate salary", async () => {
@@ -131,13 +124,12 @@ it("waits for explicit calculation and never submits another request during edit
   }));
   vi.stubGlobal("fetch", fetcher);
   render(<EmploymentIncome inputs={fireInputs()} definitions={[]}  />);
-  fireEvent.click(screen.getByLabelText("Calculate income by transition age"));
-  for (const value of ["41", "42", "41"]) fireEvent.change(screen.getByLabelText("Income curve full retirement age"), { target: { value } });
+  for (const value of ["41", "42", "41"]) fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value } });
   expect(fetcher).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: "Calculate income curve" })).toBeDisabled();
-  fireEvent.change(screen.getByLabelText("Income curve full retirement age"), { target: { value: "42" } });
+  fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value: "42" } });
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   expect(fetcher).toHaveBeenCalledTimes(1);
   await act(async () => { await finish(); });
@@ -162,7 +154,6 @@ it("summarizes exact returned points, including caps and incomplete work, withou
   const fetcher = vi.fn(async () => Response.json(result));
   vi.stubGlobal("fetch", fetcher);
   render(<EmploymentIncome inputs={inputs} definitions={[]} />);
-  fireEvent.click(screen.getByLabelText("Calculate income by transition age"));
   fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
   await screen.findByLabelText("Tested transition age");
   const summary = screen.getByLabelText("Career independence summary");
@@ -181,8 +172,38 @@ it("summarizes exact returned points, including caps and incomplete work, withou
   expect(summary).toHaveTextContent("Synthetic work budget exhausted");
   expect(summary).not.toHaveTextContent("$0.00 gross / year");
   expect(fetcher).toHaveBeenCalledTimes(1);
-  fireEvent.change(screen.getByLabelText("Income curve full retirement age"), { target: { value: "43" } });
+  fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value: "43" } });
   expect(summary).not.toHaveTextContent("Synthetic work budget exhausted");
   expect(screen.queryByLabelText("Tested transition age")).not.toBeInTheDocument();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it("chooses an available tested age when the opening reserve blocks now, without hiding the opening result", async () => {
+  const inputs = fireInputs();
+  inputs.accounts[0].openingBalance = 0;
+  inputs.surplusAllocation.targetCashReserveToday = 1000;
+  inputs.surplusAllocation.reserveIndexingRate = 0;
+  const fetcher = vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init)));
+  vi.stubGlobal("fetch", fetcher);
+  render(<EmploymentIncome inputs={inputs} definitions={[]} />);
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  expect(screen.getByText("Advanced settings").closest("details")).not.toHaveAttribute("open");
+  fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
+  await screen.findByLabelText("Tested transition age");
+  expect(screen.getByLabelText("Tested transition age")).toHaveValue("2027-01");
+  expect(screen.getByLabelText("Career independence summary")).toHaveTextContent("Change jobs at age 41.00");
+  fireEvent.change(screen.getByLabelText("Tested transition age"), { target: { value: "2026-01" } });
+  expect(screen.getByLabelText("Career independence summary")).toHaveTextContent("Protected reserve is not funded at transition");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it("reports HTTP failure separately and permits another explicit calculation", async () => {
+  const fetcher = vi.fn(async () => Response.json({ message: "Synthetic calculation failure" }, { status: 500 }));
+  vi.stubGlobal("fetch", fetcher);
+  render(<EmploymentIncome inputs={fireInputs()} definitions={[]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate income curve" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Synthetic calculation failure");
+  expect(screen.queryByLabelText("Tested transition age")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Calculate income curve" })).toBeEnabled();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });

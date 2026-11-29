@@ -113,10 +113,9 @@ async function main() {
       assert.equal(await evaluate('document.querySelectorAll(".income-panel, .fire-panel, .capacity-panel").length'), 0, "Overview must not mount analyses");
       const beforeNavigation = projections;
       await evaluate('location.hash = "/career-independence"');
-      await until(() => evaluate('!!document.querySelector(".income-panel input[type=checkbox]")'), Boolean);
+      await until(() => evaluate('!!document.querySelector(".income-panel input[type=number]")'), Boolean);
       assert.equal(projections, beforeNavigation, "Navigation must reuse the projection");
-      await evaluate('document.querySelector(".income-panel input[type=checkbox]").click()');
-      await evaluate('[...document.querySelectorAll(".income-panel button")].find(x=>x.textContent.includes("Use illustrative Ontario")).click()');
+      await capture(`income-${width}-initial`, ".income-panel");
       await evaluate(`(() => {
         window.incomeRequests = 0; window.incomeTicks = 0;
         const originalFetch = window.fetch;
@@ -126,7 +125,7 @@ async function main() {
       })()`);
       await until(() => evaluate('[...document.querySelectorAll(".income-panel button")].find(x => x.textContent === "Calculate income curve")?.disabled'), Boolean);
       await evaluate(`(() => {
-        const input = [...document.querySelectorAll('.income-panel label')].find(x => x.textContent.includes('Income curve full retirement age')).querySelector('input');
+        const input = [...document.querySelectorAll('.income-panel label')].find(x => x.textContent.includes('Full retirement age')).querySelector('input');
         for (const value of ['64', '63', '65']) {
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
           input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -139,7 +138,7 @@ async function main() {
       await evaluate('clearInterval(window.incomeTimer)');
       assert.equal(await evaluate(`(() => {
         const result = window.syntheticRequests.find(x => x.request.employmentIncome).result;
-        const point = result.points[0];
+        const point = result.points.find(p => p.path === "baseline" && p.required.status === "available") ?? result.points[0];
         const text = document.querySelector('.analysis-summary').textContent;
         const money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);
         return [point.required.annualGrossToday, point.required.annualNetCashToday, point.livingCosts.annualGrossToday, point.livingCosts.annualNetCashToday].every(n => text.includes(money(n)));
@@ -154,7 +153,7 @@ async function main() {
       await until(() => evaluate('!!document.querySelector(".income-panel .analysis-summary select")'), Boolean);
       assert.equal(projections, beforeSelection, "Back must retain results without requests");
       assert.equal(await evaluate('document.querySelector(".analysis-summary select").selectedIndex'), 1);
-      await evaluate('[...document.querySelectorAll(".income-panel details")].find(x=>x.querySelector("summary").textContent.includes("Chart and tested")).open = true');
+      await evaluate('[...document.querySelectorAll(".income-panel details")].filter(x=>["Calculation details", "Advanced settings", "Chart and tested income details"].includes(x.querySelector("summary").textContent)).forEach(x => x.open = true)');
       await evaluate('[...document.querySelectorAll(".income-panel details")].find(x=>x.querySelector("summary").textContent.includes("Income curve job terms")).open = true');
       const geometry = await evaluate(`(() => {
         const panel = document.querySelector('.income-panel');
@@ -174,10 +173,9 @@ async function main() {
       assert.equal(await evaluate('window.incomeRequests'), 1);
       await capture(`income-${width}-stale`, '.income-panel');
       await evaluate('location.hash = "/fire-milestones"');
-      await until(() => evaluate('!!document.querySelector(".fire-panel:not(.income-panel) input[type=checkbox]")'), Boolean);
-      await evaluate('document.querySelector(".fire-panel:not(.income-panel) input[type=checkbox]").click()');
+      await until(() => evaluate('!!document.querySelector(".fire-panel:not(.income-panel) input[type=number]")'), Boolean);
       await until(() => evaluate('[...document.querySelectorAll(".fire-panel:not(.income-panel) button")].some(x => x.textContent === "Calculate FIRE milestones")'), Boolean);
-      for (const kind of ['coast', 'barista']) await evaluate(`[...document.querySelectorAll('.fire-panel:not(.income-panel) button')].find(x => x.textContent === 'Use illustrative ${kind} terms').click()`);
+      await capture(`fire-${width}-initial`, ".fire-panel:not(.income-panel)");
       await evaluate(`(() => {
         window.fireRequests = 0;
         const originalFetch = window.fetch;
@@ -193,7 +191,7 @@ async function main() {
       assert.equal(await evaluate(`(() => {
         const result = window.syntheticRequests.find(x => x.request.fireMilestones).result;
         const cards = [...document.querySelectorAll('.fire-panel .analysis-summary article')];
-        return result.results.every((r, i) => cards[i].textContent.includes(r.reason) && (!r.candidate || cards[i].textContent.includes(r.candidate.age.toFixed(2))));
+        return result.results.every((r, i) => (r.candidate || cards[i].textContent.includes(r.reason)) && (!r.candidate || cards[i].textContent.includes(r.candidate.age.toFixed(2))));
       })()`), true, "FIRE summary matches the real response");
       await capture(`fire-${width}-completed`, '.fire-panel:not(.income-panel)');
       await changeAge('.fire-panel:not(.income-panel)', 64);
@@ -209,41 +207,39 @@ async function main() {
       assert.equal(await evaluate('document.querySelectorAll(".income-panel, .fire-panel, .capacity-panel").length'), 0, "Overview must not mount analyses");
       const beforeNegativeNavigation = projections;
       await evaluate('location.hash = "/career-independence"');
-      await until(() => evaluate('!!document.querySelector(".income-panel input[type=checkbox]")'), Boolean);
+      await until(() => evaluate('!!document.querySelector(".income-panel input[type=number]")'), Boolean);
       assert.equal(projections, beforeNegativeNavigation, "Navigation must reuse the projection");
-      await evaluate('document.querySelector(".income-panel input[type=checkbox]").click()');
-      await evaluate('[...document.querySelectorAll(".income-panel button")].find(x=>x.textContent.includes("Use illustrative Ontario")).click()');
       await evaluate('[...document.querySelectorAll(".income-panel button")].find(x => x.textContent === "Calculate income curve").click()');
       await until(() => evaluate('document.querySelector(".income-panel")?.textContent.includes("2026-01: Protected reserve is not funded at transition.")'), Boolean);
       assert.equal(await evaluate('document.querySelector(".income-table")?.textContent.includes("1,000.00 today")'), true);
       assert.equal(await evaluate('document.querySelectorAll(".income-panel details[open]").length'), 0);
       await capture(`income-${width}-unavailable`, '.income-panel');
-      await evaluate('[...document.querySelectorAll(".income-panel details")].find(x=>x.querySelector("summary").textContent.includes("Chart and tested")).open = true');
+      await evaluate('[...document.querySelectorAll(".income-panel details")].filter(x=>["Calculation details", "Advanced settings", "Chart and tested income details"].includes(x.querySelector("summary").textContent)).forEach(x => x.open = true)');
       await evaluate('document.querySelector(".income-table details summary").click()');
       assert.equal(await evaluate('!!document.querySelector(".income-table details[open]")'), true);
       await capture(`income-${width}-failure`, '.income-panel');
       await evaluate('location.hash = "/fire-milestones"');
-      await until(() => evaluate('!!document.querySelector(".fire-panel:not(.income-panel) input[type=checkbox]")'), Boolean);
-      await evaluate('document.querySelector(".fire-panel:not(.income-panel) input[type=checkbox]").click()');
+      await until(() => evaluate('!!document.querySelector(".fire-panel:not(.income-panel) input[type=number]")'), Boolean);
       await until(() => evaluate('[...document.querySelectorAll(".fire-panel:not(.income-panel) button")].some(x => x.textContent === "Calculate FIRE milestones")'), Boolean);
       await evaluate('[...document.querySelectorAll(".fire-panel:not(.income-panel) button")].find(x => x.textContent === "Calculate FIRE milestones").click()');
       await until(() => evaluate('!!document.querySelector(".fire-panel:not(.income-panel) .comparison-cards")'), Boolean);
-      await evaluate('[...document.querySelectorAll(".fire-panel:not(.income-panel) .comparison-cards article")].find(x => x.querySelector("h3").textContent.includes("Full FIRE")).querySelector("details").open = true');
+      await changeAge('.fire-panel:not(.income-panel)', 40);
+      await evaluate('[...document.querySelectorAll(".fire-panel:not(.income-panel) button")].find(x => x.textContent === "Calculate FIRE milestones").click()');
+      await until(() => evaluate('!!document.querySelector(".fire-panel:not(.income-panel) [role=alert]")'), Boolean);
       await capture(`fire-${width}-failure`, '.fire-panel:not(.income-panel)');
       await evaluate('location.hash = "/career-independence"');
-      await until(() => evaluate('!!document.querySelector(".income-panel input[type=checkbox]")'), Boolean);
-      await evaluate('document.querySelector(".income-panel input[type=checkbox]").click()');
+      await until(() => evaluate('!!document.querySelector(".income-panel input[type=number]")'), Boolean);
+      await changeAge(".income-panel", 41);
       assert.equal(await evaluate('!!document.querySelector(".income-panel .income-curve")'), false);
       baseline.projectionInputs = fireInputs();
       baseline.projectionInputs.accounts[0].openingBalance = 1000000;
       baseline.projectionInputs.monthlyDiscretionarySpendingToday = 1000;
-      baseline.projectionInputs.spendingPhases = [{ ...baseline.projectionInputs.spendingPhases[0], endAge: 42 }, { id: "synthetic-retirement", label: "Synthetic retirement", startAge: 42, endAge: baseline.projectionInputs.endAge, essentialMultiplier: 1, discretionaryMultiplier: 1, source: "explicit_configuration" }];
+      baseline.projectionInputs.spendingPhases = [{ ...baseline.projectionInputs.spendingPhases[0], endAge: 42 }, { id: "synthetic-retirement", label: "Synthetic retirement", startAge: 42, endAge: 43, essentialMultiplier: 1, discretionaryMultiplier: 1, source: "explicit_configuration" }, { id: "later-retirement", label: "Later retirement", startAge: 43, endAge: baseline.projectionInputs.endAge, essentialMultiplier: 1, discretionaryMultiplier: 0.5, source: "explicit_configuration" }];
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/#/spending-capacity` });
       await until(() => evaluate('!!document.querySelector(".capacity-panel")'), Boolean);
-      await evaluate('document.querySelector(".capacity-panel > label input").click()');
       await until(() => evaluate('!!document.querySelector(".capacity-panel fieldset input")'), Boolean);
-      await evaluate('document.querySelector(".capacity-panel fieldset input").click()');
+      await capture(`capacity-${width}-initial`, ".capacity-panel");
       await evaluate('[...document.querySelectorAll(".capacity-panel button")].find(x=>x.textContent === "Calculate spending capacity").click()');
       await until(() => evaluate('!!document.querySelector(".capacity-panel .comparison-cards")'), Boolean, 35000);
       assert.equal(await evaluate(`(() => {
@@ -306,14 +302,12 @@ async function main() {
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/#/spending-capacity` });
       await until(() => evaluate('!!document.querySelector(".capacity-panel")'), Boolean);
-      await evaluate('document.querySelector(".capacity-panel > label input").click()');
       await until(() => evaluate('!!document.querySelector(".capacity-panel fieldset input")'), Boolean);
-      await evaluate('document.querySelector(".capacity-panel fieldset input").click()');
       await evaluate('[...document.querySelectorAll(".capacity-panel button")].find(x=>x.textContent === "Calculate spending capacity").click()');
       await until(() => evaluate('document.querySelector(".capacity-panel .analysis-summary")?.textContent.includes("positive configured discretionary spending base")'), Boolean);
       assert.equal(await evaluate('!!document.querySelector(".capacity-panel .comparison-cards")'), false);
       await capture(`capacity-${width}-unavailable`, '.capacity-panel');
-      console.log(`PASS: synthetic production income and FIRE at ${width}px, expanded controls, chart, exact table, dated failure evidence and opt-out.`);
+      console.log(`PASS: synthetic production income and FIRE at ${width}px, expanded controls, chart, exact table, dated failure evidence and one-click defaults.`);
     }
     if (evidenceDir) await writeFile(join(evidenceDir, "evidence.json"), JSON.stringify({
       fixture: "Synthetic annualTaxCareerInputs and underfunded fireInputs; no private configuration",

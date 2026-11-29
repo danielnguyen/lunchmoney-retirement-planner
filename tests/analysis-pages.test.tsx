@@ -20,14 +20,13 @@ it("keeps inputs, edits and in-flight results across page switches without mount
   expect(container).toBeEmptyDOMElement();
   expect(fetcher).not.toHaveBeenCalled();
   rerender(<AnalysisPages {...props} page="fire-milestones" />);
-  fireEvent.click(screen.getByLabelText("Calculate conditional FIRE milestones"));
-  fireEvent.change(screen.getByLabelText("Milestone full retirement age"), { target: { value: "41" } });
+  fireEvent.change(screen.getByLabelText("Full retirement age"), { target: { value: "41" } });
   fireEvent.click(screen.getByRole("button", { name: "Calculate FIRE milestones" }));
   rerender(<AnalysisPages {...props} page="career-independence" />);
   expect(screen.queryByRole("heading", { name: "FIRE milestones" })).not.toBeInTheDocument();
   await act(async () => { await finish(); });
   rerender(<AnalysisPages {...props} page="fire-milestones" />);
-  expect(screen.getByLabelText("Milestone full retirement age")).toHaveValue(41);
+  expect(screen.getByLabelText("Full retirement age")).toHaveValue(41);
   await screen.findByText("Full FIRE — Baseline");
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(JSON.parse(fetcher.mock.calls[0][1].body as string).inputs).toEqual(inputs);
@@ -42,4 +41,31 @@ it("keeps inputs, edits and in-flight results across page switches without mount
   expect(screen.queryByText("Full FIRE — Baseline")).not.toBeInTheDocument();
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(localStorage.length + sessionStorage.length).toBe(0);
+});
+
+it("retains capacity work across navigation and suppresses its late result after a phase edit", async () => {
+  const inputs = fireInputs();
+  inputs.monthlyDiscretionarySpendingToday = 100;
+  inputs.spendingPhases = [
+    { ...inputs.spendingPhases[0], endAge: 42 },
+    { ...inputs.spendingPhases[0], id: "retirement", label: "Synthetic retirement", startAge: 42, source: "explicit_configuration" },
+  ];
+  let finish!: () => Promise<void>;
+  const fetcher = vi.fn((_url: string, init: RequestInit) => new Promise<Response>(resolve => {
+    finish = async () => resolve(await POST(new Request("http://localhost/api/v1/projections", init)));
+  }));
+  vi.stubGlobal("fetch", fetcher);
+  const props = { inputs, definitions: [], onResult: vi.fn() };
+  const { rerender } = render(<AnalysisPages {...props} page="spending-capacity" />);
+  expect(fetcher).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
+  expect(screen.getByRole("button", { name: "Calculate spending capacity" })).toBeDisabled();
+  rerender(<AnalysisPages {...props} page="overview" />);
+  rerender(<AnalysisPages {...props} page="spending-capacity" />);
+  fireEvent.click(screen.getByText("Advanced settings"));
+  fireEvent.click(screen.getByLabelText(/Synthetic retirement/));
+  await act(async () => { await finish(); });
+  expect(screen.queryByText("Monthly spending table")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Calculate spending capacity" })).toBeDisabled();
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });

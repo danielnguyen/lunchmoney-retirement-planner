@@ -13,10 +13,16 @@ const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD
 const amount = (n: number | null) => n === null ? "Unavailable" : money.format(n);
 export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[] }) {
   const initial = (): EmploymentIncomeRequest => ({ retirementAge: inputs.person.retirementAge, stepMonths: 12,
-    maxAnnualGrossToday: 200000, resolutionAnnualGrossToday: 100, career: null });
-  const [request, setRequest] = useState(initial);
-  const [assumptionSource, setAssumptionSource] = useState("No job terms selected");
-  const [enabled, setEnabled] = useState(false);
+    maxAnnualGrossToday: 500000, resolutionAnnualGrossToday: 100, career: null });
+  const [settings, setRequest] = useState<EmploymentIncomeRequest | null>(null);
+  const [explicit, setExplicit] = useState(false);
+  const defaults = initial();
+  if (inputs.person.employmentIncomePhases.length && inputs.person.retirementAge > inputs.person.currentAge) {
+    defaults.career = careerPreset(inputs, "reduced_income").careerTransition!;
+    defaults.career.phases.forEach(p => { p.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
+  }
+  const request = settings ? { ...settings, career: explicit ? settings.career : defaults.career } : defaults;
+  const [assumptionSource, setAssumptionSource] = useState("Illustrative Ontario payroll estimate; no employer match");
   const [submission, setSubmission] = useState<{ key: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [response, setResponse] = useState<{ key: string; result?: EmploymentIncomeResult; error?: string } | null>(null);
@@ -34,16 +40,19 @@ export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithRe
       .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [submission]);
-  const current = enabled && response?.key === key ? response : null;
+  const current = response?.key === key ? response : null;
   const [selectedDate, setSelectedDate] = useState("");
-  return { initial, request, setRequest, assumptionSource, setAssumptionSource, enabled, setEnabled, busy, setBusy, setSubmission, key, current, selectedDate, setSelectedDate };
+  return { stale: !!response && response.key !== key, request, explicit, setExplicit, setRequest, assumptionSource, setAssumptionSource, busy, setBusy, setSubmission, key, current, selectedDate, setSelectedDate };
 }
 export function EmploymentIncome(props: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[] }) {
   return <EmploymentIncomeView {...props} state={useEmploymentIncome(props)} />;
 }
 export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[]; state: ReturnType<typeof useEmploymentIncome> }) {
-  const { initial, request, setRequest, assumptionSource, setAssumptionSource, enabled, setEnabled, busy, setBusy, setSubmission, key, current, selectedDate, setSelectedDate } = state;
+  const { stale, request, setExplicit, setRequest, assumptionSource, setAssumptionSource, busy, setBusy, setSubmission, key, current, selectedDate, setSelectedDate } = state;
   const field = (label: string, name: "retirementAge" | "maxAnnualGrossToday") => <label>{label}<input type="number" step="any" value={request[name]} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, [name]: e.target.valueAsNumber }); }} /></label>;
+  const selectedPoint = current?.result?.points.find(p => p.path === "baseline" && p.date === selectedDate)
+    ?? current?.result?.points.find(p => p.path === "baseline" && p.required.status === "available")
+    ?? current?.result?.points.find(p => p.path === "baseline");
   const evidence = (boundary: IncomeBoundary) => {
     const failure = boundary.status === "not_found" ? boundary.tested.at(-1)?.failure : null;
     return <>
@@ -59,20 +68,20 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
   return <section className="comparison-panel fire-panel income-panel" aria-labelledby="income-heading">
     <h2 id="income-heading" tabIndex={-1}>Career independence</h2>
     <p>How much would I need to earn if I changed jobs before retiring?</p>
-    <div className="analysis-summary" aria-label="Career independence summary">
+    <div className="analysis-summary" aria-live="polite" aria-label="Career independence summary">
       <p>Current age {inputs.person.currentAge}. Full retirement target: age {request.retirementAge}.</p>
-      {!current?.result && <p>{busy ? "Calculating income boundaries…" : "Choose job terms and calculate to see the income needed at each tested transition age."}</p>}
+      {!current?.result && <p>{busy ? "Calculating…" : "Calculate to see the income needed before full retirement."}</p>}
       {current?.result && <>
-        <label>Tested transition age<select value={current.result.points.find(p => p.date === selectedDate)?.date ?? current.result.points[0]?.date ?? ""} onChange={e => setSelectedDate(e.target.value)}>
+        <label>Tested transition age<select value={selectedPoint?.date ?? ""} onChange={e => setSelectedDate(e.target.value)}>
           {current.result.points.filter(p => p.path === "baseline").map(p => <option key={p.date} value={p.date}>{p.age.toFixed(2)} ({p.date})</option>)}
         </select></label>
         <div className="comparison-cards">{(["baseline", "stress"] as const).filter(path => path === "baseline" || current.result!.stressConfigured).map(path => {
-          const date = current.result!.points.find(p => p.date === selectedDate)?.date ?? current.result!.points[0]?.date;
+          const date = selectedPoint?.date;
           const point = current.result!.points.find(p => p.path === path && p.date === date);
           return <article key={path}><h3>{path === "baseline" ? "Baseline" : "Configured stress"}</h3>
             {point ? <><p>Change jobs at age {point.age.toFixed(2)}; retire fully at {current.result!.request.retirementAge}.</p>
               {[{ label: "Income needed for the whole plan", boundary: point.required }, { label: "Income for living costs only", boundary: point.livingCosts }].map(({ label, boundary }) => <div key={label}>
-                <h4>{label}</h4>{boundary.status === "available" ? <p><strong>{amount(boundary.annualGrossToday)} gross / year</strong><br />{amount(boundary.annualNetCashToday)} estimated net / year</p> : <p>{boundary.status === "not_found" ? "No passing income found within the search cap." : "Result unavailable."} {boundary.reason}</p>}
+                <h4>{label}</h4>{boundary.status === "available" ? <p><strong>{amount(boundary.annualGrossToday)} gross / year</strong><br />{amount(boundary.annualNetCashToday)} estimated net / year</p> : <p>{boundary.status === "not_found" ? "No passing income found within the search cap." : /budget|not completed/i.test(boundary.reason) ? "Calculation incomplete." : "Result unavailable."} {boundary.reason}</p>}
                 {boundary.status === "not_found" && boundary.tested.at(-1)?.failure && <p>{boundary.tested.at(-1)!.failure!.date}: {boundary.tested.at(-1)!.failure!.message} {boundary.tested.at(-1)!.failure!.action}</p>}
               </div>)}
             </> : <p>No result returned for this transition age.</p>}
@@ -80,36 +89,36 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
         })}</div>
         <p>Annual amounts in today’s Canadian dollars. Living costs exclude saving, reserve building and retirement funding.</p>
       </>}
-      <p>Search cap: {amount(request.maxAnnualGrossToday)} gross / year. This calculation limit is not a salary forecast.</p>
+      <p>Estimates depend on your plan’s spending, returns and funding assumptions.</p>
     </div>
-    <label><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Calculate income by transition age</label>
-    {enabled && <>
+    <>
+      <div className="career-editor">{field("Full retirement age", "retirementAge")}</div>
+      <p>{assumptionSource === "Illustrative Ontario payroll estimate; no employer match" ? "Uses an illustrative Ontario payroll estimate with no employer match, not actual job benefits." : "Uses your selected job terms and temporary edits; review them in Advanced settings."}</p>
+      <button className="button" type="button" disabled={busy} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate income curve</button>
+      <details><summary>Advanced settings</summary>
       <div className="career-editor">
-        {field("Income curve full retirement age", "retirementAge")}
-        <label>Income curve employment template<select value="" onChange={e => { const selected = definitions.find(s => s.id === e.target.value); if (selected?.careerTransition) { setAssumptionSource(`Configured scenarioComparison: ${selected.label}; temporary selection`); setRequest({ ...request, career: structuredClone(selected.careerTransition) }); } }}><option value="">Select configured job terms</option>{definitions.filter(s => s.careerTransition?.phases.every(p => p.kind !== "coast" && p.kind === s.careerTransition!.phases[0].kind)).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+        <label>Income curve employment template<select value="" onChange={e => { const selected = definitions.find(s => s.id === e.target.value); if (selected?.careerTransition) { setExplicit(true); setAssumptionSource(`Configured scenarioComparison: ${selected.label}; temporary selection`); setRequest({ ...request, career: structuredClone(selected.careerTransition) }); } }}><option value="">Select configured job terms</option>{definitions.filter(s => s.careerTransition?.phases.every(p => p.kind !== "coast" && p.kind === s.careerTransition!.phases[0].kind)).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
       </div>
       <button type="button" disabled={!inputs.person.employmentIncomePhases.length} onClick={() => {
-        const career = careerPreset(inputs, "reduced_income").careerTransition!;
-        career.phases.forEach(p => { p.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
-        setAssumptionSource("Explicitly selected Ontario illustration; no actual employer terms asserted");
-        setRequest({ ...request, career });
+        setExplicit(false); setAssumptionSource("Illustrative Ontario payroll estimate; no employer match");
+        setRequest({ ...request, career: null });
       }}>Use illustrative Ontario terms (no match)</button>
-      <button type="button" onClick={() => { setRequest(initial()); setAssumptionSource("No job terms selected"); }}>Reset income assumptions</button>
-      <details><summary>Income curve search limits</summary><div className="career-editor">
+      <button type="button" onClick={() => { setRequest(null); setExplicit(false); setAssumptionSource("Illustrative Ontario payroll estimate; no employer match"); }}>Reset income assumptions</button>
+      <section><h3>Income curve search limits</h3><div className="career-editor">
         {field("Maximum annual gross income today", "maxAnnualGrossToday")}
         <label>Income curve transition spacing<select value={request.stepMonths} onChange={e => setRequest({ ...request, stepMonths: Number(e.target.value) })}><option value={12}>12 months</option><option value={3}>3 months</option><option value={1}>1 month</option></select></label>
         <label>Annual gross income resolution<select value={request.resolutionAnnualGrossToday} onChange={e => setRequest({ ...request, resolutionAnnualGrossToday: Number(e.target.value) })}>{[1, 10, 100, 1000].map(n => <option key={n} value={n}>{n} today</option>)}</select></label>
-      </div><p>Search cap and resolution are computational limits, not salary forecasts. Up to 61 dates, 2 million simulated months and 30 seconds per request; uncomputed points are unavailable.</p></details>
+      </div><p>Search cap and resolution are computational limits, not salary forecasts. Up to 61 dates, 2 million simulated months and 30 seconds per request; uncomputed points are unavailable.</p></section>
       <details><summary>Income sources and interpretation</summary><p>Source: {assumptionSource}. Effective baseline date: {inputs.startDate}. Edits below are temporary overrides. The solver replaces salary and the outer interval dates. Internal phase ages stay fixed; edge terms extend when retirement moves. Illustrations preserve configured working spending and surplus routing, and optional personal saving. Workplace saving and employer match require explicit terms. All amounts on this curve remain annual today’s dollars, regardless of the main report’s dollar mode. Income inflates to transition, then follows the selected local growth.</p></details>
       {request.career && <details><summary>Income curve job terms and payroll sources</summary>
         <p>The salary field is replaced by the search. All other terms remain fixed. Only the dated Ontario gross estimate defines a supported salary relation; independent net overrides and employer match return unavailable. Accumulation prohibits working-life withdrawals; Barista permits spending withdrawals during the selected interval.</p>
-        <CareerTransitionEditor milestoneTemplate value={request.career} inputs={inputs} onChange={career => setRequest({ ...request, career })} />
+        <CareerTransitionEditor milestoneTemplate value={request.career} inputs={inputs} onChange={career => { setExplicit(true); setAssumptionSource("Your edited job terms"); setRequest({ ...request, career }); }} />
       </details>}
 
-      <button type="button" disabled={busy} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate income curve</button>
-      {!current && <p role="status">{busy ? "Calculating income boundaries…" : "Assumptions changed or not calculated. Calculate to update the curve."}</p>}
+      </details>
+      {!current && (busy || stale) && <p role="status">{busy ? "Calculating…" : "Assumptions changed. Calculate to update the curve."}</p>}
       {current?.error && <p role="alert">{current.error}</p>}
-      {current?.result && <div aria-live="polite">
+      {current?.result && <details><summary>Calculation details</summary><div aria-live="polite">
         {!current.result.stressConfigured && <p>Stress unavailable: no explicit return or inflation path configured.</p>}
         {(["baseline", "stress"] as const).filter(path => path === "baseline" || current.result!.stressConfigured).map(path => {
           const points = current.result!.points.filter(p => p.path === path);
@@ -138,7 +147,7 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
           <ul>{inputs.accounts.map(a => <li key={a.id}>{a.label}: {a.type}, opening {amount(a.openingBalance)}, fallback return {a.annualReturn * 100}%, withdrawal priority {a.withdrawalPriority}.{a.returnPath && <PathRates path={a.returnPath} />}</li>)}</ul>
         </details>
         <details><summary>Payroll and export limitations</summary><p>Estimated net is deposited cash after dated approximate payroll and employee withholding, before the engine’s incremental taxes on other income. The payroll model’s partial-year, benefit and tax-credit limitations apply. These temporary curves and job descriptions are excluded from JSON/CSV exports.</p></details>
-      </div>}
-    </>}
+      </div></details>}
+    </>
   </section>;
 }

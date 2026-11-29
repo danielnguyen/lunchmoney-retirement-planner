@@ -716,3 +716,31 @@ directly implicated synthetic tests/browser harness and README/docs/plan. Valida
 summary parity, unavailable and capped work, busy/stale state, navigation and
 privacy, desktop/mobile production captures and the full repository gates.
 #48 remains open for owner deployed financial acceptance independently of #54.
+
+
+## Simple first-use analysis (#56)
+
+Supersede the opt-in and explicit-template prerequisites above for the three
+existing analysis pages. Calculate is the only action required for a configured
+active plan. Career independence defaults to the active full-retirement age and
+editable illustrative Ontario payroll/no-match terms, with the existing annual
+search and a 500,000 gross ceiling visible in Advanced settings. Show an available
+actual tested age when possible; selection never interpolates or recalculates.
+
+FIRE exposes the retirement target and two hypothetical annual gross salaries
+(Coast 100,000 and Barista 60,000 initially), clearly identified as illustrations.
+Use existing career presets and request fields across applicable dated phases;
+preserve spending/investment schedules and explicitly selected advanced terms.
+Full FIRE needs no hypothetical salary. Capacity selects all eligible explicit
+retirement periods initially and leads with each returned monthly lifestyle total
+and difference from configured spending. No eligible period gets a simple explanation.
+
+Keep one primary action and concise conditional answers. Advanced controls and
+calculation evidence are collapsed. Preserve exact engine statuses/amounts, strict
+Coast/Barista rules, overview markers, temporary shared state, explicit requests
+and privacy. No engine/API/schema/dependency/persistence changes. Validate fresh
+one-click flows, edits and stale/busy/failure states, advanced overrides, exact API
+parity, production desktop/mobile screenshots, keyboard/overflow/navigation and
+exports, plus the full repository gates. Independent exact-head review must repeat
+first use without instructions or opening advanced controls. #48 remains separate
+for owner deployed financial acceptance; no merge or deployment authority.
