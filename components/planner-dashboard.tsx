@@ -1885,7 +1885,7 @@ export function PlannerDashboard() {
         </section>
       ) : null}
 
-      <AnalysisPages key={baseline.connection.checkedAt} page={analysisPage} inputs={inputs} definitions={baseline.scenarioComparison ?? []} onResult={acceptFireResult} />
+      <AnalysisPages key={baseline.connection.checkedAt} page={analysisPage} cashFlowAudit={baseline.cashFlowAudit} inputs={inputs} definitions={baseline.scenarioComparison ?? []} onResult={acceptFireResult} />
       <div hidden={analysisPage !== "overview"}>
       {baseline.scenarioComparison?.length ? <ScenarioComparison key={baseline.connection.checkedAt} inputs={inputs} definitions={baseline.scenarioComparison} /> : null}
 

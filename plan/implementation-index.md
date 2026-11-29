@@ -6,15 +6,13 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active correction: #58, `openhands/issue-58`, from clean main
-  `8dc9e7f46ca4edce93e6055a770a7391ab8713a5`. No open PR at execution start.
-- Draft [PR #59](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/59)
-  contains #58. GitHub owns its current head, hosted checks and independent review.
-- #56 is merged in PR #57. #48 remains open for owner deployed financial acceptance.
-- Scope: existing analysis presentation, shared drawer/help, directly implicated
-  synthetic regressions, documentation and production captures. Financial engine,
-  API/schema, dependencies, persistence and exports remain unchanged.
-- Validation/publication record for #58 follows below. Hosted Docker and independent
+- Active correction: #60, `openhands/issue-60`, from clean main
+  `396640178af6724e8e63370dcd74dd05ce9db580`. No open PR at execution start.
+- #58 is merged in PR #59. #48 remains open for owner deployed financial acceptance.
+- Scope: career tradeoff explanation, concise FIRE results, historical capacity
+  categories, existing synthetic tests and production captures, CSS and docs.
+- Financial engine, API/schema, dependencies, persistence and export contracts are unchanged.
+- Validation/publication record for #60 follows below. Hosted Docker and independent
   review must confirm the exact PR head. Owner retains readiness, merge and deployment.
 
 ## Planned implementation sequence
@@ -73,7 +71,7 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #58 on its existing branch/PR; verify its exact head, checks and independent
+Continue #60 on its existing branch/PR; verify its exact head, checks and independent
 review. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
@@ -686,3 +684,29 @@ Run after `npm run build`:
 - Revision validation: 821 tests passed; typecheck, lint, production build, Compose
   and all eight HTTP export/privacy checks passed. Local Docker remains denied at
   its socket; hosted Docker and independent review must verify the revised head.
+
+## Issue #60 execution record
+
+- Verified live issue body SHA-256 against the trusted dispatch and read comments,
+  PR #59 and #48. Shared rules read at `f3e619116a87fa872269460aa70c74ef9157ee4f`:
+  AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides.
+- Read target AGENTS, roadmap/index, retirement strategy and affected UI, engine,
+  baseline audit and synthetic tests. No private configuration accessed.
+- Scope is the existing analysis components, dashboard audit prop, CSS, directly
+  implicated tests/browser captures and existing roadmap/index/strategy documents.
+- Long-horizon Canadian-tax fixtures show rising baseline salary boundaries and
+  lower requirements after funded early accumulation. No financial rule change.
+  Fixed optional contributions and cash-constrained career contributions differ;
+  matching the existing policies restores forward/inverse cent parity.
+- Production build and Compose configuration passed. Local Docker build was denied
+  access to `/var/run/docker.sock`; hosted exact-head Docker remains mandatory.
+- Full suite passed: 825 tests in 49 files. Typecheck, lint, production build,
+  Compose and all eight production HTTP export checks passed. The final RRSP-room
+  fixture refinement passed both focused front-loading cases plus typecheck/lint.
+- Production Chromium passed at 390px and 1440px with actual API parity, shared
+  near-miss, mixed unavailable/failure, success, drawers, stale state and navigation.
+  Captures are in `docs/screenshots/issue-60`; desktop images were visually inspected.
+  The first browser attempt used an invalid no-employment fixture; replacing it with
+  a valid age-65 payroll-unavailable fixture resolved the harness timeout.
+- Hosted CI/Docker and independent review remain PR gates. Independent reviewer
+  must repeat fresh first use and inspect the exact head; no merge or deployment.

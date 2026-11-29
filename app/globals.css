@@ -517,14 +517,11 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
 .analysis-settings section { border-top: 1px solid var(--border); padding-top: var(--space-3); }
 .analysis-settings input, .analysis-settings select { max-width: 100%; }
 .analysis-settings fieldset label { display: flex; gap: var(--space-2); margin: var(--space-3) 0; }
-.milestone-points { display: flex; flex-wrap: wrap; gap: 6px; }
-.milestone-points span { padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-control); font-size: .875rem; }
-.milestone-points .passing { color: var(--accent); border-color: var(--accent); }
-.milestone-points .failing { border-style: dashed; }
-.milestone-points .unavailable { color: var(--muted); }
 
 .analysis-panel > .button { justify-self: start; width: auto; }
 .analysis-panel > .career-editor { max-width: 520px; }
 .analysis-panel .income-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); }
 .analysis-panel .income-answers strong { font-size: clamp(1.4rem, 2.5vw, 1.9rem); }
 .analysis-panel > .explainable-title-row h2 { font-size: 1.75rem; }
+
+.analysis-panel .comparison-cards .milestone-failure strong { color: var(--text); }

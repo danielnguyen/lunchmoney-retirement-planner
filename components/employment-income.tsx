@@ -96,7 +96,9 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
         })}</div>
         <p>Annual amounts in today’s Canadian dollars. Living costs exclude saving, reserve building and retirement funding.</p>
       </>}
-      <p>Estimates depend on your plan’s spending, returns and funding assumptions.</p>
+      <p>Each point is a separate hypothetical job change, not a recommended income trajectory. Your configured employment and savings stay unchanged up to that transition.</p>
+      <p>If that baseline leaves retirement underfunded, waiting can leave fewer earning years to close the gap and require a higher later salary. More saving early can change these results.</p>
+      <p>To compare front-loaded plans, edit the early employment-income and contribution phases in Planner Config, then recalculate. Check that extra saving is funded by take-home income and reaches investments under your allocation and contribution-room rules.</p>
     </div>
     <>
       <div className="career-editor">{field("Full retirement age", "retirementAge")}</div>

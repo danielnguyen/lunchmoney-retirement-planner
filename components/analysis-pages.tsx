@@ -1,5 +1,6 @@
 "use client";
 
+import type { CashFlowAudit } from "@/src/domain/baseline/types";
 import type { ComparisonScenarioConfig } from "@/src/config/types";
 import type { ProjectionInputsWithReturnPaths } from "@/src/domain/projection/return-path-model";
 import type { FireMilestoneResult } from "@/src/domain/projection/fire-milestones";
@@ -9,8 +10,9 @@ import { SpendingCapacityView, useSpendingCapacity } from "./spending-capacity";
 
 // Keep temporary analysis state beside the shared active inputs. Navigation only
 // swaps views; it neither stores financial values nor submits new calculations.
-export function AnalysisPages({ page, inputs, definitions, onResult }: {
+export function AnalysisPages({ page, inputs, definitions, onResult, cashFlowAudit }: {
   page: string;
+  cashFlowAudit?: CashFlowAudit;
   inputs: ProjectionInputsWithReturnPaths;
   definitions: ComparisonScenarioConfig[];
   onResult: (key: string, result: FireMilestoneResult | null) => void;
@@ -20,6 +22,6 @@ export function AnalysisPages({ page, inputs, definitions, onResult }: {
   const capacity = useSpendingCapacity({ inputs });
   if (page === "career-independence") return <EmploymentIncomeView inputs={inputs} definitions={definitions} state={income} />;
   if (page === "fire-milestones") return <FireMilestonesView inputs={inputs} definitions={definitions} state={fire} />;
-  if (page === "spending-capacity") return <SpendingCapacityView state={capacity} />;
+  if (page === "spending-capacity") return <SpendingCapacityView state={capacity} cashFlowAudit={cashFlowAudit} />;
   return null;
 }

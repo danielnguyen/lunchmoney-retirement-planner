@@ -364,3 +364,71 @@ describe("final working month interpretation (#58)", () => {
     expect(wider.points.at(-1)!.required.annualGrossToday).toBe(final.required.annualGrossToday);
   }, 30000);
 });
+
+it.each([5000, 150000])("explains front-loaded accumulation against a $%s terminal gap without changing funding rules", async gap => {
+  const { annualTaxCareerInputs } = await import("./fixtures/fire-milestones");
+  const p = annualTaxCareerInputs();
+  p.person.retirementAge = 50; p.endAge = 85; p.liabilities = [];
+  p.person.employmentIncomePhases[0].endAge = 50;
+  p.accounts.forEach(a => a.contributionPhases.forEach(c => { c.endAge = 50; }));
+  p.spendingPhases = [{ ...p.spendingPhases[0], endAge: 50 },
+    { ...p.spendingPhases[2], startAge: 50, endAge: 85 }];
+  const baselineEnd = calculateProjection(p).summary.endingFinancialAssetsToday!;
+  p.retirementRequirement.minimumEndingFinancialAssetsToday = baselineEnd + gap;
+  const front = structuredClone(p);
+  const employment = front.person.employmentIncomePhases[0];
+  front.person.employmentIncomePhases = [
+    { ...employment, id: "synthetic-extra-early-pay", endAge: 45, annualNetCashToday: employment.annualNetCashToday + 12000,
+      annualTaxableEmploymentIncomeToday: employment.annualTaxableEmploymentIncomeToday! + 18000,
+      rrspRoomGeneration: { ...employment.rrspRoomGeneration!, annualEligibleEarnedIncomeToday: employment.rrspRoomGeneration!.annualEligibleEarnedIncomeToday + 18000 } },
+    { ...employment, startAge: 45 },
+  ];
+  front.accounts.find(a => a.id === "synthetic-tfsa")!.contributionPhases = [{
+    ...front.accounts[1].contributionPhases[0], startAge: 40, endAge: 45, monthlyAmountToday: 1000, indexingRate: .02,
+  }];
+  type Month = Parameters<NonNullable<ComparisonProjectionOptions["onMonth"]>>[0];
+  const ledger = (input: typeof p, transitionAge = Infinity) => {
+    const months: Month[] = [];
+    evaluateMilestoneFunding(input, { cashConstrainedPersonalContributionsAtAge: age => age >= transitionAge, onMonth: m => months.push(m) });
+    return months;
+  };
+  const original = ledger(p), accumulated = ledger(front);
+  expect(accumulated[59].flow.balances.financialAssets).toBeGreaterThan(original[59].flow.balances.financialAssets);
+  expect(calculateProjection(front).summary.endingFinancialAssetsToday!).toBeGreaterThan(baselineEnd);
+  const salaries: number[][] = [];
+  for (const plan of [p, front]) {
+    const r = { ...request(plan), retirementAge: 50, maxAnnualGrossToday: 500000 };
+    const selected = [45, 49].map(age => {
+      const required = solveIncomeBoundary(r.maxAnnualGrossToday, 100, gross => evaluateCareerFunding(materializeIncomeCandidate(plan, r, age, gross), age, 50, "accumulation", r.career!.phases).passes);
+      required.annualNetCashToday = estimateOntarioEmployment(required.annualGrossToday!).annualNetCashToday;
+      const candidate = materializeIncomeCandidate(plan, r, age, required.annualGrossToday!);
+      return { age, required, terminalFinancialAssetsToday: evaluateCareerFunding(candidate, age, 50, "accumulation", r.career!.phases).terminalFinancialAssetsToday };
+    });
+    salaries.push(selected.map(point => point.required.annualGrossToday!));
+    for (const point of selected) {
+      expect(point.required.status, point.required.reason).toBe("available");
+      const candidate = materializeIncomeCandidate(plan, r, point.age, point.required.annualGrossToday!);
+      const months = ledger(candidate, point.age), ordinary = ledger(plan);
+      const transition = Math.round((point.age - 40) * 12);
+      expect(months.slice(0, transition)).toEqual(ordinary.slice(0, transition));
+      expect(months[transition].flow.income.employment / months[transition].inflationFactor * 12).toBeCloseTo(point.required.annualNetCashToday!, 2);
+      const fixedForward = calculateProjection(candidate);
+      const forward = calculateProjection(candidate, { cashConstrainedPersonalContributionsAtAge: age => age >= point.age });
+      if (plan === front && point.age === 49) {
+        // The ordinary fixed plan funds optional saving even when career income is lower.
+        // Compare both policies explicitly, rather than misdiagnosing a solver error.
+        expect(fixedForward.summary.endingFinancialAssetsToday!).toBeLessThan(forward.summary.endingFinancialAssetsToday!);
+        const fixedMonths = ledger(candidate);
+        expect(fixedMonths.slice(transition).some((m, i) => m.flow.contributions.cashFunded > months[transition + i].flow.contributions.cashFunded)).toBe(true);
+      }
+      expect(Math.abs(forward.summary.endingFinancialAssetsToday! - point.terminalFinancialAssetsToday!)).toBeLessThanOrEqual(.01);
+      expect(forward.summary.endingFinancialAssetsToday!).toBeGreaterThanOrEqual(plan.retirementRequirement.minimumEndingFinancialAssetsToday - .01);
+      const lower = materializeIncomeCandidate(plan, r, point.age, point.required.annualGrossToday! - 100);
+      expect(evaluateCareerFunding(lower, point.age, 50, "accumulation", r.career!.phases).passes).toBe(false);
+      expect(months.every(m => m.flow.outflows.unmetSpending === 0)).toBe(true);
+    }
+  }
+  expect(salaries[0][1]).toBeGreaterThan(salaries[0][0]);
+  expect(salaries[1][0]).toBeLessThan(salaries[0][0]);
+  expect(salaries[1][1]).toBeLessThan(salaries[0][1]);
+}, 30000);
