@@ -501,3 +501,30 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
 .capacity-panel, .analysis-summary, .analysis-summary article { min-width: 0; }
 .analysis-summary p { overflow-wrap: anywhere; }
 .fire-panel label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: .5rem; }
+
+/* Analysis pages share the overview report and drawer surfaces. */
+.analysis-panel { display: grid; gap: var(--space-3); padding: var(--space-4); }
+.analysis-panel > p { margin: 0; color: var(--muted); line-height: 1.5; }
+.analysis-panel > .explainable-title-row h2 { margin: 0; }
+.analysis-panel .analysis-summary { margin: 0; padding: 0; border: 0; }
+.analysis-panel .comparison-cards > article { background: var(--surface-2); border-radius: var(--radius-inner); }
+.analysis-panel .comparison-cards strong { color: var(--accent); }
+.analysis-panel .report-card { margin-top: var(--space-4); min-width: 0; }
+.analysis-panel .button { margin: 0 var(--space-2) var(--space-3) 0; }
+.analysis-audit { margin-top: var(--space-4); border-top: 1px solid var(--border); }
+.analysis-audit > summary { min-height: 44px; font-weight: 700; }
+.analysis-settings { display: grid; gap: var(--space-3); }
+.analysis-settings section { border-top: 1px solid var(--border); padding-top: var(--space-3); }
+.analysis-settings input, .analysis-settings select { max-width: 100%; }
+.analysis-settings fieldset label { display: flex; gap: var(--space-2); margin: var(--space-3) 0; }
+.milestone-points { display: flex; flex-wrap: wrap; gap: 6px; }
+.milestone-points span { padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-control); font-size: .875rem; }
+.milestone-points .passing { color: var(--accent); border-color: var(--accent); }
+.milestone-points .failing { border-style: dashed; }
+.milestone-points .unavailable { color: var(--muted); }
+
+.analysis-panel > .button { justify-self: start; width: auto; }
+.analysis-panel > .career-editor { max-width: 520px; }
+.analysis-panel .income-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); }
+.analysis-panel .income-answers strong { font-size: clamp(1.4rem, 2.5vw, 1.9rem); }
+.analysis-panel > .explainable-title-row h2 { font-size: 1.75rem; }

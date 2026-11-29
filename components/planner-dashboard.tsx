@@ -1,6 +1,7 @@
 "use client";
 
 import { usePlannerConfigSync } from "./planner-config-sync";
+import { RightSideDrawer, focusableDrawerElements } from "./right-side-drawer";
 import { AnalysisPages } from "@/components/analysis-pages";
 import type { FireMilestoneResult } from "@/src/domain/projection/fire-milestones";
 import { ScenarioComparison } from "@/components/scenario-comparison";
@@ -560,112 +561,6 @@ export function ScenarioControlsPanel({
         </button>
       </div>
     </>
-  );
-}
-
-function focusableDrawerElements(container: HTMLElement): HTMLElement[] {
-  return [...container.querySelectorAll<HTMLElement>(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )].filter((element) => !element.hasAttribute("hidden"));
-}
-
-function RightSideDrawer({
-  variant,
-  drawerId,
-  titleId,
-  title,
-  kicker,
-  dialogLabel,
-  closeLabel,
-  opener,
-  onClose,
-  headerAction,
-  children,
-}: {
-  variant: "scenario-controls" | "lunch-money-mappings";
-  drawerId: string;
-  titleId: string;
-  title: string;
-  kicker: string;
-  dialogLabel?: string;
-  closeLabel: string;
-  opener: HTMLButtonElement | null;
-  onClose: () => void;
-  headerAction?: ReactNode;
-  children: ReactNode;
-}) {
-  const dialogRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const previousOverflow = window.document.body.style.overflow;
-    window.document.body.style.overflow = "hidden";
-    focusableDrawerElements(dialog)[0]?.focus();
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const elements = focusableDrawerElements(dialog!);
-      if (elements.length === 0) {
-        event.preventDefault();
-        return;
-      }
-      const first = elements[0]!;
-      const last = elements.at(-1)!;
-      if (event.shiftKey && window.document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && window.document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    window.document.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.document.removeEventListener("keydown", onKeyDown);
-      window.document.body.style.overflow = previousOverflow;
-      opener?.focus();
-    };
-  }, [onClose, opener]);
-
-  return (
-    <div
-      className={`${variant}-overlay no-print`}
-      data-testid={`${variant}-overlay`}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <aside
-        className={`${variant}-drawer`}
-        id={drawerId}
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={dialogLabel}
-        aria-labelledby={dialogLabel ? undefined : titleId}
-      >
-        <header className={`${variant}-drawer-header`}>
-          <div>
-            <span className="section-kicker">{kicker}</span>
-            <h2 id={titleId}>{title}</h2>
-          </div>
-          <div className="drawer-header-actions">
-            <button type="button" className="drawer-close" aria-label={closeLabel} onClick={onClose}>
-              ×
-            </button>
-            {headerAction}
-          </div>
-        </header>
-        <div className={`${variant}-drawer-content`}>{children}</div>
-      </aside>
-    </div>
   );
 }
 

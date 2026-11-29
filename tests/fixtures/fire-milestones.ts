@@ -95,3 +95,16 @@ export function annualTaxCareerInputs(): ProjectionInputsWithReturnPaths {
       regularPayment: { amount: 1000, frequency: "monthly", monthlyEquivalent: 1000 }, scheduleStartDate: p.startDate, lumpSumPayments: [] } }];
   return p;
 }
+
+/** Synthetic 33-year retirement, $5,000 below its configured ending balance. */
+export function nearFundedAnnualTaxInputs(): ProjectionInputsWithReturnPaths {
+  const p = annualTaxCareerInputs();
+  p.person.retirementAge = 42; p.endAge = 75;
+  p.person.employmentIncomePhases.forEach(x => { x.endAge = 42; });
+  p.accounts.forEach(a => { a.openingBalance *= 3; a.contributionPhases.forEach(x => { x.endAge = 42; }); });
+  p.spendingPhases = [{ ...p.spendingPhases[0], endAge: 42, source: "explicit_configuration" },
+    { ...p.spendingPhases[0], id: "retirement", startAge: 42, endAge: 75, source: "explicit_configuration" }];
+  p.liabilities = [];
+  p.retirementRequirement.minimumEndingFinancialAssetsToday = 424243.03;
+  return p;
+}

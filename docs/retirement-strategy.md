@@ -366,3 +366,72 @@ opening-month replenishment cannot substitute for opening reserves. From full
 retirement, cash reserves participate in ordinary withdrawals. Required spending,
 tax and debt must remain funded and the configured terminal financial-assets floor
 still applies. A permanent post-retirement cash floor is not imposed.
+
+
+## Reading the analysis pages
+
+Career independence compares the annual gross salary tested to fund the retirement
+plan with the salary tested to cover working-life costs alone. Estimated take-home
+uses the existing illustrative Ontario payroll calculation. It is not a job offer
+or a precise partial-year tax return. Personal saving targets follow the plan's
+allocation and are limited by affordable cash and contribution room; the default
+illustration adds no employer match. A search ceiling only bounds computation.
+
+The primary selector and curve use annual job-change dates with at least 12 working
+months remaining. Every other tested date stays in Calculation details, including
+failures and unavailable calculations. A final one-month candidate is an annualized
+rate for that month, not another year of employment or salary needed at retirement.
+The audit's gross-rate equivalent is annual gross divided by 12 before indexing;
+it is not a claim about actual partial-year take-home or an achievable career move.
+
+FIRE dates are the earliest tested passes under the selected assumptions. Coast
+means work pays spending while retirement saving stops; Barista permits assets to
+supplement earnings; Full FIRE means employment stops. A Coast/Barista result at
+full retirement has no remaining paid-work interval. Missing milestones include
+the returned dated funding constraint and action, not just a solver status.
+
+Spending capacity keeps essential spending fixed and adjusts discretionary spending
+jointly across the selected retirement periods. Amounts above/below planned spending
+show the practical budget difference. These are conditional model results, not
+independent budgets for each period or safety guarantees.
+
+### Synthetic boundary investigation for #58
+
+`nearFundedAnnualTaxInputs` is public synthetic data: ages 40–42 working and 42–75
+retired, annual Canadian tax, configured savings/allocation and a $424,243.03 ending
+asset target. It does not represent the owner's finances. All financial rules and
+API outputs remain unchanged by the presentation correction.
+
+| Check | Executed result (today dollars unless noted) |
+| --- | --- |
+| Ordinary plan ending assets | $419,243.03; $5,000 below the selected floor |
+| Full FIRE at age 42 | Same ending assets within one cent; terminal-floor failure |
+| All milestone searches | No passing candidate; all three final boundaries fail the floor |
+| Spending capacity | $3,993.90/month versus $4,000 planned: $6.10 below plan |
+| Age 41, 12 working months left | Tested annual gross $120,900 |
+| Age 41.9167, December 2027, one working month left | Tested annualized gross $165,400 |
+| Actual December interval | Gross $14,340.18 nominal after indexing; deposited employment $9,648.81 nominal, then $563.26 incremental engine tax; no unmet spending |
+| Ordinary projection with $165,400 annualized rate | Ending assets $424,243.15, $0.12 above floor; inverse output agrees within one cent |
+| Adjacent $165,300 annualized rate | Ending assets $424,233.12, $9.91 below floor |
+| Cap at $165,300 / cap at $600,000 | Final point not found / same $165,400 passing boundary |
+
+The one-month gross-rate equivalent is $13,783.33 before indexing; only one month
+is earned. The annual net illustration is not multiplied into a fictitious year
+of deposits. The observer test reconciles its one actual deposited month, and the
+ordinary projection independently verifies the passing and adjacent failing
+candidate. The high annualized rate is numerically explainable, not demonstrated
+realistic earning capacity. No financial defect requiring a policy change was
+established by these cases.
+
+A paired funded case lowers the ending target by $5,000 from ordinary ending assets:
+ordinary funding, Full FIRE at the boundary and capacity all pass. The existing
+pre-transition reserve and recovered-reserve tests remain in the full suite.
+The near-funded case shows why small monthly budget differences can coexist with
+no milestones; it does not diagnose a private plan or justify relaxing safeguards.
+
+Production browser evidence uses synthetic baselines and the real projection route.
+See [Overview](screenshots/issue-58/overview-1440.png),
+[career](screenshots/issue-58/income-1440-completed.png),
+[FIRE](screenshots/issue-58/fire-1440-completed.png), and
+[capacity](screenshots/issue-58/capacity-1440-completed.png), plus each page's
+`*-1440-drawer.png` and `*-1440-near-funded.png` captures in the same directory.

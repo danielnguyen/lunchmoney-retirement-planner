@@ -69,7 +69,7 @@ it("selects all retirement periods by default, displays exact API amounts and ho
   vi.stubGlobal("fetch", fetcher);
   render(<SpendingCapacity inputs={input} />);
   expect(fetcher).not.toHaveBeenCalled();
-  expect(screen.getByText("Advanced settings").closest("details")).not.toHaveAttribute("open");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Calculate spending capacity" }));
   await screen.findByText("Monthly spending table");
   expect(JSON.parse(fetcher.mock.calls[0][1].body as string).spendingCapacity.phaseIds).toEqual(["retired", "later"]);

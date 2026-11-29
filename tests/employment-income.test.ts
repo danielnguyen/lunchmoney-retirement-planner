@@ -327,3 +327,40 @@ it("preserves a multi-phase spending, mortgage and optional-saving ledger when c
   expect(overridden.accounts[1].contributionPhases.find(x => x.startAge === 41)!.monthlyAmountToday).toBe(0);
   expect(overridden.spendingPhases.filter(x => x.startAge >= 43)).toEqual(candidate.spendingPhases.filter(x => x.startAge >= 43));
 });
+
+describe("final working month interpretation (#58)", () => {
+  it("reconciles a one-month annualized spike and adjacent failure with ordinary annual-tax projection", async () => {
+    const { nearFundedAnnualTaxInputs } = await import("./fixtures/fire-milestones");
+    const p = nearFundedAnnualTaxInputs();
+    const ordinary = calculateProjection(p);
+    p.retirementRequirement.minimumEndingFinancialAssetsToday = ordinary.summary.endingFinancialAssetsToday! + 5000;
+    const r = request(p); r.career = careerPreset(p, "reduced_income").careerTransition!;
+    r.career.phases.forEach(x => { x.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
+    r.maxAnnualGrossToday = 500000;
+    const result = calculateEmploymentIncome(p, r);
+    const final = result.points.at(-1)!, yearly = result.points.at(-2)!;
+    expect(final.date).toBe("2027-12");
+    expect(final.age).toBeCloseTo(42 - 1 / 12);
+    expect(final.required.status).toBe("available");
+    expect(final.required.annualGrossToday!).toBeGreaterThan(yearly.required.annualGrossToday!);
+    const candidate = materializeIncomeCandidate(p, r, final.age, final.required.annualGrossToday!);
+    const forward = calculateProjection(candidate);
+    expect(Math.abs(forward.summary.endingFinancialAssetsToday! - final.terminalFinancialAssetsToday!)).toBeLessThanOrEqual(.01);
+    type Month = Parameters<NonNullable<ComparisonProjectionOptions["onMonth"]>>[0];
+    const months: Month[] = [];
+    evaluateMilestoneFunding(candidate, { onMonth: m => { if (m.age >= final.age - 1e-8 && m.working) months.push(m); } });
+    expect(months).toHaveLength(1);
+    expect(months[0].date).toBe(final.date);
+    expect(months[0].flow.income.employment / months[0].inflationFactor).toBeCloseTo(final.required.annualNetCashToday! / 12, 2);
+    expect(months[0].flow.outflows.unmetSpending).toBe(0);
+    const lower = materializeIncomeCandidate(p, r, final.age, final.required.annualGrossToday! - 100);
+    expect(calculateProjection(lower).summary.endingFinancialAssetsToday!).toBeLessThan(p.retirementRequirement.minimumEndingFinancialAssetsToday);
+    // The ceiling is not income: restricting it below the verified boundary fails.
+    const capped = calculateEmploymentIncome(p, { ...r, maxAnnualGrossToday: final.required.annualGrossToday! - 100 });
+    expect(capped.points.at(-1)!.required.status).toBe("not_found");
+    expect(capped.points.at(-1)!.required.annualGrossToday).toBeNull();
+    expect(capped.points.at(-1)!.required.tested.at(-1)!.failure?.category).toBe("terminal_floor");
+    const wider = calculateEmploymentIncome(p, { ...r, maxAnnualGrossToday: 600000 });
+    expect(wider.points.at(-1)!.required.annualGrossToday).toBe(final.required.annualGrossToday);
+  }, 30000);
+});

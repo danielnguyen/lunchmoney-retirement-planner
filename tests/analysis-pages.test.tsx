@@ -69,3 +69,30 @@ it("retains capacity work across navigation and suppresses its late result after
   expect(screen.getByRole("button", { name: "Calculate spending capacity" })).toBeDisabled();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it.each(["career-independence", "fire-milestones", "spending-capacity"] as const)("uses the shared settings drawer with focus return and keyboard help on %s", page => {
+  const inputs = fireInputs();
+  inputs.spendingPhases = [{ ...inputs.spendingPhases[0], endAge: 42 },
+    { ...inputs.spendingPhases[0], id: "retirement", startAge: 42, source: "explicit_configuration" }];
+  const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+  const { container } = render(<AnalysisPages page={page} inputs={inputs} definitions={[]} onResult={vi.fn()} />);
+  const opener = screen.getByRole("button", { name: "Advanced settings" });
+  fireEvent.click(opener);
+  const dialog = screen.getByRole("dialog");
+  expect(dialog).toHaveClass("scenario-controls-drawer");
+  expect(dialog).toContainElement(document.activeElement as HTMLElement);
+  expect(dialog.querySelector("details details")).toBeNull();
+  const control = dialog.querySelector("input, select")!;
+  if (page === "spending-capacity") fireEvent.click(control);
+  else fireEvent.change(control, { target: { value: page === "fire-milestones" ? "3" : "" } });
+  expect(fetcher).not.toHaveBeenCalled();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(opener).toHaveFocus();
+  expect(document.body.style.overflow).not.toBe("hidden");
+  const help = container.querySelector<HTMLButtonElement>(".info-tooltip-button")!;
+  fireEvent.focus(help);
+  expect(screen.getByRole("tooltip").textContent!.length).toBeGreaterThan(100);
+  fireEvent.blur(help);
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+});
