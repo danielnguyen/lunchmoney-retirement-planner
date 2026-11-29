@@ -1,5 +1,5 @@
 import { buildInflationFactors } from "./return-path";
-import type { ComparisonProjectionOptions } from "./calculate";
+import { fundOpeningReserve, type ComparisonProjectionOptions } from "./calculate";
 import type { CareerTransitionConfig } from "@/src/config/types";
 import { parseCareerTransition } from "@/src/config/scenario-comparison";
 import { applyCareerTransition, careerPhasesForInterval } from "@/src/domain/scenario/career";
@@ -207,6 +207,7 @@ export type JobPlanResult = {
 export type JobEvaluationResult = {
   request: JobEvaluationRequest;
   currentPlan: JobPlanResult;
+  reserveFunding?: { amountToday: number; deposits: Array<{ accountId: string; amount: number }>; comparison: JobPlanResult };
   earlySaving: null | {
     status: "funded" | "not_funded" | "unavailable";
     reason: string;
@@ -305,7 +306,7 @@ export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, 
       return { retirementAge, status: "unavailable", failure: null, reason: error instanceof Error ? error.message : "Job calculation unavailable.", annualTakeHome: null, monthlyInvested: null, monthlyCashSaved: null, terminalFinancialAssetsToday: null };
     }
   };
-  const search = (plan: ProjectionInputs): JobPlanResult => {
+  const search = (plan: ProjectionInputs, checkWaiting = true): JobPlanResult => {
     const target = evaluate(plan, request.jobAge, request.retirementAge);
     const tested: JobTrial[] = [];
     const lastRetirementAge = Math.min(65, inputs.endAge);
@@ -321,7 +322,7 @@ export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, 
     }
     const waiting: JobPlanResult["waiting"] = [];
     let waitYears: number | null = target.status === "funded" ? 0 : null;
-    if (target.status !== "unavailable" && waitYears === null) for (let age = request.jobAge + 1; age <= Math.min(inputs.person.retirementAge, request.retirementAge - 1) + 1e-8; age++) {
+    if (checkWaiting && target.status !== "unavailable" && waitYears === null) for (let age = request.jobAge + 1; age <= Math.min(inputs.person.retirementAge, request.retirementAge - 1) + 1e-8; age++) {
       const trial = evaluate(plan, age, request.retirementAge);
       waiting.push({ jobAge: age, trial });
       if (trial.status === "unavailable") break;
@@ -330,6 +331,11 @@ export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, 
     return { target, tested, earliestRetirementAge, lastRetirementAge, waitYears, waiting };
   };
   const currentPlan = search(inputs);
+  let reserveFunding: JobEvaluationResult["reserveFunding"];
+  if (Math.abs(request.jobAge - start) < 1e-8 && currentPlan.target.failure?.category === "reserve") {
+    const funded = fundOpeningReserve(inputs);
+    if (funded.amount > .005) reserveFunding = { amountToday: funded.amount, deposits: funded.deposits, comparison: search(funded.inputs, false) };
+  }
   let earlySaving: JobEvaluationResult["earlySaving"] = null;
   if (request.extraMonthlySaving > 0) {
     earlySaving = { status: "unavailable", reason: "Choose a later job-change age to save more beforehand.", monthlyAdded: 0, monthlyMissing: request.extraMonthlySaving, comparison: null };
@@ -360,5 +366,5 @@ export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, 
       earlySaving.reason = error instanceof Error ? error.message : "Extra saving could not be checked.";
     }
   }
-  return { request, effectiveDate: inputs.startDate, stressConfigured: false, points: [], work: { simulations, simulatedMonths }, job: { request, currentPlan, earlySaving } };
+  return { request, effectiveDate: inputs.startDate, stressConfigured: false, points: [], work: { simulations, simulatedMonths }, job: { request, currentPlan, reserveFunding, earlySaving } };
 }

@@ -6,17 +6,13 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active correction: #62 on `openhands/issue-62`, from main
-  `a74fea059c1c1bab58eda94ebf52c07431c9aa54`. No open PR at execution start.
-- Draft [PR #63](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/63)
-  contains #62. GitHub owns its exact head, hosted checks and independent review.
-- #60 is merged in PR #61. #48 remains open for owner deployed financial acceptance
-  and the outstanding CRA cross-check.
-- Scope: fixed job salary and funded early saving with the existing forward engine,
-  practical summaries on all three analysis pages, directly affected tests/CSS,
-  production captures and this roadmap/index. No saved-plan or financial-policy change.
-- Local validation and draft publication are recorded below. Hosted Docker and
-  independent review must verify the exact PR head. Owner retains merge/deployment.
+- Active correction: #64 on `openhands/issue-64`, from main `72a984d4889fdf0e4fced8dc2f47a5e7cc0eaa99`.
+- #62 is merged in PR #63. No open implementation PR existed at execution start.
+- Scope: separate job-change reserve readiness from conditional retirement, and
+  show forward-verified FIRE asset/budget adjustments through existing solvers.
+- #48 remains open for owner deployed acceptance and CRA cross-check. Hosted
+  exact-head Docker and independent review remain required; owner controls merge
+  and deployment.
 
 ## Planned implementation sequence
 
@@ -74,7 +70,7 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #62 on its existing branch/PR; verify its exact head, checks and independent
+Continue #64 on its existing branch/PR; verify its exact head, checks and independent
 review. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
@@ -764,3 +760,49 @@ Run after `npm run build`:
   clarified. Typecheck, lint, production build, production desktop browser checks,
   eight HTTP/export privacy checks and Compose validation passed. Local Docker
   remains denied at its socket; hosted checks on the revised head are required.
+
+## Issue #64 execution record
+
+- Live issue body matched trusted SHA-256
+  `c517c11a51c2a631d7d3adebb8ff37b96c13780288a4c5f0fa3930c17e0416b3`.
+  Shared rules remain at `f3e619116a87fa872269460aa70c74ef9157ee4f`; AGENTS,
+  WORKFLOW, AUTHORITY, ENGINEERING and both integration guides were read in the
+  original attempt. Recovered current target rules, roadmap/index, #48 and PR #63.
+- The earlier attempt made no changes after encountering another repository at
+  the generic checkout path. This continuation uses the dedicated target path;
+  the other checkout and automation bundle remain untouched. Verified clean main,
+  expected origin and issue branch before editing. No private configuration read.
+- Immediate job changes can show an explicit external-cash opening reserve
+  hypothetical, including allocation across shared/separate operating and reserve
+  targets. Original assets and later funding checks are preserved. Later job-change
+  options use the existing actual-plan search, without hypothetical cash.
+- FIRE reuses the existing Full FIRE materializer, retirement requirement and
+  joint discretionary capacity. Asset amounts are additional assets at retirement
+  in today's dollars with the projected account mix, not contributions available
+  today. Whole-dollar reference budgets are rechecked through the full evaluator.
+  Earlier working-life failures block claims that retirement-only changes suffice.
+- Both paths share the existing 30-second/two-million-month bounds. No optimizer,
+  financial tolerance, required-payment waiver, new dependency or saved-plan change.
+- Focused checks verify penny/modest/material gaps, separate actual/conditional
+  ledgers, later reserve protection, independent asset and adjacent-cent runs,
+  joint budgets, salary invariance, alternate goals, explicit stress and unavailable
+  calculations. Initial fixture errors and outdated wording assertions were
+  corrected without changing funding rules or test limits.
+- Local Docker build was attempted and denied access to its socket. Compose config
+  passed. Hosted exact-head Docker remains required; no privilege escalation.
+- Final local validation: 848 tests in 49 files passed. Typecheck, lint,
+  production build, Compose config and eight production HTTP export/privacy
+  checks passed. Production Chromium at 1440px passed reserve gaps of one cent,
+  1,000 and 100,000, immediate/later changes, actual/conditional API parity,
+  near-funded FIRE adjustments, large Coast salary edits, positive/mixed outcomes,
+  drawers, stale responses, navigation, print and browser-storage checks.
+- Synthetic annual-tax example: a 5,000 ending-floor gap requires 1,902.90 extra
+  retirement assets or a verified 7/month spending reduction at the selected age.
+  A Coast salary change to 900,000 leaves the remedy unchanged. Desktop captures
+  were visually inspected; no private data or configuration was accessed.
+- Reviewed domain and application diffs separately. This is self-review, not the
+  independent exact-head review requested after draft publication. Hosted CI and
+  Docker must pass on that head. No readiness, merge or deployment claim.
+- Restored generated next-env output. Build/dependency artifacts are ignored.
+  Commit attribution uses existing OpenHands identity through command environment,
+  without changing Git configuration.

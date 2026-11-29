@@ -1466,6 +1466,26 @@ export function openingReserveShortfall(inputs: ProjectionInputs): number {
   return reserveFundingShortfall(inputs, new Map(inputs.accounts.map(account => [account.id, account.openingBalance])), 0);
 }
 
+/** Explicit hypothetical external cash, allocated once across overlapping targets. */
+export function fundOpeningReserve(rawInputs: ProjectionInputs) {
+  const inputs = structuredClone(rawInputs);
+  const deposits: Array<{ accountId: string; amount: number }> = [];
+  const add = (id: string, amount: number) => {
+    if (amount <= 0) return;
+    const account = inputs.accounts.find(a => a.id === id && a.type === "cash");
+    if (!account) throw new Error("No cash account is available to fund the reserve.");
+    account.openingBalance += amount;
+    deposits.push({ accountId: id, amount });
+  };
+  const simple = inputs.savingsPolicy.mode === "simple" ? inputs.savingsPolicy : null;
+  if (simple?.operatingCashTarget) add(simple.operatingCashAccountId, Math.max(0,
+    simple.operatingCashTarget.targetToday - (inputs.accounts.find(a => a.id === simple.operatingCashAccountId)?.openingBalance ?? 0)));
+  const policy = inputs.surplusAllocation;
+  const balance = policy.reserveAccountIds.reduce((sum, id) => sum + (inputs.accounts.find(a => a.id === id)?.openingBalance ?? 0), 0);
+  add(policy.reserveRefillAccountId, Math.max(0, policy.targetCashReserveToday - balance));
+  return { inputs, deposits, amount: deposits.reduce((sum, d) => sum + d.amount, 0) };
+}
+
 type MilestoneFundingEvaluation = { failure?: FundingFailure; complete: boolean; terminalFinancialAssetsToday: number; terminalFloorMet: boolean; provisionalTax: boolean };
 function simulateProjection(rawInputs: ProjectionInputs, options: RetirementSimulationOptions & { fundingCheckOnly: true }): MilestoneFundingEvaluation;
 function simulateProjection(rawInputs: ProjectionInputs, options?: RetirementSimulationOptions): SimulationOutcome;
@@ -4355,7 +4375,9 @@ function simulateProjection(
 export function calculateProjection(
   rawInputs: ProjectionInputs,
   comparisonOptions: ComparisonProjectionOptions = {},
+  beforeSimulation: () => void = () => {},
 ): ProjectionResult {
+  beforeSimulation();
   const ordinary = simulateProjection(rawInputs, comparisonOptions);
   if (!ordinary.result) {
     throw new Error("The ordinary projection result was not captured");
@@ -4399,6 +4421,7 @@ export function calculateProjection(
     hasRetirementLiabilityOverlap:
       ordinary.retirementState.totalLiabilitiesToday > 0.005,
     evaluate: (candidateBalancesToday) => {
+      beforeSimulation();
       const candidate = simulateProjection(inputs, {
         candidateBalancesToday,
         continuation: ordinary.retirementContinuation,
@@ -4465,6 +4488,7 @@ export function calculateProjection(
     });
   }
   if (inputs.retirementDrawdown?.strategy === "planned_registered_bridge") {
+    beforeSimulation();
     const baseline = simulateProjection({ ...inputs, retirementDrawdown: {
       strategy: "static_priority",
       ...(inputs.retirementDrawdown.annualSpendableCashTargetToday !== undefined ? { annualSpendableCashTargetToday: inputs.retirementDrawdown.annualSpendableCashTargetToday } : {}),
@@ -4495,8 +4519,9 @@ export function calculateProjection(
 }
 
 /** Optional inverse analysis; ordinary projections and exports never invoke it. */
-export function calculateSpendingCapacity(rawInputs: ProjectionInputs, selection: unknown) {
+export function calculateSpendingCapacity(rawInputs: ProjectionInputs, selection: unknown, beforeSimulation: () => void = () => {}) {
   const request = parseSpendingCapacityRequest(selection);
+  beforeSimulation();
   const ordinary = simulateProjection(structuredClone(rawInputs));
   if (!ordinary.result) throw new Error("Ordinary projection was not captured");
   const inputs = validateReturnPathProjectionInputs(ordinary.result.inputs);
@@ -4523,6 +4548,7 @@ export function calculateSpendingCapacity(rawInputs: ProjectionInputs, selection
     })),
     withdrawalStrategy: inputs.retirementDrawdown?.strategy ?? "configured_static_priority",
   }, (scale) => {
+    beforeSimulation();
     const candidate = simulateProjection(scaleRetirementSpending(inputs, request.phaseIds, scale), {
       candidateBalancesToday: balancesToday,
       continuation: ordinary.retirementContinuation,

@@ -834,3 +834,29 @@ Scope: existing analysis views/CSS/hooks, career and projection helpers/route,
 direct synthetic tests and production captures, and roadmap/index. No financial
 policy, dependencies, persistence, private configuration, tax rewrite, workflow,
 merge or deployment changes. #48 remains open for deployed financial acceptance.
+
+
+## Concrete retirement funding adjustments (#64)
+
+Separate cash readiness to change jobs from lifetime retirement funding. An opening
+reserve gap is a one-time amount. For an immediate transition, explicitly add that
+amount as hypothetical external cash to the configured cash targets, then rerun
+all funding checks and the retirement-age search. Preserve the actual-plan result
+and its verified later job-change alternatives. A reserve failure alone never
+proves retirement impossible; unsupported or incomplete conditional checks remain
+unavailable. Do not count existing cash twice or relax later reserve protection.
+
+For the selected Full FIRE target, reuse its materialized scenario and current
+retirement requirement/joint spending-capacity solvers. Show additional assets at
+retirement in today's dollars with the projected account mix and a lower funded
+monthly retirement budget where available. Preserve essentials and joint phase
+proportions; forward-check practical whole-dollar reference budgets. Earlier
+working-life funding failures block sufficient-adjustment claims. Do not invent
+monthly saving from a terminal gap or treat Coast salary as accumulation. Keep
+baseline and explicit stress separate and within existing simulation bounds.
+
+Scope: existing career/FIRE views, shared projection/solver seams, directly relevant
+synthetic tests/browser workflow and roadmap/index. Financial rules, configuration,
+exports, dependencies and owner-controlled deployment remain unchanged. Required
+validation includes all repository checks, production browser/API and privacy,
+hosted exact-head Docker when local access is denied, and independent review.

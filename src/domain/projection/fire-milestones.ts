@@ -2,8 +2,9 @@ import type { ProjectionInputsWithReturnPaths } from "./return-path-model";
 import type { CareerTransitionConfig, CareerPhaseConfig } from "@/src/config/types";
 import { parseCareerTransition } from "@/src/config/scenario-comparison";
 import { applyCareerTransition, careerPhasesForInterval } from "@/src/domain/scenario/career";
-import { evaluateMilestoneFunding, openingReserveShortfall, type ComparisonProjectionOptions } from "./calculate";
-import { validateProjectionInputs, type ProjectionInputs, type FundingFailure } from "./types";
+import { calculateProjection, calculateSpendingCapacity, evaluateMilestoneFunding, openingReserveShortfall, type ComparisonProjectionOptions } from "./calculate";
+import { scaleRetirementSpending, type SpendingCapacityResult } from "./spending-capacity";
+import { validateProjectionInputs, type RetirementRequirementResult, type ProjectionInputs, type FundingFailure } from "./types";
 
 export type FireKind = "coast" | "barista" | "full";
 export type FireMilestoneRequest = {
@@ -22,7 +23,19 @@ export type FireMilestone = {
   candidate: FireCandidate | null;
   tested: FireCandidate[];
 };
+export type FireFundingAdjustment = {
+  path: "baseline" | "stress";
+  retirementAge: number;
+  date: string;
+  status: "funded" | "adjustment" | "blocked" | "unavailable";
+  reason: string | null;
+  failure: FundingFailure | null;
+  extraAssetsAtRetirementToday: number | null;
+  requirement: RetirementRequirementResult | null;
+  spending: SpendingCapacityResult | null;
+};
 export type FireMilestoneResult = {
+  fundingAdjustments?: FireFundingAdjustment[];
   effectiveDate: string;
   request: FireMilestoneRequest;
   lastCandidateAge: number;
@@ -171,6 +184,63 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
   return { livingCostsFunded, livingCostsFailure: livingCostsFailure ?? (!result.complete ? failure : null), failure, age, passes: reason === null, reason, provisionalTax: result.provisionalTax, terminalFinancialAssetsToday: result.complete ? result.terminalFinancialAssetsToday : null };
 }
 
+/** The target uses the same Full FIRE materialization, independent of salary controls. */
+export function calculateFireFundingAdjustment(inputs: ProjectionInputs, request: FireMilestoneRequest,
+  path: FireFundingAdjustment["path"], beforeSimulation: () => void = () => {}): FireFundingAdjustment {
+  const offset = Math.round((request.retirementAge - inputs.person.currentAge) * 12);
+  const date = new Date(Date.UTC(Number(inputs.startDate.slice(0, 4)), Number(inputs.startDate.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
+  const result: FireFundingAdjustment = { path, retirementAge: request.retirementAge, date,
+    status: "unavailable", reason: null, failure: null, extraAssetsAtRetirementToday: null, requirement: null, spending: null };
+  try {
+    const active = materializeFireCandidate(inputs, request, "full", request.retirementAge);
+    beforeSimulation();
+    const target = evaluateCareerFunding(active, request.retirementAge, request.retirementAge, "full");
+    result.failure = target.failure ?? null;
+    if (target.passes) return { ...result, status: "funded" };
+    if (!target.failure || target.failure.date < date || target.failure.category === "reserve") return {
+      ...result, status: "blocked", reason: "Resolve the earlier working-life or transition funding condition first; retirement assets or a lower retirement budget alone are not sufficient.",
+    };
+    if (active.retirementDrawdown?.annualSpendableCashTargetToday !== undefined) return {
+      ...result, reason: "The fixed spendable-cash target prevents a verified phase-budget adjustment.",
+    };
+    // The requirement solver forward-checks its accepted cent and adjacent lower
+    // cent using the captured retirement state (tax, room, liabilities and ACB).
+    const requirement = calculateProjection(active, {}, beforeSimulation).retirementRequirement;
+    result.requirement = requirement;
+    if (requirement.status === "available" && requirement.solver.acceptedCandidatePassed && requirement.requiredFinancialAssetsToday !== null) {
+      const extra = requirement.requiredFinancialAssetsToday - requirement.projectedFinancialAssetsToday;
+      if (extra > 0) result.extraAssetsAtRetirementToday = extra;
+    }
+    const phaseIds = active.spendingPhases.filter(p => p.startAge >= request.retirementAge && p.source === "explicit_configuration" && p.discretionaryMultiplier > 0).map(p => p.id);
+    if (phaseIds.length) {
+      const capacity = calculateSpendingCapacity(active, { phaseIds }, beforeSimulation);
+      if (capacity.status === "available" && capacity.scale !== null && capacity.scale < 1) {
+        // A practical whole-dollar reference budget, preserving the joint phase shape.
+        const reference = Math.max(...capacity.phases.map(p => p.configuredMonthlyDiscretionaryToday));
+        const scale = Math.floor(reference * capacity.scale) / reference;
+        const adjusted = scaleRetirementSpending(active, phaseIds, scale);
+        beforeSimulation();
+        const verified = evaluateCareerFunding(adjusted, request.retirementAge, request.retirementAge, "full");
+        if (verified.passes) result.spending = { ...capacity, scale, nextCentFails: null,
+          referenceMonthlyDiscretionaryToday: reference * scale,
+          terminalFinancialAssetsToday: verified.terminalFinancialAssetsToday,
+          phases: capacity.phases.map(p => ({ ...p,
+            monthlyDiscretionaryCapacityToday: p.configuredMonthlyDiscretionaryToday * scale,
+            monthlyLifestyleCapacityToday: p.monthlyEssentialToday + p.configuredMonthlyDiscretionaryToday * scale,
+            monthlyDifferenceToday: p.configuredMonthlyDiscretionaryToday * (scale - 1),
+          })) };
+      }
+      if (!result.spending && !result.extraAssetsAtRetirementToday) result.reason = capacity.reason;
+    }
+    result.status = result.extraAssetsAtRetirementToday !== null || result.spending !== null ? "adjustment" : "unavailable";
+    result.reason ??= result.status === "unavailable" ? requirement.reason ?? "No sufficient adjustment could be verified within the supported assumptions." : null;
+  } catch (error) {
+    result.status = result.extraAssetsAtRetirementToday !== null ? "adjustment" : "unavailable";
+    result.reason = error instanceof Error ? error.message : "Funding adjustment could not be checked.";
+  }
+  return result;
+}
+
 /** Exhaustive chronological grid: no monotonicity assumption or binary search. */
 export function searchFireCandidates(ages: number[], evaluate: (age: number) => FireCandidate) {
   const tested: FireCandidate[] = [];
@@ -198,6 +268,12 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
   const paths = stressConfigured ? [{ path: "baseline" as const, inputs: normal }, { path: "stress" as const, inputs }] : [{ path: "baseline" as const, inputs }];
   const deadline = Date.now() + 30000;
   let simulatedMonths = 0;
+  const beforeSimulation = () => {
+    if (Date.now() > deadline || simulatedMonths + Math.round((inputs.endAge - start) * 12) > 2000000) throw new Error("Bounded simulation budget reached; remaining calculations were not computed.");
+    simulatedMonths += Math.round((inputs.endAge - start) * 12);
+  };
+  // Give the actionable target calculation priority within the existing shared budget.
+  const fundingAdjustments = paths.map(({ path, inputs: active }) => calculateFireFundingAdjustment(active, request, path, beforeSimulation));
   const results = paths.flatMap(({ path, inputs: active }) => (["coast", "barista", "full"] as const).map((kind): FireMilestone => {
     const tested: FireCandidate[] = [];
     const empty = { kind, path, candidate: null, tested };
@@ -206,8 +282,7 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
       const searched = searchFireCandidates(offsets.map(n => start + n / 12), age => {
         const offset = Math.round((age - start) * 12);
         const date = new Date(Date.UTC(Number(inputs.startDate.slice(0, 4)), Number(inputs.startDate.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
-        if (Date.now() > deadline || simulatedMonths > 2000000) throw new Error("Bounded simulation budget reached; remaining candidates were not computed.");
-        simulatedMonths += Math.round((active.endAge - start) * 12);
+        beforeSimulation();
         const candidate = { ...evaluateFireCandidate(active, request, kind, age), date };
         tested.push(candidate);
         return candidate;
@@ -218,5 +293,5 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
       return { ...empty, status: "unavailable", reason: error instanceof Error ? error.message : "Candidate simulation failed." };
     }
   }));
-  return { effectiveDate: inputs.startDate, request, lastCandidateAge, results, stressConfigured };
+  return { effectiveDate: inputs.startDate, request, lastCandidateAge, results, stressConfigured, fundingAdjustments };
 }
