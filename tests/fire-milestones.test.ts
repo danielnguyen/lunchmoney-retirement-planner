@@ -447,3 +447,90 @@ it("solves a late missing payment as retirement assets, not the first missed bil
   const spending = result.spending!;
   expect(evaluateCareerFunding(scaleRetirementSpending(active, spending.phases.map(x => x.phaseId), spending.scale!), 42, 42, "full").passes).toBe(true);
 });
+
+it("derives Coast living-cost pay, preserving no-saving and adjacent salary evidence", () => {
+  const p = fireInputs(), original = structuredClone(p), request = { ...fireRequest(p), solveCoastIncome: true };
+  request.coast!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
+  const result = calculateFireMilestones(p, request);
+  const coast = result.results.find(r => r.kind === "coast")!.candidate!;
+  expect(coast, JSON.stringify(result.results)).not.toBeNull();
+  const gross = coast.coastIncome!.annualGrossToday!;
+  expect(gross).toBeGreaterThan(0);
+  for (const [salary, funded] of [[gross, true], [gross - 100, false]] as const) {
+    const r = structuredClone(request);
+    r.coast!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: salary }; });
+    const plan = materializeFireCandidate(p, r, "coast", coast.age);
+    const months: number[] = [];
+    const checked = evaluateCareerFunding(plan, coast.age, request.retirementAge, "coast", r.coast!.phases, m => {
+      if (m.age < request.retirementAge) months.push(m.flow.contributions.total + m.flow.withdrawals.total);
+    });
+    expect(checked.livingCostsFunded).toBe(funded);
+    if (funded) { expect(checked.passes).toBe(true); expect(months.every(n => n === 0)).toBe(true); }
+  }
+  expect(result.progress?.length).toBeGreaterThan(0);
+  expect(p).toEqual(original);
+});
+
+it.each([0, .01, 10000])("reconciles Overview readiness and verifies its budget for a %s gap", async gap => {
+  const { calculateRetirementReadiness } = await import("@/src/domain/projection/fire-milestones");
+  const p = adjustmentFixture(gap), original = structuredClone(p);
+  const answer = calculateRetirementReadiness(p).active;
+  expect(answer.status, answer.reason ?? "").toBe(gap ? "adjustment" : "funded");
+  expect(answer.requirement).toEqual(calculateProjection(structuredClone(p)).retirementRequirement);
+  expect(answer.spending).not.toBeNull();
+  const budget = scaleRetirementSpending(structuredClone(p), answer.spending!.phases.map(x => x.phaseId), answer.spending!.scale!);
+  expect(evaluateCareerFunding(budget, p.person.retirementAge, p.person.retirementAge, "full").passes).toBe(true);
+  expect(p).toEqual(original);
+});
+
+it.each(["tfsa", "rrsp_rrif"] as const)("verifies the Coast asset addition and adjacent cent using %s balances", type => {
+  const p = fireInputs();
+  p.accounts[1].type = type;
+  p.accounts[1].openingBalance = 10000;
+  p.accounts.push({ ...structuredClone(p.accounts[1]), id: "synthetic-taxable-remedy", type: "non_registered", openingBalance: 0, contributionPhases: [] });
+  p.retirementRequirement.minimumEndingFinancialAssetsToday = 90000;
+  const request = { ...fireRequest(p), solveCoastIncome: true };
+  request.coast!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
+  const result = calculateFireMilestones(p, request);
+  const first = result.results.find(r => r.kind === "coast")!.tested[0];
+  expect(first.assetProgress?.additionalInvestmentsToday, first.assetProgress?.reason).toBeGreaterThan(0);
+  expect(first.assetProgress?.adjacentLowerFails).toBe(true);
+  request.coast!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: first.coastIncome!.annualGrossToday! }; });
+  const plan = materializeFireCandidate(p, request, "coast", first.age);
+  plan.events.push(...first.assetProgress!.deposits.map((d, i) => ({ id: `test-coast-${i}`, label: "Synthetic invested balance", calendarYear: 2026, month: 1, amountToday: d.amountToday, targetAccountId: d.accountId, direction: "inflow" as const })));
+  expect(evaluateCareerFunding(plan, first.age, request.retirementAge, "coast", request.coast!.phases).passes).toBe(true);
+  plan.events[0].amountToday -= .01;
+  expect(evaluateCareerFunding(plan, first.age, request.retirementAge, "coast", request.coast!.phases).passes).toBe(false);
+});
+
+it("does not invent a Coast asset target for an opening reserve gap", () => {
+  const p = fireInputs(); p.accounts[0].openingBalance = 0; p.surplusAllocation.targetCashReserveToday = .01;
+  const request = fireRequest(p);
+  const first = calculateFireMilestones(p, request).results.find(r => r.kind === "coast")!.tested[0];
+  expect(first.failure?.category).toBe("reserve");
+  expect(first.assetProgress?.requiredInvestmentsToday).toBeNull();
+});
+
+it("reconciles Barista monthly income and withdrawals to the independent ledger", () => {
+  const p = fireInputs(), r = fireRequest(p);
+  const answer = evaluateFireCandidate(p, r, "barista", 40);
+  const rows: Array<Parameters<NonNullable<ComparisonProjectionOptions["onMonth"]>>[0]> = [];
+  const plan = materializeFireCandidate(p, r, "barista", 40);
+  evaluateCareerFunding(plan, 40, 42, "barista", r.barista!.phases, m => { if (m.age < 42) rows.push(structuredClone(m)); });
+  expect(answer.monthlyFunding!.months).toBe(rows.length);
+  expect(answer.monthlyFunding!.employment).toBeCloseTo(rows.reduce((s, m) => s + m.flow.income.employment / m.inflationFactor, 0) / rows.length, 2);
+  expect(answer.monthlyFunding!.withdrawals).toBeCloseTo(rows.reduce((s, m) => s + m.flow.withdrawals.total / m.inflationFactor, 0) / rows.length, 2);
+  expect(evaluateFireCandidate(p, r, "barista", 42).monthlyFunding).toBeUndefined();
+});
+
+it("keeps the configured return path active in Overview and labels constant returns as comparison", async () => {
+  const { calculateRetirementReadiness } = await import("@/src/domain/projection/fire-milestones");
+  const p = adjustmentFixture(500);
+  p.returnScenario = { label: "Synthetic downside", source: "explicit_configuration" };
+  p.accounts[1].returnPath = { mode: "annual", source: "explicit_configuration", entries: [{ calendarYear: 2028, annualReturn: -.1 }] };
+  const original = structuredClone(p), answer = calculateRetirementReadiness(p);
+  expect(answer.constantReturns).not.toBeNull();
+  expect(answer.active.requirement).toEqual(calculateProjection(structuredClone(p)).retirementRequirement);
+  expect(answer.active.extraAssetsAtRetirementToday!).toBeGreaterThan(answer.constantReturns!.extraAssetsAtRetirementToday!);
+  expect(p).toEqual(original);
+});

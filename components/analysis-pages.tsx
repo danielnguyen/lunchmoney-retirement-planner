@@ -10,7 +10,8 @@ import { SpendingCapacityView, useSpendingCapacity } from "./spending-capacity";
 
 // Keep temporary analysis state beside the shared active inputs. Navigation only
 // swaps views; it neither stores financial values nor submits new calculations.
-export function AnalysisPages({ page, inputs, definitions, onResult, cashFlowAudit }: {
+export function AnalysisPages({ page, inputs, definitions, onResult, cashFlowAudit, onUseScenario }: {
+  onUseScenario?: (inputs: ProjectionInputsWithReturnPaths, label: string) => void;
   page: string;
   cashFlowAudit?: CashFlowAudit;
   inputs: ProjectionInputsWithReturnPaths;
@@ -20,7 +21,7 @@ export function AnalysisPages({ page, inputs, definitions, onResult, cashFlowAud
   const income = useEmploymentIncome({ inputs, definitions });
   const fire = useFireMilestones({ inputs, definitions, onResult });
   const capacity = useSpendingCapacity({ inputs });
-  if (page === "career-independence") return <EmploymentIncomeView inputs={inputs} definitions={definitions} state={income} />;
+  if (page === "career-independence") return <EmploymentIncomeView inputs={inputs} definitions={definitions} state={income} onUseScenario={onUseScenario} />;
   if (page === "fire-milestones") return <FireMilestonesView inputs={inputs} definitions={definitions} state={fire} />;
   if (page === "spending-capacity") return <SpendingCapacityView state={capacity} cashFlowAudit={cashFlowAudit} />;
   return null;

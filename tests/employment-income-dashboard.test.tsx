@@ -52,6 +52,7 @@ it("compares temporary extra saving and leaves exports unchanged", async () => {
   render(<EmploymentIncome inputs={inputs} definitions={[]} />);
   fireEvent.change(screen.getByLabelText("Age when you change jobs"), { target: { value: "41" } });
   fireEvent.click(screen.getByText("Save more before changing jobs"));
+  fireEvent.click(screen.getByLabelText("Find the saving needed for this job and retirement goal"));
   fireEvent.change(screen.getByLabelText("Extra saving per month (CAD)"), { target: { value: "100" } });
   calculate();
   await screen.findByText(/Extra deposits are covered/);

@@ -15,7 +15,7 @@ import { PathRates } from "./spending-capacity";
 const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
 const amount = (n: number | null) => n === null ? "Unavailable" : money.format(n);
 export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[] }) {
-  const initial = (): JobEvaluationRequest => ({ annualSalary: 60000, jobAge: inputs.person.currentAge, extraMonthlySaving: 0, retirementAge: inputs.person.retirementAge, stepMonths: 12,
+  const initial = (): JobEvaluationRequest => ({ annualSalary: 60000, jobAge: inputs.person.currentAge, extraMonthlySaving: 0, solveEarlySaving: true, retirementAge: inputs.person.retirementAge, stepMonths: 12,
     maxAnnualGrossToday: 500000, resolutionAnnualGrossToday: 100, career: null });
   const [settings, setRequest] = useState<JobEvaluationRequest | null>(null);
   const [explicit, setExplicit] = useState(false);
@@ -30,8 +30,8 @@ export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithRe
   const [busy, setBusy] = useState(false);
   const [response, setResponse] = useState<{ key: string; result?: EmploymentIncomeResult; error?: string } | null>(null);
   const [inverse, setInverse] = useState(false);
-  const { annualSalary, jobAge, extraMonthlySaving, ...curveRequest } = request;
-  const key = JSON.stringify(inverse ? { inputs, employmentIncome: curveRequest } : { inputs, jobEvaluation: { ...curveRequest, annualSalary, jobAge, extraMonthlySaving } });
+  const { annualSalary, jobAge, extraMonthlySaving, solveEarlySaving, ...curveRequest } = request;
+  const key = JSON.stringify(inverse ? { inputs, employmentIncome: curveRequest } : { inputs, jobEvaluation: { ...curveRequest, annualSalary, jobAge, extraMonthlySaving, solveEarlySaving } });
   useEffect(() => {
     if (!submission) return;
     const controller = new AbortController();
@@ -51,9 +51,9 @@ export function useEmploymentIncome({ inputs }: { inputs: ProjectionInputsWithRe
 export function EmploymentIncome(props: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[] }) {
   return <EmploymentIncomeView {...props} state={useEmploymentIncome(props)} />;
 }
-export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[]; state: ReturnType<typeof useEmploymentIncome> }) {
+export function EmploymentIncomeView({ inputs, definitions, state, onUseScenario }: { onUseScenario?: (inputs: ProjectionInputsWithReturnPaths, label: string) => void; inputs: ProjectionInputsWithReturnPaths; definitions: ComparisonScenarioConfig[]; state: ReturnType<typeof useEmploymentIncome> }) {
   const { inverse, setInverse, stale, request, setExplicit, setRequest, assumptionSource, setAssumptionSource, busy, setBusy, setSubmission, key, current } = state;
-  const field = (label: string, name: "retirementAge" | "maxAnnualGrossToday" | "annualSalary" | "jobAge" | "extraMonthlySaving") => <label>{label}<input type="number" step="any" value={request[name]} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, [name]: e.target.valueAsNumber }); }} /></label>;
+  const field = (label: string, name: "retirementAge" | "maxAnnualGrossToday" | "annualSalary" | "jobAge" | "extraMonthlySaving") => <label>{label}<input type="number" step="any" value={request[name]} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, [name]: e.target.valueAsNumber, ...(name === "extraMonthlySaving" ? { solveEarlySaving: false } : {}) }); }} /></label>;
   const regularPoint = (age: number) => Math.abs((age - inputs.person.currentAge) - Math.round(age - inputs.person.currentAge)) < 1e-7 && Math.round((request.retirementAge - age) * 12) >= 12;
   const regularPoints = current?.result?.points.filter(p => regularPoint(p.age)) ?? [];
   const evidence = (boundary: IncomeBoundary) => {
@@ -78,7 +78,8 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
     </div>
     <details className="analysis-comparison"><summary>Save more before changing jobs</summary>
       <p>Compare extra monthly saving from age {inputs.person.currentAge} to age {request.jobAge}. Your saved plan stays unchanged.</p>
-      <div className="career-editor">{field("Extra saving per month (CAD)", "extraMonthlySaving")}</div>
+      <label><input type="checkbox" checked={request.solveEarlySaving ?? false} onChange={e => setRequest({ ...request, solveEarlySaving: e.target.checked })} /> Find the saving needed for this job and retirement goal</label>
+      {!request.solveEarlySaving && <div className="career-editor">{field("Extra saving per month (CAD)", "extraMonthlySaving")}</div>}
     </details>
     <p>Amounts are in today’s Canadian dollars. {assumptionSource === "Illustrative Ontario payroll estimate; no employer match" ? "Take-home pay uses an Ontario estimate with no employer match." : "Uses your selected job terms."} Future returns and taxes may differ.</p>
     <button className="button" type="button" disabled={busy} onClick={() => { setBusy(true); setSubmission({ key }); }}>Calculate</button>
@@ -96,7 +97,9 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
           <p>{plan.earliestRetirementAge !== null ? `Earliest retirement age that works: ${plan.earliestRetirementAge}.` : plan.tested.some(t => t.status === "unavailable") ? "Some retirement ages could not be checked; an earliest age is not available." : plan.target.failure?.category === "reserve" ? "Retirement needs a separate check with the reserve funded." : `No tested retirement age passed through age ${plan.lastRetirementAge}.`}</p>
           {!conditional && <p>{plan.waitYears === 0 ? "You do not need to postpone this job change to meet the goal." : plan.waitYears !== null ? `Staying at your current income for ${plan.waitYears} more ${plan.waitYears === 1 ? "year" : "years"} and changing jobs at age ${job.request.jobAge + plan.waitYears} meets your retirement goal.` : plan.waiting.some(t => t.trial.status === "unavailable") || plan.target.status === "unavailable" ? "The effect of waiting could not be fully checked." : !plan.waiting.length ? "There is no later job-change age with a full working year before this goal." : "Waiting longer within your current working plan did not meet this retirement goal. Try a higher salary or a later retirement age."}</p>}
         </>;
-        return <><div className="comparison-cards"><article className={job.currentPlan.target.status === "funded" ? "milestone-success" : "milestone-failure"}><h3>With your current saving plan</h3>{answer(job.currentPlan)}</article>
+        return <>{job.savingNeeded && <div className="funding-explanation"><h3>What must I save before changing jobs?</h3>
+          {job.savingNeeded.monthlyToday !== null && <p><strong>{amount(job.savingNeeded.monthlyToday)} / month</strong> increase in scheduled saving from age {inputs.person.currentAge} to {job.request.jobAge}.</p>}
+          <p>{job.savingNeeded.reason}</p></div>}<div className="comparison-cards"><article className={job.currentPlan.target.status === "funded" ? "milestone-success" : "milestone-failure"}><h3>With your current saving plan</h3>{answer(job.currentPlan)}</article>
           {job.reserveFunding && <article className={job.reserveFunding.comparison.target.status === "funded" ? "milestone-success" : "milestone-failure"}>
             <h3>If you fund the opening reserve separately</h3>
             <p>Set aside <strong>{amount(job.reserveFunding.amountToday)}</strong> once before changing jobs. This hypothetical adds external cash to the reserve; it does not transfer or count your existing assets again.</p>
@@ -106,7 +109,10 @@ export function EmploymentIncomeView({ inputs, definitions, state }: { inputs: P
             <p>{job.earlySaving.reason}</p>
             {job.earlySaving.status === "funded" ? <><p>Additional investment deposits: {amount(job.earlySaving.monthlyAdded)} / month on average.</p>{job.earlySaving.comparison && answer(job.earlySaving.comparison)}</> : <p>{amount(job.earlySaving.monthlyMissing)} / month of the requested extra saving could not be added in at least one month. More available cash or contribution room is needed. No improved retirement date is assumed.</p>}
           </article>}</div>
-          <p>We check retirement ages yearly and at your goal, after at least one year in the job. <a href="#/spending-capacity">Explore monthly retirement spending</a>.</p>
+          {job.salaryAlternative?.status === "available" && <p>Another verified option: annual gross salary {amount(job.salaryAlternative.annualGrossToday)} from age {job.request.jobAge} funds the chosen retirement age with current saving. The adjacent lower tested salary fails.</p>}
+          {job.sharedInputs && onUseScenario && <button className="button" type="button" onClick={() => onUseScenario(job.sharedInputs!, `Job at age ${job.request.jobAge}, ${money.format(job.request.annualSalary)} per year; retirement at ${job.request.retirementAge}${job.earlySaving?.status === "funded" && job.earlySaving.comparison?.target.status === "funded" ? `; ${money.format(job.earlySaving.monthlyAdded)} extra monthly saving before the job change` : ""}`)}>Use this temporary plan across all pages</button>}
+          {job.sharedInputsReason && <p>{job.sharedInputsReason}</p>}
+          <p>We check retirement ages yearly and at your goal, after at least one year in the job. For dates beyond your existing employment plan, this comparison continues the selected job salary and dated terms until that retirement age. <a href="#/spending-capacity">Explore monthly retirement spending</a>.</p>
         </>;
       })()}
       {inverse && current?.result && <p>The chart shows the salary needed for each job-change age. Each point keeps your current plan up to that age.</p>}

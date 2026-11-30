@@ -1,5 +1,5 @@
 import { calculateJobEvaluation, calculateEmploymentIncome } from "@/src/domain/projection/employment-income";
-import { calculateFireMilestones } from "@/src/domain/projection/fire-milestones";
+import { calculateFireMilestones, calculateRetirementReadiness } from "@/src/domain/projection/fire-milestones";
 import { parseComparisonScenarios } from "@/src/config/scenario-comparison";
 import { calculateComparison } from "@/src/domain/scenario/comparison";
 import { calculateProjection, calculateSpendingCapacity } from "@/src/domain/projection/calculate";
@@ -12,6 +12,7 @@ export async function POST(request: Request) {
       throw new Error("Projection request must contain inputs");
     }
     const inputs = validateProjectionInputs((payload as { inputs: unknown }).inputs);
+    if ("retirementReadiness" in payload) return Response.json(calculateRetirementReadiness(inputs));
     if ("jobEvaluation" in payload) return Response.json(calculateJobEvaluation(inputs, payload.jobEvaluation));
     if ("employmentIncome" in payload) return Response.json(calculateEmploymentIncome(inputs, payload.employmentIncome));
     if ("fireMilestones" in payload) return Response.json(calculateFireMilestones(inputs, payload.fireMilestones));

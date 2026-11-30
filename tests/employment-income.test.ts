@@ -687,3 +687,38 @@ it("keeps fractional opening and retirement ages in the reserve hypothetical", (
   expect(job.reserveFunding!.comparison.target).toMatchObject({ retirementAge: 42.5, status: "funded" });
   expect(job.reserveFunding!.comparison.earliestRetirementAge).toBe(41.5);
 });
+
+it("solves an affordable saving increase and rechecks the adjacent lower amount", () => {
+  const p = fireInputs();
+  p.person.retirementAge = 45; p.endAge = 50;
+  p.person.employmentIncomePhases[0].endAge = 45;
+  p.person.employmentIncomePhases[0].annualNetCashToday = 48000;
+  p.spendingPhases[0].endAge = 50;
+  p.accounts.forEach(a => { a.openingBalance = 0; a.contributionPhases.forEach(c => { c.endAge = 45; }); });
+  p.accounts[1].type = "non_registered";
+  p.accounts[1].annualReturn = .08;
+  p.monthlyEssentialSpendingToday = 2000;
+  p.surplusAllocation.excess = { mode: "retain_as_cash" };
+  const r = { ...jobRequest(p), retirementAge: 46, annualSalary: 30000, jobAge: 43, extraMonthlySaving: 0, solveEarlySaving: true };
+  const original = structuredClone(p);
+  const job = calculateJobEvaluation(p, r).job!;
+  expect(job.currentPlan.target.status).toBe("shortfall");
+  expect(job.savingNeeded?.status, job.savingNeeded?.reason).toBe("available");
+  const monthly = job.savingNeeded!.monthlyToday!;
+  expect(monthly).toBeGreaterThan(0);
+  expect(job.earlySaving?.status, job.earlySaving?.reason).toBe("funded");
+  expect(job.earlySaving?.comparison?.target.status).toBe("funded");
+  for (const [amount, passes] of [[monthly, true], [monthly - 1, false]] as const) {
+    const plan = materializeIncomeCandidate(materializeEarlySaving(p, r.jobAge, amount), r, r.jobAge, r.annualSalary);
+    expect(evaluateCareerFunding(plan, r.jobAge, r.retirementAge, "accumulation", careerPhasesForInterval(r.career!, r.jobAge, r.retirementAge)).passes).toBe(passes);
+  }
+  expect(p).toEqual(original);
+});
+
+it("shares only a job whose ordinary monthly ledger matches and keeps the original plan intact", () => {
+  const p = fireInputs(), original = structuredClone(p), r = jobRequest(p);
+  const job = calculateJobEvaluation(p, r).job!;
+  expect(job.sharedInputs, job.sharedInputsReason).toBeDefined();
+  expect(calculateProjection(job.sharedInputs!).summary.endingFinancialAssetsToday).toBeCloseTo(job.currentPlan.target.terminalFinancialAssetsToday!, 2);
+  expect(p).toEqual(original);
+});

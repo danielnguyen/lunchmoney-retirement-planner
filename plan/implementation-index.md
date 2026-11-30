@@ -6,15 +6,13 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active correction: #64 on `openhands/issue-64`, from main `72a984d4889fdf0e4fced8dc2f47a5e7cc0eaa99`.
-- Draft [PR #66](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/66)
-  contains #64. GitHub owns its exact head, hosted checks and independent review.
-- #62 is merged in PR #63. No open implementation PR existed at execution start.
-- Scope: separate job-change reserve readiness from conditional retirement, and
-  show forward-verified FIRE asset/budget adjustments through existing solvers.
-- #48 remains open for owner deployed acceptance and CRA cross-check. Hosted
-  exact-head Docker and independent review remain required; owner controls merge
-  and deployment.
+- Active work: #65 on `openhands/issue-65`, from merged #64 / PR #66 at main
+  `4e4a123eda34d41234a0d0d90b33a9034004ffd4`. No open PR existed at execution start.
+- Scope: retirement budget readiness, dated FIRE progress and Coast salary/asset
+  remedies, affordable early-saving search, and verified temporary job plans shared
+  across the existing four pages. See the #65 roadmap contract.
+- #48 remains open for owner deployed acceptance and CRA cross-check. Independent
+  exact-head review and hosted Docker remain required. Owner controls merge/deployment.
 
 ## Planned implementation sequence
 
@@ -72,7 +70,7 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #64 on its existing branch/PR; verify its exact head, checks and independent
+Continue #65 on its existing branch/PR; verify its exact head, checks and independent
 review. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
@@ -812,3 +810,43 @@ Run after `npm run build`:
 - Published draft PR #66 from tested implementation `7b2bde9`. This documentation
   update records the link. Apply `openhands-review` to the final pushed head;
   hosted checks and independent review remain gates, with #48 acceptance separate.
+
+
+## Issue #65 execution record
+
+- Live issue body SHA-256 matched the trusted dispatch contract. #64 merged in
+  PR #66; current main and an empty open-PR list were checked before work.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
+  at `f3e619116a87fa872269460aa70c74ef9157ee4f`; read target AGENTS, roadmap/index,
+  architecture, retirement strategy and relevant engine/UI/tests.
+- Reviewed WalletBurst, Fidelity Canada, FCAC and Canadian Retirement Income
+  Calculator references. The linked Barista reference returned HTTP 502; its
+  requested employment/portfolio split was checked against the existing ledger.
+- Baseline production browser workflow passed before implementation, using only
+  synthetic inputs. Inspected actual analysis screens. No private config accessed.
+- Reused #64 remedies and existing integer boundary search. The new saving search
+  first bounds affordability so an unaffordable high contribution cannot hide a
+  smaller feasible amount. Actual additional deposits exclude already-invested
+  surplus; cash, reserve and room checks remain intact.
+- Cross-page job selection requires exact monthly flow equality between the career
+  evaluator and ordinary projection; unsupported differences are explained instead
+  of silently changing the plan. No config is saved by this action.
+- Coast asset targets are restricted to existing taxable investment accounts;
+  direct registered additions are rejected by the engine and not bypassed.
+  Already-funded Coast balances are verified passing balances, not claimed minima.
+- Local validation: full suite 860/860 tests in 49 files; final Career control
+  refinement also passed all 9 focused UI tests. Typecheck, lint, production build,
+  Compose config, expanded production desktop workflow and eight HTTP export/privacy
+  checks passed. Local Docker build was denied at the socket; hosted exact-head
+  Docker must pass before readiness. Synthetic screenshots are in
+  `docs/screenshots/issue-65/`.
+- Independent unfamiliar desktop acceptance belongs to the separate reviewer.
+  This implementation run does not claim independent review or owner acceptance.
+
+- Remaining capability limits for #65: this PR does not jointly re-solve salary
+  and asset additions when extra taxable assets introduce working-life taxes that
+  invalidate the initial living-cost salary. Those Coast targets are unavailable,
+  with the tested funding blocker. It also does not minimize already-funded Coast
+  balances. These cases remain explicit follow-through, not whole-plan acceptance.
+  No hypothetical extra pre-change income/spending reduction is certified; the
+  current-income saving bound and supported later-job salary alternatives are used.
