@@ -30,8 +30,8 @@ export function FundingExplanation({ failure, inputs }: { failure: FundingFailur
     incomplete: "The calculation stopped before the end of your plan",
   };
   return <p>{descriptions[failure.category]}{failure.shortfallToday !== null ? ` by ${money.format(failure.shortfallToday)}` : ""} ({failure.date}).
-    {failure.category !== "terminal_floor" && " This is a monthly gap, not the total savings needed."}
-    {" "}{failure.category === "reserve" ? "Build your reserve before changing jobs." : failure.category === "terminal_floor" ? `Save more or retire later to leave your chosen amount at age ${inputs.endAge}.` : "Try a higher salary or lower spending."}
+    {failure.category !== "terminal_floor" && failure.category !== "reserve" && " This is a monthly gap, not the total savings needed."}
+    {" "}{failure.category === "reserve" ? failure.message.includes("at transition") ? "Set aside this one-time amount before changing jobs; it is not a monthly spending gap." : "The reserve falls short during the plan; review income and spending at this date." : failure.category === "terminal_floor" ? `Save more or retire later to leave your chosen amount at age ${inputs.endAge}.` : "Review spending and the plan’s funding before retirement."}
   </p>;
 }
 
@@ -100,18 +100,24 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
     <div className="analysis-summary" aria-live="polite" aria-label="FIRE milestones summary">
       <p>Retirement goal: age {request.retirementAge}.</p>
       {current?.result ? <>
-        {sharedFailures.map(({ path, failure }) => <div key={path} className="funding-explanation">
+        {current.result.fundingAdjustments?.map(a => a.status === "funded" ? <p key={a.path}>{a.path === "baseline" ? "Current plan" : "Your return scenario"}: retirement at the selected age {displayAge(a.retirementAge)} passes the funding check ({a.date}).</p> : <div key={a.path} className="funding-explanation">
+          <h3>{a.path === "baseline" ? "Current plan" : "Your return scenario"}: ways to fund retirement at age {displayAge(a.retirementAge)}</h3>
+          {a.extraAssetsAtRetirementToday !== null && <p>Add <strong>{money.format(a.extraAssetsAtRetirementToday)}</strong> to retirement assets at {a.date}, in today’s dollars, using the projected account mix. This hypothetical total passes the retirement funding check; it is not cash available today or a monthly saving amount.</p>}
+          {a.spending && <><p>Or use these verified monthly retirement budgets, in today’s dollars:</p><ul>{a.spending.phases.map(p => <li key={p.phaseId}>Ages {displayAge(p.startAge)}–{displayAge(p.endAge)}: <strong>{money.format(p.monthlyLifestyleCapacityToday!)}</strong> per month, {money.format(-p.monthlyDifferenceToday!)} less than planned. Bills and needs stay at {money.format(p.monthlyEssentialToday)}.</li>)}</ul></>}
+          {a.reason && <p>{a.reason}</p>}
+          {(a.status === "blocked" || a.status === "unavailable") && a.failure && <FundingExplanation failure={a.failure} inputs={inputs} />}
+        </div>)}
+        {sharedFailures.filter(s => !current.result!.fundingAdjustments?.some(a => a.path === s.path && a.status !== "funded")).map(({ path, failure }) => <div key={path} className="funding-explanation">
           <h3>{path === "baseline" ? "Current plan" : "Your return scenario"}: retirement needs more funding</h3>
-
           <FundingExplanation failure={failure} inputs={inputs} />
         </div>)}
         <div className="comparison-cards">{current.result.results.map(r => <article className={r.candidate ? "milestone-success" : "milestone-failure"} key={`${r.path}-${r.kind}`}>
           <h3>{r.kind === "full" ? "When can I stop working?" : r.kind === "coast" ? "When can I stop saving for retirement?" : "When can I work less?"} — {r.path === "baseline" ? "Current plan" : "Your return scenario"}</h3>
           <p><strong>{r.candidate ? `Age ${displayAge(r.candidate.age)}` : r.status === "not_found" ? `Not by age ${displayAge(current.result!.lastCandidateAge)}` : "Could not be checked"}</strong></p>
-          <p>{r.kind === "coast" ? "Keep working to cover living costs without adding retirement savings." : r.kind === "barista" ? "Work at the salary below, using savings to help cover spending." : "Stop work and use savings and benefits."}</p>
+          <p>{r.kind === "coast" ? "Coast salary covers living costs after stopping retirement saving; higher salary does not add retirement investments in this mode." : r.kind === "barista" ? "Work-less salary is employment income while drawing on savings under the selected terms." : "Full retirement depends on your plan before stopping work, not either salary entered; no paid-work interval remains at that boundary."}</p>
           {r.status === "unavailable" && <p>{/18–64/.test(r.reason) ? "The payroll illustration only supports ages 18–64. Review the job terms." : "Review job terms or calculation limits in Advanced settings; details are below."}</p>}
           {r.kind !== "full" && r.candidate && r.candidate.age >= request.retirementAge && <p>This date is full retirement: there is no remaining paid-work interval.</p>}
-          {r.status === "not_found" && !sharedFailures.some(s => s.path === r.path) && (() => {
+          {r.status === "not_found" && !sharedFailures.some(s => s.path === r.path) && !current.result!.fundingAdjustments?.some(a => a.path === r.path && a.status !== "funded" && JSON.stringify(a.failure) === JSON.stringify(r.tested.at(-1)?.failure)) && (() => {
             const boundary = r.tested.at(-1);
             return boundary?.failure ? <><FundingExplanation failure={boundary.failure} inputs={inputs} /></> : <p>No passing date was returned. Review calculation details.</p>;
           })()}

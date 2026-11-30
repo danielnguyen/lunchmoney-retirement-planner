@@ -43,7 +43,7 @@ it("evaluates the entered salary with one action and reconciles answers to the a
   expect(fetcher).toHaveBeenCalledTimes(1);
   calculate();
   await screen.findByText(/Retirement at age 42 needs more funding/);
-  expect(summary).toHaveTextContent("Retirement does not work by age 44");
+  expect(summary).toHaveTextContent("No tested retirement age passed through age 44");
 });
 it("compares temporary extra saving and leaves exports unchanged", async () => {
   const inputs = fireInputs(); inputs.surplusAllocation.excess = { mode: "retain_as_cash" };
@@ -73,7 +73,8 @@ it("keeps unsupported job terms and opening reserve failures distinct from a fun
   fireEvent.click(screen.getByLabelText("Close advanced settings")); calculate();
   await screen.findByText("This job could not be checked.");
   expect(screen.getByLabelText("Career independence summary")).not.toHaveTextContent("Earliest retirement age that works");
-  expect(screen.getAllByText(/reliable salary relation/)[0].closest("details")).not.toHaveAttribute("open");
+  expect(screen.getByLabelText("Career independence summary")).toHaveTextContent("reliable salary relation");
+  expect(document.querySelector(".analysis-audit")).not.toHaveAttribute("open");
 });
 it("retains inverse chart bounds and short-period evidence in the optional analysis", async () => {
   vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init))));
@@ -133,5 +134,23 @@ it("shows the funded final age for a fractional job-change age", async () => {
   fireEvent.change(screen.getByLabelText("Age when you change jobs"), { target: { value: "40.5" } });
   calculate();
   await screen.findByText(/Earliest retirement age that works: 44/);
-  expect(screen.getByLabelText("Career independence summary")).not.toHaveTextContent("Retirement does not work by age 44");
+  expect(screen.getByLabelText("Career independence summary")).not.toHaveTextContent("No tested retirement age passed through age 44");
+});
+
+it("separates a penny of opening cash from conditional retirement and verified waiting", async () => {
+  const inputs = fireInputs();
+  inputs.surplusAllocation.reserveIndexingRate = 0;
+  inputs.surplusAllocation.targetCashReserveToday = inputs.accounts[0].openingBalance + .01;
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init))));
+  render(<EmploymentIncome inputs={inputs} definitions={[]} />);
+  calculate();
+  await screen.findByText("If you fund the opening reserve separately");
+  const summary = screen.getByLabelText("Career independence summary");
+  expect(summary).toHaveTextContent("$0.01");
+  expect(summary).toHaveTextContent("once before changing jobs");
+  expect(summary).toHaveTextContent("hypothetical adds external cash");
+  expect(summary).toHaveTextContent("Retirement at age 42 works with this salary");
+  expect(summary).toHaveTextContent("changing jobs at age 41 meets your retirement goal");
+  expect(summary).not.toHaveTextContent("This is a monthly gap");
+  expect(summary).not.toHaveTextContent("No tested retirement age passed");
 });

@@ -611,3 +611,79 @@ it("uses simple personal saving routes and treats insufficient withholding as a 
   expect(low.target.failure?.category).toBe("required_savings");
   expect(low.earliestRetirementAge).toBeNull();
 });
+
+import { fundOpeningReserve, openingReserveShortfall } from "@/src/domain/projection/calculate";
+describe("job cash readiness versus retirement", () => {
+  it.each([.01, 1000, 100000])("funds a one-time $%s opening reserve without hiding the actual result", gap => {
+    const p = fireInputs(), r = jobRequest(p);
+    p.surplusAllocation.reserveIndexingRate = 0;
+    p.surplusAllocation.targetCashReserveToday = p.accounts[0].openingBalance + gap;
+    const original = structuredClone(p);
+    const result = calculateJobEvaluation(p, r).job!;
+    expect(result.currentPlan.target.failure?.category).toBe("reserve");
+    expect(result.currentPlan.target.failure?.shortfallToday).toBeCloseTo(gap, 8);
+    const conditional = result.reserveFunding!;
+    expect(conditional.amountToday).toBeCloseTo(gap, 2);
+    expect(conditional.comparison.target.status).toBe("funded");
+    expect(conditional.comparison.earliestRetirementAge).not.toBeNull();
+    const topped = fundOpeningReserve(p);
+    expect(topped.deposits.reduce((sum, d) => sum + d.amount, 0)).toBeCloseTo(gap, 2);
+    expect(openingReserveShortfall(topped.inputs)).toBe(0);
+    const candidate = materializeIncomeCandidate(topped.inputs, r, r.jobAge, r.annualSalary);
+    const months: Parameters<NonNullable<ComparisonProjectionOptions["onMonth"]>>[0][] = [];
+    const forward = evaluateCareerFunding(candidate, r.jobAge, r.retirementAge, "accumulation", r.career!.phases, m => months.push(m));
+    expect(forward.passes).toBe(true);
+    expect(forward.terminalFinancialAssetsToday).toBe(conditional.comparison.target.terminalFinancialAssetsToday);
+    expect(months.filter(m => m.working).every(m => m.reserveShortfall === 0)).toBe(true);
+    expect(p).toEqual(original);
+    if (gap <= 1000) expect(result.currentPlan.waiting.find(x => x.trial.status === "funded")?.jobAge).toBe(41);
+    const later = calculateJobEvaluation(p, { ...r, jobAge: 41 }).job!;
+    expect(later.reserveFunding).toBeUndefined();
+  });
+  it("retains later spending and reserve failures after the explicit top-up", () => {
+    const p = fireInputs(), r = jobRequest(p);
+    p.surplusAllocation.targetCashReserveToday = 21000;
+    p.retirementRequirement.minimumEndingFinancialAssetsToday = 1000000;
+    expect(calculateJobEvaluation(p, r).job!.reserveFunding!.comparison.target.failure?.category).toBe("terminal_floor");
+    p.retirementRequirement.minimumEndingFinancialAssetsToday = 0;
+    r.annualSalary = 0;
+    const failed = calculateJobEvaluation(p, r).job!.reserveFunding!.comparison.target;
+    expect(failed.status).toBe("shortfall");
+    expect(["reserve", "withdrawals"]).toContain(failed.failure?.category);
+    p.surplusAllocation.targetCashReserveToday = 0;
+    expect(calculateJobEvaluation(p, r).job!.reserveFunding).toBeUndefined();
+  });
+  it.each([true, false])("does not count shared operating/reserve cash twice (shared %s)", async shared => {
+    const { constrainedSavingInputs } = await import("./fixtures/fire-milestones");
+    const p = constrainedSavingInputs("cash");
+    if (p.savingsPolicy.mode !== "simple") throw new Error("simple fixture required");
+    p.accounts[0].openingBalance = 0;
+    p.savingsPolicy.operatingCashTarget = { targetToday: 2000, indexingRate: 0 };
+    p.surplusAllocation.targetCashReserveToday = 1000;
+    if (!shared) {
+      const reserve = { ...structuredClone(p.accounts[0]), id: "synthetic-reserve" };
+      p.accounts.push(reserve);
+      p.savingsPolicy.reserveAccountIds = p.surplusAllocation.reserveAccountIds = [reserve.id];
+      p.savingsPolicy.reserveRefillAccountId = p.surplusAllocation.reserveRefillAccountId = reserve.id;
+    }
+    const topped = fundOpeningReserve(p);
+    expect(topped.amount).toBe(shared ? 2000 : 3000);
+    expect(openingReserveShortfall(topped.inputs)).toBe(0);
+    expect(topped.inputs.accounts.reduce((n, a) => n + a.openingBalance, 0) - p.accounts.reduce((n, a) => n + a.openingBalance, 0)).toBe(topped.amount);
+  });
+});
+
+it("keeps fractional opening and retirement ages in the reserve hypothetical", () => {
+  const p = fireInputs();
+  p.person.currentAge = 40.5;
+  p.startDate = "2026-07-01";
+  p.person.employmentIncomePhases[0].startAge = 40.5;
+  p.spendingPhases[0].startAge = 40.5;
+  p.accounts[1].contributionPhases[0].startAge = 40.5;
+  p.surplusAllocation.targetCashReserveToday = 21000;
+  const r = { ...jobRequest(p), retirementAge: 42.5 };
+  const job = calculateJobEvaluation(p, r).job!;
+  expect(job.currentPlan.target.failure?.date).toBe("2026-07");
+  expect(job.reserveFunding!.comparison.target).toMatchObject({ retirementAge: 42.5, status: "funded" });
+  expect(job.reserveFunding!.comparison.earliestRetirementAge).toBe(41.5);
+});

@@ -198,11 +198,11 @@ it("explains the actual ending-balance constraint without opening a ledger", asy
   fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   await screen.findByText("When can I stop working? — Current plan");
   const summary = screen.getByLabelText("FIRE milestones summary");
-  const result = responses[0].results.find(r => r.kind === "full")!;
-  const boundary = result.tested.at(-1)!;
-  expect(summary).toHaveTextContent("More savings needed at the end of your plan");
-  expect(summary).toHaveTextContent(new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(boundary.failure!.shortfallToday!));
-  expect(within(summary).getAllByText(/More savings needed at the end of your plan/)).toHaveLength(1);
+  const adjustment = responses[0].fundingAdjustments![0];
+  expect(summary).toHaveTextContent("ways to fund retirement at age 42");
+  expect(summary).toHaveTextContent(new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(adjustment.extraAssetsAtRetirementToday!));
+  expect(within(summary).getAllByText(/to retirement assets at/)).toHaveLength(1);
+  expect(summary).toHaveTextContent("higher salary does not add retirement investments");
   expect(within(summary).getByRole("link", { name: "review retirement spending" })).toHaveAttribute("href", "#/spending-capacity");
   expect(summary).not.toHaveTextContent(/Closest|disallowed|No passing candidate/);
   expect(screen.queryByText("Tested transition dates")).not.toBeInTheDocument();
@@ -230,4 +230,32 @@ it("keeps mixed failures separate and labels the first monthly problem without c
   expect(summary).toHaveTextContent(new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(failure.shortfallToday!));
   expect(summary).toHaveTextContent("not the total savings needed");
   expect(summary).not.toHaveTextContent(/deplet|disallowed|closest/i);
+});
+
+it("keeps a concrete target remedy visible after a large Coast salary edit", async () => {
+  const inputs = fireInputs();
+  inputs.monthlyDiscretionarySpendingToday = 1000;
+  inputs.spendingPhases = [{ ...inputs.spendingPhases[0], source: "explicit_configuration" }];
+  inputs.retirementRequirement.minimumEndingFinancialAssetsToday = calculateProjection(inputs).summary.endingFinancialAssetsToday! + 500;
+  const responses: import("@/src/domain/projection/fire-milestones").FireMilestoneResult[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", init));
+    responses.push(await response.clone().json()); return response;
+  }));
+  render(<FireMilestones inputs={inputs} definitions={[]} onResult={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  await screen.findByText(/Or use these verified monthly retirement budgets/);
+  const first = responses[0].fundingAdjustments![0];
+  expect(first.extraAssetsAtRetirementToday).toBeGreaterThan(0);
+  const summary = screen.getByLabelText("FIRE milestones summary");
+  expect(summary).toHaveTextContent("$500.00");
+  expect(summary).toHaveTextContent("less than planned");
+  fireEvent.change(screen.getByLabelText("Annual salary — stop saving (CAD)"), { target: { value: "900000" } });
+  expect(summary).not.toHaveTextContent("$500.00");
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  await screen.findByText(/Or use these verified monthly retirement budgets/);
+  expect(responses[1].fundingAdjustments![0]).toEqual(first);
+  expect(summary).toHaveTextContent("higher salary does not add retirement investments");
+  expect(summary).toHaveTextContent("no paid-work interval remains");
+  expect(within(summary).getAllByText(/ways to fund retirement/)).toHaveLength(1);
 });

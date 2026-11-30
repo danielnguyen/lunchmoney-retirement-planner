@@ -251,15 +251,30 @@ async function main() {
       await calculate('.income-panel');
       assert.equal(await evaluate('!!document.querySelector(".income-curve svg") && document.querySelector(".analysis-audit").textContent.includes("1 working months remaining")'), true);
       await capture(`income-${width}-secondary-curve`, '.income-panel');
-      // Opening reserve is a failure before the first salary payment.
-      baseline.projectionInputs.accounts[0].openingBalance = 0;
-      baseline.projectionInputs.surplusAllocation.targetCashReserveToday = 1000;
-      baseline.projectionInputs.surplusAllocation.reserveIndexingRate = 0;
-      await openPage('career-independence', '.income-panel');
-      await calculate('.income-panel');
-      assert.equal(await evaluate('window.syntheticRequests.at(-1).result.job.currentPlan.target.failure.shortfallToday'), 1000);
-      assert.equal(await evaluate('document.querySelector(".analysis-summary").textContent.includes("Your cash reserve runs short by $1,000.00")'), true);
-      await capture(`income-${width}-reserve`, '.income-panel');
+      // Opening reserve is a one-time condition before the first salary payment.
+      for (const gap of [.01, 1000, 100000]) {
+        baseline.projectionInputs = fireInputs();
+        baseline.projectionInputs.accounts[0].openingBalance = 0;
+        baseline.projectionInputs.surplusAllocation.targetCashReserveToday = gap;
+        baseline.projectionInputs.surplusAllocation.reserveIndexingRate = 0;
+        await openPage('career-independence', '.income-panel');
+        await calculate('.income-panel');
+        assert.equal(await evaluate('window.syntheticRequests.at(-1).result.job.currentPlan.target.failure.shortfallToday'), gap);
+        assert.equal(await evaluate(`(() => {
+          const job = window.syntheticRequests.at(-1).result.job;
+          const text = document.querySelector('.analysis-summary').textContent;
+          return job.reserveFunding.amountToday === ${gap} && job.reserveFunding.comparison.target.status === 'funded'
+            && text.includes('once before changing jobs') && text.includes('hypothetical adds external cash')
+            && !text.includes('This is a monthly gap') && !text.includes('No tested retirement age passed');
+        })()`), true);
+        await capture(`income-${width}-reserve-${gap}`, '.income-panel');
+        await setInput('Age when you change jobs', 41);
+        await calculate('.income-panel');
+        assert.equal(await evaluate(`(() => {
+          const job = window.syntheticRequests.at(-1).result.job;
+          return !job.reserveFunding && job.currentPlan.target.status === '${gap < 100000 ? "funded" : "shortfall"}';
+        })()`), true);
+      }
       // Positive, near-funded and mixed FIRE outcomes, verified against real API.
       for (const [name, input] of [['positive', fireInputs()], ['near-funded', nearFundedAnnualTaxInputs()]] as const) {
         baseline.projectionInputs = input;
@@ -272,6 +287,21 @@ async function main() {
           return result.results.every((r, i) => cards[i].textContent.includes(r.candidate ? 'Age ' + Number(r.candidate.age.toFixed(1)) : 'Not by age ' + result.lastCandidateAge));
         })()`), true);
         assert.equal(await evaluate('document.querySelectorAll(".milestone-points").length'), 0);
+        if (name === 'near-funded') {
+          const adjustment = await evaluate('JSON.stringify(window.syntheticRequests.at(-1).result.fundingAdjustments)');
+          assert.equal(await evaluate(`(() => {
+            const a = window.syntheticRequests.at(-1).result.fundingAdjustments[0];
+            const text = document.querySelector('.analysis-summary').textContent;
+            const money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);
+            return a.extraAssetsAtRetirementToday > 0 && a.spending && text.includes(money(a.extraAssetsAtRetirementToday))
+              && a.spending.phases.every(p => text.includes(money(p.monthlyLifestyleCapacityToday)))
+              && text.includes('higher salary does not add retirement investments')
+              && document.querySelectorAll('.funding-explanation').length === 1;
+          })()`), true);
+          await setInput('Annual salary — stop saving (CAD)', 900000);
+          await calculate('.fire-panel');
+          assert.equal(await evaluate('JSON.stringify(window.syntheticRequests.at(-1).result.fundingAdjustments)'), adjustment);
+        }
         await capture(`fire-${width}-${name}`, '.fire-panel');
         await checkDrawer('.fire-panel', `fire-${width}-${name}`);
       }

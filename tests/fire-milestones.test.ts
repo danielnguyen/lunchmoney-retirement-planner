@@ -362,3 +362,88 @@ it("reconciles near-funded and just-underfunded retirement boundaries with ordin
     }
   }
 }, 30000);
+
+import { calculateFireFundingAdjustment, evaluateCareerFunding } from "@/src/domain/projection/fire-milestones";
+import { scaleRetirementSpending } from "@/src/domain/projection/spending-capacity";
+
+function adjustmentFixture(gap: number) {
+  const p = fireInputs();
+  p.accounts[1].type = "non_registered";
+  p.monthlyDiscretionarySpendingToday = 1000;
+  p.spendingPhases = [{ ...p.spendingPhases[0], endAge: 42, source: "explicit_configuration" },
+    { ...p.spendingPhases[0], id: "retired", startAge: 42, endAge: 43, source: "explicit_configuration" },
+    { ...p.spendingPhases[0], id: "later", startAge: 43, discretionaryMultiplier: .5, source: "explicit_configuration" }];
+  const active = materializeFireCandidate(p, fireRequest(p), "full", 42);
+  p.retirementRequirement.minimumEndingFinancialAssetsToday = evaluateCareerFunding(active, 42, 42, "full").terminalFinancialAssetsToday! + gap;
+  return p;
+}
+
+describe("concrete FIRE funding adjustments", () => {
+  it.each([.01, 500, 10000])("forward verifies an extra $%s at retirement and a jointly reduced budget", gap => {
+    const p = adjustmentFixture(gap), original = structuredClone(p), r = fireRequest(p);
+    const adjustment = calculateFireFundingAdjustment(p, r, "baseline");
+    expect(adjustment.status, adjustment.reason ?? "").toBe("adjustment");
+    expect(adjustment.date).toBe("2028-01");
+    expect(adjustment.extraAssetsAtRetirementToday).toBeCloseTo(gap, 2);
+    expect(adjustment.requirement!.solver.oneCentBelowFailed).toBe(true);
+    const active = materializeFireCandidate(p, r, "full", 42);
+    expect(evaluateCareerFunding(active, 42, 42, "full").failure).toMatchObject({ date: "2029-12", category: "terminal_floor" });
+    // Independently add exactly the accepted account deltas at retirement,
+    // preserving the entire working-life ledger and all original assets.
+    const funded = structuredClone(active);
+    funded.events = adjustment.requirement!.composition.map((a, i) => ({ id: `external-${i}`, label: "Synthetic retirement assets", calendarYear: 2028, month: 1,
+      amountToday: a.requiredBalanceToday! - a.projectedBalanceToday, direction: "inflow" as const, targetAccountId: a.accountId }));
+    expect(evaluateCareerFunding(funded, 42, 42, "full").passes).toBe(true);
+    funded.events[0].amountToday -= .01;
+    expect(evaluateCareerFunding(funded, 42, 42, "full").passes).toBe(false);
+    const spending = adjustment.spending!;
+    expect(spending.status).toBe("available");
+    expect(spending.phases).toHaveLength(2);
+    expect(spending.phases[1].monthlyDiscretionaryCapacityToday).toBe(spending.phases[0].monthlyDiscretionaryCapacityToday! / 2);
+    const reduced = scaleRetirementSpending(active, spending.phases.map(x => x.phaseId), spending.scale!);
+    expect(evaluateCareerFunding(reduced, 42, 42, "full").passes).toBe(true);
+    const higher = scaleRetirementSpending(active, spending.phases.map(x => x.phaseId), spending.scale! + 1 / 1000);
+    expect(evaluateCareerFunding(higher, 42, 42, "full").passes).toBe(false);
+    expect(p).toEqual(original);
+  });
+  it("does not offer retirement assets as a cure for earlier spending or required saving", () => {
+    const p = adjustmentFixture(500);
+    p.monthlyEssentialSpendingToday = 1000000;
+    const blocked = calculateFireFundingAdjustment(p, fireRequest(p), "baseline");
+    expect(blocked).toMatchObject({ status: "blocked", extraAssetsAtRetirementToday: null, spending: null });
+    expect(blocked.failure?.date).toBe("2026-01");
+  });
+  it("keeps the chosen target and stress separate, and ignores salary as an accumulation lever", () => {
+    const p = adjustmentFixture(500), r = fireRequest(p);
+    p.returnScenario = { label: "Synthetic adverse retirement returns", source: "explicit_configuration" };
+    p.accounts[1].returnPath = { mode: "annual", source: "explicit_configuration", entries: [{ calendarYear: 2028, annualReturn: -.1 }] };
+    const result = calculateFireMilestones(p, r);
+    expect(result.fundingAdjustments).toHaveLength(2);
+    expect(result.fundingAdjustments![1]).toMatchObject({ status: "adjustment", reason: null });
+    expect(result.fundingAdjustments![1].extraAssetsAtRetirementToday!, JSON.stringify(result.fundingAdjustments![1])).toBeGreaterThan(result.fundingAdjustments![0].extraAssetsAtRetirementToday!);
+    r.coast!.phases.forEach(x => { x.employment = { mode: "gross_estimate", annualGrossToday: 900000 }; });
+    expect(calculateFireMilestones(p, r).fundingAdjustments).toEqual(result.fundingAdjustments);
+    r.retirementAge = 41;
+    const earlier = calculateFireFundingAdjustment(p, r, "stress");
+    expect(earlier.date).toBe("2027-01");
+    expect(earlier.extraAssetsAtRetirementToday!).toBeGreaterThan(result.fundingAdjustments![1].extraAssetsAtRetirementToday!);
+    expect(calculateFireFundingAdjustment(p, r, "baseline", () => { throw new Error("Calculation limit reached"); })).toMatchObject({ status: "unavailable", extraAssetsAtRetirementToday: null, spending: null });
+  });
+});
+
+it("solves a late missing payment as retirement assets, not the first missed bill", () => {
+  const p = adjustmentFixture(0), r = fireRequest(p);
+  p.retirementRequirement.minimumEndingFinancialAssetsToday = 0;
+  p.person.employmentIncomePhases[0].annualNetCashToday = 24000;
+  p.accounts[0].openingBalance = 0;
+  p.accounts[1].openingBalance = 35000;
+  const result = calculateFireFundingAdjustment(p, r, "baseline");
+  expect(result.status, result.reason ?? "").toBe("adjustment");
+  expect(result.failure?.category).toBe("required_outflow");
+  expect(result.failure!.date >= "2029-01").toBe(true);
+  expect(result.extraAssetsAtRetirementToday).toBeCloseTo(7000, 2);
+  expect(result.failure!.shortfallToday!).toBeLessThan(result.extraAssetsAtRetirementToday!);
+  const active = materializeFireCandidate(p, r, "full", 42);
+  const spending = result.spending!;
+  expect(evaluateCareerFunding(scaleRetirementSpending(active, spending.phases.map(x => x.phaseId), spending.scale!), 42, 42, "full").passes).toBe(true);
+});
