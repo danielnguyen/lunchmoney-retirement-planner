@@ -6,7 +6,8 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active work: #65 on `openhands/issue-65`, from merged #64 / PR #66 at main
+- Draft [PR #67](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/67)
+  implements the current #65 candidate on `openhands/issue-65`, from merged #64 / PR #66 at main
   `4e4a123eda34d41234a0d0d90b33a9034004ffd4`. No open PR existed at execution start.
 - Scope: retirement budget readiness, dated FIRE progress and Coast salary/asset
   remedies, affordable early-saving search, and verified temporary job plans shared
@@ -850,3 +851,6 @@ Run after `npm run build`:
   balances. These cases remain explicit follow-through, not whole-plan acceptance.
   No hypothetical extra pre-change income/spending reduction is certified; the
   current-income saving bound and supported later-job salary alternatives are used.
+
+- Published draft PR #67. Hosted checks must reconcile its final head; automation
+  owns independent review requests and labels. No merge or deployment performed.
