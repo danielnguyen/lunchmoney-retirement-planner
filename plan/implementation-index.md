@@ -37,6 +37,27 @@ Public tracking must remain generic and must not contain private financial value
 - The existing whole-planner acceptance limitations remain outstanding; this
   correction does not claim unfamiliar-plan acceptance or completion of #65.
 
+## PR #67 CI correction
+
+- Starting head `cc0d46a5135a8be9fe2f9de0cbe4f8f2cb48a946`: hosted Docker
+  passed; CI retry failed only the config-sync browser-action test at five seconds.
+- Measured the synthetic projection transport before changing it: approximately
+  13–69 ms per call, compared with 1.18 seconds locating controls and about
+  0.96 seconds in completion polling during the instrumented interaction.
+  The projection transport and full financial calculation therefore remain intact.
+- Narrowed the long form's button queries to its header and selected the sync
+  status by role/label attributes. Explicit role, accessible-name and visibility
+  assertions accompany the button selectors. All real-handler, atomic-write,
+  refreshed-baseline, duplicate-click, retry and focus assertions remain, as do
+  the existing test and wait timeouts. No production or CI workflow changes.
+- Focused first-case runtime fell from 3.39 seconds to 1.06 seconds; all four
+  focused cases passed. All 863 tests passed under full-suite load (56.22 seconds),
+  with the first config-sync case taking 1.49 seconds. Typecheck, lint, build,
+  Compose, production browser and eight HTTP export checks passed. Local Docker
+  socket access was denied; hosted results are recorded on PR #67.
+  Independent exact-head review and unfamiliar-plan desktop acceptance remain
+  required; the earlier documented #65 limitations are unchanged.
+
 ## Planned implementation sequence
 
 | Order | Capability | Primary dependency | Status | Pull request |
