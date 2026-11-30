@@ -294,3 +294,35 @@ it("shows the later Coast date with its salary-cap qualification through the rea
   expect(card.getByText("Age 41")).toBeInTheDocument();
   expect(card.getByText(/does not establish the earliest feasible transition/)).toBeVisible();
 });
+
+it.each([12000, 15000, 16000])("preserves fixed-target readiness and assets through the API and Overview (%s)", async annualTarget => {
+  const { RetirementReadiness } = await import("@/components/fire-milestones");
+  const { evaluateMilestoneFunding } = await import("@/src/domain/projection/calculate");
+  const inputs = fireInputs();
+  inputs.retirementDrawdown = { strategy: "static_priority", annualSpendableCashTargetToday: annualTarget };
+  if (annualTarget === 16000) inputs.retirementRequirement.minimumEndingFinancialAssetsToday = 300000;
+  const original = structuredClone(inputs);
+  const ordinary = evaluateMilestoneFunding(structuredClone(inputs), {});
+  const projection = calculateProjection(structuredClone(inputs));
+  const funded = ordinary.complete && ordinary.terminalFloorMet;
+  expect(funded).toBe(annualTarget < 16000);
+  let answer: Awaited<ReturnType<typeof import("@/src/domain/projection/fire-milestones").calculateRetirementReadiness>> | undefined;
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", init));
+    expect(response.status).toBe(200);
+    answer = await response.clone().json();
+    return response;
+  });
+  render(<RetirementReadiness inputs={inputs} />);
+  fireEvent.click(screen.getByRole("button", { name: "Check retirement budget" }));
+  await screen.findByText("The fixed spendable-cash target prevents a verified phase-budget adjustment.");
+  expect(answer!.active.requirement).toEqual(projection.retirementRequirement);
+  expect(answer!.active.requirement!.status).toBe("available");
+  expect(answer!.active.status).toBe(funded ? "funded" : "adjustment");
+  expect(answer!.active.spending).toBeNull();
+  expect(screen.getByText(/Projected retirement assets:/)).toBeVisible();
+  expect(Boolean(screen.queryByText("Your planned retirement spending is funded under these assumptions."))).toBe(funded);
+  expect(screen.queryByText(/or reduce spending to the verified budget below/)).not.toBeInTheDocument();
+  if (!funded) expect(answer!.active.extraAssetsAtRetirementToday).toBeGreaterThan(0);
+  expect(inputs).toEqual(original);
+});

@@ -220,9 +220,6 @@ export function calculateFireFundingAdjustment(inputs: ProjectionInputs, request
     if (!target.passes && (!target.failure || target.failure.date < date || target.failure.category === "reserve")) return {
       ...result, status: "blocked", reason: "Resolve the earlier working-life or transition funding condition first; retirement assets or a lower retirement budget alone are not sufficient.",
     };
-    if (active.retirementDrawdown?.annualSpendableCashTargetToday !== undefined) return {
-      ...result, reason: "The fixed spendable-cash target prevents a verified phase-budget adjustment.",
-    };
     // The requirement solver forward-checks its accepted cent and adjacent lower
     // cent using the captured retirement state (tax, room, liabilities and ACB).
     const requirement = calculateProjection(active, {}, beforeSimulation).retirementRequirement;
@@ -231,6 +228,10 @@ export function calculateFireFundingAdjustment(inputs: ProjectionInputs, request
       const extra = requirement.requiredFinancialAssetsToday - requirement.projectedFinancialAssetsToday;
       if (extra > 0) result.extraAssetsAtRetirementToday = extra;
     }
+    if (active.retirementDrawdown?.annualSpendableCashTargetToday !== undefined) return {
+      ...result, status: target.passes ? "funded" : result.extraAssetsAtRetirementToday !== null ? "adjustment" : "unavailable",
+      reason: "The fixed spendable-cash target prevents a verified phase-budget adjustment.",
+    };
     const phaseIds = active.spendingPhases.filter(p => p.startAge >= request.retirementAge && p.source === "explicit_configuration" && p.discretionaryMultiplier > 0).map(p => p.id);
     if (phaseIds.length) {
       const capacity = calculateSpendingCapacity(active, { phaseIds }, beforeSimulation);

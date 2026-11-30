@@ -214,7 +214,7 @@ export function RetirementReadiness({ inputs }: { inputs: ProjectionInputs }) {
   const answer = (a: Readiness["active"], label: string) => <article>
     <h3>{label}</h3>
     {a.requirement?.status === "available" && <p>Projected retirement assets: <strong>{money.format(a.requirement.projectedFinancialAssetsToday)}</strong>. Required with this account mix: <strong>{money.format(a.requirement.requiredFinancialAssetsToday!)}</strong>.</p>}
-    {a.extraAssetsAtRetirementToday !== null && <p>Add {money.format(a.extraAssetsAtRetirementToday)} at retirement with the projected account mix, or reduce spending to the verified budget below.</p>}
+    {a.extraAssetsAtRetirementToday !== null && <p>Add {money.format(a.extraAssetsAtRetirementToday)} at retirement with the projected account mix{a.spending ? ", or reduce spending to the verified budget below." : "."}</p>}
     {a.spending && <div className="table-scroll"><p>These budgets round down the shared lifestyle allowance and pass a fresh funding check. Spending capacity shows the highest tested allowance.</p><table><thead><tr><th>Ages</th><th>Planned / month</th><th>Funded budget / month</th><th>Bills and needs</th></tr></thead><tbody>{a.spending.phases.map(p => <tr key={p.phaseId}><td>{displayAge(p.startAge)}–{displayAge(p.endAge)}</td><td>{money.format(p.monthlyEssentialToday + p.configuredMonthlyDiscretionaryToday)}</td><td>{money.format(p.monthlyLifestyleCapacityToday!)}</td><td>{money.format(p.monthlyEssentialToday)}</td></tr>)}</tbody></table></div>}
     {a.status === "funded" && <p>Your planned retirement spending is funded under these assumptions.</p>}
     {!a.spending && <p>A joint monthly budget could not be verified for the configured spending periods.</p>}

@@ -934,3 +934,19 @@ Run after `npm run build`:
   front-loading assertions remain, with the same 30-second budget.
 - These directly implicated test-file corrections are within #65 validation scope;
   no workflow, dependency, permission or financial-policy change was made.
+
+### PR #67 fixed-target readiness correction
+
+- Preserve known active-plan funding and the ordinary projection's asset requirement
+  when a fixed retirement spendable-cash target disables phase-budget adjustment.
+  The target restriction remains; Overview only offers a budget alternative when
+  one was verified.
+- Real API/Overview regressions cover two funded fixed targets and an unfunded
+  ending-balance goal, reconcile asset requirements, retain the target limitation,
+  and check source-input preservation.
+- Independent unfamiliar first-use desktop acceptance remains outstanding, together
+  with the previously documented capability limits. This correction is not whole-
+  planner acceptance.
+- Validation: 868 tests across 49 files, typecheck, lint, production build, Compose,
+  production Chromium journey and eight HTTP export/privacy checks passed. Local
+  Docker socket access was denied; hosted exact-head Docker remains required.
