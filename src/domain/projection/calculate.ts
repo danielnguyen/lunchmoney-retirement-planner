@@ -3733,6 +3733,7 @@ function simulateProjection(
       // Funding checks do not build reports or reuse this fresh monthly view.
       const flow = options.fundingCheckOnly ? monthlyFlow : structuredClone(monthlyFlow);
       flow.balances = currentBalances;
+      flow.accountBalances = snapshotAccountBalances(inputs.accounts, balances);
       options.onMonth({
         date: calendarMonthKey, age: workingAge,
         working: workingAge < inputs.person.retirementAge - AGE_TOLERANCE,

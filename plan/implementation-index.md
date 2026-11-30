@@ -6,15 +6,79 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Active correction: #64 on `openhands/issue-64`, from main `72a984d4889fdf0e4fced8dc2f47a5e7cc0eaa99`.
-- Draft [PR #66](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/66)
-  contains #64. GitHub owns its exact head, hosted checks and independent review.
-- #62 is merged in PR #63. No open implementation PR existed at execution start.
-- Scope: separate job-change reserve readiness from conditional retirement, and
-  show forward-verified FIRE asset/budget adjustments through existing solvers.
-- #48 remains open for owner deployed acceptance and CRA cross-check. Hosted
-  exact-head Docker and independent review remain required; owner controls merge
-  and deployment.
+- Draft [PR #67](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/67)
+  implements the current #65 candidate on `openhands/issue-65`, from merged #64 / PR #66 at main
+  `4e4a123eda34d41234a0d0d90b33a9034004ffd4`. No open PR existed at execution start.
+- Scope: retirement budget readiness, dated FIRE progress and Coast salary/asset
+  remedies, affordable early-saving search, and verified temporary job plans shared
+  across the existing four pages. See the #65 roadmap contract.
+- #48 remains open for owner deployed acceptance and CRA cross-check. Independent
+  exact-head review and hosted Docker remain required. Owner controls merge/deployment.
+
+## PR #67 review correction
+
+- Starting head: `80036c701dd7b1b5d79104aefe24339b8084da9e`; one current
+  independent finding, no failing hosted checks at that head.
+- A Coast salary cap now leaves dated unsuccessful salary samples and continues
+  the chronological grid. The result card qualifies the date because unsampled
+  salaries at earlier dates were not ruled out. Unsupported terms and exhausted
+  calculation budgets still stop the search.
+- Synthetic exceptional-expense regression verifies the later passing date,
+  unchanged accumulation ledger, no pre-transition withdrawals, no Coast saving
+  or withdrawals, and unchanged inputs. The real API/UI regression shows both
+  the later date and its qualification. Automatic and manual budget tests pass.
+- Validation: all 863 tests in 49 files (44.70 seconds), 53 focused tests,
+  typecheck, lint, production build, Compose,
+  production Chromium walkthrough, and all eight HTTP export checks passed.
+  Local Docker build remains blocked by socket permissions; hosted checks and
+  independent review must cover the revised head. Full-suite results are recorded
+  on the PR. One full run alongside browser checks hit an existing config-sync
+  test's five-second limit; assertions and timeouts were not changed.
+- The existing whole-planner acceptance limitations remain outstanding; this
+  correction does not claim unfamiliar-plan acceptance or completion of #65.
+
+## PR #67 CI correction
+
+- Starting head `cc0d46a5135a8be9fe2f9de0cbe4f8f2cb48a946`: hosted Docker
+  passed; CI retry failed only the config-sync browser-action test at five seconds.
+- Measured the synthetic projection transport before changing it: approximately
+  13–69 ms per call, compared with 1.18 seconds locating controls and about
+  0.96 seconds in completion polling during the instrumented interaction.
+  The projection transport and full financial calculation therefore remain intact.
+- Narrowed the long form's button queries to its header and selected the sync
+  status by role/label attributes. Explicit role, accessible-name and visibility
+  assertions accompany the button selectors. All real-handler, atomic-write,
+  refreshed-baseline, duplicate-click, retry and focus assertions remain, as do
+  the existing test and wait timeouts. No production or CI workflow changes.
+- Focused first-case runtime fell from 3.39 seconds to 1.06 seconds; all four
+  focused cases passed. All 863 tests passed under full-suite load (56.22 seconds),
+  with the first config-sync case taking 1.49 seconds. Typecheck, lint, build,
+  Compose, production browser and eight HTTP export checks passed. Local Docker
+  socket access was denied; hosted results are recorded on PR #67.
+  Independent exact-head review and unfamiliar-plan desktop acceptance remain
+  required; the earlier documented #65 limitations are unchanged.
+
+## PR #67 active-plan readiness correction
+
+- Starting head `39b2345adeeb1379b743cfd7aed8962480ffab7f`: hosted checks
+  passed; independent review found that Overview incorrectly rejected working
+  withdrawals in a verified shared Barista plan.
+- Readiness now evaluates the unchanged ordinary active ledger and forward-checks
+  its proposed budget under the same rules. Full FIRE milestones and asset progress
+  retain their unchanged-accumulation withdrawal restriction. Required outflows,
+  mandatory withholding, transition reserves and terminal floors remain checked.
+- Real projection POST regressions share a synthetic low-pay Barista plan, reconcile
+  Career and ordinary terminal assets with Overview's assets/budget, and independently
+  forward-check the proposed budget. Negative cases retain reserve, outflow and
+  terminal-floor failures; source inputs remain unchanged.
+- The production browser sharing case now selects Barista terms, shares the job,
+  verifies funded Overview readiness and its budget, and visits FIRE and Spending
+  with identical temporary inputs. This regression is not the independent
+  unfamiliar-plan first-use acceptance, which remains outstanding along with the
+  previously documented #65 limitations. All 865 tests passed (49.87 seconds),
+  along with typecheck, lint, build, Compose, the expanded production Chromium
+  journey and eight HTTP export/privacy checks. Local Docker socket access was
+  denied; hosted exact-head validation is recorded on the PR.
 
 ## Planned implementation sequence
 
@@ -72,7 +136,7 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #64 on its existing branch/PR; verify its exact head, checks and independent
+Continue #65 on its existing branch/PR; verify its exact head, checks and independent
 review. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
@@ -812,3 +876,95 @@ Run after `npm run build`:
 - Published draft PR #66 from tested implementation `7b2bde9`. This documentation
   update records the link. Apply `openhands-review` to the final pushed head;
   hosted checks and independent review remain gates, with #48 acceptance separate.
+
+
+## Issue #65 execution record
+
+- Live issue body SHA-256 matched the trusted dispatch contract. #64 merged in
+  PR #66; current main and an empty open-PR list were checked before work.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
+  at `f3e619116a87fa872269460aa70c74ef9157ee4f`; read target AGENTS, roadmap/index,
+  architecture, retirement strategy and relevant engine/UI/tests.
+- Reviewed WalletBurst, Fidelity Canada, FCAC and Canadian Retirement Income
+  Calculator references. The linked Barista reference returned HTTP 502; its
+  requested employment/portfolio split was checked against the existing ledger.
+- Baseline production browser workflow passed before implementation, using only
+  synthetic inputs. Inspected actual analysis screens. No private config accessed.
+- Reused #64 remedies and existing integer boundary search. The new saving search
+  first bounds affordability so an unaffordable high contribution cannot hide a
+  smaller feasible amount. Actual additional deposits exclude already-invested
+  surplus; cash, reserve and room checks remain intact.
+- Cross-page job selection requires exact monthly flow equality between the career
+  evaluator and ordinary projection; unsupported differences are explained instead
+  of silently changing the plan. No config is saved by this action.
+- Coast asset targets are restricted to existing taxable investment accounts;
+  direct registered additions are rejected by the engine and not bypassed.
+  Already-funded Coast balances are verified passing balances, not claimed minima.
+- Local validation: full suite 860/860 tests in 49 files; final Career control
+  refinement also passed all 9 focused UI tests. Typecheck, lint, production build,
+  Compose config, expanded production desktop workflow and eight HTTP export/privacy
+  checks passed. Local Docker build was denied at the socket; hosted exact-head
+  Docker must pass before readiness. Synthetic screenshots are in
+  `docs/screenshots/issue-65/`.
+- Independent unfamiliar desktop acceptance belongs to the separate reviewer.
+  This implementation run does not claim independent review or owner acceptance.
+
+- Remaining capability limits for #65: this PR does not jointly re-solve salary
+  and asset additions when extra taxable assets introduce working-life taxes that
+  invalidate the initial living-cost salary. Those Coast targets are unavailable,
+  with the tested funding blocker. It also does not minimize already-funded Coast
+  balances. These cases remain explicit follow-through, not whole-plan acceptance.
+  No hypothetical extra pre-change income/spending reduction is certified; the
+  current-income saving bound and supported later-job salary alternatives are used.
+
+- Published draft PR #67. Hosted checks must reconcile its final head; automation
+  owns independent review requests and labels. No merge or deployment performed.
+
+### PR #67 hosted validation correction
+
+- Hosted Docker passed at `0aab1f6`; CI run `46361907814` failed four existing
+  test time budgets: two config-sync dashboard cases (5 seconds) and two
+  long-horizon front-loading cases (30 seconds). 856 other tests passed.
+- Scoped the config launcher query to its header buttons and retained the
+  accessible-name assertion. Kept actual sync handlers, file activation, baseline
+  refresh, click blocking and all existing time limits.
+- The long-horizon cases now use the existing forward-only evaluator for their
+  terminal-value assertions instead of repeatedly solving unrelated inverse asset
+  requirements. All funding, adjacent-salary, ledger, unchanged-prefix and
+  front-loading assertions remain, with the same 30-second budget.
+- These directly implicated test-file corrections are within #65 validation scope;
+  no workflow, dependency, permission or financial-policy change was made.
+
+### PR #67 fixed-target readiness correction
+
+- Preserve known active-plan funding and the ordinary projection's asset requirement
+  when a fixed retirement spendable-cash target disables phase-budget adjustment.
+  The target restriction remains; Overview only offers a budget alternative when
+  one was verified.
+- Real API/Overview regressions cover two funded fixed targets and an unfunded
+  ending-balance goal, reconcile asset requirements, retain the target limitation,
+  and check source-input preservation.
+- Independent unfamiliar first-use desktop acceptance remains outstanding, together
+  with the previously documented capability limits. This correction is not whole-
+  planner acceptance.
+- Validation: 868 tests across 49 files, typecheck, lint, production build, Compose,
+  production Chromium journey and eight HTTP export/privacy checks passed. Local
+  Docker socket access was denied; hosted exact-head Docker remains required.
+
+### PR #67 future Coast transition balances
+
+- Independent review 6114109158 completed the previously missing unfamiliar
+  production desktop journey before code inspection, including live API/monthly
+  reconciliation. It found missing per-account callback balances at future Coast
+  transitions (4740641815); independent acceptance remains subject to this fix.
+- Monthly callbacks now capture actual account balances. Future Coast investment
+  progress and proportional taxable additions use those balances in today's
+  dollars. Missing or incomplete captures report unavailable, never zero.
+- Funded/unfunded future-date regressions reconcile the monthly ledger and
+  aggregate balance sheet, unequal taxable balances and inflation, unchanged
+  accumulation, no Coast contributions/withdrawals, and passing/adjacent-failing
+  additions. The review's age-58 reproduction now reports $570,213.86 invested.
+- Existing capability limits and #48 owner financial acceptance remain open.
+- Validation: 871 tests across 49 files, typecheck, lint, production build, Compose,
+  production Chromium journey and eight HTTP export/privacy checks passed. Local
+  Docker was denied at the socket; hosted exact-head Docker remains required.

@@ -71,13 +71,32 @@ beforeEach(async () => {
 });
 afterEach(async () => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); await rm(directory, { recursive: true, force: true }); });
 
+// Attribute selection avoids repeatedly walking the entire configuration form
+// during polling; the status still has explicit accessibility assertions.
+function syncStatus() {
+  const element = document.querySelector<HTMLElement>('[role="status"][aria-label="Git sync"]');
+  expect(element).not.toBeNull();
+  return element!;
+}
+
+function drawerButton(view: ReturnType<typeof within>, name: string) {
+  const button = view.getByText(name, { selector: "header button" });
+  expect(button).toHaveRole("button");
+  expect(button).toHaveAccessibleName(name);
+  expect(button).toBeVisible();
+  return button;
+}
+
 async function openDrawer() {
   render(<PlannerDashboard />);
-  const launcher = await screen.findByRole("button", { name: "Planner Config" });
+  const launcher = await screen.findByText("Planner Config", { selector: ".application-actions button" });
+  expect(launcher).toHaveAccessibleName("Planner Config");
   fireEvent.click(launcher);
   const dialog = await screen.findByRole("dialog", { name: "Planner Config" });
   const view = within(dialog);
-  await waitFor(() => expect(view.getByRole("button", { name: "Sync now" })).toBeEnabled());
+  expect(syncStatus()).toHaveRole("status");
+  expect(syncStatus()).toHaveAccessibleName("Git sync");
+  await waitFor(() => expect(drawerButton(view, "Sync now")).toBeEnabled());
   return { launcher, dialog, view };
 }
 
@@ -85,18 +104,21 @@ it("crosses the browser action, real handler and atomic write, then reads a new 
   let release!: () => void;
   upstreamHold = new Promise((resolve) => { release = resolve; });
   const { launcher, dialog, view } = await openDrawer();
-  const refreshButton = within(screen.getByRole("region", { name: "Connection and report controls" })).getByRole("button", { name: "Refresh Lunch Money" });
-  const button = view.getByRole("button", { name: "Sync now" });
-  expect(button.closest("header")).toBe(view.getByRole("button", { name: "Edit YAML" }).closest("header"));
+  const refreshButton = screen.getByText("Refresh Lunch Money", { selector: ".application-status-controls button" });
+  expect(refreshButton).toHaveRole("button");
+  expect(refreshButton).toHaveAccessibleName("Refresh Lunch Money");
+  expect(refreshButton).toBeVisible();
+  const button = drawerButton(view, "Sync now");
+  expect(button.closest("header")).toBe(drawerButton(view, "Edit YAML").closest("header"));
   button.focus();
   expect(button).toHaveFocus();
   fireEvent.click(button);
-  expect(view.getByRole("button", { name: "Syncing…" })).toBeDisabled();
+  expect(drawerButton(view, "Syncing…")).toBeDisabled();
   expect(refreshButton).toBeDisabled();
   fireEvent.click(button);
   await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([url, init]) => url === "/api/v1/config/sync" && init?.method === "POST")).toHaveLength(1));
   await act(async () => { release(); });
-  await waitFor(() => expect(view.getByRole("status", { name: "Git sync" })).toHaveTextContent(`Applied Git revision ${revision}. Baseline refreshed`), { timeout: 3000 });
+  await waitFor(() => expect(syncStatus()).toHaveTextContent(`Applied Git revision ${revision}. Baseline refreshed`), { timeout: 3000 });
   expect(await readFile(active, "utf8")).toBe(candidate);
   expect(baselineGoals).toEqual([0, 2468]);
   expect(refreshButton).toBeEnabled();
@@ -108,31 +130,31 @@ it("crosses the browser action, real handler and atomic write, then reads a new 
 it("shows invalid YAML failure without changing the baseline or active file, then allows retry", async () => {
   candidate = "synthetic-invalid: [";
   const { view } = await openDrawer();
-  fireEvent.click(view.getByRole("button", { name: "Sync now" }));
-  await waitFor(() => expect(view.getByRole("status", { name: "Git sync" })).toHaveTextContent("Sync failed; the active configuration was not replaced"));
+  fireEvent.click(drawerButton(view, "Sync now"));
+  await waitFor(() => expect(syncStatus()).toHaveTextContent("Sync failed; the active configuration was not replaced"));
   expect(await readFile(active, "utf8")).toBe(original);
   expect(baselineGoals).toEqual([0]);
-  expect(view.getByRole("button", { name: "Sync now" })).toBeEnabled();
+  expect(drawerButton(view, "Sync now")).toBeEnabled();
 });
 
 it("reports activation separately when the subsequent baseline read fails", async () => {
   const { view } = await openDrawer();
   failBaseline = true;
-  fireEvent.click(view.getByRole("button", { name: "Sync now" }));
-  await waitFor(() => expect(screen.getByRole("status", { name: "Git sync" })).toHaveTextContent(`Applied Git revision ${revision}. The baseline could not be refreshed`));
+  fireEvent.click(drawerButton(view, "Sync now"));
+  await waitFor(() => expect(syncStatus()).toHaveTextContent(`Applied Git revision ${revision}. The baseline could not be refreshed`));
   expect(await readFile(active, "utf8")).toBe(candidate);
   // A valid YAML revision can still encounter unavailable live data. Recovery
   // stays browser-based even when normal scenario controls cannot be rendered.
   failBaseline = false;
   fireEvent.click(screen.getByRole("button", { name: "Sync now" }));
-  await waitFor(() => expect(screen.getByRole("status", { name: "Git sync" })).toHaveTextContent("Baseline refreshed"), { timeout: 3000 });
+  await waitFor(() => expect(syncStatus()).toHaveTextContent("Baseline refreshed"), { timeout: 3000 });
 });
 
 it("keeps an unconfigured button visible and disabled with setup guidance", async () => {
   vi.stubEnv("PLANNER_GIT_SYNC_ENABLED", "false");
   render(<PlannerDashboard />);
-  fireEvent.click(await screen.findByRole("button", { name: "Planner Config" }));
+  fireEvent.click(await screen.findByText("Planner Config", { selector: ".application-actions button" }));
   const view = within(screen.getByRole("dialog", { name: "Planner Config" }));
-  expect(view.getByRole("button", { name: "Sync now" })).toBeDisabled();
-  expect(view.getByRole("status", { name: "Git sync" })).toHaveTextContent("The owner must configure");
+  expect(drawerButton(view, "Sync now")).toBeDisabled();
+  expect(syncStatus()).toHaveTextContent("The owner must configure");
 });

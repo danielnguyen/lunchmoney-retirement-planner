@@ -31,7 +31,7 @@ it("calculates fresh defaults through the real API, edits terms and clears stale
   fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
   await screen.findByText("When can I stop saving for retirement? — Current plan");
   expect(screen.getByText(/Stress unavailable/)).toBeInTheDocument();
-  expect(screen.getAllByText(/Age 40/)).toHaveLength(3);
+  expect(screen.getAllByText(/^Age 40$/)).toHaveLength(3);
   expect(JSON.parse(fetcher.mock.calls[0][1].body as string).fireMilestones.coast.phases[0].employment).toEqual({ mode: "gross_estimate", annualGrossToday: 100000 });
   fireEvent.change(screen.getByLabelText("Annual salary — work less (CAD)"), { target: { value: "6000" } });
   expect(fetcher).toHaveBeenCalledTimes(1);
@@ -129,7 +129,8 @@ it("applies visible hypothetical gross salaries to every dated phase and preserv
   const fetcher = vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init)));
   vi.stubGlobal("fetch", fetcher);
   render(<FireMilestones inputs={inputs} definitions={definitions} onResult={vi.fn()} />);
-  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Calculate the Coast salary needed to cover living costs")).toBeChecked();
+  fireEvent.click(screen.getByLabelText("Calculate the Coast salary needed to cover living costs"));
   expect(screen.getByLabelText("Annual salary — stop saving (CAD)")).toHaveValue(100000);
   fireEvent.change(screen.getByLabelText("Annual salary — stop saving (CAD)"), { target: { value: "90000" } });
   fireEvent.change(screen.getByLabelText("Annual salary — work less (CAD)"), { target: { value: "45000" } });
@@ -250,6 +251,7 @@ it("keeps a concrete target remedy visible after a large Coast salary edit", asy
   const summary = screen.getByLabelText("FIRE milestones summary");
   expect(summary).toHaveTextContent("$500.00");
   expect(summary).toHaveTextContent("less than planned");
+  fireEvent.click(screen.getByLabelText("Calculate the Coast salary needed to cover living costs"));
   fireEvent.change(screen.getByLabelText("Annual salary — stop saving (CAD)"), { target: { value: "900000" } });
   expect(summary).not.toHaveTextContent("$500.00");
   fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
@@ -258,4 +260,69 @@ it("keeps a concrete target remedy visible after a large Coast salary edit", asy
   expect(summary).toHaveTextContent("higher salary does not add retirement investments");
   expect(summary).toHaveTextContent("no paid-work interval remains");
   expect(within(summary).getAllByText(/ways to fund retirement/)).toHaveLength(1);
+});
+
+it("rechecks the same Overview budget and invalidates amounts after inputs change", async () => {
+  const { RetirementReadiness } = await import("@/components/fire-milestones");
+  const inputs = fireInputs();
+  inputs.monthlyDiscretionarySpendingToday = 100;
+  inputs.spendingPhases = [{ ...inputs.spendingPhases[0], endAge: 42 }, { ...inputs.spendingPhases[0], id: "retired", startAge: 42, source: "explicit_configuration" }];
+  const fetcher = vi.fn(async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init)));
+  vi.stubGlobal("fetch", fetcher);
+  const { rerender } = render(<RetirementReadiness inputs={inputs} />);
+  const button = screen.getByRole("button", { name: "Check retirement budget" });
+  fireEvent.click(button);
+  await screen.findByRole("table");
+  fireEvent.click(button);
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+  await screen.findByRole("table");
+  const changed = structuredClone(inputs); changed.monthlyEssentialSpendingToday += 10;
+  rerender(<RetirementReadiness inputs={changed} />);
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  expect(screen.getByText("Assumptions changed. Check the budget again.")).toBeInTheDocument();
+});
+
+it("shows the later Coast date with its salary-cap qualification through the real API", async () => {
+  const inputs = fireInputs();
+  inputs.person.employmentIncomePhases[0].annualNetCashToday = 396000;
+  inputs.events.push({ id: "synthetic-expense", label: "Synthetic expense", calendarYear: 2026, month: 1, amountToday: 30000, direction: "outflow" });
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init)));
+  render(<FireMilestones inputs={inputs} definitions={[]} onResult={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  const heading = await screen.findByText("When can I stop saving for retirement? — Current plan");
+  const card = within(heading.closest("article")!);
+  expect(card.getByText("Age 41")).toBeInTheDocument();
+  expect(card.getByText(/does not establish the earliest feasible transition/)).toBeVisible();
+});
+
+it.each([12000, 15000, 16000])("preserves fixed-target readiness and assets through the API and Overview (%s)", async annualTarget => {
+  const { RetirementReadiness } = await import("@/components/fire-milestones");
+  const { evaluateMilestoneFunding } = await import("@/src/domain/projection/calculate");
+  const inputs = fireInputs();
+  inputs.retirementDrawdown = { strategy: "static_priority", annualSpendableCashTargetToday: annualTarget };
+  if (annualTarget === 16000) inputs.retirementRequirement.minimumEndingFinancialAssetsToday = 300000;
+  const original = structuredClone(inputs);
+  const ordinary = evaluateMilestoneFunding(structuredClone(inputs), {});
+  const projection = calculateProjection(structuredClone(inputs));
+  const funded = ordinary.complete && ordinary.terminalFloorMet;
+  expect(funded).toBe(annualTarget < 16000);
+  let answer: Awaited<ReturnType<typeof import("@/src/domain/projection/fire-milestones").calculateRetirementReadiness>> | undefined;
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", init));
+    expect(response.status).toBe(200);
+    answer = await response.clone().json();
+    return response;
+  });
+  render(<RetirementReadiness inputs={inputs} />);
+  fireEvent.click(screen.getByRole("button", { name: "Check retirement budget" }));
+  await screen.findByText("The fixed spendable-cash target prevents a verified phase-budget adjustment.");
+  expect(answer!.active.requirement).toEqual(projection.retirementRequirement);
+  expect(answer!.active.requirement!.status).toBe("available");
+  expect(answer!.active.status).toBe(funded ? "funded" : "adjustment");
+  expect(answer!.active.spending).toBeNull();
+  expect(screen.getByText(/Projected retirement assets:/)).toBeVisible();
+  expect(Boolean(screen.queryByText("Your planned retirement spending is funded under these assumptions."))).toBe(funded);
+  expect(screen.queryByText(/or reduce spending to the verified budget below/)).not.toBeInTheDocument();
+  if (!funded) expect(answer!.active.extraAssetsAtRetirementToday).toBeGreaterThan(0);
+  expect(inputs).toEqual(original);
 });

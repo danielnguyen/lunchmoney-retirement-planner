@@ -40,7 +40,7 @@ export function useFireMilestones({ inputs, onResult }: {
   definitions: ComparisonScenarioConfig[];
   onResult: (key: string, result: FireMilestoneResult | null) => void;
 }) {
-  const initial = (): FireMilestoneRequest => ({ retirementAge: inputs.person.retirementAge, stepMonths: 12,
+  const initial = (): FireMilestoneRequest => ({ retirementAge: inputs.person.retirementAge, stepMonths: 12, solveCoastIncome: true,
     fullCppBenefitMultiplier: 1, coast: null, barista: null });
   const [settings, setRequest] = useState<FireMilestoneRequest | null>(null);
   const [salaries, setSalaries] = useState({ coast: 100000, barista: 60000 });
@@ -100,8 +100,10 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
     <div className="analysis-summary" aria-live="polite" aria-label="FIRE milestones summary">
       <p>Retirement goal: age {request.retirementAge}.</p>
       {current?.result ? <>
-        {current.result.fundingAdjustments?.map(a => a.status === "funded" ? <p key={a.path}>{a.path === "baseline" ? "Current plan" : "Your return scenario"}: retirement at the selected age {displayAge(a.retirementAge)} passes the funding check ({a.date}).</p> : <div key={a.path} className="funding-explanation">
-          <h3>{a.path === "baseline" ? "Current plan" : "Your return scenario"}: ways to fund retirement at age {displayAge(a.retirementAge)}</h3>
+        {current.result.progress && <div className="table-scroll"><h3>Progress toward full retirement</h3><p>Projected versus required assets if you stop work at each tested age. Required assets use that date’s projected account mix, taxes and withdrawal access.</p><table><thead><tr><th>Age</th><th>Return assumptions</th><th>Projected assets</th><th>Required assets</th></tr></thead><tbody>{current.result.progress.map(p => <tr key={`${p.path}-${p.retirementAge}`}><td>{displayAge(p.retirementAge)}</td><td>{p.path === "baseline" ? "Constant returns" : "Configured return path"}</td><td>{p.requirement ? money.format(p.requirement.projectedFinancialAssetsToday) : "Unavailable"}</td><td>{p.requirement?.status === "available" ? money.format(p.requirement.requiredFinancialAssetsToday!) : p.reason ?? "No verified asset target"}</td></tr>)}</tbody></table></div>}
+
+        {current.result.fundingAdjustments?.map(a => a.status === "funded" ? <p key={a.path}>{a.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}: retirement at the selected age {displayAge(a.retirementAge)} passes the funding check ({a.date}).</p> : <div key={a.path} className="funding-explanation">
+          <h3>{a.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}: ways to fund retirement at age {displayAge(a.retirementAge)}</h3>
           {a.extraAssetsAtRetirementToday !== null && <p>Add <strong>{money.format(a.extraAssetsAtRetirementToday)}</strong> to retirement assets at {a.date}, in today’s dollars, using the projected account mix. This hypothetical total passes the retirement funding check; it is not cash available today or a monthly saving amount.</p>}
           {a.spending && <><p>Or use these verified monthly retirement budgets, in today’s dollars:</p><ul>{a.spending.phases.map(p => <li key={p.phaseId}>Ages {displayAge(p.startAge)}–{displayAge(p.endAge)}: <strong>{money.format(p.monthlyLifestyleCapacityToday!)}</strong> per month, {money.format(-p.monthlyDifferenceToday!)} less than planned. Bills and needs stay at {money.format(p.monthlyEssentialToday)}.</li>)}</ul></>}
           {a.reason && <p>{a.reason}</p>}
@@ -112,9 +114,13 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
           <FundingExplanation failure={failure} inputs={inputs} />
         </div>)}
         <div className="comparison-cards">{current.result.results.map(r => <article className={r.candidate ? "milestone-success" : "milestone-failure"} key={`${r.path}-${r.kind}`}>
-          <h3>{r.kind === "full" ? "When can I stop working?" : r.kind === "coast" ? "When can I stop saving for retirement?" : "When can I work less?"} — {r.path === "baseline" ? "Current plan" : "Your return scenario"}</h3>
+          <h3>{r.kind === "full" ? "When can I stop working?" : r.kind === "coast" ? "When can I stop saving for retirement?" : "When can I work less?"} — {r.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}</h3>
           <p><strong>{r.candidate ? `Age ${displayAge(r.candidate.age)}` : r.status === "not_found" ? `Not by age ${displayAge(current.result!.lastCandidateAge)}` : "Could not be checked"}</strong></p>
+          {r.tested.some(c => c.coastIncome?.status === "not_found") && <p>{r.reason}</p>}
+          {r.kind === "coast" && (() => { const c = r.candidate ?? r.tested[0]; const pay = c?.coastIncome; return pay?.annualGrossToday !== null && pay?.annualGrossToday !== undefined ? <p>Living-cost salary at age {displayAge(c.age)}: <strong>{money.format(pay.annualGrossToday)} / year</strong> gross. {pay.annualGrossToday > 0 ? "The next $100 lower tested salary does not cover living costs." : "No employment income is needed."} Retirement funding is checked separately.</p> : null; })()}
           <p>{r.kind === "coast" ? "Coast salary covers living costs after stopping retirement saving; higher salary does not add retirement investments in this mode." : r.kind === "barista" ? "Work-less salary is employment income while drawing on savings under the selected terms." : "Full retirement depends on your plan before stopping work, not either salary entered; no paid-work interval remains at that boundary."}</p>
+          {r.kind === "coast" && r.tested.some(c => c.assetProgress) && <div><h4>Investments when saving stops</h4>{r.tested.filter(c => c.assetProgress).map(c => <div key={c.date}><p>Age {displayAge(c.age)}: projected {c.assetProgress!.projectedInvestmentsToday === null ? "unavailable" : money.format(c.assetProgress!.projectedInvestmentsToday!)}{c.assetProgress!.requiredInvestmentsToday !== null && <>; verified target {money.format(c.assetProgress!.requiredInvestmentsToday)} — add {money.format(c.assetProgress!.additionalInvestmentsToday!)} at transition</>}.</p><p>{c.assetProgress!.reason}</p></div>)}</div>}
+          {r.kind === "barista" && (() => { const c = r.candidate ?? r.tested[0]; const f = c?.monthlyFunding; return f ? <div><h4>Monthly funding from age {displayAge(c.age)} to {displayAge(request.retirementAge)}</h4><p>Average over {f.months} months: take-home employment {money.format(f.employment)}, other income {money.format(f.otherIncome)}, portfolio withdrawals {money.format(f.withdrawals)}. Living costs and debt {money.format(f.livingCosts)}, plus remaining tax {money.format(f.tax)}. Employment is already after payroll deductions; these taxes are additional modelled tax. Surplus and saving remain in the ledger.</p></div> : null; })()}
           {r.status === "unavailable" && <p>{/18–64/.test(r.reason) ? "The payroll illustration only supports ages 18–64. Review the job terms." : "Review job terms or calculation limits in Advanced settings; details are below."}</p>}
           {r.kind !== "full" && r.candidate && r.candidate.age >= request.retirementAge && <p>This date is full retirement: there is no remaining paid-work interval.</p>}
           {r.status === "not_found" && !sharedFailures.some(s => s.path === r.path) && !current.result!.fundingAdjustments?.some(a => a.path === r.path && a.status !== "funded" && JSON.stringify(a.failure) === JSON.stringify(r.tested.at(-1)?.failure)) && (() => {
@@ -123,13 +129,15 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
           })()}
 
         </article>)}</div>
-        <p><a href="#/career-independence">Try a job salary</a> or <a href="#/spending-capacity">review retirement spending</a>.</p>
+        <p>Full-retirement dates end at the existing employment plan; wages are not extended. To test working longer with explicit job terms, <a href="#/career-independence">try a job salary</a> or <a href="#/spending-capacity">review retirement spending</a>.</p>
 </> : <p>{busy ? "Calculating…" : "Calculate to see when each option could work with your plan."}</p>}
     </div>
     <>
       <div className="career-editor">
         <label>Retirement age<input type="number" step="any" value={request.retirementAge} onChange={e => { if (Number.isFinite(e.target.valueAsNumber)) setRequest({ ...request, retirementAge: e.target.valueAsNumber }); }} /></label>
+      <label><input type="checkbox" checked={request.solveCoastIncome ?? false} onChange={e => setRequest({ ...request, solveCoastIncome: e.target.checked })} /> Calculate the Coast salary needed to cover living costs</label>
       {(["coast", "barista"] as const).map(kind => {
+        if (kind === "coast" && request.solveCoastIncome) return null;
         const phases = request[kind]?.phases ?? [];
         const gross = phases[0]?.employment.mode === "gross_estimate" ? phases[0].employment.annualGrossToday : null;
         const uniformGross = phases.length > 0 && phases.every(p => p.employment.mode === "gross_estimate" && p.employment.annualGrossToday === gross);
@@ -157,7 +165,7 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
       {(["coast", "barista"] as const).map(kind => <section key={kind}><h3>{kind === "coast" ? "Coast" : "Barista"} employment assumptions and sources</h3>
         <p>Source: {explicit[kind] ? "Explicitly selected template or edited terms" : "Illustrative Ontario payroll estimate; no employer match"}. Selected intervals supply dated job and spending terms. Internal phase ages stay fixed; edge terms extend when the candidate or full retirement age moves.</p>
         <label>{kind} configured template<select value="" onChange={e => { const selected = definitions.find(s => s.id === e.target.value); if (selected?.careerTransition) { setExplicit({ ...explicit, [kind]: true }); setRequest({ ...request, [kind]: structuredClone(selected.careerTransition) }); } }}><option value="">Select configured terms</option>{definitions.filter(s => s.careerTransition?.phases.every(p => p.kind === kind)).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
-        <p>Illustrations use the visible hypothetical gross salaries and no employer match. They are editable placeholders, not known future job terms. Coast must fund living costs without withdrawals or retirement saving, including surplus saving. Barista may withdraw for spending but must meet required contributions and liquidity.</p>
+        <p>Illustrations use Ontario payroll terms and no employer match. Automatic Coast income searches through $500,000 gross in $100 steps; this is a calculation limit, not an earning forecast. They are editable placeholders, not known future job terms. Coast must fund living costs without withdrawals or retirement saving, including surplus saving. Barista may withdraw for spending but must meet required contributions and liquidity.</p>
         {request[kind] && <CareerTransitionEditor milestoneTemplate value={request[kind]} inputs={inputs} onChange={value => { setExplicit({ ...explicit, [kind]: true }); setRequest({ ...request, [kind]: value }); }} />}
       </section>)}
       <button type="button" onClick={() => { setRequest(null); setExplicit({ coast: false, barista: false }); setSalaries({ coast: 100000, barista: 60000 }); }}>Reset milestone assumptions</button>
@@ -182,5 +190,47 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
         <section><h3>Export limitations</h3><p>Results are deterministic and temporary. They do not claim safety or achievement today for a future date. Exports continue to describe the configured forward projection and exclude this analysis.</p></section>
       </div></details>}
     </>
+  </section>;
+}
+
+export function RetirementReadiness({ inputs }: { inputs: ProjectionInputs }) {
+  type Readiness = ReturnType<typeof import("@/src/domain/projection/fire-milestones").calculateRetirementReadiness>;
+  const key = JSON.stringify(inputs);
+  const [response, setResponse] = useState<{ key: string; result?: Readiness; error?: string } | null>(null);
+  const [submission, setSubmission] = useState<{ key: string } | null>(null);
+  useEffect(() => {
+    if (!submission) return;
+    const submittedKey = submission.key;
+    const controller = new AbortController();
+    void fetch("/api/v1/projections", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ inputs: JSON.parse(submittedKey), retirementReadiness: true }), signal: controller.signal })
+      .then(async res => { const result = await res.json(); if (!res.ok) throw new Error(result.message ?? "Readiness unavailable.");
+        if (!controller.signal.aborted) setResponse({ key: submittedKey, result }); })
+      .catch((error: unknown) => { if (!controller.signal.aborted) setResponse({ key: submittedKey, error: error instanceof Error ? error.message : "Readiness unavailable." }); });
+    return () => controller.abort();
+  }, [submission]);
+  const current = response?.key === key ? response : null;
+  const busy = submission?.key === key && current === null;
+  const answer = (a: Readiness["active"], label: string) => <article>
+    <h3>{label}</h3>
+    {a.requirement?.status === "available" && <p>Projected retirement assets: <strong>{money.format(a.requirement.projectedFinancialAssetsToday)}</strong>. Required with this account mix: <strong>{money.format(a.requirement.requiredFinancialAssetsToday!)}</strong>.</p>}
+    {a.extraAssetsAtRetirementToday !== null && <p>Add {money.format(a.extraAssetsAtRetirementToday)} at retirement with the projected account mix{a.spending ? ", or reduce spending to the verified budget below." : "."}</p>}
+    {a.spending && <div className="table-scroll"><p>These budgets round down the shared lifestyle allowance and pass a fresh funding check. Spending capacity shows the highest tested allowance.</p><table><thead><tr><th>Ages</th><th>Planned / month</th><th>Funded budget / month</th><th>Bills and needs</th></tr></thead><tbody>{a.spending.phases.map(p => <tr key={p.phaseId}><td>{displayAge(p.startAge)}–{displayAge(p.endAge)}</td><td>{money.format(p.monthlyEssentialToday + p.configuredMonthlyDiscretionaryToday)}</td><td>{money.format(p.monthlyLifestyleCapacityToday!)}</td><td>{money.format(p.monthlyEssentialToday)}</td></tr>)}</tbody></table></div>}
+    {a.status === "funded" && <p>Your planned retirement spending is funded under these assumptions.</p>}
+    {!a.spending && <p>A joint monthly budget could not be verified for the configured spending periods.</p>}
+    {a.reason && <p>{a.reason}</p>}
+    {a.status === "blocked" && a.failure && <FundingExplanation failure={a.failure} inputs={inputs} />}
+  </article>;
+  return <section className="report-card analysis-panel" aria-label="Retirement decision">
+    <h2>Can I afford retirement at age {displayAge(inputs.person.retirementAge)}?</h2>
+    <p>Compare your planned monthly lifestyle with a funded budget through age {displayAge(inputs.endAge)}, in today’s dollars.</p>
+    <button className="button" type="button" disabled={busy} onClick={() => { setResponse(null); setSubmission({ key }); }}>Check retirement budget</button>
+    {busy && <p role="status">Calculating your retirement budget…</p>}
+    {current?.error && <p role="alert">{current.error}</p>}
+    {current?.result?.active && answer(current.result.active, "Active plan")}
+    {current?.result?.constantReturns && answer(current.result.constantReturns, "Comparison with constant returns and inflation")}
+    {current?.result?.constantReturns && <p>The active plan uses your configured dated paths. This comparison is not a probability or guarantee; a configured path need not be adverse.</p>}
+    {response && !current && <p>Assumptions changed. Check the budget again.</p>}
+    <p><a href="#/fire-milestones">See progress toward stopping work</a> · <a href="#/career-independence">Compare a job</a> · <a href="#/spending-capacity">Explore retirement spending</a></p>
   </section>;
 }

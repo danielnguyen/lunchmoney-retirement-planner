@@ -860,3 +860,43 @@ synthetic tests/browser workflow and roadmap/index. Financial rules, configurati
 exports, dependencies and owner-controlled deployment remain unchanged. Required
 validation includes all repository checks, production browser/API and privacy,
 hosted exact-head Docker when local access is denied, and independent review.
+
+## Whole-planner financial decisions (#65)
+
+Use the same effective plan across Overview, FIRE, Career and Spending. A temporary
+job plan can be selected across pages only after its entire ordinary monthly ledger
+matches the career evaluator. Keep saved configuration unchanged, label the scenario
+and provide a return to the saved plan and temporary controls. Controls that change
+the underlying plan invalidate the job selection.
+
+| Ordinary task | Minimal interaction | Concrete answer |
+|---|---|---|
+| What retirement am I on track for? | Overview: Check retirement budget | Projected/required retirement assets and planned/forward-verified monthly budgets by age; constant-return comparison when a dated path exists |
+| How far from stopping saving or work? | FIRE: Calculate | Tested milestone dates, solved Coast living-cost salary, representative retirement asset comparisons and conditional Coast invested-asset additions |
+| What job can I take, and what must I save first? | Enter salary, change age and retirement age; Calculate | Affordable extra-saving search with adjacent lower verification, actual investment increments, retirement/waiting alternatives, and a salary alternative when supported |
+| What lifestyle can I afford? | Use a verified job/saving plan across pages; Spending: Calculate | Planned versus affordable monthly needs and wants by age, with unchanged historical categories |
+
+Reuse existing bounded salary/asset/budget searches and forward funding checks.
+Coast asset remedies add hypothetical invested balances at the transition through
+existing taxable accounts, proportionally to their projected balances (equal shares
+if empty). They never bypass registered contribution-room rules or fund cash reserves.
+They are additional-asset remedies, not universal minimum balances or instructions
+to contribute that amount. Already-funded Coast cases report the passing projected
+balance without claiming a lower minimum. Funding blockers retain their reasons.
+Barista displays real average employment, other income, withdrawals, living costs
+and remaining tax over the actual finite interval; no interval means no income split.
+
+Scope: existing analysis/dashboard components, existing projection and career helpers,
+projection route, directly relevant synthetic tests/browser harness, screenshots and
+existing documentation/index. No new financial engine, dependencies, persistence,
+tax/reserve policy, private inputs, CI credentials/permissions or deployment changes.
+Retain the 30-second/two-million-month request limits and all required repository,
+production browser, export privacy, Docker/Compose and independent review gates.
+
+Supported limits must remain explicit: the saving search finds an affordable scheduled
+increase with actual additional deposits, not a hypothetical pre-change pay rise or
+spending cut; no such amount is invented when cash/room prevents funding. Ordinary
+reports cannot adopt a job whose special cash rules produce a different ledger.
+Full FIRE does not extrapolate employment beyond the configured path; Career labels
+continued selected job terms for later retirement comparisons. #48 remains open for
+owner financial acceptance and CRA cross-check.

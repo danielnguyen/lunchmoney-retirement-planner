@@ -2,6 +2,7 @@
 
 import { usePlannerConfigSync } from "./planner-config-sync";
 import { RightSideDrawer, focusableDrawerElements } from "./right-side-drawer";
+import { RetirementReadiness } from "@/components/fire-milestones";
 import { AnalysisPages } from "@/components/analysis-pages";
 import type { FireMilestoneResult } from "@/src/domain/projection/fire-milestones";
 import { ScenarioComparison } from "@/components/scenario-comparison";
@@ -1391,10 +1392,15 @@ export function PlannerDashboard() {
     () => (baseline ? buildControls(baseline.projectionInputs) : []),
     [baseline],
   );
-  const inputs = useMemo(
+  const [jobScenario, setJobScenario] = useState<{ baseKey: string; inputs: ProjectionInputs; label: string } | null>(null);
+  const baseInputs = useMemo(
     () => (baseline ? materializeInputs(baseline.projectionInputs, controls, overrides) : null),
     [baseline, controls, overrides],
   );
+  const baseKey = JSON.stringify(baseInputs);
+  if (jobScenario && jobScenario.baseKey !== baseKey) setJobScenario(null);
+  const activeJobScenario = jobScenario?.baseKey === baseKey ? jobScenario : null;
+  const inputs = activeJobScenario?.inputs ?? baseInputs;
   const inputsKey = useMemo(() => (inputs ? JSON.stringify(inputs) : ""), [inputs]);
 
   useEffect(() => {
@@ -1885,8 +1891,10 @@ export function PlannerDashboard() {
         </section>
       ) : null}
 
-      <AnalysisPages key={baseline.connection.checkedAt} page={analysisPage} cashFlowAudit={baseline.cashFlowAudit} inputs={inputs} definitions={baseline.scenarioComparison ?? []} onResult={acceptFireResult} />
+      {activeJobScenario && <section className="report-card" aria-label="Temporary plan"><p>Temporary job scenario: {activeJobScenario.label}. All four pages and report exports use this scenario. Your saved configuration is unchanged.</p><button type="button" onClick={() => setJobScenario(null)}>Return to saved plan and controls</button></section>}
+      <AnalysisPages onUseScenario={(scenario, label) => setJobScenario({ baseKey, inputs: scenario, label })} key={baseline.connection.checkedAt} page={analysisPage} cashFlowAudit={baseline.cashFlowAudit} inputs={inputs} definitions={baseline.scenarioComparison ?? []} onResult={acceptFireResult} />
       <div hidden={analysisPage !== "overview"}>
+      <RetirementReadiness inputs={inputs} />
       {baseline.scenarioComparison?.length ? <ScenarioComparison key={baseline.connection.checkedAt} inputs={inputs} definitions={baseline.scenarioComparison} /> : null}
 
       {projection ? (

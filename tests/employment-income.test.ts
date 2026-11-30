@@ -394,7 +394,7 @@ it.each([5000, 150000])("explains front-loaded accumulation against a $%s termin
   };
   const original = ledger(p), accumulated = ledger(front);
   expect(accumulated[59].flow.balances.financialAssets).toBeGreaterThan(original[59].flow.balances.financialAssets);
-  expect(calculateProjection(front).summary.endingFinancialAssetsToday!).toBeGreaterThan(baselineEnd);
+  expect(evaluateMilestoneFunding(front, {}).terminalFinancialAssetsToday).toBeGreaterThan(baselineEnd);
   const salaries: number[][] = [];
   for (const plan of [p, front]) {
     const r = { ...request(plan), retirementAge: 50, maxAnnualGrossToday: 500000 };
@@ -412,17 +412,18 @@ it.each([5000, 150000])("explains front-loaded accumulation against a $%s termin
       const transition = Math.round((point.age - 40) * 12);
       expect(months.slice(0, transition)).toEqual(ordinary.slice(0, transition));
       expect(months[transition].flow.income.employment / months[transition].inflationFactor * 12).toBeCloseTo(point.required.annualNetCashToday!, 2);
-      const fixedForward = calculateProjection(candidate);
-      const forward = calculateProjection(candidate, { cashConstrainedPersonalContributionsAtAge: age => age >= point.age });
+      // This assertion checks forward funding, not an inverse asset requirement.
+      const fixedForward = evaluateMilestoneFunding(candidate, {});
+      const forward = evaluateMilestoneFunding(candidate, { cashConstrainedPersonalContributionsAtAge: age => age >= point.age });
       if (plan === front && point.age === 49) {
         // The ordinary fixed plan funds optional saving even when career income is lower.
         // Compare both policies explicitly, rather than misdiagnosing a solver error.
-        expect(fixedForward.summary.endingFinancialAssetsToday!).toBeLessThan(forward.summary.endingFinancialAssetsToday!);
+        expect(fixedForward.terminalFinancialAssetsToday).toBeLessThan(forward.terminalFinancialAssetsToday);
         const fixedMonths = ledger(candidate);
         expect(fixedMonths.slice(transition).some((m, i) => m.flow.contributions.cashFunded > months[transition + i].flow.contributions.cashFunded)).toBe(true);
       }
-      expect(Math.abs(forward.summary.endingFinancialAssetsToday! - point.terminalFinancialAssetsToday!)).toBeLessThanOrEqual(.01);
-      expect(forward.summary.endingFinancialAssetsToday!).toBeGreaterThanOrEqual(plan.retirementRequirement.minimumEndingFinancialAssetsToday - .01);
+      expect(Math.abs(forward.terminalFinancialAssetsToday - point.terminalFinancialAssetsToday!)).toBeLessThanOrEqual(.01);
+      expect(forward.terminalFinancialAssetsToday).toBeGreaterThanOrEqual(plan.retirementRequirement.minimumEndingFinancialAssetsToday - .01);
       const lower = materializeIncomeCandidate(plan, r, point.age, point.required.annualGrossToday! - 100);
       expect(evaluateCareerFunding(lower, point.age, 50, "accumulation", r.career!.phases).passes).toBe(false);
       expect(months.every(m => m.flow.outflows.unmetSpending === 0)).toBe(true);
@@ -686,4 +687,98 @@ it("keeps fractional opening and retirement ages in the reserve hypothetical", (
   expect(job.currentPlan.target.failure?.date).toBe("2026-07");
   expect(job.reserveFunding!.comparison.target).toMatchObject({ retirementAge: 42.5, status: "funded" });
   expect(job.reserveFunding!.comparison.earliestRetirementAge).toBe(41.5);
+});
+
+it("solves an affordable saving increase and rechecks the adjacent lower amount", () => {
+  const p = fireInputs();
+  p.person.retirementAge = 45; p.endAge = 50;
+  p.person.employmentIncomePhases[0].endAge = 45;
+  p.person.employmentIncomePhases[0].annualNetCashToday = 48000;
+  p.spendingPhases[0].endAge = 50;
+  p.accounts.forEach(a => { a.openingBalance = 0; a.contributionPhases.forEach(c => { c.endAge = 45; }); });
+  p.accounts[1].type = "non_registered";
+  p.accounts[1].annualReturn = .08;
+  p.monthlyEssentialSpendingToday = 2000;
+  p.surplusAllocation.excess = { mode: "retain_as_cash" };
+  const r = { ...jobRequest(p), retirementAge: 46, annualSalary: 30000, jobAge: 43, extraMonthlySaving: 0, solveEarlySaving: true };
+  const original = structuredClone(p);
+  const job = calculateJobEvaluation(p, r).job!;
+  expect(job.currentPlan.target.status).toBe("shortfall");
+  expect(job.savingNeeded?.status, job.savingNeeded?.reason).toBe("available");
+  const monthly = job.savingNeeded!.monthlyToday!;
+  expect(monthly).toBeGreaterThan(0);
+  expect(job.earlySaving?.status, job.earlySaving?.reason).toBe("funded");
+  expect(job.earlySaving?.comparison?.target.status).toBe("funded");
+  for (const [amount, passes] of [[monthly, true], [monthly - 1, false]] as const) {
+    const plan = materializeIncomeCandidate(materializeEarlySaving(p, r.jobAge, amount), r, r.jobAge, r.annualSalary);
+    expect(evaluateCareerFunding(plan, r.jobAge, r.retirementAge, "accumulation", careerPhasesForInterval(r.career!, r.jobAge, r.retirementAge)).passes).toBe(passes);
+  }
+  expect(p).toEqual(original);
+});
+
+it("shares only a job whose ordinary monthly ledger matches and keeps the original plan intact", () => {
+  const p = fireInputs(), original = structuredClone(p), r = jobRequest(p);
+  const job = calculateJobEvaluation(p, r).job!;
+  expect(job.sharedInputs, job.sharedInputsReason).toBeDefined();
+  expect(calculateProjection(job.sharedInputs!).summary.endingFinancialAssetsToday).toBeCloseTo(job.currentPlan.target.terminalFinancialAssetsToday!, 2);
+  expect(p).toEqual(original);
+});
+
+it.each([0, 100])("reconciles shared Barista readiness and a verified retirement budget (%s discretionary)", async discretionary => {
+  const { POST } = await import("@/app/api/v1/projections/route");
+  const { calculateRetirementReadiness } = await import("@/src/domain/projection/fire-milestones");
+  const { scaleRetirementSpending } = await import("@/src/domain/projection/spending-capacity");
+  const p = fireInputs();
+  p.accounts[0].openingBalance = 0;
+  p.monthlyDiscretionarySpendingToday = discretionary;
+  if (discretionary) p.spendingPhases = [
+    { ...p.spendingPhases[0], endAge: 42 },
+    { ...p.spendingPhases[0], id: "synthetic-retirement", startAge: 42, source: "explicit_configuration" },
+  ];
+  const original = structuredClone(p);
+  const r = { ...jobRequest(p), career: careerPreset(p, "barista").careerTransition!, annualSalary: 6000, solveEarlySaving: true };
+  r.career.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 6000 }; });
+  const post = async (payload: unknown) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", { method: "POST", body: JSON.stringify(payload) }));
+    expect(response.status).toBe(200);
+    return response.json();
+  };
+  const { job } = await post({ inputs: p, jobEvaluation: r });
+  expect(job.currentPlan.target.status).toBe("funded");
+  expect(job.sharedInputs, job.sharedInputsReason).toBeDefined();
+  const shared = job.sharedInputs;
+  const saved = structuredClone(shared);
+  let workingWithdrawals = 0;
+  const ordinary = evaluateMilestoneFunding(shared, { onMonth: m => { if (m.working) workingWithdrawals += m.flow.withdrawals.total; } });
+  expect(workingWithdrawals).toBeGreaterThan(0);
+  expect(ordinary.complete && ordinary.terminalFloorMet).toBe(true);
+  expect(ordinary.terminalFinancialAssetsToday).toBeCloseTo(job.currentPlan.target.terminalFinancialAssetsToday, 2);
+  const projection = await post({ inputs: shared });
+  expect(projection.summary.endingFinancialAssetsToday).toBeCloseTo(ordinary.terminalFinancialAssetsToday, 2);
+  const readiness = (await post({ inputs: shared, retirementReadiness: true })).active;
+  expect(readiness.status).toBe("funded");
+  expect(readiness.failure).toBeNull();
+  expect(readiness.requirement).toEqual(projection.retirementRequirement);
+  if (discretionary) {
+    expect(readiness.spending).not.toBeNull();
+    const adjusted = scaleRetirementSpending(shared, readiness.spending.phases.map((phase: { phaseId: string }) => phase.phaseId), readiness.spending.scale);
+    const verified = evaluateMilestoneFunding(adjusted, {});
+    expect(verified.complete && verified.terminalFloorMet).toBe(true);
+    expect(verified.terminalFinancialAssetsToday).toBeCloseTo(readiness.spending.terminalFinancialAssetsToday, 2);
+  }
+  // The same withdrawals still invalidate Full FIRE's unchanged accumulation.
+  expect(evaluateCareerFunding(shared, 42, 42, "full").failure?.category).toBe("withdrawals");
+  const reserveGap = structuredClone(shared);
+  reserveGap.surplusAllocation.targetCashReserveToday = 1;
+  expect(calculateRetirementReadiness(reserveGap).active).toMatchObject({ status: "blocked", failure: { category: "reserve" } });
+  const unfunded = structuredClone(shared);
+  unfunded.accounts.forEach((a: { openingBalance: number }) => { a.openingBalance = 0; });
+  expect(calculateRetirementReadiness(unfunded).active).toMatchObject({ status: "blocked", failure: { category: "required_outflow" } });
+  const terminalGap = structuredClone(shared);
+  terminalGap.retirementRequirement.minimumEndingFinancialAssetsToday = ordinary.terminalFinancialAssetsToday + 1000;
+  const terminalReadiness = calculateRetirementReadiness(terminalGap).active;
+  expect(terminalReadiness.status).not.toBe("funded");
+  expect(terminalReadiness.failure?.category).toBe("terminal_floor");
+  expect(shared).toEqual(saved);
+  expect(p).toEqual(original);
 });
