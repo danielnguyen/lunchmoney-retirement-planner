@@ -567,3 +567,67 @@ it("continues Coast dates after an early salary cap and verifies the later uncha
   expect(evaluateFireCandidate(p, request, "coast", 40).passes).toBe(false);
   expect(p).toEqual(original);
 });
+
+it.each([145000, 200000])("reconciles future Coast investments and taxable routing to the ledger (floor %s)", floor => {
+  const p = fireInputs();
+  p.annualInflation = .02;
+  p.accounts[1].contributionPhases[0].monthlyAmountToday = 1000;
+  p.accounts.push(...[30000, 10000].map((balance, i) => ({ ...structuredClone(p.accounts[1]),
+    id: `synthetic-taxable-${i}`, type: "non_registered" as const, openingBalance: balance,
+    annualReturn: i ? .02 : .04, contributionPhases: [] })));
+  p.retirementRequirement.minimumEndingFinancialAssetsToday = floor;
+  const original = structuredClone(p), request = fireRequest(p);
+  const result = calculateFireMilestones(p, request);
+  const coast = result.results.find(r => r.kind === "coast")!;
+  const candidate = coast.tested.find(c => c.age === 41)!;
+  expect(candidate).toBeDefined();
+  const rows: Array<Parameters<NonNullable<ComparisonProjectionOptions["onMonth"]>>[0]> = [];
+  calculateProjection(structuredClone(p), { onMonth: m => rows.push(structuredClone(m)) });
+  const row = rows.find(m => m.date === "2026-12")!;
+  const accountBalances = Object.fromEntries(Object.entries(row.flow.accountBalances).map(([id, balance]) => [id, balance / row.inflationFactor]));
+  expect(row).toBeDefined();
+  const progress = candidate.assetProgress!;
+  const invested = p.accounts.filter(a => a.type !== "cash").reduce((n, a) => n + accountBalances[a.id], 0);
+  expect(progress.projectedInvestmentsToday).toBeCloseTo(invested, 8);
+  expect(Object.values(row.flow.accountBalances).reduce((n, b) => n + b, 0)).toBeCloseTo(row.flow.balances.financialAssets, 8);
+  expect(accountBalances["synthetic-taxable-0"]).toBeCloseTo(30000 * 1.04 / 1.02, 6);
+  expect(accountBalances["synthetic-taxable-1"]).toBeCloseTo(10000, 6);
+  expect(candidate.passes).toBe(floor === 145000);
+  const transitionRows: typeof rows = [];
+  evaluateCareerFunding(materializeFireCandidate(p, request, "coast", 41), 41, 42, "coast", request.coast!.phases,
+    m => transitionRows.push(structuredClone(m)));
+  expect(transitionRows.filter(m => m.age < 41).map(m => m.flow)).toEqual(rows.filter(m => m.age < 41).map(m => m.flow));
+  expect(transitionRows.filter(m => m.age < 41).some(m => m.flow.contributions.total > 0)).toBe(true);
+  expect(transitionRows.filter(m => m.age >= 41 && m.age < 42).every(m => m.flow.contributions.total === 0 && m.flow.withdrawals.total === 0)).toBe(true);
+  if (!candidate.passes) {
+    expect(progress.additionalInvestmentsToday).toBeGreaterThan(0);
+    expect(progress.requiredInvestmentsToday).toBeCloseTo(invested + progress.additionalInvestmentsToday!, 8);
+    const taxableTotal = accountBalances["synthetic-taxable-0"] + accountBalances["synthetic-taxable-1"];
+    for (const deposit of progress.deposits) expect(Math.abs(deposit.amountToday - progress.additionalInvestmentsToday! * accountBalances[deposit.accountId] / taxableTotal)).toBeLessThanOrEqual(.011);
+    const plan = materializeFireCandidate(p, request, "coast", 41);
+    plan.events.push(...progress.deposits.map((d, i) => ({ id: `test-addition-${i}`, label: "Synthetic investment addition", calendarYear: 2027, month: 1, direction: "inflow" as const, amountToday: d.amountToday, targetAccountId: d.accountId })));
+    expect(evaluateCareerFunding(plan, 41, 42, "coast", request.coast!.phases).passes).toBe(true);
+    plan.events[0].amountToday -= .01;
+    expect(evaluateCareerFunding(plan, 41, 42, "coast", request.coast!.phases).passes).toBe(false);
+    expect(progress.adjacentLowerFails).toBe(true);
+  }
+  expect(p).toEqual(original);
+});
+
+it("reports unavailable future Coast balances when a monthly account capture is missing", async () => {
+  const engine = await import("@/src/domain/projection/calculate");
+  const evaluate = engine.evaluateMilestoneFunding;
+  const spy = vi.spyOn(engine, "evaluateMilestoneFunding").mockImplementation((inputs, options) => evaluate(inputs, {
+    ...options, onMonth: options.onMonth ? m => options.onMonth!({ ...m, flow: { ...m.flow, accountBalances: {} } }) : undefined,
+  }));
+  try {
+    const p = fireInputs();
+    p.retirementRequirement.minimumEndingFinancialAssetsToday = 200000;
+    const coast = calculateFireMilestones(p, fireRequest(p)).results.find(r => r.kind === "coast")!;
+    const progress = coast.tested.find(c => c.age === 41)!.assetProgress!;
+    expect(progress.projectedInvestmentsToday).toBeNull();
+    expect(progress.requiredInvestmentsToday).toBeNull();
+    expect(progress.deposits).toEqual([]);
+    expect(progress.reason).toBe("The transition balances could not be captured.");
+  } finally { spy.mockRestore(); }
+});

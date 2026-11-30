@@ -17,7 +17,7 @@ export type FireMilestoneRequest = {
   barista: CareerTransitionConfig | null;
   fullCppBenefitMultiplier: number;
 };
-export type FireCandidate = { assetProgress?: { projectedInvestmentsToday: number; additionalInvestmentsToday: number | null; requiredInvestmentsToday: number | null; reason: string; deposits: Array<{ accountId: string; amountToday: number }>; adjacentLowerFails: boolean | null }; monthlyFunding?: { months: number; employment: number; otherIncome: number; withdrawals: number; livingCosts: number; tax: number }; coastIncome?: IncomeBoundary; age: number; date: string; failure?: FundingFailure | null; passes: boolean; reason: string | null; terminalFinancialAssetsToday: number | null; provisionalTax: boolean };
+export type FireCandidate = { assetProgress?: { projectedInvestmentsToday: number | null; additionalInvestmentsToday: number | null; requiredInvestmentsToday: number | null; reason: string; deposits: Array<{ accountId: string; amountToday: number }>; adjacentLowerFails: boolean | null }; monthlyFunding?: { months: number; employment: number; otherIncome: number; withdrawals: number; livingCosts: number; tax: number }; coastIncome?: IncomeBoundary; age: number; date: string; failure?: FundingFailure | null; passes: boolean; reason: string | null; terminalFinancialAssetsToday: number | null; provisionalTax: boolean };
 export type FireMilestone = {
   kind: FireKind;
   path: "baseline" | "stress";
@@ -353,7 +353,11 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
           let captured = false;
           evaluateMilestoneFunding(structuredClone(active), { onMonth: m => {
             if (Math.abs(m.age + 1 / 12 - candidate.age) < 1e-7) {
-              for (const a of active.accounts) balances.set(a.id, (m.flow.accountBalances[a.id] ?? 0) / m.inflationFactor);
+              for (const a of active.accounts) {
+                const balance = m.flow.accountBalances[a.id];
+                if (!Number.isFinite(balance)) throw new Error("The transition balances could not be captured.");
+                balances.set(a.id, balance / m.inflationFactor);
+              }
               captured = true;
             }
           } });
@@ -403,7 +407,10 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
         };
         else candidate.assetProgress.reason = `${boundary.reason ?? "No sufficient invested-asset addition was verified with this living-cost salary, tax and account routing."}${diagnostics.failure ? ` Last tested funding condition: ${diagnostics.failure.message}` : ""}`;
       } catch (error) {
-        if (candidate.assetProgress) candidate.assetProgress.reason = error instanceof Error ? error.message : "Coast target unavailable.";
+        const reason = error instanceof Error ? error.message : "Coast target unavailable.";
+        if (candidate.assetProgress) candidate.assetProgress.reason = reason;
+        else candidate.assetProgress = { projectedInvestmentsToday: null, additionalInvestmentsToday: null,
+          requiredInvestmentsToday: null, reason, deposits: [], adjacentLowerFails: null };
       }
     }
   }

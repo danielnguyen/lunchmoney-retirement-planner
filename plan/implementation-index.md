@@ -950,3 +950,21 @@ Run after `npm run build`:
 - Validation: 868 tests across 49 files, typecheck, lint, production build, Compose,
   production Chromium journey and eight HTTP export/privacy checks passed. Local
   Docker socket access was denied; hosted exact-head Docker remains required.
+
+### PR #67 future Coast transition balances
+
+- Independent review 6114109158 completed the previously missing unfamiliar
+  production desktop journey before code inspection, including live API/monthly
+  reconciliation. It found missing per-account callback balances at future Coast
+  transitions (4740641815); independent acceptance remains subject to this fix.
+- Monthly callbacks now capture actual account balances. Future Coast investment
+  progress and proportional taxable additions use those balances in today's
+  dollars. Missing or incomplete captures report unavailable, never zero.
+- Funded/unfunded future-date regressions reconcile the monthly ledger and
+  aggregate balance sheet, unequal taxable balances and inflation, unchanged
+  accumulation, no Coast contributions/withdrawals, and passing/adjacent-failing
+  additions. The review's age-58 reproduction now reports $570,213.86 invested.
+- Existing capability limits and #48 owner financial acceptance remain open.
+- Validation: 871 tests across 49 files, typecheck, lint, production build, Compose,
+  production Chromium journey and eight HTTP export/privacy checks passed. Local
+  Docker was denied at the socket; hosted exact-head Docker remains required.
