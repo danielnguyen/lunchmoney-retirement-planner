@@ -854,3 +854,18 @@ Run after `npm run build`:
 
 - Published draft PR #67. Hosted checks must reconcile its final head; automation
   owns independent review requests and labels. No merge or deployment performed.
+
+### PR #67 hosted validation correction
+
+- Hosted Docker passed at `0aab1f6`; CI run `46361907814` failed four existing
+  test time budgets: two config-sync dashboard cases (5 seconds) and two
+  long-horizon front-loading cases (30 seconds). 856 other tests passed.
+- Scoped the config launcher query to its header buttons and retained the
+  accessible-name assertion. Kept actual sync handlers, file activation, baseline
+  refresh, click blocking and all existing time limits.
+- The long-horizon cases now use the existing forward-only evaluator for their
+  terminal-value assertions instead of repeatedly solving unrelated inverse asset
+  requirements. All funding, adjacent-salary, ledger, unchanged-prefix and
+  front-loading assertions remain, with the same 30-second budget.
+- These directly implicated test-file corrections are within #65 validation scope;
+  no workflow, dependency, permission or financial-policy change was made.

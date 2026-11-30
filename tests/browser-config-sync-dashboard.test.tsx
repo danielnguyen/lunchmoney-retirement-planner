@@ -73,7 +73,8 @@ afterEach(async () => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi
 
 async function openDrawer() {
   render(<PlannerDashboard />);
-  const launcher = await screen.findByRole("button", { name: "Planner Config" });
+  const launcher = await screen.findByText("Planner Config", { selector: ".application-actions button" });
+  expect(launcher).toHaveAccessibleName("Planner Config");
   fireEvent.click(launcher);
   const dialog = await screen.findByRole("dialog", { name: "Planner Config" });
   const view = within(dialog);
@@ -85,7 +86,7 @@ it("crosses the browser action, real handler and atomic write, then reads a new 
   let release!: () => void;
   upstreamHold = new Promise((resolve) => { release = resolve; });
   const { launcher, dialog, view } = await openDrawer();
-  const refreshButton = within(screen.getByRole("region", { name: "Connection and report controls" })).getByRole("button", { name: "Refresh Lunch Money" });
+  const refreshButton = within(screen.getByLabelText("Connection and report controls")).getByRole("button", { name: "Refresh Lunch Money" });
   const button = view.getByRole("button", { name: "Sync now" });
   expect(button.closest("header")).toBe(view.getByRole("button", { name: "Edit YAML" }).closest("header"));
   button.focus();
@@ -131,7 +132,7 @@ it("reports activation separately when the subsequent baseline read fails", asyn
 it("keeps an unconfigured button visible and disabled with setup guidance", async () => {
   vi.stubEnv("PLANNER_GIT_SYNC_ENABLED", "false");
   render(<PlannerDashboard />);
-  fireEvent.click(await screen.findByRole("button", { name: "Planner Config" }));
+  fireEvent.click(await screen.findByText("Planner Config", { selector: ".application-actions button" }));
   const view = within(screen.getByRole("dialog", { name: "Planner Config" }));
   expect(view.getByRole("button", { name: "Sync now" })).toBeDisabled();
   expect(view.getByRole("status", { name: "Git sync" })).toHaveTextContent("The owner must configure");

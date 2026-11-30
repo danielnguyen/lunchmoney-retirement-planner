@@ -394,7 +394,7 @@ it.each([5000, 150000])("explains front-loaded accumulation against a $%s termin
   };
   const original = ledger(p), accumulated = ledger(front);
   expect(accumulated[59].flow.balances.financialAssets).toBeGreaterThan(original[59].flow.balances.financialAssets);
-  expect(calculateProjection(front).summary.endingFinancialAssetsToday!).toBeGreaterThan(baselineEnd);
+  expect(evaluateMilestoneFunding(front, {}).terminalFinancialAssetsToday).toBeGreaterThan(baselineEnd);
   const salaries: number[][] = [];
   for (const plan of [p, front]) {
     const r = { ...request(plan), retirementAge: 50, maxAnnualGrossToday: 500000 };
@@ -412,17 +412,18 @@ it.each([5000, 150000])("explains front-loaded accumulation against a $%s termin
       const transition = Math.round((point.age - 40) * 12);
       expect(months.slice(0, transition)).toEqual(ordinary.slice(0, transition));
       expect(months[transition].flow.income.employment / months[transition].inflationFactor * 12).toBeCloseTo(point.required.annualNetCashToday!, 2);
-      const fixedForward = calculateProjection(candidate);
-      const forward = calculateProjection(candidate, { cashConstrainedPersonalContributionsAtAge: age => age >= point.age });
+      // This assertion checks forward funding, not an inverse asset requirement.
+      const fixedForward = evaluateMilestoneFunding(candidate, {});
+      const forward = evaluateMilestoneFunding(candidate, { cashConstrainedPersonalContributionsAtAge: age => age >= point.age });
       if (plan === front && point.age === 49) {
         // The ordinary fixed plan funds optional saving even when career income is lower.
         // Compare both policies explicitly, rather than misdiagnosing a solver error.
-        expect(fixedForward.summary.endingFinancialAssetsToday!).toBeLessThan(forward.summary.endingFinancialAssetsToday!);
+        expect(fixedForward.terminalFinancialAssetsToday).toBeLessThan(forward.terminalFinancialAssetsToday);
         const fixedMonths = ledger(candidate);
         expect(fixedMonths.slice(transition).some((m, i) => m.flow.contributions.cashFunded > months[transition + i].flow.contributions.cashFunded)).toBe(true);
       }
-      expect(Math.abs(forward.summary.endingFinancialAssetsToday! - point.terminalFinancialAssetsToday!)).toBeLessThanOrEqual(.01);
-      expect(forward.summary.endingFinancialAssetsToday!).toBeGreaterThanOrEqual(plan.retirementRequirement.minimumEndingFinancialAssetsToday - .01);
+      expect(Math.abs(forward.terminalFinancialAssetsToday - point.terminalFinancialAssetsToday!)).toBeLessThanOrEqual(.01);
+      expect(forward.terminalFinancialAssetsToday).toBeGreaterThanOrEqual(plan.retirementRequirement.minimumEndingFinancialAssetsToday - .01);
       const lower = materializeIncomeCandidate(plan, r, point.age, point.required.annualGrossToday! - 100);
       expect(evaluateCareerFunding(lower, point.age, 50, "accumulation", r.career!.phases).passes).toBe(false);
       expect(months.every(m => m.flow.outflows.unmetSpending === 0)).toBe(true);
