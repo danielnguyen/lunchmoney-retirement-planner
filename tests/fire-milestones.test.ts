@@ -328,10 +328,12 @@ it("permits ordinary retirement reserve drawdown and spend-down, but retains out
 });
 
 
-it("reports budget-limited FIRE searches as unfinished, never financially infeasible", () => {
+it.each([false, true])("reports budget-limited FIRE searches as unfinished (automatic Coast: %s)", solveCoastIncome => {
   const now = vi.spyOn(Date, "now").mockReturnValueOnce(0).mockReturnValue(30001);
   try {
-    const result = calculateFireMilestones(fireInputs(), fireRequest());
+    const request = { ...fireRequest(), solveCoastIncome };
+    request.coast!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 20000 }; });
+    const result = calculateFireMilestones(fireInputs(), request);
     expect(result.results.every(r => r.status === "unavailable" && r.reason.includes("not computed") && r.tested.length === 0)).toBe(true);
   } finally { now.mockRestore(); }
 });
@@ -532,5 +534,36 @@ it("keeps the configured return path active in Overview and labels constant retu
   expect(answer.constantReturns).not.toBeNull();
   expect(answer.active.requirement).toEqual(calculateProjection(structuredClone(p)).retirementRequirement);
   expect(answer.active.extraAssetsAtRetirementToday!).toBeGreaterThan(answer.constantReturns!.extraAssetsAtRetirementToday!);
+  expect(p).toEqual(original);
+});
+
+
+it("continues Coast dates after an early salary cap and verifies the later unchanged plan", () => {
+  const p = fireInputs();
+  p.person.employmentIncomePhases[0].annualNetCashToday = 396000;
+  p.events.push({ id: "synthetic-expense", label: "Synthetic expense", calendarYear: 2026, month: 1, amountToday: 30000, direction: "outflow" });
+  const original = structuredClone(p);
+  const request = { ...fireRequest(p), solveCoastIncome: true };
+  request.coast!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 20000 }; });
+  const coast = calculateFireMilestones(p, request).results.find(r => r.kind === "coast")!;
+  expect(coast.status).toBe("future");
+  expect(coast.tested.map(c => c.age)).toEqual([40, 41]);
+  expect(coast.tested[0]).toMatchObject({ date: "2026-01", passes: false, terminalFinancialAssetsToday: null, coastIncome: { status: "not_found" } });
+  expect(coast.tested[0].coastIncome!.tested.every(s => !s.passes)).toBe(true);
+  expect(coast.reason).toMatch(/does not establish the earliest/);
+  expect(coast.candidate!.age).toBe(41);
+  request.coast!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: coast.candidate!.coastIncome!.annualGrossToday! }; });
+  const plan = materializeFireCandidate(p, request, "coast", 41);
+  const prefix: unknown[] = [], baselinePrefix: unknown[] = [];
+  evaluateMilestoneFunding(structuredClone(p), { onMonth: m => { if (m.age < 41 - 1e-8) baselinePrefix.push(m.flow); } });
+  const checked = evaluateCareerFunding(plan, 41, 42, "coast", request.coast!.phases, m => {
+    if (m.age < 41 - 1e-8) { prefix.push(m.flow); expect(m.flow.withdrawals.total).toBe(0); }
+    else if (m.age < 42 - 1e-8) expect(m.flow.contributions.total + m.flow.withdrawals.total).toBe(0);
+  });
+  expect(prefix).toHaveLength(12);
+  expect(prefix).toEqual(baselinePrefix);
+  expect(checked.passes).toBe(true);
+  expect(checked.terminalFinancialAssetsToday).toBe(coast.candidate!.terminalFinancialAssetsToday);
+  expect(evaluateFireCandidate(p, request, "coast", 40).passes).toBe(false);
   expect(p).toEqual(original);
 });

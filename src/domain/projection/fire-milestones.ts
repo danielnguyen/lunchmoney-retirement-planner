@@ -310,6 +310,15 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
             const scenario = materializeFireCandidate(active, trial, kind, age);
             return evaluateCareerFunding(scenario, age, request.retirementAge, kind, careerPhasesForInterval(trial.coast!, age, request.retirementAge)).livingCostsFunded;
           });
+          if (coastIncome.status === "not_found") {
+            // The cap belongs to this date. Keep its evidence without hiding
+            // later dates whose unchanged accumulation may cover the expense.
+            const candidate: FireCandidate = { age, date, passes: false, coastIncome,
+              reason: `Living-cost salary could not be verified: ${coastIncome.reason}`,
+              terminalFinancialAssetsToday: null, provisionalTax: false };
+            tested.push(candidate);
+            return candidate;
+          }
           if (coastIncome.status !== "available" || coastIncome.annualGrossToday === null) throw new Error(`Living-cost salary could not be verified: ${coastIncome.reason}`);
           candidateRequest = atSalary(coastIncome.annualGrossToday);
         }
@@ -318,8 +327,11 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
         tested.push(candidate);
         return candidate;
       });
+      const salaryLimited = tested.some(c => c.coastIncome?.status === "not_found");
       return { kind, path, ...searched, status: searched.candidate ? searched.candidate.age === start ? "met_at_start" : "future" : "not_found",
-        reason: searched.candidate ? "Earliest passing tested month; every earlier grid candidate failed. Conditional on these assumptions." : "No passing candidate in the tested range. See failures; dates between grid points were not tested." };
+        reason: salaryLimited
+          ? "Some earlier dates had no passing sampled salary within the $500,000 annual gross cap. Later dates were still checked; this does not establish the earliest feasible transition."
+          : searched.candidate ? "Earliest passing tested month; every earlier grid candidate failed. Conditional on these assumptions." : "No passing candidate in the tested range. See failures; dates between grid points were not tested." };
     } catch (error) {
       return { ...empty, status: "unavailable", reason: error instanceof Error ? error.message : "Candidate simulation failed." };
     }

@@ -281,3 +281,16 @@ it("rechecks the same Overview budget and invalidates amounts after inputs chang
   expect(screen.queryByRole("table")).not.toBeInTheDocument();
   expect(screen.getByText("Assumptions changed. Check the budget again.")).toBeInTheDocument();
 });
+
+it("shows the later Coast date with its salary-cap qualification through the real API", async () => {
+  const inputs = fireInputs();
+  inputs.person.employmentIncomePhases[0].annualNetCashToday = 396000;
+  inputs.events.push({ id: "synthetic-expense", label: "Synthetic expense", calendarYear: 2026, month: 1, amountToday: 30000, direction: "outflow" });
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => POST(new Request("http://localhost/api/v1/projections", init)));
+  render(<FireMilestones inputs={inputs} definitions={[]} onResult={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  const heading = await screen.findByText("When can I stop saving for retirement? — Current plan");
+  const card = within(heading.closest("article")!);
+  expect(card.getByText("Age 41")).toBeInTheDocument();
+  expect(card.getByText(/does not establish the earliest feasible transition/)).toBeVisible();
+});

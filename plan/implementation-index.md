@@ -15,6 +15,28 @@ Public tracking must remain generic and must not contain private financial value
 - #48 remains open for owner deployed acceptance and CRA cross-check. Independent
   exact-head review and hosted Docker remain required. Owner controls merge/deployment.
 
+## PR #67 review correction
+
+- Starting head: `80036c701dd7b1b5d79104aefe24339b8084da9e`; one current
+  independent finding, no failing hosted checks at that head.
+- A Coast salary cap now leaves dated unsuccessful salary samples and continues
+  the chronological grid. The result card qualifies the date because unsampled
+  salaries at earlier dates were not ruled out. Unsupported terms and exhausted
+  calculation budgets still stop the search.
+- Synthetic exceptional-expense regression verifies the later passing date,
+  unchanged accumulation ledger, no pre-transition withdrawals, no Coast saving
+  or withdrawals, and unchanged inputs. The real API/UI regression shows both
+  the later date and its qualification. Automatic and manual budget tests pass.
+- Validation: all 863 tests in 49 files (44.70 seconds), 53 focused tests,
+  typecheck, lint, production build, Compose,
+  production Chromium walkthrough, and all eight HTTP export checks passed.
+  Local Docker build remains blocked by socket permissions; hosted checks and
+  independent review must cover the revised head. Full-suite results are recorded
+  on the PR. One full run alongside browser checks hit an existing config-sync
+  test's five-second limit; assertions and timeouts were not changed.
+- The existing whole-planner acceptance limitations remain outstanding; this
+  correction does not claim unfamiliar-plan acceptance or completion of #65.
+
 ## Planned implementation sequence
 
 | Order | Capability | Primary dependency | Status | Pull request |
