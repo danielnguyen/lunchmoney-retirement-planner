@@ -385,7 +385,7 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
           reason: "Verified with additional invested balances at transition, routed to existing taxable investment accounts in their projected proportions (equal shares if all are empty); registered balances and cash reserves stay unchanged. This is a hypothetical asset target, not a contribution or monthly saving recommendation.",
           deposits: deposits(boundary.requiredFinancialAssetsToday), adjacentLowerFails: boundary.solver.oneCentBelowFailed,
         };
-        else candidate.assetProgress.reason = diagnostics.failure ? `No sufficient asset addition was verified at this living-cost salary. Tested additions still fail: ${diagnostics.failure.message}` : boundary.reason ?? "No sufficient invested-asset addition was verified with this living-cost salary, tax and account routing.";
+        else candidate.assetProgress.reason = `${boundary.reason ?? "No sufficient invested-asset addition was verified with this living-cost salary, tax and account routing."}${diagnostics.failure ? ` Last tested funding condition: ${diagnostics.failure.message}` : ""}`;
       } catch (error) {
         if (candidate.assetProgress) candidate.assetProgress.reason = error instanceof Error ? error.message : "Coast target unavailable.";
       }
