@@ -58,6 +58,28 @@ Public tracking must remain generic and must not contain private financial value
   Independent exact-head review and unfamiliar-plan desktop acceptance remain
   required; the earlier documented #65 limitations are unchanged.
 
+## PR #67 active-plan readiness correction
+
+- Starting head `39b2345adeeb1379b743cfd7aed8962480ffab7f`: hosted checks
+  passed; independent review found that Overview incorrectly rejected working
+  withdrawals in a verified shared Barista plan.
+- Readiness now evaluates the unchanged ordinary active ledger and forward-checks
+  its proposed budget under the same rules. Full FIRE milestones and asset progress
+  retain their unchanged-accumulation withdrawal restriction. Required outflows,
+  mandatory withholding, transition reserves and terminal floors remain checked.
+- Real projection POST regressions share a synthetic low-pay Barista plan, reconcile
+  Career and ordinary terminal assets with Overview's assets/budget, and independently
+  forward-check the proposed budget. Negative cases retain reserve, outflow and
+  terminal-floor failures; source inputs remain unchanged.
+- The production browser sharing case now selects Barista terms, shares the job,
+  verifies funded Overview readiness and its budget, and visits FIRE and Spending
+  with identical temporary inputs. This regression is not the independent
+  unfamiliar-plan first-use acceptance, which remains outstanding along with the
+  previously documented #65 limitations. All 865 tests passed (49.87 seconds),
+  along with typecheck, lint, build, Compose, the expanded production Chromium
+  journey and eight HTTP export/privacy checks. Local Docker socket access was
+  denied; hosted exact-head validation is recorded on the PR.
+
 ## Planned implementation sequence
 
 | Order | Capability | Primary dependency | Status | Pull request |

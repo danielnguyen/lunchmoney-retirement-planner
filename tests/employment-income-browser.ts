@@ -7,6 +7,7 @@ import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { careerPreset } from "../src/domain/scenario/career";
 import { currentBaselineFixture } from "./fixtures/projection";
 import { annualTaxCareerInputs, fireInputs, nearFundedAnnualTaxInputs } from "./fixtures/fire-milestones";
 
@@ -150,7 +151,7 @@ async function main() {
     const openPage = async (page: string, panel: string) => {
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/#/${page}` });
-      await until(() => evaluate(`!!document.querySelector('${panel}') && window.syntheticRequests.length === 1`), Boolean);
+      await until(() => evaluate(`!!document.querySelector('${panel}') && window.syntheticRequests.length === ${baseline.scenarioComparison?.length ? 2 : 1}`), Boolean);
     };
     const calculate = async (panel: string) => {
       const count = Number(await evaluate('window.syntheticRequests.length'));
@@ -184,12 +185,21 @@ async function main() {
           && r.result.active.spending.phases.every(p => text.includes(money(p.monthlyLifestyleCapacityToday)));
       })()`), true);
       await capture(`overview-${width}-readiness`, '[aria-label="Retirement decision"]');
-      // A funded job can become the same temporary input plan on all four pages.
+      // A funded Barista job with working withdrawals stays funded in Overview.
       baseline.projectionInputs = fireInputs();
+      baseline.projectionInputs.accounts[0].openingBalance = 0;
       baseline.projectionInputs.monthlyDiscretionarySpendingToday = 100;
       baseline.projectionInputs.spendingPhases = [{ ...baseline.projectionInputs.spendingPhases[0], endAge: 42 },
         { ...baseline.projectionInputs.spendingPhases[0], id: 'shared-retirement', startAge: 42, source: 'explicit_configuration' }];
+      const savedDefinitions = baseline.scenarioComparison;
+      baseline.scenarioComparison = [careerPreset(baseline.projectionInputs, "barista")];
+      baseline.scenarioComparison[0].careerTransition!.phases.forEach(p => { p.employment = { mode: "gross_estimate", annualGrossToday: 6000 }; });
       await openPage("career-independence", ".income-panel");
+      await evaluate(`Array.from(document.querySelectorAll('.income-panel button')).find(b => b.textContent === 'Advanced settings').click()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      await evaluate(`(() => { const select = document.querySelector('[role=dialog] .career-editor select'); select.value = 'career-barista'; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await evaluate(`document.querySelector('[role=dialog] .drawer-close').click()`);
+      await setInput('Annual salary (CAD)', 6000);
       await calculate('.income-panel');
       assert.equal(await evaluate('!!window.syntheticRequests.at(-1).result.job.sharedInputs'), true);
       await evaluate(`window.sharedPlan = window.syntheticRequests.at(-1).result.job.sharedInputs; [...document.querySelectorAll('.income-panel button')].find(b => b.textContent.includes('Use this temporary plan')).click()`);
@@ -198,6 +208,8 @@ async function main() {
       await until(() => evaluate('!document.querySelector(".income-panel")'), Boolean);
       await evaluate(`document.querySelector('[aria-label="Retirement decision"] button').click()`);
       await until(() => evaluate(`!!document.querySelector('[aria-label="Retirement decision"] table')`), Boolean, 35000);
+      assert.equal(await evaluate('window.syntheticRequests.at(-1).result.active.status'), 'funded');
+      assert.equal(await evaluate('!!window.syntheticRequests.at(-1).result.active.spending'), true);
       await capture(`shared-plan-${width}`, '[aria-label="Retirement decision"]');
       for (const [page, panel] of [['fire-milestones', '.fire-panel'], ['spending-capacity', '.capacity-panel']]) {
         await evaluate(`location.hash = '#/${page}'`);
@@ -208,6 +220,7 @@ async function main() {
       await evaluate(`document.querySelector('[aria-label="Temporary plan"] button').click()`);
       await until(() => evaluate(`!document.querySelector('[aria-label="Temporary plan"]')`), Boolean);
       assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);
+      baseline.scenarioComparison = savedDefinitions;
       baseline.projectionInputs = annualTaxCareerInputs();
       await openPage("career-independence", ".income-panel");
       await capture(`income-${width}-initial`, ".income-panel");

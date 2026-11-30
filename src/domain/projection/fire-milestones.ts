@@ -121,7 +121,7 @@ export function evaluateFireCandidate(baseline: ProjectionInputs, request: FireM
 }
 
 /** Shared forward constraints for milestones and income candidates. */
-export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, retirementAge: number, kind: FireKind | "accumulation", phases?: CareerPhaseConfig | CareerPhaseConfig[], onMonth?: ComparisonProjectionOptions["onMonth"]): Omit<FireCandidate, "date"> & { livingCostsFunded: boolean; livingCostsFailure: FundingFailure | null } {
+export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, retirementAge: number, kind: FireKind | "accumulation" | "active_plan", phases?: CareerPhaseConfig | CareerPhaseConfig[], onMonth?: ComparisonProjectionOptions["onMonth"]): Omit<FireCandidate, "date"> & { livingCostsFunded: boolean; livingCostsFailure: FundingFailure | null } {
   const phaseAt = (at: number) => Array.isArray(phases) ? phases.find(p => at >= p.startAge - 1e-8 && at < p.endAge - 1e-8) : phases;
   let livingCostsFunded = true;
   let observedCareerMonths = 0;
@@ -142,7 +142,7 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
   }
   const inCareer = (at: number) => at >= age - 1e-8 && at < retirementAge - 1e-8;
   const result = evaluateMilestoneFunding(inputs, {
-    cashConstrainedPersonalContributionsAtAge: at => at >= age - 1e-8,
+    cashConstrainedPersonalContributionsAtAge: at => kind !== "active_plan" && at >= age - 1e-8,
     retainSurplusAtAge: at => kind !== "full" && inCareer(at) && phaseAt(at)?.surplusInvesting === "retain_as_cash",
     // Coast must survive without adding uncommitted cash to retirement savings.
     consumeUncommittedSurplusAtAge: at => kind === "coast" && inCareer(at),
@@ -179,7 +179,7 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
         // Personal cash/room-capped saving is optional. Withheld employment
         // savings and unauthorized withdrawals remain funding constraints.
         if (flow.contributions.unallocatedIncomeWithheld > .005) fail(evidence("required_savings", flow.contributions.unallocatedIncomeWithheld, "Required employment savings are not funded.", "Review contribution room and mandatory withholding."));
-        if (flow.withdrawals.total > .005) fail(evidence("withdrawals", flow.withdrawals.total, "Unchanged accumulation depends on asset withdrawals.", "Review baseline income, spending and saving before transition."));
+        if (kind !== "active_plan" && flow.withdrawals.total > .005) fail(evidence("withdrawals", flow.withdrawals.total, "Unchanged accumulation depends on asset withdrawals.", "Review baseline income, spending and saving before transition."));
         return;
       }
       if (kind === "accumulation" && flow.withdrawals.total > .005) fail(evidence("withdrawals", flow.withdrawals.total, "Working-life withdrawals are not authorized by accumulation terms.", "Increase employment income or explicitly select Barista terms."));
@@ -201,9 +201,9 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
   return { livingCostsFunded, livingCostsFailure: livingCostsFailure ?? (!result.complete ? failure : null), failure, age, passes: reason === null, reason, provisionalTax: result.provisionalTax, terminalFinancialAssetsToday: result.complete ? result.terminalFinancialAssetsToday : null };
 }
 
-/** The target uses the same Full FIRE materialization, independent of salary controls. */
+/** FIRE targets use Full FIRE terms; Overview evaluates the unchanged active plan. */
 export function calculateFireFundingAdjustment(inputs: ProjectionInputs, request: FireMilestoneRequest,
-  path: FireFundingAdjustment["path"], beforeSimulation: () => void = () => {}, activePlan = false): FireFundingAdjustment {
+  path: FireFundingAdjustment["path"], beforeSimulation: () => void = () => {}, activePlan = false, includeFunded = activePlan): FireFundingAdjustment {
   const offset = Math.round((request.retirementAge - inputs.person.currentAge) * 12);
   const date = new Date(Date.UTC(Number(inputs.startDate.slice(0, 4)), Number(inputs.startDate.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
   const result: FireFundingAdjustment = { path, retirementAge: request.retirementAge, date,
@@ -211,9 +211,12 @@ export function calculateFireFundingAdjustment(inputs: ProjectionInputs, request
   try {
     const active = activePlan ? structuredClone(inputs) : materializeFireCandidate(inputs, request, "full", request.retirementAge);
     beforeSimulation();
-    const target = evaluateCareerFunding(active, request.retirementAge, request.retirementAge, "full");
+    // Readiness describes the ordinary active ledger, including permitted
+    // working-life withdrawals. FIRE candidates retain their stricter contract.
+    const fundingKind = activePlan ? "active_plan" : "full";
+    const target = evaluateCareerFunding(active, request.retirementAge, request.retirementAge, fundingKind);
     result.failure = target.failure ?? null;
-    if (target.passes && !activePlan) return { ...result, status: "funded" };
+    if (target.passes && !includeFunded) return { ...result, status: "funded" };
     if (!target.passes && (!target.failure || target.failure.date < date || target.failure.category === "reserve")) return {
       ...result, status: "blocked", reason: "Resolve the earlier working-life or transition funding condition first; retirement assets or a lower retirement budget alone are not sufficient.",
     };
@@ -231,13 +234,13 @@ export function calculateFireFundingAdjustment(inputs: ProjectionInputs, request
     const phaseIds = active.spendingPhases.filter(p => p.startAge >= request.retirementAge && p.source === "explicit_configuration" && p.discretionaryMultiplier > 0).map(p => p.id);
     if (phaseIds.length) {
       const capacity = calculateSpendingCapacity(active, { phaseIds }, beforeSimulation);
-      if (capacity.status === "available" && capacity.scale !== null && (activePlan || capacity.scale < 1)) {
+      if (capacity.status === "available" && capacity.scale !== null && (includeFunded || capacity.scale < 1)) {
         // A practical whole-dollar reference budget, preserving the joint phase shape.
         const reference = Math.max(...capacity.phases.map(p => p.configuredMonthlyDiscretionaryToday));
         const scale = Math.floor(reference * capacity.scale) / reference;
         const adjusted = scaleRetirementSpending(active, phaseIds, scale);
         beforeSimulation();
-        const verified = evaluateCareerFunding(adjusted, request.retirementAge, request.retirementAge, "full");
+        const verified = evaluateCareerFunding(adjusted, request.retirementAge, request.retirementAge, fundingKind);
         if (verified.passes) result.spending = { ...capacity, scale, nextCentFails: null,
           referenceMonthlyDiscretionaryToday: reference * scale,
           terminalFinancialAssetsToday: verified.terminalFinancialAssetsToday,
@@ -407,8 +410,7 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
   const ages = [...new Set([start, start + Math.floor(months / 24), lastCandidateAge])];
   const progress = paths.flatMap(({ path, inputs: active }) => ages.map(age => {
     try {
-      const plan = materializeFireCandidate(active, { ...request, retirementAge: age }, "full", age);
-      return calculateFireFundingAdjustment(plan, { ...request, retirementAge: age }, path, beforeSimulation, true);
+      return calculateFireFundingAdjustment(active, { ...request, retirementAge: age }, path, beforeSimulation, false, true);
     } catch (error) {
       return { path, retirementAge: age, date: "", status: "unavailable" as const, reason: error instanceof Error ? error.message : "Progress unavailable.", failure: null, extraAssetsAtRetirementToday: null, requirement: null, spending: null };
     }

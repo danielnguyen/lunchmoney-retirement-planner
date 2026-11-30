@@ -723,3 +723,62 @@ it("shares only a job whose ordinary monthly ledger matches and keeps the origin
   expect(calculateProjection(job.sharedInputs!).summary.endingFinancialAssetsToday).toBeCloseTo(job.currentPlan.target.terminalFinancialAssetsToday!, 2);
   expect(p).toEqual(original);
 });
+
+it.each([0, 100])("reconciles shared Barista readiness and a verified retirement budget (%s discretionary)", async discretionary => {
+  const { POST } = await import("@/app/api/v1/projections/route");
+  const { calculateRetirementReadiness } = await import("@/src/domain/projection/fire-milestones");
+  const { scaleRetirementSpending } = await import("@/src/domain/projection/spending-capacity");
+  const p = fireInputs();
+  p.accounts[0].openingBalance = 0;
+  p.monthlyDiscretionarySpendingToday = discretionary;
+  if (discretionary) p.spendingPhases = [
+    { ...p.spendingPhases[0], endAge: 42 },
+    { ...p.spendingPhases[0], id: "synthetic-retirement", startAge: 42, source: "explicit_configuration" },
+  ];
+  const original = structuredClone(p);
+  const r = { ...jobRequest(p), career: careerPreset(p, "barista").careerTransition!, annualSalary: 6000, solveEarlySaving: true };
+  r.career.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 6000 }; });
+  const post = async (payload: unknown) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", { method: "POST", body: JSON.stringify(payload) }));
+    expect(response.status).toBe(200);
+    return response.json();
+  };
+  const { job } = await post({ inputs: p, jobEvaluation: r });
+  expect(job.currentPlan.target.status).toBe("funded");
+  expect(job.sharedInputs, job.sharedInputsReason).toBeDefined();
+  const shared = job.sharedInputs;
+  const saved = structuredClone(shared);
+  let workingWithdrawals = 0;
+  const ordinary = evaluateMilestoneFunding(shared, { onMonth: m => { if (m.working) workingWithdrawals += m.flow.withdrawals.total; } });
+  expect(workingWithdrawals).toBeGreaterThan(0);
+  expect(ordinary.complete && ordinary.terminalFloorMet).toBe(true);
+  expect(ordinary.terminalFinancialAssetsToday).toBeCloseTo(job.currentPlan.target.terminalFinancialAssetsToday, 2);
+  const projection = await post({ inputs: shared });
+  expect(projection.summary.endingFinancialAssetsToday).toBeCloseTo(ordinary.terminalFinancialAssetsToday, 2);
+  const readiness = (await post({ inputs: shared, retirementReadiness: true })).active;
+  expect(readiness.status).toBe("funded");
+  expect(readiness.failure).toBeNull();
+  expect(readiness.requirement).toEqual(projection.retirementRequirement);
+  if (discretionary) {
+    expect(readiness.spending).not.toBeNull();
+    const adjusted = scaleRetirementSpending(shared, readiness.spending.phases.map((phase: { phaseId: string }) => phase.phaseId), readiness.spending.scale);
+    const verified = evaluateMilestoneFunding(adjusted, {});
+    expect(verified.complete && verified.terminalFloorMet).toBe(true);
+    expect(verified.terminalFinancialAssetsToday).toBeCloseTo(readiness.spending.terminalFinancialAssetsToday, 2);
+  }
+  // The same withdrawals still invalidate Full FIRE's unchanged accumulation.
+  expect(evaluateCareerFunding(shared, 42, 42, "full").failure?.category).toBe("withdrawals");
+  const reserveGap = structuredClone(shared);
+  reserveGap.surplusAllocation.targetCashReserveToday = 1;
+  expect(calculateRetirementReadiness(reserveGap).active).toMatchObject({ status: "blocked", failure: { category: "reserve" } });
+  const unfunded = structuredClone(shared);
+  unfunded.accounts.forEach((a: { openingBalance: number }) => { a.openingBalance = 0; });
+  expect(calculateRetirementReadiness(unfunded).active).toMatchObject({ status: "blocked", failure: { category: "required_outflow" } });
+  const terminalGap = structuredClone(shared);
+  terminalGap.retirementRequirement.minimumEndingFinancialAssetsToday = ordinary.terminalFinancialAssetsToday + 1000;
+  const terminalReadiness = calculateRetirementReadiness(terminalGap).active;
+  expect(terminalReadiness.status).not.toBe("funded");
+  expect(terminalReadiness.failure?.category).toBe("terminal_floor");
+  expect(shared).toEqual(saved);
+  expect(p).toEqual(original);
+});
