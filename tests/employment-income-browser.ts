@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { careerPreset } from "../src/domain/scenario/career";
 import { currentBaselineFixture } from "./fixtures/projection";
-import { annualTaxCareerInputs, fireInputs, nearFundedAnnualTaxInputs } from "./fixtures/fire-milestones";
+import { annualTaxCareerInputs, fireInputs, nearFundedAnnualTaxInputs, zeroWorkBoundaryInputs } from "./fixtures/fire-milestones";
 
 async function port() {
   const server = createServer().listen(0, "127.0.0.1");
@@ -364,6 +364,42 @@ async function main() {
           && text.includes(money(failure.shortfallToday)) && !text.includes('What must I save before changing jobs?');
       })()`), true);
       await capture(`income-${width}-reserve-later-failure`, '.income-panel');
+      // A $60k job cannot preserve the working reserve, but retirement is funded.
+      baseline.projectionInputs = zeroWorkBoundaryInputs();
+      await openPage('fire-milestones', '.fire-panel'); await calculate('.fire-panel');
+      assert.equal(await evaluate(`(() => {
+        const result = window.syntheticRequests.at(-1).result;
+        const job = result.results.find(r => r.kind === 'barista');
+        const full = result.results.find(r => r.kind === 'full');
+        const card = document.querySelector('[data-milestone="baseline-barista"]');
+        return job.status === 'not_found' && job.candidate === null
+          && job.tested.every(c => !c.passes && c.age < 42)
+          && full.candidate.age === 40 && card.classList.contains('milestone-failure')
+          && card.textContent.includes('No earlier transition found')
+          && card.textContent.includes('before retirement at age 42 works with $60,000.00 / year gross')
+          && card.textContent.includes('Separately, full retirement is funded at age 40')
+          && !/Age 42|tested 0 months|from age 42 to 42/.test(card.textContent);
+      })()`), true, 'No zero-work job milestone or contradictory green endpoint');
+      await capture(`fire-${width}-no-job-before-retirement`, '.fire-panel');
+      await evaluate('location.hash = "overview"');
+      await until(() => evaluate(`!document.querySelector('.fire-panel') && [...document.querySelectorAll('.milestone')].some(e => e.textContent.includes('conditional full FIRE')) && !!document.querySelector('.recharts-surface')`), Boolean);
+      assert.equal(await evaluate(`(() => {
+        const markers = [...document.querySelectorAll('.milestone')].map(e => e.textContent).join(' ');
+        return markers.includes('conditional full FIRE') && !markers.includes('conditional barista FIRE')
+          && !!document.querySelector('.recharts-surface');
+      })()`), true, 'Existing charts retain Full FIRE and omit the false job marker');
+      await evaluate('location.hash = "#/fire-milestones"');
+      await until(() => evaluate('!!document.querySelector(".fire-panel")'), Boolean);
+      await setInput('Annual salary — work less (CAD)', 150000);
+      await calculate('.fire-panel');
+      assert.equal(await evaluate(`(() => {
+        const job = window.syntheticRequests.at(-1).result.results.find(r => r.kind === 'barista');
+        const card = document.querySelector('[data-milestone="baseline-barista"]');
+        return job.candidate.age === 40 && job.candidate.monthlyFunding.months === 24
+          && card.classList.contains('milestone-success') && card.textContent.includes('Age 40')
+          && card.textContent.includes('tested 24 months');
+      })()`), true, 'A real working transition remains available');
+      await capture(`fire-${width}-valid-job-before-retirement`, '.fire-panel');
       // Positive, near-funded and mixed FIRE outcomes, verified against real API.
       for (const [name, input] of [['positive', fireInputs()], ['near-funded', nearFundedAnnualTaxInputs()]] as const) {
         baseline.projectionInputs = input;
@@ -372,7 +408,7 @@ async function main() {
         await calculate('.fire-panel');
         assert.equal(await evaluate(`(() => {
           const result = window.syntheticRequests.at(-1).result;
-          return result.results.every(r => document.querySelector('[data-milestone="' + r.path + '-' + r.kind + '"]').textContent.includes(r.candidate ? 'Age ' + Number(r.candidate.age.toFixed(1)) : 'Not by age ' + result.lastCandidateAge));
+          return result.results.every(r => document.querySelector('[data-milestone="' + r.path + '-' + r.kind + '"]').textContent.includes(r.candidate ? 'Age ' + Number(r.candidate.age.toFixed(1)) : r.kind === 'full' ? 'Not by age ' + result.lastCandidateAge : 'No earlier transition found'));
         })()`), true);
         assert.equal(await evaluate('document.querySelectorAll(".milestone-points").length'), 0);
         assert.equal(await evaluate(`(() => {
@@ -405,7 +441,7 @@ async function main() {
       await openPage('fire-milestones', '.fire-panel'); await calculate('.fire-panel');
       assert.equal(await evaluate(`(() => {
         const result = window.syntheticRequests.at(-1).result;
-        return result.results.every(r => document.querySelector('[data-milestone="' + r.path + '-' + r.kind + '"]').textContent.includes(r.status === 'unavailable' ? 'Could not be checked' : 'Not by age'));
+        return result.results.every(r => document.querySelector('[data-milestone="' + r.path + '-' + r.kind + '"]').textContent.includes(r.status === 'unavailable' ? 'Could not be checked' : r.kind === 'full' ? 'Not by age' : 'No earlier transition found'));
       })()`), true);
       await capture(`fire-${width}-mixed-unavailable`, '.fire-panel');
       baseline.projectionInputs = nearFundedAnnualTaxInputs();

@@ -6,19 +6,36 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Draft [PR #69](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/69)
-  delivers Issue #68 on `openhands/issue-68`, based on merged PR #67 at
-  `c7b00522adcc2269c1c9a0f7e29f657674930784`. No open PR existed at execution start.
-- Scope: answer-first financial context and verified independent choices on the
-  existing Overview, FIRE, Career and Spending pages. Financial engine, requests,
-  charts, series and controls remain unchanged.
-- Shared policy read at `f3e619116a87fa872269460aa70c74ef9157ee4f`; issue body
-  matched the dispatch SHA-256. Target rules, roadmap/index, #48, #65 and PR #67
-  were read. Dedicated clean target checkout; no private configuration accessed.
-- Baseline production desktop browser workflow passed and all four pages were
-  visually inspected before editing. Local validation is complete; implementation commit `9d20fe2` is published in draft PR #69. Local Docker is denied at its socket; hosted exact-head Docker
-  remains required. Independent comprehension review is owned by the existing
-  review workflow; owner retains merge/deployment and #48 acceptance.
+- Issue #70 is implemented on `openhands/issue-70` from current main `26738aa`
+  (merged PR #69). No open implementation PR existed at execution start.
+- Shared rules read at `f3e619116a87fa872269460aa70c74ef9157ee4f`; live issue
+  matched the trusted SHA-256. Read target rules, roadmap/index, relevant source,
+  #47, #48, #65 and PR #69 review. Dedicated clean checkout; synthetic inputs only.
+- Coast and Barista exclude the chosen zero-work retirement boundary. Full FIRE,
+  earlier baseline bounds, forward funding and configured paths are preserved.
+  Failed job cards name the salary/terms and goal, and explain independently funded
+  retirement as a separate option.
+- Monthly and annual regressions failed before the fix: a $60,000 job passed only
+  at age 42 with zero work, while Full FIRE passed at 40. After the fix, no job date
+  is returned. Coverage includes fractional ages, earlier baseline endpoints with
+  positive work, genuine later-than-Full Coast, no passing dates, configured paths,
+  unchanged funding parity, API/UI and production desktop acceptance.
+- All 881 tests in 49 files passed with two workers (65.24 seconds). The initial
+  full run overlapped build/browser work and hit three existing scenario-config
+  timeouts; a standalone retry ended with signal 143 before results. No assertions
+  or timeouts were relaxed. Typecheck, lint, production build, Compose and eight
+  production HTTP export/privacy checks passed. Production Chromium at 1440px
+  passed with real projection API responses: failed $60,000 job, valid $150,000
+  job with 24 working months, unchanged charts with no false Barista marker,
+  unavailable cases, navigation, print and browser-storage checks. Both affected
+  screenshots were visually inspected. The first browser attempt asserted chart
+  state before navigation completed; the corrected render wait passed.
+  Local Docker build is denied at its socket; hosted exact-head Docker is required. Automation owns independent review requests
+  and labels. Owner retains merge/deployment and #48 financial acceptance.
+- Carry forward PR #69's independent comprehension review at `4af0026`, which
+  approved the existing four-page presentation after
+  unfamiliar production desktop/API checks. #70 adds focused affected desktop
+  cases; it does not restart unrelated acceptance or close documented #65 limits.
 
 ## PR #67 review correction
 
@@ -141,8 +158,8 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #68 on its existing branch/PR; verify its exact head, checks and independent
-review. PR #67 is merged; its documented calculation limitations remain open. Keep #48 open for owner financial acceptance. Do not merge or deploy.
+Continue #70 on its existing branch/PR; verify its exact head, checks and independent
+review. PR #69 is merged; the documented #65 calculation limitations remain open. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
 

@@ -300,7 +300,10 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
     const empty = { kind, path, candidate: null, tested };
     if (kind !== "full" && !request[kind]) return { ...empty, status: "unavailable", reason: `Select explicit ${kind} employment assumptions.` };
     try {
-      const searched = searchFireCandidates(offsets.map(n => start + n / 12), age => {
+      // Employment milestones need at least one working month before the goal.
+      // An earlier baseline endpoint remains eligible; Full FIRE keeps its boundary.
+      const ages = offsets.map(n => start + n / 12).filter(age => kind === "full" || age < request.retirementAge - 1e-8);
+      const searched = searchFireCandidates(ages, age => {
         const offset = Math.round((age - start) * 12);
         const date = new Date(Date.UTC(Number(inputs.startDate.slice(0, 4)), Number(inputs.startDate.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
         let candidateRequest = request;
@@ -335,7 +338,7 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
       return { kind, path, ...searched, status: searched.candidate ? searched.candidate.age === start ? "met_at_start" : "future" : "not_found",
         reason: salaryLimited
           ? "Some earlier dates had no passing sampled salary within the $500,000 annual gross cap. Later dates were still checked; this does not establish the earliest feasible transition."
-          : searched.candidate ? "Earliest passing tested month; every earlier grid candidate failed. Conditional on these assumptions." : "No passing candidate in the tested range. See failures; dates between grid points were not tested." };
+          : searched.candidate ? "Earliest passing tested month; every earlier grid candidate failed. Conditional on these assumptions." : kind === "full" ? "No passing candidate in the tested range. See failures; dates between grid points were not tested." : "No tested employment transition before the chosen retirement age passes under these terms. Dates between grid points were not tested." };
     } catch (error) {
       return { ...empty, status: "unavailable", reason: error instanceof Error ? error.message : "Candidate simulation failed." };
     }
