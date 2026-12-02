@@ -70,6 +70,29 @@ Public tracking must remain generic and must not contain private financial value
 - Independent review and hosted checks must evaluate the revised exact head.
   Existing owner-only ready/merge/deployment and #48 acceptance remain unchanged.
 
+## PR #73 CI correction
+
+- Resumed clean exact head `526044a323222b50cfc15380421dd78a61f34a49` on the
+  existing branch. Refreshed live issue/comments, reviews, inline threads,
+  discussion and check runs. The accepted issue hash and shared-policy revision
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3` are unchanged; the instructions
+  read in the previous correction remain current. No new review finding appeared.
+- Hosted validation run `46829225690` failed only because the save-conflict
+  dashboard test exceeded its existing 5,000 ms limit (5,074 ms); the other 905
+  tests passed. Starting-head Docker run `46829225668` passed.
+- Narrowed the remaining Planner Config button queries to the application header
+  and inflation queries to the open drawer in that test. This avoids traversing
+  the financial tables behind the drawer. The real dashboard/engine, assertions,
+  five-second timeout, workflows and financial implementation are unchanged.
+- Focused local execution passed before the edit in 2,545 ms and after in
+  1,723 ms; the CI timeout was not reproduced locally. The unchanged `npm test`
+  command then passed all 906 tests in 51 files (74.53 seconds). Typecheck, lint,
+  production build and Compose passed. Production browser checks at 1440px and
+  390px and all eight HTTP export/privacy checks passed against that build.
+- Local Docker build was attempted and denied at the socket. Hosted checks and
+  independent review must assess the revised exact head. The existing synthetic
+  captures remain applicable because this correction changes only test queries.
+
 ## PR #71 merged delivery record
 
 - Merged [PR #71](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/71)
