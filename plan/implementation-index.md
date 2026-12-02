@@ -6,7 +6,8 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Issue #72 implementation on `openhands/issue-72`, based on clean current main
+- Draft [PR #73](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/73)
+  implements Issue #72 on `openhands/issue-72`, based on clean current main
   `24cceead03377c2cba83e7974f43dcf1d8a512e0` (PR #71 merged). No open PR existed
   at execution start. The live issue hash matched the trusted contract.
 - Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
