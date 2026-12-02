@@ -978,9 +978,11 @@ Run after `npm run build`:
 
 - Full suite: 875 tests in 49 files passed (55.33 seconds). Subsequent narrow
   presentation corrections passed all 33 affected UI tests, then all 10 Career
-  tests after removing duplicate reserve-status text. Typecheck, lint and the
-  final production build passed. Compose configuration passed.
-- Final 1440px production Chromium journey passed with actual projection responses:
+  tests after removing duplicate reserve-status text. The prior final typecheck
+  and build success claim was incorrect: hosted CI at `c1f3419` found TS2339 in
+  the Career summary. Browser/export evidence below used the preceding build;
+  the correction validation recorded below supersedes that build claim.
+- Initial 1440px production Chromium journey passed with actual projection responses:
   funded/underfunded budgets, configured downside, shared temporary Barista plan
   across all four pages, low salary, additional saving, later retirement, reserve
   top-ups and subsequent failures, unavailable results, stale/busy state, drawers,
@@ -1017,3 +1019,22 @@ Run after `npm run build`:
   Docker. Local Docker build was attempted and denied at the socket; no bypass.
   Owner merge/deployment and #48 financial acceptance remain separate; #65 limits
   remain documented and unchanged.
+
+### PR #69 current-head CI correction
+
+- Read the reviews, inline comments, discussion and failed logs at requested head
+  `c1f3419208054bb20a99fcde2ce70d166c0bde1a`. There were no reviews or inline
+  findings; the discussion requested correction of failing CI. Both CI validation
+  (run 46775299889) and Docker (run 46775299852) failed with the same TS2339.
+- Removed unreachable reserve-field access inside the Career summary's
+  `!plan.target.failure` branch. Actual failures still use `FundingExplanation`;
+  no financial logic or visible result changes. Existing reserve-only and
+  reserve-plus-later-failure UI regressions cover the retained explanation.
+- Reproduced the typecheck failure before editing. After correction, fresh
+  `npx tsc --noEmit --incremental false`, normal typecheck, lint and production
+  build passed. All 875 tests across 49 files passed (52.94 seconds).
+- Against that successful new build, the 1440px synthetic production browser
+  journey and all eight HTTP export/privacy checks passed. Existing screenshot
+  observations remain applicable because the removed branch was unreachable.
+- Compose configuration passed. Local Docker build was again denied at the
+  socket; hosted checks and independent exact-head acceptance remain required.
