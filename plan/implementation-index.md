@@ -6,7 +6,8 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Issue #68 presentation work on `openhands/issue-68`, based on merged PR #67 at
+- Draft [PR #69](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/69)
+  delivers Issue #68 on `openhands/issue-68`, based on merged PR #67 at
   `c7b00522adcc2269c1c9a0f7e29f657674930784`. No open PR existed at execution start.
 - Scope: answer-first financial context and verified independent choices on the
   existing Overview, FIRE, Career and Spending pages. Financial engine, requests,
@@ -15,7 +16,7 @@ Public tracking must remain generic and must not contain private financial value
   matched the dispatch SHA-256. Target rules, roadmap/index, #48, #65 and PR #67
   were read. Dedicated clean target checkout; no private configuration accessed.
 - Baseline production desktop browser workflow passed and all four pages were
-  visually inspected before editing. Local validation is complete; draft publication follows. Local Docker is denied at its socket; hosted exact-head Docker
+  visually inspected before editing. Local validation is complete; implementation commit `9d20fe2` is published in draft PR #69. Local Docker is denied at its socket; hosted exact-head Docker
   remains required. Independent comprehension review is owned by the existing
   review workflow; owner retains merge/deployment and #48 acceptance.
 
