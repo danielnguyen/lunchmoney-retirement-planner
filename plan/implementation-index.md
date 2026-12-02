@@ -6,14 +6,19 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Draft [PR #67](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/67)
-  implements the current #65 candidate on `openhands/issue-65`, from merged #64 / PR #66 at main
-  `4e4a123eda34d41234a0d0d90b33a9034004ffd4`. No open PR existed at execution start.
-- Scope: retirement budget readiness, dated FIRE progress and Coast salary/asset
-  remedies, affordable early-saving search, and verified temporary job plans shared
-  across the existing four pages. See the #65 roadmap contract.
-- #48 remains open for owner deployed acceptance and CRA cross-check. Independent
-  exact-head review and hosted Docker remain required. Owner controls merge/deployment.
+- Draft [PR #69](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/69)
+  delivers Issue #68 on `openhands/issue-68`, based on merged PR #67 at
+  `c7b00522adcc2269c1c9a0f7e29f657674930784`. No open PR existed at execution start.
+- Scope: answer-first financial context and verified independent choices on the
+  existing Overview, FIRE, Career and Spending pages. Financial engine, requests,
+  charts, series and controls remain unchanged.
+- Shared policy read at `f3e619116a87fa872269460aa70c74ef9157ee4f`; issue body
+  matched the dispatch SHA-256. Target rules, roadmap/index, #48, #65 and PR #67
+  were read. Dedicated clean target checkout; no private configuration accessed.
+- Baseline production desktop browser workflow passed and all four pages were
+  visually inspected before editing. Local validation is complete; implementation commit `9d20fe2` is published in draft PR #69. Local Docker is denied at its socket; hosted exact-head Docker
+  remains required. Independent comprehension review is owned by the existing
+  review workflow; owner retains merge/deployment and #48 acceptance.
 
 ## PR #67 review correction
 
@@ -136,8 +141,8 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #65 on its existing branch/PR; verify its exact head, checks and independent
-review. Keep #48 open for owner financial acceptance. Do not merge or deploy.
+Continue #68 on its existing branch/PR; verify its exact head, checks and independent
+review. PR #67 is merged; its documented calculation limitations remain open. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
 
@@ -968,3 +973,68 @@ Run after `npm run build`:
 - Validation: 871 tests across 49 files, typecheck, lint, production build, Compose,
   production Chromium journey and eight HTTP export/privacy checks passed. Local
   Docker was denied at the socket; hosted exact-head Docker remains required.
+
+## Issue #68 validation and comprehension evidence
+
+- Full suite: 875 tests in 49 files passed (55.33 seconds). Subsequent narrow
+  presentation corrections passed all 33 affected UI tests, then all 10 Career
+  tests after removing duplicate reserve-status text. The prior final typecheck
+  and build success claim was incorrect: hosted CI at `c1f3419` found TS2339 in
+  the Career summary. Browser/export evidence below used the preceding build;
+  the correction validation recorded below supersedes that build claim.
+- Initial 1440px production Chromium journey passed with actual projection responses:
+  funded/underfunded budgets, configured downside, shared temporary Barista plan
+  across all four pages, low salary, additional saving, later retirement, reserve
+  top-ups and subsequent failures, unavailable results, stale/busy state, drawers,
+  navigation, print and browser storage. Eight production HTTP export/privacy
+  checks passed. All fixtures and screenshots are synthetic.
+- Read and visually compared the four baseline pages before edits and final output.
+  Screenshot artifacts extend the existing browser evidence directory only; they
+  are acceptance evidence for the scoped presentation change, not a new report.
+
+| Page | Before | After | Decision visible without opening calculation details |
+|---|---|---|---|
+| Overview | [Before](../docs/screenshots/issue-68/overview-before.png) | [After](../docs/screenshots/issue-68/overview-after.png) | Retiring at 42 needs $1,902.90 extra at retirement or the verified $3,993/month budget, $7 below planned. |
+| FIRE | [Before](../docs/screenshots/issue-68/fire-before.png) | [After](../docs/screenshots/issue-68/fire-after.png) | At age 40, independent options include Coast with $100,000 invested and $12,800/year gross, a $60,000/year job, or full retirement with a $72,000 asset surplus. Barista uses no investment withdrawals in this example. |
+| Career | [Before](../docs/screenshots/issue-68/career-before.png) | [After](../docs/screenshots/issue-68/career-after.png) | The $60,000 salary fails the chosen ages; $82,600/year is a verified alternative with current saving. Starting take-home and average deposits are explicitly different quantities. |
+| Spending | [Before](../docs/screenshots/issue-68/spending-before.png) | [After](../docs/screenshots/issue-68/spending-after.png) | The selected short retirement horizon funds the planned lifestyle; the amounts by age relate affordable totals, planned allowances and room for more spending. The original chart and historical categories remain. |
+
+- [Conditional reserve failure](../docs/screenshots/issue-68/career-reserve-failure.png):
+  a one-time external $1,000 does not resolve the subsequent $1,000 reserve
+  shortfall in the first month; no recurring spending cut is certified.
+- [Underfunded spending](../docs/screenshots/issue-68/spending-underfunded.png):
+  $3,993.90/month capacity versus $4,000 planned; needs stay $3,200 and wants
+  fall by $6.10. Overview retains its separately verified whole-dollar reference.
+- [Configured downside](../docs/screenshots/issue-68/overview-downside.png):
+  active path and constant-return comparison remain separate deterministic results.
+- New API-backed UI checks reconcile Coast and Barista amounts, zero/positive
+  withdrawals, external reserve failures and unchanged inputs. An existing real
+  engine case places Full FIRE before Coast; presentation orders those independent
+  dates correctly. Unknown reserve amounts remain unknown.
+- Diff inspection confirms no financial engine, request, schema, chart rendering,
+  series, dependency or workflow change. Generated next-env output was restored.
+- These observations are implementer evidence, not independent acceptance. The
+  existing reviewer must use unfamiliar examples before code inspection, assess
+  comprehension and numeric parity on the exact head, and reconcile hosted CI and
+  Docker. Local Docker build was attempted and denied at the socket; no bypass.
+  Owner merge/deployment and #48 financial acceptance remain separate; #65 limits
+  remain documented and unchanged.
+
+### PR #69 current-head CI correction
+
+- Read the reviews, inline comments, discussion and failed logs at requested head
+  `c1f3419208054bb20a99fcde2ce70d166c0bde1a`. There were no reviews or inline
+  findings; the discussion requested correction of failing CI. Both CI validation
+  (run 46775299889) and Docker (run 46775299852) failed with the same TS2339.
+- Removed unreachable reserve-field access inside the Career summary's
+  `!plan.target.failure` branch. Actual failures still use `FundingExplanation`;
+  no financial logic or visible result changes. Existing reserve-only and
+  reserve-plus-later-failure UI regressions cover the retained explanation.
+- Reproduced the typecheck failure before editing. After correction, fresh
+  `npx tsc --noEmit --incremental false`, normal typecheck, lint and production
+  build passed. All 875 tests across 49 files passed (52.94 seconds).
+- Against that successful new build, the 1440px synthetic production browser
+  journey and all eight HTTP export/privacy checks passed. Existing screenshot
+  observations remain applicable because the removed branch was unreachable.
+- Compose configuration passed. Local Docker build was again denied at the
+  socket; hosted checks and independent exact-head acceptance remain required.

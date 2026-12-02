@@ -42,7 +42,7 @@ it("evaluates the entered salary with one action and reconciles answers to the a
   expect(summary).not.toHaveTextContent("With your current saving plan");
   expect(fetcher).toHaveBeenCalledTimes(1);
   calculate();
-  await screen.findByText(/Retirement at age 42 needs more funding/);
+  await screen.findByText(/This salary does not fund the chosen job change and retirement together/);
   expect(summary).toHaveTextContent("No tested retirement age passed through age 44");
 });
 it("compares temporary extra saving and leaves exports unchanged", async () => {
@@ -72,7 +72,7 @@ it("keeps unsupported job terms and opening reserve failures distinct from a fun
   fireEvent.click(screen.getByText("Advanced settings"));
   fireEvent.change(screen.getByLabelText("Income curve employment template"), { target: { value: definition.id } });
   fireEvent.click(screen.getByLabelText("Close advanced settings")); calculate();
-  await screen.findByText("This job could not be checked.");
+  await screen.findByText("The selected job and retirement goal could not be evaluated.");
   expect(screen.getByLabelText("Career independence summary")).not.toHaveTextContent("Earliest retirement age that works");
   expect(screen.getByLabelText("Career independence summary")).toHaveTextContent("reliable salary relation");
   expect(document.querySelector(".analysis-audit")).not.toHaveAttribute("open");
@@ -151,7 +151,31 @@ it("separates a penny of opening cash from conditional retirement and verified w
   expect(summary).toHaveTextContent("once before changing jobs");
   expect(summary).toHaveTextContent("hypothetical adds external cash");
   expect(summary).toHaveTextContent("Retirement at age 42 works with this salary");
-  expect(summary).toHaveTextContent("changing jobs at age 41 meets your retirement goal");
+  expect(summary).toHaveTextContent("change jobs at 41 instead of 40");
   expect(summary).not.toHaveTextContent("This is a monthly gap");
   expect(summary).not.toHaveTextContent("No tested retirement age passed");
+});
+
+it("shows the known failure after an immediate external reserve top-up without inventing a recurring cut", async () => {
+  const inputs = fireInputs();
+  inputs.accounts[0].openingBalance = 0;
+  inputs.surplusAllocation.targetCashReserveToday = 1000;
+  inputs.surplusAllocation.reserveIndexingRate = 0;
+  let result: EmploymentIncomeResult;
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", init));
+    result = await response.clone().json(); return response;
+  }));
+  render(<EmploymentIncome inputs={inputs} definitions={[]} />);
+  fireEvent.change(screen.getByLabelText("Annual salary (CAD)"), { target: { value: "0" } });
+  calculate();
+  await screen.findByText("If you fund the opening reserve separately");
+  const summary = screen.getByLabelText("Career independence summary");
+  const conditional = result!.job!.reserveFunding!;
+  expect(conditional.comparison.target.status).toBe("shortfall");
+  expect(summary).toHaveTextContent("top-up alone is not enough");
+  expect(summary).toHaveTextContent(conditional.comparison.target.failure!.date);
+  expect(summary).toHaveTextContent(new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(conditional.comparison.target.failure!.shortfallToday!));
+  expect(summary).not.toHaveTextContent("What must I save before changing jobs?");
+  expect(summary).not.toHaveTextContent(/reduce.*per month|recurring expense reduction/i);
 });

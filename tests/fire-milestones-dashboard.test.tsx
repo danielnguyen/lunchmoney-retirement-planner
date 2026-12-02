@@ -320,9 +320,58 @@ it.each([12000, 15000, 16000])("preserves fixed-target readiness and assets thro
   expect(answer!.active.requirement!.status).toBe("available");
   expect(answer!.active.status).toBe(funded ? "funded" : "adjustment");
   expect(answer!.active.spending).toBeNull();
-  expect(screen.getByText(/Projected retirement assets:/)).toBeVisible();
+  expect(screen.getByText(/expected versus/)).toBeVisible();
   expect(Boolean(screen.queryByText("Your planned retirement spending is funded under these assumptions."))).toBe(funded);
   expect(screen.queryByText(/or reduce spending to the verified budget below/)).not.toBeInTheDocument();
   if (!funded) expect(answer!.active.extraAssetsAtRetirementToday).toBeGreaterThan(0);
   expect(inputs).toEqual(original);
+});
+
+it.each([0, 6000])("relates Coast balances and Barista cash flows to independent choices (salary %s)", async salary => {
+  const inputs = fireInputs();
+  const original = structuredClone(inputs);
+  let result: import("@/src/domain/projection/fire-milestones").FireMilestoneResult;
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", init));
+    result = await response.clone().json(); return response;
+  }));
+  render(<FireMilestones inputs={inputs} definitions={[]} onResult={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText("Annual salary — work less (CAD)"), { target: { value: String(salary) } });
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  await screen.findByText("Your choices along the way");
+  const summary = screen.getByLabelText("FIRE milestones summary");
+  const money = (n: number) => new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" }).format(n);
+  expect(summary).toHaveTextContent("independent alternatives, not steps to combine");
+  expect(summary).not.toHaveTextContent(/lower minimum|Retirement funding is checked separately|Work-less salary/);
+  const coast = result!.results.find(r => r.kind === "coast")!.candidate!;
+  expect(coast.passes).toBe(true);
+  expect(coast.assetProgress!.requiredInvestmentsToday).toBeNull();
+  expect(summary).toHaveTextContent(`${money(coast.assetProgress!.projectedInvestmentsToday!)} invested is enough`);
+  const barista = result!.results.find(r => r.kind === "barista")!.candidate!;
+  const funding = barista.monthlyFunding!;
+  const card = document.querySelector('[data-milestone="baseline-barista"]')!;
+  for (const amount of [funding.employment, funding.otherIncome, funding.withdrawals, funding.livingCosts, funding.tax, funding.livingCosts + funding.tax]) expect(card).toHaveTextContent(money(amount));
+  expect(card).toHaveTextContent(`tested ${funding.months} months`);
+  expect(card).toHaveTextContent(funding.withdrawals > 0 ? "used alongside income" : "investments are not used for spending");
+  expect(inputs).toEqual(original);
+});
+
+it("orders independent dates and keeps missing reserve amounts unknown", async () => {
+  const { calculateFireMilestones } = await import("@/src/domain/projection/fire-milestones");
+  const inputs = fireInputs();
+  const request = fireRequest(inputs);
+  request.coast!.phases[0].employment = { mode: "net_override", annualNetCashToday: 0, annualTaxableEmploymentIncomeToday: 0, annualEligibleEarnedIncomeToday: 0 };
+  const result = calculateFireMilestones(inputs, request);
+  expect(result.results.find(r => r.kind === "coast")!.candidate!.age).toBe(42);
+  expect(result.results.find(r => r.kind === "full")!.candidate!.age).toBe(40);
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(result)));
+  const { unmount } = render(<FireMilestones inputs={inputs} definitions={[]} onResult={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  await screen.findByText("Your choices along the way");
+  expect([...document.querySelectorAll('[data-milestone]')].map(e => e.getAttribute('data-milestone'))).toEqual(['baseline-barista', 'baseline-full', 'baseline-coast']);
+  unmount();
+  const { FundingExplanation } = await import("@/components/fire-milestones");
+  render(<FundingExplanation inputs={inputs} failure={{ category: "reserve", date: "2027-03", shortfallToday: null, message: "Reserve unavailable", action: "Review" }} />);
+  expect(screen.getByText(/shortfall amount could not be determined/)).toHaveTextContent("2027-03");
+  expect(document.body).not.toHaveTextContent("$0.00");
 });
