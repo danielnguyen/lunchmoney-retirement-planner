@@ -7,8 +7,10 @@ Public tracking must remain generic and must not contain private financial value
 ## Current position
 
 - PR #73 merged as `8e6d4e83f04e45bda4d12bdc89807a218b8c83a2`.
-  Issue #74 corrects the employment default and visual hierarchy on
-  `openhands/issue-74`, from that clean main revision. No competing PR was open.
+  Draft [PR #76](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/76)
+  addresses Issue #74 on `openhands/issue-74`, from that clean main revision.
+  Tested implementation: `a33d034ea047dd61faa6a2121bdcf136d5d230b2`; this follow-up
+  only records the published PR link. No competing PR was open at execution start.
 - The live #74 body matched SHA-256
   `fd8e0ebdee7efd2bef8d4bf261c3243ea914bfcb72e2a6869658fabf2220cbf7`.
   Read issue/comments, #72, #73 merge/body, target AGENTS, roadmap/index,
