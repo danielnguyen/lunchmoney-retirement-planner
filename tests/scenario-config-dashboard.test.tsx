@@ -436,10 +436,12 @@ describe("scenario-to-config dashboard workflow", () => {
     });
     render(<PlannerDashboard />);
     await waitForDashboard();
-    await overrideInflation();
+    const header = within(screen.getByRole("banner"));
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    const drawer = within(screen.getByTestId("scenario-controls-overlay"));
+    fireEvent.change(drawer.getByLabelText("Inflation"), { target: { value: "2.5" } });
     // Search the open drawer, not every accessible element in the projection
     // tables behind it. Keep the real dashboard/engine and the five-second limit.
-    const drawer = within(screen.getByTestId("scenario-controls-overlay"));
     fireEvent.click(drawer.getByRole("button", { name: "Apply scenario to config" }));
     expect(await drawer.findByText("Applied config changes")).toBeInTheDocument();
     fireEvent.change(drawer.getByLabelText("Planner YAML"), {
@@ -460,8 +462,8 @@ describe("scenario-to-config dashboard workflow", () => {
       "The YAML draft has been edited since this scenario was applied. Review the YAML as the source of truth.",
     )).toBeInTheDocument();
     fireEvent.click(drawer.getByRole("button", { name: "Close planner configuration" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    expect(await screen.findByLabelText("Inflation")).toHaveValue(2.5);
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    expect(within(screen.getByTestId("scenario-controls-overlay")).getByLabelText("Inflation")).toHaveValue(2.5);
   });
 
   it("preserves the applied summary and stale notice after validation failure", async () => {

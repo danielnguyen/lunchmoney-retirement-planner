@@ -1209,7 +1209,7 @@ export function PlannerDashboard() {
   useEffect(() => {
     const navigate = () => {
       const page = window.location.hash.slice(2);
-      setAnalysisPage(["career-independence", "fire-milestones", "spending-capacity"].includes(page) ? page : "overview");
+      setAnalysisPage(["career-independence", "fire-milestones", "spending-capacity", "risk-resilience"].includes(page) ? page : "overview");
     };
     navigate();
     window.addEventListener("hashchange", navigate);
@@ -1217,7 +1217,7 @@ export function PlannerDashboard() {
   }, []);
   useEffect(() => {
     if (analysisPage === "overview") return;
-    const heading = { "career-independence": "income-heading", "fire-milestones": "fire-heading", "spending-capacity": "capacity-heading" }[analysisPage];
+    const heading = { "career-independence": "income-heading", "fire-milestones": "fire-heading", "spending-capacity": "capacity-heading", "risk-resilience": "risk-heading" }[analysisPage];
     if (heading) document.getElementById(heading)?.focus();
   }, [analysisPage]);
   const [refreshGeneration, setRefreshGeneration] = useState(0);
@@ -1825,7 +1825,7 @@ export function PlannerDashboard() {
           </div>
         </div>
         <nav className="application-navigation no-print" aria-label="Planner pages">
-          {[ ["overview", "Overview"], ["career-independence", "Career independence"], ["fire-milestones", "FIRE milestones"], ["spending-capacity", "Spending capacity"] ].map(([page, label]) => <a key={page} href={page === "overview" ? "#overview" : `#/${page}`} aria-current={analysisPage === page ? "page" : undefined}>{label}</a>)}
+          {[ ["overview", "Overview"], ["career-independence", "Career independence"], ["fire-milestones", "FIRE milestones"], ["spending-capacity", "Spending capacity"], ["risk-resilience", "Risk & Resilience"] ].map(([page, label]) => <a key={page} href={page === "overview" ? "#overview" : `#/${page}`} aria-current={analysisPage === page ? "page" : undefined}>{label}</a>)}
         </nav>
         <nav hidden={analysisPage !== "overview"} className="application-navigation no-print" aria-label="Jump to planner section">
           <a href="#spending">Spending</a>

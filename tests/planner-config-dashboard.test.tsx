@@ -131,7 +131,7 @@ describe("dashboard config-save baseline transitions", () => {
       "Assumptions",
     ]);
     expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
-    expect(within(screen.getByRole("navigation", { name: "Planner pages" })).getAllByRole("link").map(link => link.textContent)).toEqual(["Overview", "Career independence", "FIRE milestones", "Spending capacity"]);
+    expect(within(screen.getByRole("navigation", { name: "Planner pages" })).getAllByRole("link").map(link => link.textContent)).toEqual(["Overview", "Career independence", "FIRE milestones", "Spending capacity", "Risk & Resilience"]);
     expect(screen.getByRole("link", { name: "Retirement income" })).toHaveAttribute("href", "#retirement-income");
     expect(screen.getByRole("link", { name: "Spending" })).toHaveAttribute("href", "#spending");
     expect(screen.getByRole("link", { name: "Accounts" })).toHaveAttribute("href", "#accounts");

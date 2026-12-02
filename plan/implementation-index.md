@@ -6,7 +6,96 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Draft [PR #71](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/71)
+- Draft [PR #73](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/73)
+  implements Issue #72 on `openhands/issue-72`, based on clean current main
+  `24cceead03377c2cba83e7974f43dcf1d8a512e0` (PR #71 merged). No open PR existed
+  at execution start. The live issue hash matched the trusted contract.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
+  at `f3e619116a87fa872269460aa70c74ef9157ee4f`, target AGENTS, roadmap/index,
+  architecture/return-path documentation, relevant career/monthly engine and tests,
+  predecessor merge and #48's continuing owner acceptance boundary.
+- Risk scenarios clone active inputs and reuse existing career, return-path,
+  monthly evidence and bounded forward-check seams. No saved plan or private data
+  was accessed. Tests and browser fixtures are synthetic.
+- All 899 tests in 51 files passed with two workers (65.52 seconds). After a
+  final wording clarification distinguishing an existing reserve gap from reserve
+  use, all 18 focused risk tests passed again. Typecheck, lint, production build,
+  Compose and eight production HTTP export/privacy checks passed.
+- Production Chromium at 1440px and 390px passed with real projection HTTP
+  responses: maintained goal, reserve use/recovery, forced investment draw,
+  missed terminal goal, required spending shortfall, unavailable path overlap,
+  matrix selection, stale/error state, keyboard focus, overflow and storage privacy.
+  Summary and matrix captures were visually inspected; synthetic captures and
+  server-summary evidence are in `docs/screenshots/issue-72`.
+- Earlier full runs identified the existing exact four-page navigation and heading
+  lists; both assertions now include the fifth page. No assertion or timeout was
+  weakened. Browser harness navigation and screenshot scroll synchronization were
+  corrected before the final passing runs.
+- Local Docker build is blocked by socket permission denial; hosted exact-head
+  Docker is required. Automation owns independent review and label transitions.
+  Owner retains ready/merge/deployment and #48 acceptance.
+
+## PR #73 correction pass
+
+- Started from clean requested head `e23093175ee7fd6bb341c5d7379ae0cbde0a4578`
+  on the existing branch. Read live issue/comments, PR reviews, inline finding,
+  discussion and check runs. The issue hash still matches its accepted brief;
+  this is the only open implementation PR. Both starting-head hosted checks
+  (`validate`, `docker`) succeeded; no failing run was present.
+- Read current shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and ChatGPT/OpenHands
+  integration guidance at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target
+  AGENTS, roadmap/index, architecture and return-path documentation.
+- Addressed all five current findings: independent shock-start runway, suppression
+  of margins after unpaid expenses, refined observed boundary brackets with dated
+  consequences, quantified baseline-relative risk register, and quantified helpful
+  mitigations including tested spending-plus-external-cash combinations.
+- Regressions cover recovered historical deficits, existing/later reserve breaches,
+  positive balances after unpaid bills, passing cash mitigation, month/shock/cash/
+  salary adjacent brackets with standalone engine parity, nonmonotonic results,
+  unavailable probes, unchanged inputs and combined-control reconciliation.
+- All 906 tests in 51 files passed (77.02 seconds); final 25 focused risk tests
+  passed. Typecheck, lint and production build passed. Compose validation passed;
+  local Docker again failed at socket permission, without a bypass.
+- Production Chromium checks at 1440px and 390px passed against the real POST
+  route, including positive later balances after unpaid bills, restored funding
+  with external cash, refined brackets, visible mitigation benefit, stale/error
+  states, keyboard access, overflow and storage privacy. All eight production
+  HTTP export/privacy checks passed. Refreshed synthetic captures include boundary,
+  mitigation and failed-versus-restored funding views; visual inspection confirmed
+  the shortfall leads the summary and mitigation benefit is explicit.
+- Refreshed reviews during the pass: four additional inline threads reproduce the
+  same product findings; these are covered by the corrections above. Zero-exposure
+  register and pre-existing deficit cases are explicitly tested. No findings were
+  dismissed and no checks were waived.
+- Independent review and hosted checks must evaluate the revised exact head.
+  Existing owner-only ready/merge/deployment and #48 acceptance remain unchanged.
+
+## PR #73 CI correction
+
+- Resumed clean exact head `526044a323222b50cfc15380421dd78a61f34a49` on the
+  existing branch. Refreshed live issue/comments, reviews, inline threads,
+  discussion and check runs. The accepted issue hash and shared-policy revision
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3` are unchanged; the instructions
+  read in the previous correction remain current. No new review finding appeared.
+- Hosted validation run `46829225690` failed only because the save-conflict
+  dashboard test exceeded its existing 5,000 ms limit (5,074 ms); the other 905
+  tests passed. Starting-head Docker run `46829225668` passed.
+- Narrowed the remaining Planner Config button queries to the application header
+  and inflation queries to the open drawer in that test. This avoids traversing
+  the financial tables behind the drawer. The real dashboard/engine, assertions,
+  five-second timeout, workflows and financial implementation are unchanged.
+- Focused local execution passed before the edit in 2,545 ms and after in
+  1,723 ms; the CI timeout was not reproduced locally. The unchanged `npm test`
+  command then passed all 906 tests in 51 files (74.53 seconds). Typecheck, lint,
+  production build and Compose passed. Production browser checks at 1440px and
+  390px and all eight HTTP export/privacy checks passed against that build.
+- Local Docker build was attempted and denied at the socket. Hosted checks and
+  independent review must assess the revised exact head. The existing synthetic
+  captures remain applicable because this correction changes only test queries.
+
+## PR #71 merged delivery record
+
+- Merged [PR #71](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/71)
   implements Issue #70 on `openhands/issue-70` from current main `26738aa`
   (merged PR #69). No open implementation PR existed at execution start.
 - Shared rules read at `f3e619116a87fa872269460aa70c74ef9157ee4f`; live issue
@@ -159,8 +248,8 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #70 on its existing branch/PR; verify its exact head, checks and independent
-review. PR #69 is merged; the documented #65 calculation limitations remain open. Keep #48 open for owner financial acceptance. Do not merge or deploy.
+Continue #72 on its existing branch/PR; verify its exact head, checks and independent
+review. PR #71 is merged; the documented #65 calculation limitations remain open. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
 

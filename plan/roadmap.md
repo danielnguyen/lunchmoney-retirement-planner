@@ -936,3 +936,28 @@ synthetic tests and roadmap/index. Funding math, assumptions, charts, controls,
 exports and #65 limits remain unchanged. Carry forward #68 comprehension evidence;
 require API-backed desktop low-salary and valid-job regressions, existing checks,
 and independent exact-head review. Owner retains merge and deployment.
+
+
+## Combined financial risk and resilience (#72)
+
+Add a fifth explanation-first analysis page using the active resolved plan and
+selected retirement age. Distinguish cash-cushion use, forced investment draws,
+unfunded required expenses and a missed retirement ending-asset goal. Preserve
+ordinary withdrawal, tax, contribution-room, debt and reserve policies.
+
+Compose editable dated account shocks, explicit hypothetical recovery and
+unemployment/reemployment through the existing return-path and career seams.
+Preserve cash/property and configured non-overlapping paths; reject overlaps.
+Show zero/single/combined scenarios, a selectable calculated matrix, monthly
+chart/ledger evidence and bounded candidate comparisons for duration, shock,
+spending, external reserve additions, salary and retirement delay. Disclose tested
+range/spacing, unavailable cases, CPP/payroll limits and no global/probabilistic
+claim. No live fetch, persistence, private inputs or separate financial engine.
+
+Allowed changes: existing projection route and financial seams, dedicated risk
+composition/presentation modules, existing analysis navigation/styles, directly
+implicated synthetic tests/browser captures and README/architecture/roadmap/index.
+Required validation: focused analytical/parity and API/UI negative cases, complete
+repository checks, production desktop/mobile and export privacy, hosted exact-head
+Docker if local socket access is denied, and independent review. No new dependency,
+CI permission/credential change, merge or deployment. #48 acceptance stays separate.
