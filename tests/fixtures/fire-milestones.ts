@@ -144,3 +144,24 @@ export function multiPhaseRiskInputs(): ProjectionInputsWithReturnPaths {
   ];
   return p;
 }
+
+// Unfamiliar synthetic salaries and a lower later baseline phase for #75.
+export function careerFireInputs() {
+  const p = fireInputs();
+  p.endAge = 50; p.person.retirementAge = 44;
+  p.person.employmentIncomePhases[0].endAge = 42;
+  p.person.employmentIncomePhases.push({ ...structuredClone(p.person.employmentIncomePhases[0]), id: "synthetic-later-job", startAge: 42, endAge: 44, annualNetCashToday: 26000 });
+  p.spendingPhases[0].endAge = 50;
+  p.accounts[1].contributionPhases[0].endAge = 44;
+  p.retirementRequirement.minimumEndingFinancialAssetsToday = 200000;
+  return p;
+}
+export function careerFireRequest(p = careerFireInputs()): import("@/src/domain/projection/career-fire").CareerFireRequest {
+  const career = careerPreset(p, "reduced_income").careerTransition!;
+  const coast = careerPreset(p, "coast").careerTransition!;
+  const barista = careerPreset(p, "barista").careerTransition!;
+  for (const [terms, salary] of [[career, 0], [coast, 18000], [barista, 10000]] as const) terms.phases.forEach(x => { x.employment = { mode: "gross_estimate", annualGrossToday: salary }; });
+  return { job: { annualSalary: 60000, jobAge: 40, extraMonthlySaving: 0, solveEarlySaving: false, retirementAge: 44, stepMonths: 12, maxAnnualGrossToday: 500000, resolutionAnnualGrossToday: 100, career },
+    salaries: [17000, 53700, 113900], alternatives: { retirementAge: 44, stepMonths: 12, fullCppBenefitMultiplier: 1, coast, barista }, risks: [],
+    risk: { startMonth: "2026-01", shock: .3, unemploymentMonths: 6, recoveryMonths: 0, spendingReduction: 0, postEmployment: { mode: "configured_path" }, durations: [0, 6], shocks: [0, .3] } };
+}

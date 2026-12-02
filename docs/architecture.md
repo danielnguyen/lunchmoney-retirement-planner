@@ -308,3 +308,51 @@ reductions in unpaid expenses when the reference fails; full selections and effe
 remain in collapsed evidence. These overlapping differences are not a causal
 waterfall. The selectable matrix retains color and text, keyboard operation,
 stale-response protection and temporary in-memory state.
+
+## Career-based FIRE comparison
+
+The `careerFire` option on the existing projection POST route compares one to five
+explicit salaries. `career-fire.ts` composes existing calculators; it introduces
+no financial formula. Career and FIRE share `evaluateFixedSalaryJob`, age validation
+and `fixedSalaryRetirementAges`. The grid starts one year after job change, includes
+the preferred date and fractional final endpoint, and ends at age 65 or the earlier
+plan horizon. Trials are chronological, stop at the first passing or unavailable
+check, and cache preferred/expected results for risk evaluation.
+
+Every prospective career is materialized from the unchanged active inputs using
+`materializeIncomeCandidate`. Employment and contributions before job change are
+preserved. Explicit job terms extend to the tested retirement date; inherited
+personal saving retains its original end dates. Job and alternative interval IDs
+are distinguished to permit composition without duplicate identifiers. No salary
+is inferred from an earlier baseline phase.
+
+Coast/Barista materialize a second transition on that salary career and reuse
+`evaluateFireCandidate`. The composed forward check carries dated new-job saving
+requirements up to the partial transition, then applies the partial job terms.
+Required contributions must be funded even before that transition; optional
+room-capped contributions remain optional. It does not require the separate
+full-job-through-retirement candidate to pass. Their grid begins at job change, with the selected
+one/three/twelve-month spacing, and excludes the retirement endpoint. A preferred
+retirement failure can trigger one search at the final supported retirement age;
+that result names both dates and is not a global joint optimum. Explicit Coast
+pay avoids a nested inverse-income search; the existing goal mode retains its
+living-cost salary solver and asset evidence.
+
+Selected market/employment/combined cases reuse `materializeRisk` and `evaluateRisk`
+for each expected-passing retirement date. Market-only removes unemployment;
+employment-only removes the market shock. All other explicit settings survive.
+The risk goal, mandatory policy and reserve checks must pass; recovered historical
+reserve buildup before job change is allowed. An invalid risk window or overlapping
+configured investment path is unavailable, never a successful test. No case
+selected yields no resilience date. A second forward funding check retains explicit required contribution terms and
+checks monthly flow equality with the ordinary risk evaluator. Special job rules
+that it cannot reproduce are unavailable, rather than silently changed. The risk
+evaluator gains only an optional month observer; #74 behavior is unchanged.
+All salary rows share the existing 30-second
+and two-million-projected-month limits, with no nested mitigation/asset searches.
+
+Analysis state lives with existing page state and is keyed by all effective inputs
+and controls. Navigating retains it; edits hide stale results, including responses
+that finish after an edit. No saved config, storage, live-data request or export
+allowlist is changed. The original goal-based results still supply their existing
+chart markers; career comparison rows describe separate paths in their own table.

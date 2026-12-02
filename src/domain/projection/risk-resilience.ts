@@ -1,4 +1,4 @@
-import { calculateProjection, evaluateMilestoneFunding, openingReserveShortfall } from "./calculate";
+import { calculateProjection, evaluateMilestoneFunding, openingReserveShortfall, type ComparisonProjectionOptions } from "./calculate";
 import { validateProjectionInputs, type ProjectionInputs, type WithdrawalBreakdown } from "./types";
 import type { ProjectionInputsWithReturnPaths } from "./return-path-model";
 import { buildInflationFactors, calendarMonthKey, resolveMonthlyReturn } from "./return-path";
@@ -170,7 +170,7 @@ export function materializeRisk(inputs: ProjectionInputsWithReturnPaths, r: Risk
 }
 
 const unavailable = (reason: string): RiskOutcome => ({ status: "unavailable", reason, goalMet: null, reserveBreach: null, reserveRecovered: null, shockReserveBreach: null, shockObserved: false, forcedDraw: null, fundingFailure: null, policyFailure: null, reserveRunwayMonths: null, openingReserve: null, liquidityEvent: null, monthsBeforeLiquidityEvent: null, observedShockMonths: 0, terminalBalanceToday: null, terminalMarginToday: null, retirementFundingMarginToday: null, retirementMarginReason: "Not calculated.", provisionalTax: true, rows: [] });
-export function evaluateRisk(inputs: ProjectionInputsWithReturnPaths, startMonth: string): RiskOutcome {
+export function evaluateRisk(inputs: ProjectionInputsWithReturnPaths, startMonth: string, observe?: ComparisonProjectionOptions["onMonth"]): RiskOutcome {
   const out = unavailable(""); out.status = "calculated";
   const target = inputs.surplusAllocation.targetCashReserveToday;
   const available = inputs.accounts.filter(a => inputs.surplusAllocation.reserveAccountIds.includes(a.id)).reduce((sum,a) => sum + a.openingBalance, 0);
@@ -178,7 +178,9 @@ export function evaluateRisk(inputs: ProjectionInputsWithReturnPaths, startMonth
   const gap = openingReserveShortfall(inputs);
   if (gap > .005) out.reserveBreach = { date: inputs.startDate.slice(0, 7), amountToday: gap, consequence: "The opening reserve target is not funded; this is not insolvency." };
   let previousGap = gap;
-  const result = evaluateMilestoneFunding(inputs, { onMonth: ({ date, working, inflationFactor: f, flow, reserveShortfall }) => {
+  const result = evaluateMilestoneFunding(inputs, { onMonth: (month) => {
+    observe?.(month);
+    const { date, working, inflationFactor: f, flow, reserveShortfall } = month;
     const event = (amount: number, consequence: string): RiskEvent => ({ date, amountToday: amount / f, consequence });
     if (date === startMonth) {
       out.shockObserved = true;

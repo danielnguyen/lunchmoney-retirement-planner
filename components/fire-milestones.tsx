@@ -88,7 +88,7 @@ type FireProps = Parameters<typeof useFireMilestones>[0];
 export function FireMilestones(props: FireProps) {
   return <FireMilestonesView {...props} state={useFireMilestones(props)} />;
 }
-export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProps, "onResult"> & { state: ReturnType<typeof useFireMilestones> }) {
+export function FireMilestonesView({ inputs, definitions, state, headingId = "fire-heading" }: Omit<FireProps, "onResult"> & { headingId?: string; state: ReturnType<typeof useFireMilestones> }) {
   const { stale, request, setRequest, salaries, setSalaries, explicit, setExplicit, busy, setBusy, setSubmission, key, current, activePaths } = state;
   const sharedFailures = (["baseline", "stress"] as const).flatMap(path => {
     const results = current?.result?.results.filter(r => r.path === path) ?? [];
@@ -98,8 +98,8 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
       && JSON.stringify(r.tested.at(-1)?.failure) === JSON.stringify(boundary.failure));
     return same ? [{ path, failure: boundary.failure }] : [];
   });
-  return <section className="report-card analysis-panel comparison-panel fire-panel" aria-labelledby="fire-heading">
-    <div className="explainable-title-row"><h2 id="fire-heading" tabIndex={-1}>FIRE milestones</h2><InfoTooltip title="FIRE milestones" content="See when you can stop saving, change jobs or stop working while funding your plan." /></div>
+  return <section className="report-card analysis-panel comparison-panel fire-panel" aria-labelledby={headingId}>
+    <div className="explainable-title-row"><h2 id={headingId} tabIndex={-1}>FIRE milestones</h2><InfoTooltip title="FIRE milestones" content="See when you can stop saving, change jobs or stop working while funding your plan." /></div>
     <p>When could I stop saving for retirement, change jobs, or stop working?</p>
     <p>Estimates depend on your plan’s spending, returns and job terms; they are not guarantees.</p>
     <div className="analysis-summary" aria-live="polite" aria-label="FIRE milestones summary">

@@ -101,11 +101,11 @@ export function materializeFireCandidate(baseline: ProjectionInputs, request: Fi
   return validateProjectionInputs(inputs);
 }
 
-export function evaluateFireCandidate(baseline: ProjectionInputs, request: FireMilestoneRequest, kind: FireKind, age: number): Omit<FireCandidate, "date"> {
+export function evaluateFireCandidate(baseline: ProjectionInputs, request: FireMilestoneRequest, kind: FireKind, age: number, precedingPhases: CareerPhaseConfig[] = []): Omit<FireCandidate, "date"> {
   const inputs = materializeFireCandidate(baseline, request, kind, age);
   const phase = kind === "full" ? undefined : request[kind] ? careerPhasesForInterval(request[kind]!, age, request.retirementAge) : undefined;
   const funding = { months: 0, employment: 0, otherIncome: 0, withdrawals: 0, livingCosts: 0, tax: 0 };
-  const result = evaluateCareerFunding(inputs, age, request.retirementAge, kind, phase, m => {
+  const result = evaluateCareerFunding(inputs, age, request.retirementAge, kind, [...precedingPhases, ...(phase ?? [])], m => {
     if (kind === "full" || m.age < age - 1e-8 || m.age >= request.retirementAge - 1e-8) return;
     funding.months++;
     funding.employment += m.flow.income.employment / m.inflationFactor;
@@ -122,7 +122,7 @@ export function evaluateFireCandidate(baseline: ProjectionInputs, request: FireM
 
 /** Shared forward constraints for milestones and income candidates. */
 export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, retirementAge: number, kind: FireKind | "accumulation" | "active_plan", phases?: CareerPhaseConfig | CareerPhaseConfig[], onMonth?: ComparisonProjectionOptions["onMonth"]): Omit<FireCandidate, "date"> & { livingCostsFunded: boolean; livingCostsFailure: FundingFailure | null } {
-  const phaseAt = (at: number) => Array.isArray(phases) ? phases.find(p => at >= p.startAge - 1e-8 && at < p.endAge - 1e-8) : phases;
+  const phaseAt = (at: number) => (Array.isArray(phases) ? phases : phases ? [phases] : []).find(p => at >= p.startAge - 1e-8 && at < p.endAge - 1e-8);
   let livingCostsFunded = true;
   let observedCareerMonths = 0;
   let reason: string | null = null;
@@ -175,10 +175,16 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
       previousReserve = { shortfall: reserveShortfall, factor: inflationFactor };
       if (flow.spendableCash && (flow.spendableCash.shortfall > .005 || flow.spendableCash.consumption > flow.spendableCash.target + .01)) fail(evidence("spendable_cash", Math.max(flow.spendableCash.shortfall, flow.spendableCash.consumption - flow.spendableCash.target), "Configured spendable cash target is not satisfied.", "Review the spendable cash target and spending."));
       if (!working) return;
+      // Composed careers retain explicit saving requirements before the partial
+      // transition. Check them against this path's actual flows, without applying
+      // Coast/Barista contribution or surplus rules to the preceding job.
+      const requiredSavingShortfall = Math.max(flow.contributions.unallocatedIncomeWithheld,
+        phase?.contributions.filter(c => c.requirement === "required" || c.funding === "income_withheld")
+          .reduce((sum, c) => sum + (flow.accountContributionDetails[c.accountId]?.unallocatedFromAccount ?? 0), 0) ?? 0);
+      if (requiredSavingShortfall > .005) fail(evidence("required_savings", requiredSavingShortfall, "Required employment savings are not funded.", "Review required contribution amounts, room and deposited income."));
       if (at < age - 1e-8) {
-        // Personal cash/room-capped saving is optional. Withheld employment
-        // savings and unauthorized withdrawals remain funding constraints.
-        if (flow.contributions.unallocatedIncomeWithheld > .005) fail(evidence("required_savings", flow.contributions.unallocatedIncomeWithheld, "Required employment savings are not funded.", "Review contribution room and mandatory withholding."));
+        // Saving without an explicit requirement remains optional before the
+        // transition; unauthorized withdrawals still fail accumulation.
         if (kind !== "active_plan" && flow.withdrawals.total > .005) fail(evidence("withdrawals", flow.withdrawals.total, "Unchanged accumulation depends on asset withdrawals.", "Review baseline income, spending and saving before transition."));
         return;
       }
@@ -189,10 +195,6 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
       if (kind === "coast" && (investments > .005 || flow.withdrawals.total > .005)) fail(evidence("coast_saving", investments + flow.withdrawals.total, "Coast requires no investment saving or spending withdrawals.", "Review Coast income and contribution terms."));
       const available = Math.max(0, flow.income.total - targetedEventDeposits - out.essential - out.discretionary - out.liabilityCashPayment - out.oneTime - out.tax);
       if (flow.contributions.cashFunded + direct > available + .005) fail(evidence("withdrawals", flow.contributions.cashFunded + direct - available, "Investing depends on asset withdrawals.", "Reduce investment contributions or increase deposited income."));
-      const requiredSavingShortfall = Math.max(flow.contributions.unallocatedIncomeWithheld,
-        phase?.contributions.filter(c => c.requirement === "required" || c.funding === "income_withheld")
-          .reduce((sum, c) => sum + (flow.accountContributionDetails[c.accountId]?.unallocatedFromAccount ?? 0), 0) ?? 0);
-      if (requiredSavingShortfall > .005) fail(evidence("required_savings", requiredSavingShortfall, "Required employment savings are not funded.", "Review required contribution amounts, room and deposited income."));
     },
   });
   if (observedCareerMonths < Math.round((retirementAge - age) * 12)) livingCostsFunded = false;

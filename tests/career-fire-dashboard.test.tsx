@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { AnalysisPages } from "@/components/analysis-pages";
+import { POST } from "@/app/api/v1/projections/route";
+import { careerFireInputs } from "./fixtures/fire-milestones";
+import type { CareerFireResult } from "@/src/domain/projection/career-fire";
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+it("compares entered salaries through the API, preserves navigation and hides stale results", async () => {
+  const inputs = careerFireInputs(), before = structuredClone(inputs);
+  let result: CareerFireResult | undefined;
+  const fetcher = vi.fn(async (_url: string, init: RequestInit) => { const response = await POST(new Request("http://localhost/api/v1/projections", init)); result = await response.clone().json(); return response; });
+  vi.stubGlobal("fetch", fetcher);
+  const props = { inputs, definitions: [], onResult: vi.fn() };
+  const { rerender } = render(<AnalysisPages {...props} page="fire-milestones" />);
+  expect(screen.getByRole("heading", { name: /How long would I need/ })).toBeVisible();
+  for (const [i, salary] of [17000, 53700, 113900].entries()) fireEvent.change(screen.getByLabelText(`Salary ${i + 1} · annual gross CAD`), { target: { value: salary } });
+  fireEvent.change(screen.getByLabelText("Coast annual gross CAD"), { target: { value: 18000 } });
+  fireEvent.change(screen.getByLabelText("Barista annual gross CAD"), { target: { value: 10000 } });
+  fireEvent.click(screen.getByRole("button", { name: "Compare careers" }));
+  const table = await screen.findByRole("table", { name: /Independent career choices/ });
+  expect(within(table).getByText("Age 45")).toBeInTheDocument();
+  expect(within(table).getByText("Age 43")).toBeInTheDocument();
+  expect(within(table).getAllByText("Select risks")).toHaveLength(3);
+  expect(result!.rows.map(x => x.salary)).toEqual([17000, 53700, 113900]);
+  expect(inputs).toEqual(before);
+  rerender(<AnalysisPages {...props} page="career-independence" />);
+  expect(screen.getByRole("heading", { name: /Career independence/ })).toBeInTheDocument();
+  rerender(<AnalysisPages {...props} page="fire-milestones" />);
+  expect(screen.getByRole("table", { name: /Independent career choices/ })).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Salary 2 · annual gross CAD"), { target: { value: 91357 } });
+  expect(screen.queryByRole("table", { name: /Independent career choices/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Inputs changed");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText("Existing goal-based FIRE analysis"));
+  expect(screen.getByRole("heading", { name: "FIRE milestones" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Calculate" })).toBeVisible();
+});
+it("does not show an in-flight response for changed inputs and reports errors", async () => {
+  let finish!: (response: Response) => void;
+  vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => { finish = resolve; })));
+  render(<AnalysisPages inputs={careerFireInputs()} definitions={[]} onResult={vi.fn()} page="fire-milestones" />);
+  fireEvent.click(screen.getByRole("button", { name: "Compare careers" }));
+  expect(screen.getByRole("button", { name: "Comparing careers…" })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("New-job age"), { target: { value: "41" } });
+  await act(async () => finish(Response.json({ rows: [] })));
+  expect(screen.queryByRole("table", { name: /Independent career choices/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Compare careers" }));
+  await act(async () => finish(Response.json({ message: "Synthetic request failure" }, { status: 400 })));
+  expect(screen.getByRole("alert")).toHaveTextContent("Synthetic request failure");
+});

@@ -1,0 +1,56 @@
+{
+  "synthetic": true,
+  "productionProjectionRoute": true,
+  "evidence": [
+    {
+      "width": 1440,
+      "case": "three salaries and selected combined risk",
+      "rows": [
+        {
+          "salary": 17000
+        },
+        {
+          "salary": 53700,
+          "expected": 45,
+          "resilient": 46,
+          "laterCoast": 43
+        },
+        {
+          "salary": 113900,
+          "expected": 43,
+          "resilient": 43,
+          "coast": 43
+        }
+      ],
+      "work": {
+        "simulations": 79,
+        "simulatedMonths": 9480
+      }
+    },
+    {
+      "width": 390,
+      "case": "three salaries and selected combined risk",
+      "rows": [
+        {
+          "salary": 17000
+        },
+        {
+          "salary": 53700,
+          "expected": 45,
+          "resilient": 46,
+          "laterCoast": 43
+        },
+        {
+          "salary": 113900,
+          "expected": 43,
+          "resilient": 43,
+          "coast": 43
+        }
+      ],
+      "work": {
+        "simulations": 79,
+        "simulatedMonths": 9480
+      }
+    }
+  ]
+}

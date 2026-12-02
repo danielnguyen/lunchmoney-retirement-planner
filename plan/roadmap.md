@@ -975,3 +975,36 @@ funding versus end-of-plan balance/floor in dated today-dollar units. Keep matri
 breaking points and tested mitigation effects compact; collapse full risk register,
 samples, formulas and monthly ledgers. Validate with synthetic multi-phase engine,
 API and desktop/mobile production-browser evidence, retaining #72 safeguards.
+
+## Career-based FIRE comparison (#75)
+
+Lead the existing FIRE page with prospective annual gross salaries and a job-change
+age. Each salary funds its own career; compare expected full retirement with the
+first tested date that also passes selected Risk & Resilience cases. Keep the
+preferred age as a separate reference and the original goal-based analysis
+accessible. Reuse Career's fixed-salary evaluator, annual date grid, one-year
+minimum work interval and age-65/plan-horizon bound. Preserve original inputs
+before the job change and explicit new-job terms afterwards, including dated
+personal saving rather than assumed extra deposits or employer match.
+
+Coast and Barista are independent alternatives, each preserving the selected
+career until its own transition. Test explicit editable Coast pay with no saving
+or living-cost withdrawals; test separate Barista pay/terms with withdrawals
+allowed. Show both transition and retirement dates and actual monthly funding.
+If no transition funds the preferred date, test the final supported retirement
+endpoint as one disclosed later alternative, not a joint optimum. Exclude the
+zero-work retirement endpoint from employment transitions.
+
+Reuse the corrected risk materializer and evaluator on the same dated salary
+career at each potentially passing retirement date. Require all selected cases
+to fund required expenses, mandatory plan conditions, the ending goal and the
+reserve from job change (including its opening boundary). Keep recovered prior
+reserve buildup eligible. Selected scenarios, timing, recovery, reemployment and
+spending changes stay explicit; no selection means resilience is untested.
+Inapplicable or unavailable earlier checks prevent an earliest-date claim.
+
+Use one shared 30-second/two-million-month request budget, cached expected trials,
+and no nested income/asset inverse solves. Preserve configured returns, existing
+charts, the goal analysis, other pages and typed export privacy. Validate actual
+production desktop/mobile behavior, ordinary monthly parity and independent
+exact-head review. #48 owner financial acceptance remains separate.
