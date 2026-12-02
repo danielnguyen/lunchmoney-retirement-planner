@@ -6,7 +6,8 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Issue #70 is implemented on `openhands/issue-70` from current main `26738aa`
+- Draft [PR #71](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/71)
+  implements Issue #70 on `openhands/issue-70` from current main `26738aa`
   (merged PR #69). No open implementation PR existed at execution start.
 - Shared rules read at `f3e619116a87fa872269460aa70c74ef9157ee4f`; live issue
   matched the trusted SHA-256. Read target rules, roadmap/index, relevant source,
