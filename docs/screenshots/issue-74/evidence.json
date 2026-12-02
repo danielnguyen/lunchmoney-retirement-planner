@@ -1,0 +1,366 @@
+{
+  "synthetic": true,
+  "productionProjectionRoute": true,
+  "evidence": [
+    {
+      "name": "passing-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$20,000\nTarget\n$6,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$198,000\nProjected end balance · age 44 (2029-12)\n$198,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 337,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 198000.00000000012
+      }
+    },
+    {
+      "name": "matrix-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$20,000\nTarget\n$6,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$198,000\nProjected end balance · age 44 (2029-12)\n$198,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 337,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 198000.00000000012
+      }
+    },
+    {
+      "name": "reserve-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 50% short of your reserve target.\nAvailable reserve cash\n$10,000\nTarget\n$20,000\n\nGap $10,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$188,000\nProjected end balance · age 44 (2029-12)\n$188,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 378,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 188000.00000000012
+      }
+    },
+    {
+      "name": "boundaries-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, using investments before retirement.\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · First investment draw after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$176,837\nProjected end balance · age 44 (2029-12)\n$176,837\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 399,
+      "server": {
+        "reason": "The retirement goal is funded, using investments before retirement.",
+        "terminalMarginToday": 176837.0708479024
+      }
+    },
+    {
+      "name": "forced-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, using investments before retirement.\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · First investment draw after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$176,837\nProjected end balance · age 44 (2029-12)\n$176,837\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 399,
+      "server": {
+        "reason": "The retirement goal is funded, using investments before retirement.",
+        "terminalMarginToday": 176837.0708479024
+      }
+    },
+    {
+      "name": "goal-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nBills are funded, but the retirement ending-asset goal is missed.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$20,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n-$802,000\nProjected end balance · age 44 (2029-12)\n$198,000\nRequired end floor\n$1,000,000\nEnd margin -$802,000\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 380,
+      "server": {
+        "reason": "Bills are funded, but the retirement ending-asset goal is missed.",
+        "terminalMarginToday": -801999.9999999999
+      }
+    },
+    {
+      "name": "mitigations-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nRequired expenses cannot all be paid.\n\n2026-01: $1,000 required expenses unpaid. Ending margins are withheld; later balances do not establish affordability.\n\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · Required expenses go unpaid.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\nUnavailable\nProjected end balance · age 44 (2029-12)\nUnavailable\nRequired end floor\n$0\nEnd margin Unavailable\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 466,
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nRequired expenses cannot all be paid.\n\n2026-01: $1,000 required expenses unpaid. Ending margins are withheld; later balances do not establish affordability.\n\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · Required expenses go unpaid.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\nUnavailable\nProjected end balance · age 44 (2029-12)\nUnavailable\nRequired end floor\n$0\nEnd margin Unavailable\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 466,
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-mitigated-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nShowing: Hypothetical external cash added at projection start; not existing assets: $10,000.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 50% short of your reserve target.\nAvailable reserve cash\n$10,000\nTarget\n$20,000\n\nGap $10,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\nUnavailable\nProjected end balance · age 44 (2029-12)\n$88,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 864,
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "unavailable-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nUnavailable: Risk window overlaps a configured investment return path. Choose a non-overlapping date; no path was replaced.",
+      "visibleWordCount": 227,
+      "server": {
+        "reason": "Risk window overlaps a configured investment return path. Choose a non-overlapping date; no path was replaced.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "multi-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$2,071,012\nProjected end balance · age 95 (2080-12)\n$4,393,728\nRequired end floor\n$0",
+      "visibleWordCount": 334,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4393728.345532461
+      }
+    },
+    {
+      "name": "multi-comparison-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$2,071,012\nProjected end balance · age 95 (2080-12)\n$4,393,728\nRequired end floor\n$0",
+      "visibleWordCount": 334,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4393728.345532461
+      }
+    },
+    {
+      "name": "higher-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $150,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$3,346,416\nProjected end balance · age 95 (2080-12)\n$6,852,784\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by $1,187,666 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 423,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 6852784.043536234
+      }
+    },
+    {
+      "name": "higher-comparison-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $150,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$3,346,416\nProjected end balance · age 95 (2080-12)\n$6,852,784\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by $1,187,666 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 423,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 6852784.043536234
+      }
+    },
+    {
+      "name": "lower-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $20,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$701,664\nProjected end balance · age 95 (2080-12)\n$1,756,366\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by -$880,015 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 443,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 1756365.9838356888
+      }
+    },
+    {
+      "name": "lower-comparison-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $20,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$701,664\nProjected end balance · age 95 (2080-12)\n$1,756,366\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by -$880,015 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 443,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 1756365.9838356888
+      }
+    },
+    {
+      "name": "no-recovery-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$1,933,951\nProjected end balance · age 95 (2080-12)\n$4,160,755\nRequired end floor\n$0",
+      "visibleWordCount": 322,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    },
+    {
+      "name": "no-recovery-comparison-1440",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$1,933,951\nProjected end balance · age 95 (2080-12)\n$4,160,755\nRequired end floor\n$0",
+      "visibleWordCount": 322,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    },
+    {
+      "name": "stale-1440",
+      "summary": "10% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nCalculate to see what fails first and which change helps. No personal outcome has been calculated yet.\n\nAssumptions changed. Calculate again; previous outcomes are hidden.",
+      "visibleWordCount": 52,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    },
+    {
+      "name": "error-1440",
+      "summary": "10% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nCalculate to see what fails first and which change helps. No personal outcome has been calculated yet.\n\nRisk calculation failed. Check dates, ranges and employment terms, then calculate again.",
+      "visibleWordCount": 56,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    },
+    {
+      "name": "passing-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$20,000\nTarget\n$6,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$198,000\nProjected end balance · age 44 (2029-12)\n$198,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 333,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 198000.00000000012
+      }
+    },
+    {
+      "name": "matrix-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$20,000\nTarget\n$6,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$198,000\nProjected end balance · age 44 (2029-12)\n$198,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 333,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 198000.00000000012
+      }
+    },
+    {
+      "name": "reserve-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 50% short of your reserve target.\nAvailable reserve cash\n$10,000\nTarget\n$20,000\n\nGap $10,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$188,000\nProjected end balance · age 44 (2029-12)\n$188,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 374,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 188000.00000000012
+      }
+    },
+    {
+      "name": "boundaries-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, using investments before retirement.\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · First investment draw after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$176,837\nProjected end balance · age 44 (2029-12)\n$176,837\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 395,
+      "server": {
+        "reason": "The retirement goal is funded, using investments before retirement.",
+        "terminalMarginToday": 176837.0708479024
+      }
+    },
+    {
+      "name": "forced-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, using investments before retirement.\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · First investment draw after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n$176,837\nProjected end balance · age 44 (2029-12)\n$176,837\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 395,
+      "server": {
+        "reason": "The retirement goal is funded, using investments before retirement.",
+        "terminalMarginToday": 176837.0708479024
+      }
+    },
+    {
+      "name": "goal-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nBills are funded, but the retirement ending-asset goal is missed.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$20,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\n-$802,000\nProjected end balance · age 44 (2029-12)\n$198,000\nRequired end floor\n$1,000,000\nEnd margin -$802,000\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 376,
+      "server": {
+        "reason": "Bills are funded, but the retirement ending-asset goal is missed.",
+        "terminalMarginToday": -801999.9999999999
+      }
+    },
+    {
+      "name": "mitigations-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nRequired expenses cannot all be paid.\n\n2026-01: $1,000 required expenses unpaid. Ending margins are withheld; later balances do not establish affordability.\n\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · Required expenses go unpaid.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\nUnavailable\nProjected end balance · age 44 (2029-12)\nUnavailable\nRequired end floor\n$0\nEnd margin Unavailable\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 462,
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nRequired expenses cannot all be paid.\n\n2026-01: $1,000 required expenses unpaid. Ending margins are withheld; later balances do not establish affordability.\n\nYou’re 100% short of your reserve target.\nAvailable reserve cash\n$0\nTarget\n$20,000\n\nGap $20,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n0 full months\n2026-01\nShock starts\n2026-01\n$1,000 · Required expenses go unpaid.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\nUnavailable\nProjected end balance · age 44 (2029-12)\nUnavailable\nRequired end floor\n$0\nEnd margin Unavailable\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 462,
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-mitigated-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nShowing: Hypothetical external cash added at projection start; not existing assets: $10,000.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 50% short of your reserve target.\nAvailable reserve cash\n$10,000\nTarget\n$20,000\n\nGap $10,000 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n48 months observed\n2026-01\nShock starts\n2029-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 42 (2028-01)\nUnavailable\nProjected end balance · age 44 (2029-12)\n$88,000\nRequired end floor\n$0\nConditional on the plan’s provisional tax model.",
+      "visibleWordCount": 860,
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "unavailable-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nUnavailable: Risk window overlaps a configured investment return path. Choose a non-overlapping date; no path was replaced.",
+      "visibleWordCount": 225,
+      "server": {
+        "reason": "Risk window overlaps a configured investment return path. Choose a non-overlapping date; no path was replaced.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "multi-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$2,071,012\nProjected end balance · age 95 (2080-12)\n$4,393,728\nRequired end floor\n$0",
+      "visibleWordCount": 329,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4393728.345532461
+      }
+    },
+    {
+      "name": "multi-comparison-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$2,071,012\nProjected end balance · age 95 (2080-12)\n$4,393,728\nRequired end floor\n$0",
+      "visibleWordCount": 329,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4393728.345532461
+      }
+    },
+    {
+      "name": "higher-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $150,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$3,346,416\nProjected end balance · age 95 (2080-12)\n$6,852,784\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by $1,187,666 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 410,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 6852784.043536234
+      }
+    },
+    {
+      "name": "higher-comparison-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $150,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$3,346,416\nProjected end balance · age 95 (2080-12)\n$6,852,784\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by $1,187,666 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 410,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 6852784.043536234
+      }
+    },
+    {
+      "name": "lower-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $20,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$701,664\nProjected end balance · age 95 (2080-12)\n$1,756,366\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by -$880,015 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 429,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 1756365.9838356888
+      }
+    },
+    {
+      "name": "lower-comparison-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · 12-month hypothetical catch-up\nAlternative $20,000/year gross. Today-dollar CAD; temporary active plan.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$701,664\nProjected end balance · age 95 (2080-12)\n$1,756,366\nRequired end floor\n$0\n\nAlternative employment changes total deposited income by -$880,015 over the plan. Compare the dated paths below.",
+      "visibleWordCount": 429,
+      "server": {
+        "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
+        "terminalMarginToday": 1756365.9838356888
+      }
+    },
+    {
+      "name": "no-recovery-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$1,933,951\nProjected end balance · age 95 (2080-12)\n$4,160,755\nRequired end floor\n$0",
+      "visibleWordCount": 317,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    },
+    {
+      "name": "no-recovery-comparison-390",
+      "summary": "20% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\nYou’re 0% short of your reserve target.\nAvailable reserve cash\n$150,000\nTarget\n$20,000\n\nGap $0 · opening cash at 2026-01\n\nTime before forced investment draw or unpaid expenses\n660 months observed\n2026-01\nShock starts\n2080-12\nNo forced draw or unpaid expense after shock start.\nA reserve target gap is not cash depletion.\nRetirement funding margin · age 65 (2051-01)\n$1,933,951\nProjected end balance · age 95 (2080-12)\n$4,160,755\nRequired end floor\n$0",
+      "visibleWordCount": 317,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    },
+    {
+      "name": "stale-390",
+      "summary": "10% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nCalculate to see what fails first and which change helps. No personal outcome has been calculated yet.\n\nAssumptions changed. Calculate again; previous outcomes are hidden.",
+      "visibleWordCount": 52,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    },
+    {
+      "name": "error-390",
+      "summary": "10% investment loss · 2026-01 · 6 months unemployed · No catch-up\nResume configured career path. Today-dollar CAD; temporary active plan.\n\nCalculate to see what fails first and which change helps. No personal outcome has been calculated yet.\n\nRisk calculation failed. Check dates, ranges and employment terms, then calculate again.",
+      "visibleWordCount": 56,
+      "server": {
+        "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
+        "terminalMarginToday": 4160755.273735989
+      }
+    }
+  ]
+}

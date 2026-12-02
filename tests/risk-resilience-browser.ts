@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { currentBaselineFixture } from "./fixtures/projection";
 import type { RiskResult } from "../src/domain/projection/risk-resilience";
-import { fireInputs } from "./fixtures/fire-milestones";
+import { fireInputs, multiPhaseRiskInputs } from "./fixtures/fire-milestones";
 
 async function port() {
   const server = createServer().listen(0, "127.0.0.1");
@@ -77,19 +77,21 @@ async function main() {
     const evidenceDir = process.env.RISK_EVIDENCE_DIR;
     if (evidenceDir) await mkdir(evidenceDir, { recursive: true });
     const evidence: Array<Record<string, unknown>> = [];
+    const edit = async (label: string, value: string, select = false) => evaluate(`(() => {const label=Array.from(document.querySelectorAll("[role=dialog] label")).find(e=>e.textContent.startsWith(${JSON.stringify(label)})); const e=label.querySelector(${JSON.stringify(select ? "select" : "input")}); Object.getOwnPropertyDescriptor(${select ? "HTMLSelectElement" : "HTMLInputElement"}.prototype,"value").set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event(${JSON.stringify(select ? "change" : "input")},{bubbles:true}));})()`);
     const capture = async (name: string, selector = "#risk-heading") => {
       if (!evidenceDir) return;
       await evaluate(`document.documentElement.style.scrollBehavior = "auto"; window.scrollTo({ top: document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().top + scrollY - (getComputedStyle(document.querySelector(".application-header")).position === "sticky" ? document.querySelector(".application-header").getBoundingClientRect().height : 0) - 16, behavior: "instant" })`);
       await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
       await writeFile(join(evidenceDir, `${name}.png`), Buffer.from(String(shot.data), "base64"));
-      evidence.push({ name, summary: await evaluate('document.querySelector(".analysis-summary").innerText'), server: observed.result ? { reason: observed.result.combined.reason, terminalMarginToday: observed.result.combined.terminalMarginToday } : null });
+      evidence.push({ name, summary: await evaluate('document.querySelector(".analysis-summary").innerText'), visibleWordCount: String(await evaluate('document.querySelector("[aria-labelledby=risk-heading]").innerText')).split(/\s+/).length, server: observed.result ? { reason: observed.result.combined.reason, terminalMarginToday: observed.result.combined.terminalMarginToday } : null });
     };
     for (const width of [1440, 390]) {
       await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width < 500 });
-      for (const kind of ["passing", "reserve", "forced", "goal", "shortfall", "unavailable"] as const) {
-        const p = fireInputs(); p.surplusAllocation.reserveIndexingRate = 0;
-        if (kind !== "passing") p.surplusAllocation.targetCashReserveToday = 20000;
+      for (const kind of ["passing", "reserve", "forced", "goal", "shortfall", "unavailable", "multi", "higher", "lower", "no-recovery"] as const) {
+        const p = ["multi","higher","lower","no-recovery"].includes(kind) ? multiPhaseRiskInputs() : fireInputs(); p.surplusAllocation.reserveIndexingRate = 0;
+        p.surplusAllocation.targetCashReserveToday = kind === "passing" ? 6000 : 20000;
+        if (kind === "reserve") p.accounts[0].openingBalance = 10000;
         if (["forced", "shortfall"].includes(kind)) p.accounts[0].openingBalance = 0;
         if (kind === "goal") p.retirementRequirement.minimumEndingFinancialAssetsToday = 1000000;
         if (kind === "shortfall") p.accounts[1].openingBalance = 0;
@@ -97,19 +99,31 @@ async function main() {
         baseline.projectionInputs = p;
         await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/?syntheticCase=${kind}-${width}#/risk-resilience` });
         await until(() => evaluate('!!document.querySelector("#risk-heading") && !document.body.innerText.includes("Combined risk matrix")'), Boolean);
+        if (["higher","lower","no-recovery"].includes(kind)) {
+          await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Advanced settings").click()');
+          if (kind === "no-recovery") await edit("Hypothetical recovery duration", "0");
+          else { await edit("Reemployment terms", "gross_estimate", true); await edit("Annual gross pay", kind === "higher" ? "150000" : "20000"); }
+          await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+        }
         await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Calculate").click()');
         await until(() => evaluate('document.body.innerText.includes("Combined risk matrix")'), Boolean);
         const text = String(await evaluate('document.querySelector(".analysis-summary").innerText'));
         assert(observed.result); assert(text.includes(observed.result.combined.reason), "Visible conclusion matches production server evidence");
-        if (kind === "reserve") assert(text.includes("First recovery to the reserve target: 2026-"), text);
-        if (kind === "forced") assert(text.includes("Account classes: TFSA"));
+        if (kind === "reserve") { assert(text.includes("50% short"),text); assert(text.includes("48 months observed"),text); assert.equal(observed.result.combined.reserveRunwayMonths,0); }
+        const comparisonText=String(await evaluate('Array.from(document.querySelectorAll("figure")).find(e=>e.getAttribute("aria-label")==="End margin (today CAD)").innerText'));
+        const money=(n:number|null)=>n===null?"Unavailable":new Intl.NumberFormat("en-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0}).format(n);
+        for(const o of [observed.result.baseline,observed.result.market,observed.result.employment,observed.result.combined]) assert(comparisonText.includes(money(o.terminalMarginToday)),"Chart labels match engine margins");
+        if (kind === "multi") { assert.equal(observed.result.request.postEmployment.mode,"configured_path"); assert(Math.abs(observed.result.baseline.rows[180].employmentToday-observed.result.employment.rows[180].employmentToday)<.01); }
+        if (kind === "higher" || kind === "lower") { assert(text.includes("Alternative")); const delta=observed.result.register.employment.incomeChangeToday!; assert(kind === "higher" ? delta>0 : delta<0); assert.equal(await evaluate('!!Array.from(document.querySelectorAll("figure")).find(e=>e.getAttribute("aria-label")==="Baseline versus alternative employment path")'),true); }
+        if (kind === "no-recovery") { assert(text.includes("No catch-up")); assert.equal(observed.result.recoveryEnd,null); }
+        if (kind === "forced") assert(text.includes("0 full months") && text.includes("2026-01") && text.includes("$1,000"));
         if (kind === "goal") assert(text.includes("retirement ending-asset goal is missed"));
         if (kind === "shortfall") {
           assert(text.includes("Required expenses cannot all be paid"));
           assert(text.includes("Ending margins are withheld"));
           assert.equal(observed.result.combined.terminalMarginToday, null);
           assert(observed.result.combined.rows.at(-1)!.cashToday + observed.result.combined.rows.at(-1)!.investmentsToday > 0);
-          assert(String(await evaluate('document.querySelector(".mitigation-conclusions").innerText')).includes("Unpaid expenses decrease by $6,000"));
+          assert(String(await evaluate('document.querySelector(".mitigation-conclusions").innerText')).includes("$6,000"));
           await capture(`mitigations-${width}`, "#risk-mitigations");
         }
         if (kind === "forced") {
@@ -119,7 +133,9 @@ async function main() {
         }
         if (kind === "unavailable") assert(text.includes("overlaps a configured"));
         await capture(`${kind}-${width}`);
+        if (["multi","higher","lower","no-recovery"].includes(kind)) await capture(`${kind}-comparison-${width}`, ".risk-chart");
         if (kind === "shortfall") {
+          await evaluate('Array.from(document.querySelectorAll("summary")).find(s=>s.textContent==="All mitigation results and selection").click()');
           await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.startsWith("Hypothetical external cash") && b.textContent.includes("10,000")).click()');
           const mitigated = String(await evaluate('document.querySelector(".analysis-summary").innerText'));
           const serverMitigation=observed.result.mitigations.find(m=>m.label.startsWith("Hypothetical") && m.value===10000)!;
@@ -146,7 +162,7 @@ async function main() {
       await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Calculate").click()');
       await until(() => evaluate('!!document.querySelector("[role=alert]")'), Boolean);
       await capture(`error-${width}`);
-      console.log(`PASS: production risk API/summary parity, six outcomes, matrix selection, stale/error, keyboard, overflow and privacy at ${width}px.`);
+      console.log(`PASS: production risk API/summary parity, ten outcomes, chart values and career paths, matrix selection, stale/error, keyboard, overflow and privacy at ${width}px.`);
     }
     assert(calls >= 14); assert.deepEqual(exceptions, []);
     if (evidenceDir) await writeFile(join(evidenceDir, "evidence.json"), JSON.stringify({ synthetic: true, productionProjectionRoute: true, evidence }, null, 2));

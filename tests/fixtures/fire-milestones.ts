@@ -120,3 +120,27 @@ export function zeroWorkBoundaryInputs(): ProjectionInputsWithReturnPaths {
   ];
   return p;
 }
+
+/** Synthetic 55-year horizon with a deliberately lower later career phase. */
+export function multiPhaseRiskInputs(): ProjectionInputsWithReturnPaths {
+  const p = annualTaxCareerInputs();
+  p.accounts[0].openingBalance = 150000;
+  p.monthlyEssentialSpendingToday = 1200;
+  p.monthlyDiscretionarySpendingToday = 300;
+  p.returnScenario = { label: "Synthetic inflation variation", source: "explicit_configuration", inflationPath: {
+    mode: "monthly", source: "explicit_configuration", entries: [{ calendarMonth: "2035-12", monthlyInflation: .006 }, { calendarMonth: "2036-01", monthlyInflation: .004 }],
+  } };
+  const employment = p.person.employmentIncomePhases[0];
+  p.person.employmentIncomePhases = [
+    { ...employment, endAge: 50, annualGrowth: .03, phaseLocalIndexing: true },
+    { ...employment, id: "synthetic-lower-pay", label: "Synthetic lower-pay work", startAge: 50, endAge: 65, phaseLocalIndexing: true,
+      annualNetCashToday: 32000, annualTaxableEmploymentIncomeToday: 40000, annualGrowth: .01,
+      rrspRoomGeneration: { annualEligibleEarnedIncomeToday: 40000, annualPensionAdjustmentToday: 1200, annualOtherRoomReductionToday: 300, annualGrowth: .015 } },
+  ];
+  const saving = p.accounts[1].contributionPhases[0];
+  p.accounts[1].contributionPhases = [
+    { ...saving, endAge: 50, monthlyAmountToday: 600, indexingRate: .025, funding: "income_withheld" },
+    { ...saving, id: "synthetic-later-saving", startAge: 50, endAge: 65, monthlyAmountToday: 100, indexingRate: .01, phaseLocalIndexing: true },
+  ];
+  return p;
+}

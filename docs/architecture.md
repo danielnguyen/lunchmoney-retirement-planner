@@ -244,10 +244,14 @@ and all inflation/cash paths survive; overlapping investment paths are rejected.
 There is no security-level exposure inference or probability model.
 
 Unemployment removes salary, taxable/eligible earnings, room reductions and
-scheduled contributions during the exact interval. Reemployment uses the existing
-career materializer with explicit net/taxable/eligible amounts or the existing
-Ontario gross estimate, inflation indexing and no workplace match/withholding.
-Personal saving resumes as configured. Zero unemployment leaves employment intact.
+scheduled contributions during the exact interval. The default `configured_path`
+mode resumes each original dated employment and saving phase, including later
+reduced-income work, withholding and room reductions. Split phases preserve their
+original growth and inflation anchors (room-generation growth can differ from pay).
+Spending is unchanged unless a spending reduction is explicitly selected.
+Explicit net/taxable/eligible or Ontario gross alternatives still use the career
+materializer, inflation indexing and no workplace match/withholding. Personal
+saving resumes as configured. Zero unemployment leaves employment intact.
 CPP remains configured; EI and unknown employer benefits are not invented.
 Discretionary mitigation begins at the shock and preserves essential spending.
 
@@ -279,8 +283,28 @@ impact and first draw timing. Baseline conditions are separated from incremental
 changes. Selected spending-plus-external-cash combinations are explicitly tested;
 no untested combination or affordability after unpaid bills is inferred. Hypothetical external cash enters once in the configured reserve refill
 account; no existing investment is counted again. Retirement delay explicitly
-extends selected reemployment terms and does not invent a saving extension. Gross
-salary candidates are unavailable for explicit-net terms. Request work is bounded
+extends explicitly selected alternative reemployment terms and does not invent a
+saving extension. With the configured career path, later retirement is unavailable
+until future employment terms are explicitly supplied. Gross salary candidates
+are unavailable for configured-path and explicit-net terms. Request work is bounded
 by 30 seconds and two million projected months, with unavailable cells on budget
 exhaustion. Analysis state is in memory, keyed to full active inputs and controls;
 late stale results are hidden and navigation submits no new requests.
+
+
+The results-first risk view uses the existing chart library. Opening reserve cash
+is the sum of configured reserve accounts; its percentage gap is relative to the
+reserve target (zero targets have no percentage). This gauge is distinct from the
+combined reserve/operating policy breach evidence. A separate dated timeline counts
+full months from shock start until the first pre-retirement investment draw or
+unpaid expense, or reports only the observed horizon. It never interprets an opening
+target gap as zero survival. Historical failures remain visible.
+
+Comparison bars use engine end margins with exact numeric captions; income paths
+expose explicit salary alternatives. Retirement-date funding margin, end floor and
+end balance have separate age/date labels in today's CAD. Unpaid expenses suppress
+both end balances and margins. Mitigation bars compare end-margin changes, or
+reductions in unpaid expenses when the reference fails; full selections and effects
+remain in collapsed evidence. These overlapping differences are not a causal
+waterfall. The selectable matrix retains color and text, keyboard operation,
+stale-response protection and temporary in-memory state.

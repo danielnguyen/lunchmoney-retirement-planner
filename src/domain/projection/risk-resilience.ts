@@ -10,7 +10,7 @@ export type RiskRequest = {
   shock: number;
   unemploymentMonths: number;
   recoveryMonths: number;
-  postEmployment: CareerPhaseConfig["employment"];
+  postEmployment: CareerPhaseConfig["employment"] | { mode: "configured_path" };
   spendingReduction: number;
   durations: number[];
   shocks: number[];
@@ -29,6 +29,11 @@ export type RiskOutcome = {
   fundingFailure: RiskEvent | null;
   policyFailure: RiskEvent | null;
   reserveRunwayMonths: number | null;
+  openingReserve: { availableToday: number; targetToday: number; gapToday: number; shortfallPercent: number | null } | null;
+  liquidityEvent: RiskEvent | null;
+  monthsBeforeLiquidityEvent: number | null;
+  observedShockMonths: number;
+  terminalBalanceToday: number | null;
   terminalMarginToday: number | null;
   retirementFundingMarginToday: number | null;
   retirementMarginReason: string;
@@ -36,11 +41,11 @@ export type RiskOutcome = {
   rows: RiskRow[];
 };
 export type RiskResult = {
-  date: string; retirementAge: number; request: RiskRequest;
+  date: string; retirementAge: number; retirementDate: string; endAge: number; endDate: string; terminalFloorToday: number; request: RiskRequest;
   unemploymentEnd: string; recoveryEnd: string | null;
   baseline: RiskOutcome; market: RiskOutcome; employment: RiskOutcome; combined: RiskOutcome;
   matrix: Array<{ months: number; shock: number; outcome: RiskOutcome }>;
-  mitigations: Array<{ label: string; value: number; outcome: RiskOutcome; effect?: RiskComparison }>;
+  mitigations: Array<{ label: string; value: number; outcome: RiskOutcome; request?: RiskRequest; retirementAge?: number; retirementDate?: string; effect?: RiskComparison }>;
   register: { market: RiskComparison; employment: RiskComparison; combined: RiskComparison };
   boundaries: RiskBoundary[];
   simulations: number;
@@ -63,7 +68,8 @@ export function parseRiskRequest(raw: unknown): RiskRequest {
     r[key].forEach(v => number(v, key, max, integer));
   }
   const e = r.postEmployment;
-  if (!e || typeof e !== "object") throw new Error("Explicit post-unemployment employment terms are required.");
+  if (!e || typeof e !== "object") throw new Error("Choose the configured career path or explicit employment terms.");
+  if (e.mode === "configured_path" && Object.keys(e).length === 1) return structuredClone(r);
   const fields = e.mode === "gross_estimate" ? ["mode", "annualGrossToday"] : e.mode === "net_override" ? ["mode", "annualNetCashToday", "annualTaxableEmploymentIncomeToday", "annualEligibleEarnedIncomeToday"] : [];
   if (!fields.length || Object.keys(e).some(k => !fields.includes(k))) throw new Error("Unsupported employment terms.");
   for (const key of fields.slice(1)) number((e as unknown as Record<string, unknown>)[key], key, 2000000);
@@ -102,18 +108,34 @@ export function materializeRisk(inputs: ProjectionInputsWithReturnPaths, r: Risk
   if (r.unemploymentMonths > 0) {
     const from = p.person.currentAge + start / 12, to = from + r.unemploymentMonths / 12;
     // Materialize explicit reemployment through the established career seam.
-    if (to < p.person.retirementAge - 1e-8) {
+    const postEmployment = r.postEmployment;
+    if (postEmployment.mode !== "configured_path" && to < p.person.retirementAge - 1e-8) {
       const career = careerPreset(p, "reduced_income").careerTransition!;
       career.transitionAge = to;
-      career.phases = career.phases.filter(x => x.endAge > to).map(x => ({ ...x, startAge: Math.max(to, x.startAge), employment: r.postEmployment, annualGrowth: p.annualInflation }));
+      career.phases = career.phases.filter(x => x.endAge > to).map(x => ({ ...x, startAge: Math.max(to, x.startAge), employment: postEmployment, annualGrowth: p.annualInflation }));
       applyCareerTransition(p, career);
     }
     const inflation = buildInflationFactors({ fallbackAnnualInflation: p.annualInflation, path: p.returnScenario?.inflationPath,
       startYear: Number(p.startDate.slice(0, 4)), startMonth: Number(p.startDate.slice(5, 7)), totalMonths: total });
-    // Prefixes keep original indexing anchors. No right-hand baseline employment remains.
+    // Preserve dated employment on both sides, rebasing only phase-local amounts.
+    const localScale = (startAge: number, rate: number) => Math.pow(1 + rate, to - startAge) * inflation[Math.round((startAge - p.person.currentAge) * 12)] / inflation[Math.round((to - p.person.currentAge) * 12)];
     p.person.employmentIncomePhases = p.person.employmentIncomePhases.flatMap(x => {
       if (x.endAge <= from || x.startAge >= to - 1e-8) return [x];
-      return x.startAge < from ? [{ ...x, endAge: from }] : [];
+      const segments = x.startAge < from ? [{ ...x, endAge: from }] : [];
+      if (x.endAge > to) {
+        const scale = x.phaseLocalIndexing ? localScale(x.startAge, x.annualGrowth) : 1;
+        const room = x.rrspRoomGeneration;
+        const roomScale = x.phaseLocalIndexing && room ? localScale(x.startAge, room.annualGrowth) : 1;
+        segments.push({ ...x, id: `${x.id}:after-risk`, startAge: to,
+          annualNetCashToday: x.annualNetCashToday * scale,
+          ...(x.annualTaxableEmploymentIncomeToday === undefined ? {} : { annualTaxableEmploymentIncomeToday: x.annualTaxableEmploymentIncomeToday * scale }),
+          ...(room ? { rrspRoomGeneration: { ...room,
+            annualEligibleEarnedIncomeToday: room.annualEligibleEarnedIncomeToday * roomScale,
+            annualPensionAdjustmentToday: room.annualPensionAdjustmentToday * roomScale,
+            annualOtherRoomReductionToday: room.annualOtherRoomReductionToday * roomScale } } : {}),
+        });
+      }
+      return segments;
     });
     p.person.employmentIncomePhases.push({ id: "risk-unemployment", label: "Hypothetical unemployment; no EI assumed", startAge: from, endAge: to, annualNetCashToday: 0, annualTaxableEmploymentIncomeToday: 0, annualGrowth: 0,
       rrspRoomGeneration: { annualEligibleEarnedIncomeToday: 0, annualPensionAdjustmentToday: 0, annualOtherRoomReductionToday: 0, annualGrowth: 0 } });
@@ -123,7 +145,7 @@ export function materializeRisk(inputs: ProjectionInputsWithReturnPaths, r: Risk
       if (x.endAge <= from || x.startAge >= to - 1e-8) return [x];
       const segments = x.startAge < from ? [{ ...x, endAge: from }] : [];
       if (x.endAge > to) {
-        const scale = x.phaseLocalIndexing ? Math.pow(1 + x.indexingRate, to - x.startAge) * inflation[Math.round((x.startAge - p.person.currentAge) * 12)] / inflation[Math.round((to - p.person.currentAge) * 12)] : 1;
+        const scale = x.phaseLocalIndexing ? localScale(x.startAge, x.indexingRate) : Math.pow(1 + x.indexingRate, to - x.startAge);
         segments.push({ ...x, id: `${x.id}:after-risk`, startAge: to, monthlyAmountToday: x.monthlyAmountToday * scale });
       }
       // Retain route identity even for a fully suspended contribution phase.
@@ -147,9 +169,12 @@ export function materializeRisk(inputs: ProjectionInputsWithReturnPaths, r: Risk
   return validateProjectionInputs(p) as ProjectionInputsWithReturnPaths;
 }
 
-const unavailable = (reason: string): RiskOutcome => ({ status: "unavailable", reason, goalMet: null, reserveBreach: null, reserveRecovered: null, shockReserveBreach: null, shockObserved: false, forcedDraw: null, fundingFailure: null, policyFailure: null, reserveRunwayMonths: null, terminalMarginToday: null, retirementFundingMarginToday: null, retirementMarginReason: "Not calculated.", provisionalTax: true, rows: [] });
+const unavailable = (reason: string): RiskOutcome => ({ status: "unavailable", reason, goalMet: null, reserveBreach: null, reserveRecovered: null, shockReserveBreach: null, shockObserved: false, forcedDraw: null, fundingFailure: null, policyFailure: null, reserveRunwayMonths: null, openingReserve: null, liquidityEvent: null, monthsBeforeLiquidityEvent: null, observedShockMonths: 0, terminalBalanceToday: null, terminalMarginToday: null, retirementFundingMarginToday: null, retirementMarginReason: "Not calculated.", provisionalTax: true, rows: [] });
 export function evaluateRisk(inputs: ProjectionInputsWithReturnPaths, startMonth: string): RiskOutcome {
   const out = unavailable(""); out.status = "calculated";
+  const target = inputs.surplusAllocation.targetCashReserveToday;
+  const available = inputs.accounts.filter(a => inputs.surplusAllocation.reserveAccountIds.includes(a.id)).reduce((sum,a) => sum + a.openingBalance, 0);
+  out.openingReserve = { availableToday: available, targetToday: target, gapToday: Math.max(0, target - available), shortfallPercent: target > 0 ? Math.max(0, target - available) / target * 100 : null };
   const gap = openingReserveShortfall(inputs);
   if (gap > .005) out.reserveBreach = { date: inputs.startDate.slice(0, 7), amountToday: gap, consequence: "The opening reserve target is not funded; this is not insolvency." };
   let previousGap = gap;
@@ -168,10 +193,22 @@ export function evaluateRisk(inputs: ProjectionInputsWithReturnPaths, startMonth
     if (!out.policyFailure && flow.contributions.unallocatedIncomeWithheld > .005) out.policyFailure = event(flow.contributions.unallocatedIncomeWithheld, "Required employment withholding cannot be allocated under the configured room and contribution policy.");
     if (!out.policyFailure && flow.spendableCash && (flow.spendableCash.shortfall > .005 || flow.spendableCash.consumption > flow.spendableCash.target + .01)) out.policyFailure = event(Math.max(flow.spendableCash.shortfall, flow.spendableCash.consumption - flow.spendableCash.target), "The configured spendable-cash target is not satisfied.");
     const unfunded = flow.outflows.unmetSpending + flow.outflows.unmetRequiredOutflow;
+    if (date >= startMonth) {
+      out.observedShockMonths++;
+      if (!out.liquidityEvent && (unfunded > .005 || (working && invested > .005))) {
+        out.liquidityEvent = event(unfunded > .005 ? unfunded : invested, unfunded > .005 ? "Required expenses go unpaid." : "First investment draw after shock start.");
+        out.monthsBeforeLiquidityEvent = offsetOf(inputs, date) - offsetOf(inputs, startMonth);
+      }
+    }
     if (unfunded > .005 && !out.fundingFailure) out.fundingFailure = event(unfunded, "Required spending or outflows cannot be funded by income and available withdrawals.");
     out.rows.push({ date, cashToday: flow.balances.cash / f, investmentsToday: (flow.balances.financialAssets - flow.balances.cash) / f, employmentToday: flow.income.employment / f, withdrawalsToday: w.total / f, investmentDrawToday: invested / f, reserveGapToday: reserveShortfall / f, unfundedToday: unfunded / f });
   } });
   if (result.failure && !out.fundingFailure) out.fundingFailure = { date: result.failure.date, amountToday: result.failure.shortfallToday, consequence: result.failure.message };
+  if (!out.liquidityEvent && out.fundingFailure && out.fundingFailure.date >= startMonth) {
+    out.liquidityEvent = out.fundingFailure;
+    out.monthsBeforeLiquidityEvent = offsetOf(inputs, out.fundingFailure.date) - offsetOf(inputs, startMonth);
+  }
+  out.terminalBalanceToday = result.complete && !out.fundingFailure ? result.terminalFinancialAssetsToday : null;
   out.provisionalTax = result.provisionalTax;
   out.terminalMarginToday = result.complete && !out.fundingFailure ? result.terminalFinancialAssetsToday - inputs.retirementRequirement.minimumEndingFinancialAssetsToday : null;
   out.goalMet = !out.fundingFailure && !out.policyFailure && result.complete && result.terminalFloorMet;
@@ -270,14 +307,16 @@ export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths,
     } catch { combined.retirementMarginReason = "Retirement asset requirement unavailable within the calculation budget."; }
   }
   const matrix = r.durations.flatMap(unemploymentMonths => r.shocks.map(shock => ({ months: unemploymentMonths, shock, outcome: run({ ...r, unemploymentMonths, shock }) })));
-  const mitigations: RiskResult["mitigations"] = [0, .1, .2].map(value => ({ label: "Discretionary spending reduction from shock month onward", value, outcome: run({ ...r, spendingReduction: value }) }));
-  for (const value of [0, 10000, 25000, 50000]) mitigations.push({ label: "Hypothetical external cash added at projection start; not existing assets", value, outcome: run(r, value) });
-  if (r.unemploymentMonths && r.postEmployment.mode === "gross_estimate") for (const value of [0, 50000, 100000, 150000, 200000]) mitigations.push({ label: "Post-unemployment annual gross; Ontario estimate, no withholding or employer match", value, outcome: run({ ...r, postEmployment: { mode: "gross_estimate", annualGrossToday: value } }) });
-  for (const value of [10000, 25000]) mitigations.push({ label: "Combined control: 20% discretionary reduction plus hypothetical external cash at projection start", value, outcome: run({ ...r, spendingReduction: .2 }, value) });
+  const mitigations: RiskResult["mitigations"] = [0, .1, .2].map(value => ({ label: "Discretionary spending reduction from shock month onward", value, request: { ...r, spendingReduction: value }, outcome: run({ ...r, spendingReduction: value }) }));
+  for (const value of [0, 10000, 25000, 50000]) mitigations.push({ label: "Hypothetical external cash added at projection start; not existing assets", value, request: r, outcome: run(r, value) });
+  if (r.unemploymentMonths && r.postEmployment.mode === "gross_estimate") for (const value of [0, 50000, 100000, 150000, 200000]) mitigations.push({ label: "Post-unemployment annual gross; Ontario estimate, no withholding or employer match", value, request: { ...r, postEmployment: { mode: "gross_estimate", annualGrossToday: value } }, outcome: run({ ...r, postEmployment: { mode: "gross_estimate", annualGrossToday: value } }) });
+  for (const value of [10000, 25000]) mitigations.push({ label: "Combined control: 20% discretionary reduction plus hypothetical external cash at projection start", value, request: { ...r, spendingReduction: .2 }, outcome: run({ ...r, spendingReduction: .2 }, value) });
   // Later retirement requires positive, explicitly selected employment intervals.
   for (const years of [1, 2, 3]) {
     let outcome: RiskOutcome;
     try {
+      const postEmployment = r.postEmployment;
+      if (postEmployment.mode === "configured_path") throw new Error("Retirement delay requires explicit future employment terms beyond configured work.");
       if (!r.unemploymentMonths) throw new Error("Retirement delay unavailable without a selected unemployment/reemployment interval; future salary is not inferred.");
       const retirementAge = inputs.person.retirementAge + years;
       if (retirementAge >= inputs.endAge) throw new Error("Later retirement is outside the supported horizon.");
@@ -286,12 +325,12 @@ export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths,
       if (transitionAge >= inputs.person.retirementAge) throw new Error("A positive reemployment interval is required for retirement delay.");
       const career = careerPreset(p, "reduced_income").careerTransition!;
       career.transitionAge = transitionAge; career.retirementAge = retirementAge;
-      career.phases = career.phases.filter(x => x.endAge > transitionAge).map(x => ({ ...x, startAge: Math.max(transitionAge, x.startAge), employment: r.postEmployment, annualGrowth: p.annualInflation }));
+      career.phases = career.phases.filter(x => x.endAge > transitionAge).map(x => ({ ...x, startAge: Math.max(transitionAge, x.startAge), employment: postEmployment, annualGrowth: p.annualInflation }));
       career.phases[career.phases.length - 1].endAge = retirementAge;
       applyCareerTransition(p, career); charge();
       outcome = evaluateRisk(validateProjectionInputs(p) as ProjectionInputsWithReturnPaths, r.startMonth);
     } catch (e) { outcome = unavailable(e instanceof Error ? e.message : "Retirement delay unavailable."); }
-    mitigations.push({ label: "Years of retirement delay with continued selected employment terms; no extra saving invented", value: years, outcome });
+    mitigations.push({ label: "Years of retirement delay with continued selected employment terms; no extra saving invented", value: years, request: r, outcome, retirementAge: inputs.person.retirementAge + years, retirementDate: monthAt(inputs, Math.round((inputs.person.retirementAge + years - inputs.person.currentAge) * 12)) });
   }
   const market = run({ ...noRisk, shock: r.shock }), employment = run({ ...noRisk, unemploymentMonths: r.unemploymentMonths });
   const openingCash = inputs.accounts.filter(a=>a.type === "cash").reduce((sum,a)=>sum+a.openingBalance,0);
@@ -312,6 +351,6 @@ export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths,
     refineRiskBoundary("Post-reemployment gross salary maintaining the goal (CAD/year)",r.unemploymentMonths && r.postEmployment.mode === "gross_estimate" ? [0,50000,100000,150000,200000] : [],1000,true,n=>run({...r,postEmployment:{mode:"gross_estimate",annualGrossToday:n}}),o=>o.goalMet === true,consequence),
     refineRiskBoundary("Retirement delay maintaining the goal (years)",[1,2,3],1,true,n=>mitigations.find(m=>m.label.startsWith("Years") && m.value===n)!.outcome,o=>o.goalMet === true,consequence),
   ];
-  return { unemploymentEnd: monthAt(inputs, offsetOf(inputs, r.startMonth) + r.unemploymentMonths), recoveryEnd: r.shock > 0 && r.recoveryMonths > 0 ? monthAt(inputs, offsetOf(inputs, r.startMonth) + r.recoveryMonths) : null, date: inputs.startDate, retirementAge: inputs.person.retirementAge, request: r, baseline, market, employment, combined, matrix, mitigations,
+  return { unemploymentEnd: monthAt(inputs, offsetOf(inputs, r.startMonth) + r.unemploymentMonths), recoveryEnd: r.shock > 0 && r.recoveryMonths > 0 ? monthAt(inputs, offsetOf(inputs, r.startMonth) + r.recoveryMonths) : null, date: inputs.startDate, retirementAge: inputs.person.retirementAge, retirementDate: monthAt(inputs, Math.round((inputs.person.retirementAge - inputs.person.currentAge) * 12)), endAge: inputs.endAge, endDate: monthAt(inputs, months - 1), terminalFloorToday: inputs.retirementRequirement.minimumEndingFinancialAssetsToday, request: r, baseline, market, employment, combined, matrix, mitigations,
     register: {market:compare(baseline,market),employment:compare(baseline,employment),combined:compare(baseline,combined)}, boundaries, simulations };
 }

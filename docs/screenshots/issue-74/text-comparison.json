@@ -1,0 +1,49 @@
+{
+  "synthetic": true,
+  "baselineRevision": "8e6d4e83f04e45bda4d12bdc89807a218b8c83a2",
+  "method": "Production Chromium innerText of the risk section with evidence collapsed; same short-horizon fixtures, target and opening cash. Counts include rendered chart labels.",
+  "cases": [
+    {
+      "case": "passing-1440",
+      "beforeWords": 1484,
+      "afterWords": 337,
+      "reductionPercent": 77.3
+    },
+    {
+      "case": "reserve-1440",
+      "beforeWords": 1586,
+      "afterWords": 378,
+      "reductionPercent": 76.2
+    },
+    {
+      "case": "forced-1440",
+      "beforeWords": 1687,
+      "afterWords": 399,
+      "reductionPercent": 76.3
+    },
+    {
+      "case": "goal-1440",
+      "beforeWords": 1518,
+      "afterWords": 380,
+      "reductionPercent": 75.0
+    },
+    {
+      "case": "shortfall-1440",
+      "beforeWords": 1528,
+      "afterWords": 466,
+      "reductionPercent": 69.5
+    },
+    {
+      "case": "unavailable-1440",
+      "beforeWords": 1261,
+      "afterWords": 227,
+      "reductionPercent": 82.0
+    },
+    {
+      "case": "reserve-390",
+      "beforeWords": 1578,
+      "afterWords": 374,
+      "reductionPercent": 76.3
+    }
+  ]
+}
