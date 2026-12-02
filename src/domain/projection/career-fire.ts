@@ -120,7 +120,8 @@ export function calculateCareerFire(inputs: ProjectionInputsWithReturnPaths, raw
         try {
           const career = materializeIncomeCandidate(inputs, { ...job, retirementAge }, job.jobAge, salary);
           beforeSimulation();
-          const result = evaluateFireCandidate(career, { ...alternativeTerms, retirementAge }, kind, age);
+          const precedingPhases = age > job.jobAge ? careerPhasesForInterval(job.career!, job.jobAge, age) : [];
+          const result = evaluateFireCandidate(career, { ...alternativeTerms, retirementAge }, kind, age, precedingPhases);
           return { ...result, date: dateAt(age), retirementAge, retirementDate: dateAt(retirementAge), yearsWorked: age - job.jobAge };
         } catch (error) {
           return { age, date: dateAt(age), retirementAge, retirementDate: dateAt(retirementAge), yearsWorked: age - job.jobAge, unavailable: true, passes: false, terminalFinancialAssetsToday: null, provisionalTax: true,

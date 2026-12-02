@@ -62,6 +62,32 @@ Public tracking must remain generic and must not contain private financial value
   review requests and labels; owner controls ready/merge/deployment. #48 deployed
   financial acceptance remains separate.
 
+## PR #77 review correction
+
+- Reviewed PR #77 at `aee3b7800e103d3109786d4a2cc900561b869d5f`, including
+  all reviews, inline comments, discussion and checks. The one current finding
+  identified required new-job saving omitted before Coast/Barista transitions.
+  Hosted validation and Docker passed that head; they did not catch this defect.
+- Scope is the existing career-FIRE orchestration/shared funding evaluator,
+  focused regression tests and existing architecture/index documentation. No
+  engine formulas, risk semantics, UI, dependencies or workflow changes.
+- The partial candidate now supplies the dated preceding job terms to its single
+  forward funding check. Required saving is checked against the actual composed
+  monthly ledger before and after the transition. Optional room-capped saving
+  remains optional. Requirements replaced at the transition do not veto a funded
+  partial path just because the full-job-through-retirement path fails.
+- Both Coast and Barista regressions independently materialize monthly ledgers:
+  the missing synthetic CAD 1,000 January contribution fails required saving;
+  the same optional contribution permits age 43 transition/age 44 retirement.
+  A second dated job phase verifies that replaced later requirements are excluded.
+  Inputs stay immutable and no additional simulations or search budget are needed.
+- Revision validation: all 935 tests in 53 files passed (88.86 seconds), plus
+  typecheck, lint and production build. Production desktop/mobile career-FIRE,
+  the existing Career/FIRE/Spending browser journey and eight HTTP export checks
+  passed. Compose validation passed. Local Docker build was denied at the socket;
+  revised-head hosted Docker remains pending. Independent review is still required; automation owns its request and workflow labels. No owner
+  financial acceptance, readiness change, merge or deployment is implied.
+
 ## PR #76 merged implementation record
 
 - PR #73 merged as `8e6d4e83f04e45bda4d12bdc89807a218b8c83a2`.

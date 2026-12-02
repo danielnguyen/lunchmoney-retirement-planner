@@ -185,6 +185,50 @@ describe("career-based FIRE", () => {
     expect(row.resilient.tested[0].risks[0].outcome.goalMet).toBe(true);
     expect(row.resilient.tested[0].reason).toMatch(/Investing depends on asset withdrawals/);
   });
+  it.each(["coast", "barista"] as const)("checks required new-job saving before %s against the composed ledger", kind => {
+    const p = careerFireInputs(), r = careerFireRequest(p);
+    p.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = 0;
+    r.salaries = [113900];
+    r.job.career!.phases[0].contributions = [{ accountId: p.accounts[1].id, monthlyAmountToday: 1000,
+      employerMonthlyAmountToday: 0, funding: "cash", requirement: "required", sourceDescription: "Synthetic mandatory saving" }];
+    const before = structuredClone({ p, r });
+    const row = calculateCareerFire(p, r).rows[0];
+    expect(row.preferred.failure).toMatchObject({ category: "required_savings", shortfallToday: 1000 });
+    for (const search of [row[kind].preferred, row[kind].later]) {
+      expect(search!.status).toBe("not_found");
+      for (const trial of search!.tested.filter(t => t.age > r.job.jobAge)) {
+        expect(trial.failure).toMatchObject({ date: "2026-01", category: "required_savings", shortfallToday: 1000 });
+        const career = materializeIncomeCandidate(p, { ...r.job, retirementAge: trial.retirementAge }, r.job.jobAge, row.salary);
+        const composed = materializeFireCandidate(career, terms(r, trial.retirementAge), kind, trial.age);
+        const january = ledger(composed).months[0];
+        expect(january.age).toBeLessThan(trial.age);
+        expect(january.flow.accountContributionDetails[p.accounts[1].id].unallocatedFromAccount).toBe(1000);
+      }
+    }
+    expect({ p, r }).toEqual(before);
+    // Room-capped optional contributions may be missed without disqualifying
+    // this independently funded partial path.
+    r.job.career!.phases[0].contributions[0].requirement = "optional";
+    const optional = calculateCareerFire(p, r).rows[0][kind].preferred.candidate!;
+    expect(optional.age).toBe(43);
+    expect(optional.retirementAge).toBe(44);
+    const career = materializeIncomeCandidate(p, r.job, r.job.jobAge, r.salaries[0]);
+    const composed = materializeFireCandidate(career, terms(r, 44), kind, optional.age);
+    const actual = ledger(composed);
+    expect(actual.months[0].flow.accountContributionDetails[p.accounts[1].id].unallocatedFromAccount).toBe(1000);
+    expect(actual.result.complete && actual.result.terminalFloorMet).toBe(true);
+    // A requirement starting at the partial transition is replaced by that
+    // job's terms. Full-job failure must not veto a valid partial career.
+    const phase = r.job.career!.phases[0];
+    r.job.career!.phases = [
+      { ...structuredClone(phase), endAge: 43 },
+      { ...structuredClone(phase), id: "later-required-job", startAge: 43,
+        contributions: [{ ...phase.contributions[0], monthlyAmountToday: 100000, requirement: "required" }] },
+    ];
+    const replaced = calculateCareerFire(p, r).rows[0];
+    expect(replaced.preferred.status).toBe("shortfall");
+    expect(replaced[kind].preferred.candidate).toMatchObject({ age: 43, retirementAge: 44, passes: true });
+  });
   it("validates API requests without changing existing projection contracts", async () => {
     const p = careerFireInputs(), r = careerFireRequest(p);
     const response = await POST(new Request("http://localhost/api/v1/projections", { method: "POST", body: JSON.stringify({ inputs: p, careerFire: r }) }));

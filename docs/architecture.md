@@ -327,7 +327,11 @@ are distinguished to permit composition without duplicate identifiers. No salary
 is inferred from an earlier baseline phase.
 
 Coast/Barista materialize a second transition on that salary career and reuse
-`evaluateFireCandidate`. Their grid begins at job change, with the selected
+`evaluateFireCandidate`. The composed forward check carries dated new-job saving
+requirements up to the partial transition, then applies the partial job terms.
+Required contributions must be funded even before that transition; optional
+room-capped contributions remain optional. It does not require the separate
+full-job-through-retirement candidate to pass. Their grid begins at job change, with the selected
 one/three/twelve-month spacing, and excludes the retirement endpoint. A preferred
 retirement failure can trigger one search at the final supported retirement age;
 that result names both dates and is not a global joint optimum. Explicit Coast
