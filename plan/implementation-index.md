@@ -35,6 +35,41 @@ Public tracking must remain generic and must not contain private financial value
   Docker is required. Automation owns independent review and label transitions.
   Owner retains ready/merge/deployment and #48 acceptance.
 
+## PR #73 correction pass
+
+- Started from clean requested head `e23093175ee7fd6bb341c5d7379ae0cbde0a4578`
+  on the existing branch. Read live issue/comments, PR reviews, inline finding,
+  discussion and check runs. The issue hash still matches its accepted brief;
+  this is the only open implementation PR. Both starting-head hosted checks
+  (`validate`, `docker`) succeeded; no failing run was present.
+- Read current shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and ChatGPT/OpenHands
+  integration guidance at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target
+  AGENTS, roadmap/index, architecture and return-path documentation.
+- Addressed all five current findings: independent shock-start runway, suppression
+  of margins after unpaid expenses, refined observed boundary brackets with dated
+  consequences, quantified baseline-relative risk register, and quantified helpful
+  mitigations including tested spending-plus-external-cash combinations.
+- Regressions cover recovered historical deficits, existing/later reserve breaches,
+  positive balances after unpaid bills, passing cash mitigation, month/shock/cash/
+  salary adjacent brackets with standalone engine parity, nonmonotonic results,
+  unavailable probes, unchanged inputs and combined-control reconciliation.
+- All 906 tests in 51 files passed (77.02 seconds); final 25 focused risk tests
+  passed. Typecheck, lint and production build passed. Compose validation passed;
+  local Docker again failed at socket permission, without a bypass.
+- Production Chromium checks at 1440px and 390px passed against the real POST
+  route, including positive later balances after unpaid bills, restored funding
+  with external cash, refined brackets, visible mitigation benefit, stale/error
+  states, keyboard access, overflow and storage privacy. All eight production
+  HTTP export/privacy checks passed. Refreshed synthetic captures include boundary,
+  mitigation and failed-versus-restored funding views; visual inspection confirmed
+  the shortfall leads the summary and mitigation benefit is explicit.
+- Refreshed reviews during the pass: four additional inline threads reproduce the
+  same product findings; these are covered by the corrections above. Zero-exposure
+  register and pre-existing deficit cases are explicitly tested. No findings were
+  dismissed and no checks were waived.
+- Independent review and hosted checks must evaluate the revised exact head.
+  Existing owner-only ready/merge/deployment and #48 acceptance remain unchanged.
+
 ## PR #71 merged delivery record
 
 - Merged [PR #71](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/71)

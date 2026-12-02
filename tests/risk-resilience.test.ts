@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { calculateRiskResilience, evaluateRisk, materializeRisk, parseRiskRequest, type RiskRequest } from "@/src/domain/projection/risk-resilience";
+import { calculateRiskResilience, evaluateRisk, materializeRisk, parseRiskRequest, refineRiskBoundary, type RiskRequest } from "@/src/domain/projection/risk-resilience";
 import { calculateProjection, evaluateMilestoneFunding } from "@/src/domain/projection/calculate";
 import { resolveMonthlyReturn } from "@/src/domain/projection/return-path";
 import { fireInputs, annualTaxCareerInputs } from "./fixtures/fire-milestones";
@@ -67,7 +67,7 @@ describe("combined risk through the monthly engine", () => {
     const external=result.mitigations.find(x=>x.label.startsWith("Hypothetical")&&x.value===10000)!;
     const m=materializeRisk(p,r);m.accounts[0].openingBalance+=10000;
     expect(external.outcome.terminalMarginToday).toBe(evaluateRisk(m,r.startMonth).terminalMarginToday);
-    expect(result.boundaries[0].samples.map(s=>s.value)).toEqual([0,6,12]);expect(result.simulations).toBeLessThan(200);expect(p).toEqual(before);
+    expect(result.boundaries[0].samples.map(s=>s.value)).toEqual(expect.arrayContaining([0,6,12]));expect(result.simulations).toBeLessThan(200);expect(p).toEqual(before);
   });
   it("reports mixed unavailable cells without calling them financial failures", () => {
     const p=fireInputs(),r={...request(),durations:[0,60]};const result=calculateRiskResilience(p,r);
@@ -119,9 +119,81 @@ describe("combined risk through the monthly engine", () => {
   it("finds a tested adjacent unemployment boundary without treating reserve use as insolvency",()=>{
     const p=fireInputs();p.accounts[0].openingBalance=2000;
     const result=calculateRiskResilience(p,{...request(),shock:0,recoveryMonths:0,unemploymentMonths:2,durations:[1,2,3],shocks:[0]});
-    expect(result.boundaries[1].samples).toEqual([{value:1,passes:true},{value:2,passes:true},{value:3,passes:false}]);
+    expect(result.boundaries[1].samples.map(({value,passes})=>({value,passes}))).toEqual([{value:1,passes:true},{value:2,passes:true},{value:3,passes:false}]);
     expect(result.matrix[2].outcome.forcedDraw?.date).toBe("2026-03");
     expect(result.matrix[2].outcome.fundingFailure).toBeNull();expect(result.matrix[2].outcome.goalMet).toBe(true);
   });
 
+});
+
+
+describe("review regressions",()=>{
+  const net = {mode:"net_override" as const,annualNetCashToday:60000,annualTaxableEmploymentIncomeToday:60000,annualEligibleEarnedIncomeToday:60000};
+  it("separates recovered historical reserve breaches from shock-start runway",()=>{
+    const p=fireInputs();p.accounts[0].openingBalance=0;p.surplusAllocation.targetCashReserveToday=5000;p.surplusAllocation.reserveIndexingRate=0;
+    const r={...request(),startMonth:"2027-01",shock:0,unemploymentMonths:1,postEmployment:net};
+    const o=evaluateRisk(materializeRisk(p,r),r.startMonth);
+    expect(o.reserveBreach?.date).toBe("2026-01");expect(o.reserveRecovered).toBe("2026-01");
+    expect(o.shockObserved).toBe(true);expect(o.shockReserveBreach).toBeNull();expect(o.reserveRunwayMonths).toBeNull();
+    expect(o.rows.filter(row=>row.date>=r.startMonth).every(row=>row.reserveGapToday===0)).toBe(true);
+  });
+  it("reports existing shock-start deficits and later breaches independently",()=>{
+    const p=fireInputs();p.accounts[0].openingBalance=4000;p.surplusAllocation.targetCashReserveToday=5000;p.surplusAllocation.reserveIndexingRate=0;
+    const r={...request(),shock:0,unemploymentMonths:6,postEmployment:net};
+    expect(evaluateRisk(materializeRisk(p,r),r.startMonth).reserveRunwayMonths).toBe(0);
+    p.accounts[0].openingBalance=7000;
+    const o=evaluateRisk(materializeRisk(p,r),r.startMonth);
+    expect(o.shockReserveBreach?.date).toBe("2026-03");expect(o.reserveRunwayMonths).toBe(2);
+  });
+  it("suppresses margins after unpaid bills even when later employment builds a positive balance",async()=>{
+    const p=fireInputs();p.accounts.forEach(a=>a.openingBalance=0);
+    const r={...request(),postEmployment:net};
+    const res=await POST(new Request("http://localhost/api/v1/projections",{method:"POST",body:JSON.stringify({inputs:p,riskResilience:r})}));
+    expect(res.status).toBe(200);const result=await res.json();
+    expect(result.register.market.shockMonthInvestmentChangeToday).toBe(0);expect(result.register.market.cashBeforeShockToday).toBe(0);expect(result.register.market.incomeChangeToday).toBe(0);
+    expect(result.combined.fundingFailure.amountToday).toBe(1000);expect(result.combined.rows.at(-1).cashToday+result.combined.rows.at(-1).investmentsToday).toBeGreaterThan(0);
+    expect(result.combined.terminalMarginToday).toBeNull();expect(result.combined.retirementFundingMarginToday).toBeNull();
+    const cash=result.mitigations.find((m:{label:string;value:number})=>m.label.startsWith("Hypothetical")&&m.value===10000);
+    expect(cash.outcome.goalMet).toBe(true);expect(cash.effect.endingMarginChangeToday).toBeNull();expect(cash.effect.unfundedChangeToday).toBe(-6000);
+  });
+  it("refines observed transitions to adjacent months and reconciles register and combined controls",()=>{
+    const p=fireInputs();p.accounts[0].openingBalance=2500;p.monthlyDiscretionarySpendingToday=500;
+    const r={...request(),shock:0,recoveryMonths:0,durations:[0,6],postEmployment:net};
+    const result=calculateRiskResilience(p,r);
+    const boundary=result.boundaries[1];expect(boundary.brackets).toEqual(expect.arrayContaining([expect.objectContaining({passing:1,failing:2})]));
+    expect(boundary.brackets[0].event?.date).toBe("2026-02");
+    const effect=result.register.employment;
+    const sums=(o:typeof result.combined)=>o.rows.reduce((n,row)=>n+row.employmentToday,0);
+    expect(effect.incomeChangeToday).toBe(sums(result.employment)-sums(result.baseline));
+    const combined=result.mitigations.find(m=>m.label.startsWith("Combined control")&&m.value===10000)!;
+    const m=materializeRisk(p,{...r,spendingReduction:.2});m.accounts[0].openingBalance+=10000;
+    expect(combined.outcome.rows).toEqual(evaluateRisk(m,r.startMonth).rows);
+    expect(combined.effect?.investmentDrawChangeToday).toBeLessThan(0);
+  });
+  it("retains supported brackets on unavailable probes and flags observed reversals",()=>{
+    const base=evaluateRisk(fireInputs(),"2026-01");
+    const run=(value:number)=>({...base,goalMet:value!==2});
+    const reversed=refineRiskBoundary("synthetic",[0,2,4],1,false,run,o=>!!o.goalMet,o=>o.fundingFailure);
+    expect(reversed.nonmonotonic).toBe(true);expect(reversed.brackets).toHaveLength(2);
+    expect(reversed.samples.map(s=>s.value)).toEqual([0,1,2,3,4]);
+    const limited=refineRiskBoundary("synthetic",[0,4],1,false,n=>({...base,status:n===2?"unavailable":"calculated",goalMet:n===0}),o=>!!o.goalMet,o=>o.fundingFailure);
+    expect(limited.brackets[0]).toMatchObject({passing:0,failing:4});expect(limited.samples.find(s=>s.value===2)?.passes).toBeNull();
+    const unsupported=refineRiskBoundary("synthetic",[],1,true,run,o=>!!o.goalMet,o=>o.fundingFailure);
+    expect(unsupported.brackets).toEqual([]);expect(unsupported.samples).toEqual([]);
+  });
+});
+
+it("refines cash, shock and salary brackets to the declared resolution with standalone engine parity",()=>{
+  const p=fireInputs();p.accounts[0].openingBalance=0;p.retirementRequirement.minimumEndingFinancialAssetsToday=100000;
+  const r={...request(),recoveryMonths:0,shocks:[0,.4,.8]};const result=calculateRiskResilience(p,r);
+  for(const index of [3,4,5]) {
+    const boundary=result.boundaries[index];expect(boundary.brackets.length).toBeGreaterThan(0);
+    for(const bracket of boundary.brackets) expect(Math.abs(bracket.passing-bracket.failing)).toBeLessThanOrEqual(boundary.resolution+1e-8);
+    for(const sample of boundary.samples) {
+      const modified=index===3?{...r,shock:sample.value}:index===5?{...r,postEmployment:{mode:"gross_estimate" as const,annualGrossToday:sample.value}}:r;
+      const materialized=materializeRisk(p,modified);if(index===4) materialized.accounts[0].openingBalance+=sample.value;
+      const outcome=evaluateRisk(materialized,r.startMonth);
+      expect(sample.passes).toBe(index===4?!outcome.forcedDraw&&!outcome.fundingFailure:outcome.goalMet);
+    }
+  }
 });

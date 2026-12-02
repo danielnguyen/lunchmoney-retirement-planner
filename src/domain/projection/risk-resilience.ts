@@ -16,13 +16,15 @@ export type RiskRequest = {
   shocks: number[];
 };
 export type RiskEvent = { date: string; amountToday: number | null; consequence: string };
-export type RiskRow = { date: string; cashToday: number; investmentsToday: number; employmentToday: number; withdrawalsToday: number; reserveGapToday: number; unfundedToday: number };
+export type RiskRow = { date: string; cashToday: number; investmentsToday: number; employmentToday: number; withdrawalsToday: number; investmentDrawToday: number; reserveGapToday: number; unfundedToday: number };
 export type RiskOutcome = {
   status: "calculated" | "unavailable";
   reason: string;
   goalMet: boolean | null;
   reserveBreach: RiskEvent | null;
   reserveRecovered: string | null;
+  shockReserveBreach: RiskEvent | null;
+  shockObserved: boolean;
   forcedDraw: (RiskEvent & { accounts: Partial<WithdrawalBreakdown> }) | null;
   fundingFailure: RiskEvent | null;
   policyFailure: RiskEvent | null;
@@ -38,8 +40,9 @@ export type RiskResult = {
   unemploymentEnd: string; recoveryEnd: string | null;
   baseline: RiskOutcome; market: RiskOutcome; employment: RiskOutcome; combined: RiskOutcome;
   matrix: Array<{ months: number; shock: number; outcome: RiskOutcome }>;
-  mitigations: Array<{ label: string; value: number; outcome: RiskOutcome }>;
-  boundaries: Array<{ label: string; samples: Array<{ value: number; passes: boolean | null }>; explanation: string }>;
+  mitigations: Array<{ label: string; value: number; outcome: RiskOutcome; effect?: RiskComparison }>;
+  register: { market: RiskComparison; employment: RiskComparison; combined: RiskComparison };
+  boundaries: RiskBoundary[];
   simulations: number;
 };
 
@@ -144,13 +147,20 @@ export function materializeRisk(inputs: ProjectionInputsWithReturnPaths, r: Risk
   return validateProjectionInputs(p) as ProjectionInputsWithReturnPaths;
 }
 
-const unavailable = (reason: string): RiskOutcome => ({ status: "unavailable", reason, goalMet: null, reserveBreach: null, reserveRecovered: null, forcedDraw: null, fundingFailure: null, policyFailure: null, reserveRunwayMonths: null, terminalMarginToday: null, retirementFundingMarginToday: null, retirementMarginReason: "Not calculated.", provisionalTax: true, rows: [] });
+const unavailable = (reason: string): RiskOutcome => ({ status: "unavailable", reason, goalMet: null, reserveBreach: null, reserveRecovered: null, shockReserveBreach: null, shockObserved: false, forcedDraw: null, fundingFailure: null, policyFailure: null, reserveRunwayMonths: null, terminalMarginToday: null, retirementFundingMarginToday: null, retirementMarginReason: "Not calculated.", provisionalTax: true, rows: [] });
 export function evaluateRisk(inputs: ProjectionInputsWithReturnPaths, startMonth: string): RiskOutcome {
   const out = unavailable(""); out.status = "calculated";
   const gap = openingReserveShortfall(inputs);
   if (gap > .005) out.reserveBreach = { date: inputs.startDate.slice(0, 7), amountToday: gap, consequence: "The opening reserve target is not funded; this is not insolvency." };
+  let previousGap = gap;
   const result = evaluateMilestoneFunding(inputs, { onMonth: ({ date, working, inflationFactor: f, flow, reserveShortfall }) => {
     const event = (amount: number, consequence: string): RiskEvent => ({ date, amountToday: amount / f, consequence });
+    if (date === startMonth) {
+      out.shockObserved = true;
+      if (previousGap > .005) out.shockReserveBreach = { date, amountToday: previousGap, consequence: "The reserve is already below target when the shock starts." };
+    }
+    if (date >= startMonth && reserveShortfall > .005 && !out.shockReserveBreach) out.shockReserveBreach = event(reserveShortfall, "The reserve falls below target during or after the shock.");
+    previousGap = reserveShortfall / f;
     if (!out.reserveBreach && reserveShortfall > .005) out.reserveBreach = event(reserveShortfall, "Cash is below its configured cushion; bills may still be paid.");
     if (out.reserveBreach && reserveShortfall <= .005 && !out.reserveRecovered) out.reserveRecovered = date;
     const w = flow.withdrawals, invested = w.tfsa + w.rrspRrif + w.nonRegistered;
@@ -159,15 +169,79 @@ export function evaluateRisk(inputs: ProjectionInputsWithReturnPaths, startMonth
     if (!out.policyFailure && flow.spendableCash && (flow.spendableCash.shortfall > .005 || flow.spendableCash.consumption > flow.spendableCash.target + .01)) out.policyFailure = event(Math.max(flow.spendableCash.shortfall, flow.spendableCash.consumption - flow.spendableCash.target), "The configured spendable-cash target is not satisfied.");
     const unfunded = flow.outflows.unmetSpending + flow.outflows.unmetRequiredOutflow;
     if (unfunded > .005 && !out.fundingFailure) out.fundingFailure = event(unfunded, "Required spending or outflows cannot be funded by income and available withdrawals.");
-    out.rows.push({ date, cashToday: flow.balances.cash / f, investmentsToday: (flow.balances.financialAssets - flow.balances.cash) / f, employmentToday: flow.income.employment / f, withdrawalsToday: w.total / f, reserveGapToday: reserveShortfall / f, unfundedToday: unfunded / f });
+    out.rows.push({ date, cashToday: flow.balances.cash / f, investmentsToday: (flow.balances.financialAssets - flow.balances.cash) / f, employmentToday: flow.income.employment / f, withdrawalsToday: w.total / f, investmentDrawToday: invested / f, reserveGapToday: reserveShortfall / f, unfundedToday: unfunded / f });
   } });
   if (result.failure && !out.fundingFailure) out.fundingFailure = { date: result.failure.date, amountToday: result.failure.shortfallToday, consequence: result.failure.message };
   out.provisionalTax = result.provisionalTax;
-  out.terminalMarginToday = result.complete ? result.terminalFinancialAssetsToday - inputs.retirementRequirement.minimumEndingFinancialAssetsToday : null;
+  out.terminalMarginToday = result.complete && !out.fundingFailure ? result.terminalFinancialAssetsToday - inputs.retirementRequirement.minimumEndingFinancialAssetsToday : null;
   out.goalMet = !out.fundingFailure && !out.policyFailure && result.complete && result.terminalFloorMet;
-  out.reserveRunwayMonths = out.reserveBreach ? Math.max(0, offsetOf(inputs, out.reserveBreach.date) - offsetOf(inputs, startMonth)) : null;
+  out.reserveRunwayMonths = out.shockReserveBreach ? Math.max(0, offsetOf(inputs, out.shockReserveBreach.date) - offsetOf(inputs, startMonth)) : null;
   out.reason = out.fundingFailure ? "Required expenses cannot all be paid." : out.policyFailure ? "Bills are funded, but a required contribution or spendable-cash condition is not met." : !out.goalMet ? "Bills are funded, but the retirement ending-asset goal is missed." : out.forcedDraw ? "The retirement goal is funded, using investments before retirement." : out.reserveBreach ? "The retirement goal is funded, but the cash cushion is below target at least once." : "The retirement goal and cash cushion are maintained under these assumptions.";
   return out;
+}
+
+
+export type RiskComparison = {
+  available: boolean;
+  reason: string;
+  incomeChangeToday: number | null;
+  shockMonthInvestmentChangeToday: number | null;
+  cashBeforeShockToday: number | null;
+  unfundedChangeToday: number | null;
+  investmentDrawChangeToday: number | null;
+  endingMarginChangeToday: number | null;
+  forcedDrawDelayMonths: number | null;
+  avoidsForcedDraw: boolean;
+};
+/** Differences of observed engine evidence, never a second financial projection. */
+export function compareRisk(reference: RiskOutcome, candidate: RiskOutcome, startMonth: string, openingCash: number): RiskComparison {
+  const empty: RiskComparison = { available: false, reason: "One comparison is unavailable or ends early; no improvement is inferred.", incomeChangeToday: null, shockMonthInvestmentChangeToday: null, cashBeforeShockToday: null, unfundedChangeToday: null, investmentDrawChangeToday: null, endingMarginChangeToday: null, forcedDrawDelayMonths: null, avoidsForcedDraw: false };
+  if (reference.status !== "calculated" || candidate.status !== "calculated" || !reference.rows.length || reference.rows.length !== candidate.rows.length) return empty;
+  const sum = (o: RiskOutcome, key: "employmentToday" | "unfundedToday" | "investmentDrawToday") => o.rows.filter(row => row.date >= startMonth).reduce((total, row) => total + row[key], 0);
+  const first = reference.rows.findIndex(row => row.date >= startMonth);
+  if (first < 0) return empty;
+  const dateMonths = (date: string) => Number(date.slice(0,4)) * 12 + Number(date.slice(5,7));
+  return { available: true, reason: "Changes relative to the reference over the same calculated horizon.",
+    incomeChangeToday: sum(candidate, "employmentToday") - sum(reference, "employmentToday"),
+    shockMonthInvestmentChangeToday: candidate.rows[first].investmentsToday - reference.rows[first].investmentsToday,
+    cashBeforeShockToday: first ? reference.rows[first - 1].cashToday : openingCash,
+    unfundedChangeToday: sum(candidate, "unfundedToday") - sum(reference, "unfundedToday"),
+    investmentDrawChangeToday: sum(candidate, "investmentDrawToday") - sum(reference, "investmentDrawToday"),
+    endingMarginChangeToday: candidate.terminalMarginToday !== null && reference.terminalMarginToday !== null ? candidate.terminalMarginToday - reference.terminalMarginToday : null,
+    forcedDrawDelayMonths: reference.forcedDraw && candidate.forcedDraw ? dateMonths(candidate.forcedDraw.date) - dateMonths(reference.forcedDraw.date) : null,
+    avoidsForcedDraw: !!reference.forcedDraw && !candidate.forcedDraw && !candidate.fundingFailure,
+  };
+}
+export type RiskBoundary = {
+  label: string;
+  samples: Array<{ value: number; passes: boolean | null; reason: string; event: RiskEvent | null }>;
+  brackets: Array<{ passing: number; failing: number; event: RiskEvent | null; reason: string }>;
+  resolution: number;
+  nonmonotonic: boolean;
+  explanation: string;
+};
+/** Refine every observed transition, not a presumed globally monotonic threshold. */
+export function refineRiskBoundary(label: string, values: number[], resolution: number, improves: boolean, run: (value: number) => RiskOutcome, passes: (o: RiskOutcome) => boolean, event: (o: RiskOutcome) => RiskEvent | null): RiskBoundary {
+  const tested = new Map<number, RiskBoundary["samples"][number]>();
+  const test = (value: number) => { const o = run(value); tested.set(value, { value, passes: o.status === "unavailable" ? null : passes(o), reason: o.reason, event: event(o) }); };
+  const sorted = () => [...tested.values()].sort((a,b) => a.value-b.value);
+  [...new Set(values)].forEach(test);
+  for (let n=0; n<24; n++) {
+    const samples = sorted();
+    const index = samples.findIndex((a,i) => { const b=samples[i+1]; return b && a.passes !== null && b.passes !== null && a.passes !== b.passes && b.value-a.value > resolution+1e-8; });
+    if (index < 0) break;
+    const a=samples[index], b=samples[index+1];
+    const middle = Number((a.value + Math.max(1,Math.floor((b.value-a.value)/resolution/2))*resolution).toFixed(8));
+    test(middle);
+  }
+  const samples = sorted();
+  const known = samples.filter(s=>s.passes !== null);
+  const nonmonotonic = known.some((s,i)=> i>0 && s.passes !== known[i-1].passes && s.passes !== improves);
+  const brackets: RiskBoundary["brackets"] = [];
+  // Preserve supported brackets across unavailable inner probes without claiming adjacency.
+  known.forEach((s,i)=> {const previous=known[i-1]; if(previous && previous.passes !== s.passes) { const fail=s.passes ? previous:s; brackets.push({passing:s.passes?s.value:previous.value,failing:fail.value,event:fail.event,reason:fail.reason}); }});
+  return { label, samples, brackets, resolution, nonmonotonic,
+    explanation: "Only these engine evaluations are established. At most 24 refinement probes per boundary; unavailable probes and wider brackets retain uncertainty. Untested islands and reversals are possible, so this is not a global minimum or maximum." };
 }
 
 export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths, raw: unknown): RiskResult {
@@ -196,9 +270,10 @@ export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths,
     } catch { combined.retirementMarginReason = "Retirement asset requirement unavailable within the calculation budget."; }
   }
   const matrix = r.durations.flatMap(unemploymentMonths => r.shocks.map(shock => ({ months: unemploymentMonths, shock, outcome: run({ ...r, unemploymentMonths, shock }) })));
-  const mitigations = [0, .1, .2].map(value => ({ label: "Discretionary spending reduction from shock month onward", value, outcome: run({ ...r, spendingReduction: value }) }));
+  const mitigations: RiskResult["mitigations"] = [0, .1, .2].map(value => ({ label: "Discretionary spending reduction from shock month onward", value, outcome: run({ ...r, spendingReduction: value }) }));
   for (const value of [0, 10000, 25000, 50000]) mitigations.push({ label: "Hypothetical external cash added at projection start; not existing assets", value, outcome: run(r, value) });
   if (r.unemploymentMonths && r.postEmployment.mode === "gross_estimate") for (const value of [0, 50000, 100000, 150000, 200000]) mitigations.push({ label: "Post-unemployment annual gross; Ontario estimate, no withholding or employer match", value, outcome: run({ ...r, postEmployment: { mode: "gross_estimate", annualGrossToday: value } }) });
+  for (const value of [10000, 25000]) mitigations.push({ label: "Combined control: 20% discretionary reduction plus hypothetical external cash at projection start", value, outcome: run({ ...r, spendingReduction: .2 }, value) });
   // Later retirement requires positive, explicitly selected employment intervals.
   for (const years of [1, 2, 3]) {
     let outcome: RiskOutcome;
@@ -218,16 +293,25 @@ export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths,
     } catch (e) { outcome = unavailable(e instanceof Error ? e.message : "Retirement delay unavailable."); }
     mitigations.push({ label: "Years of retirement delay with continued selected employment terms; no extra saving invented", value: years, outcome });
   }
-  const samples = (values: number[], request: (v: number) => RiskRequest, passes: (o: RiskOutcome) => boolean) => [...values].sort((a,b) => a-b).map(value => { const o = run(request(value)); return { value, passes: o.status === "unavailable" ? null : passes(o) }; });
-  return { unemploymentEnd: monthAt(inputs, offsetOf(inputs, r.startMonth) + r.unemploymentMonths), recoveryEnd: r.shock > 0 && r.recoveryMonths > 0 ? monthAt(inputs, offsetOf(inputs, r.startMonth) + r.recoveryMonths) : null, date: inputs.startDate, retirementAge: inputs.person.retirementAge, request: r, baseline, market: run({ ...noRisk, shock: r.shock }), employment: run({ ...noRisk, unemploymentMonths: r.unemploymentMonths }), combined, matrix, mitigations,
-    boundaries: [
-      { label: "Unemployment months without reserve breach", samples: samples(r.durations, unemploymentMonths => ({ ...r, unemploymentMonths }), o => !o.reserveBreach && !o.fundingFailure), explanation: "Only the listed durations were tested with the selected shock and other assumptions fixed. Gaps are untested; no global threshold is inferred." },
-      { label: "Unemployment months without forced investment draw", samples: samples(r.durations, unemploymentMonths => ({ ...r, unemploymentMonths }), o => !o.forcedDraw && !o.fundingFailure), explanation: "Only the listed durations were tested. A reserve breach alone is not an unpaid bill." },
-      { label: "Investment shock fraction maintaining the retirement goal", samples: samples(r.shocks, shock => ({ ...r, shock }), o => o.goalMet === true), explanation: "Conditional on the selected unemployment and recovery. All samples are shown, including reversals; unsampled shocks are unknown." },
-      ...["Hypothetical external", "Post-unemployment annual", "Years of retirement"].map(prefix => ({
-        label: prefix === "Hypothetical external" ? "External cash addition avoiding pre-retirement investment draws (CAD)" : prefix === "Post-unemployment annual" ? "Post-reemployment gross salary maintaining the goal (CAD/year)" : "Retirement delay maintaining the goal (years)",
-        samples: mitigations.filter(m => m.label.startsWith(prefix)).map(m => ({ value: m.value, passes: m.outcome.status === "unavailable" ? null : prefix === "Hypothetical external" ? !m.outcome.forcedDraw && !m.outcome.fundingFailure : m.outcome.goalMet })),
-        explanation: "Only these candidates were tested. Unavailable or empty samples establish no boundary. Intermediate values and nonmonotonic behaviour are not ruled out; a passing candidate is not a global minimum.",
-      })),
-    ], simulations };
+  const market = run({ ...noRisk, shock: r.shock }), employment = run({ ...noRisk, unemploymentMonths: r.unemploymentMonths });
+  const openingCash = inputs.accounts.filter(a=>a.type === "cash").reduce((sum,a)=>sum+a.openingBalance,0);
+  const compare = (reference: RiskOutcome, candidate: RiskOutcome) => compareRisk(reference,candidate,r.startMonth,openingCash);
+  for (const m of mitigations) m.effect = compare(combined,m.outcome);
+  const consequence = (o: RiskOutcome): RiskEvent | null => o.fundingFailure ?? o.policyFailure ?? (
+    o.terminalMarginToday !== null && o.terminalMarginToday < -.005
+      ? { date: o.rows.at(-1)!.date, amountToday: -o.terminalMarginToday, consequence: "Ending assets fall short of the required floor even though expenses are funded." }
+      : o.forcedDraw ?? o.shockReserveBreach
+  );
+  const durations = (n: number) => run({...r,unemploymentMonths:n});
+  const boundaries = [
+    refineRiskBoundary("Unemployment months without reserve breach from shock start",r.durations,1,false,durations,o=>o.shockObserved && !o.shockReserveBreach && !o.fundingFailure,o=>o.shockReserveBreach ?? o.fundingFailure),
+    refineRiskBoundary("Unemployment months without forced investment draw",r.durations,1,false,durations,o=>!o.forcedDraw && !o.fundingFailure,o=>o.forcedDraw ?? o.fundingFailure),
+    refineRiskBoundary("Unemployment months with all required expenses funded",r.durations,1,false,durations,o=>!o.fundingFailure,o=>o.fundingFailure),
+    refineRiskBoundary("Investment shock fraction maintaining the retirement goal",r.shocks,.01,false,n=>run({...r,shock:n}),o=>o.goalMet === true,consequence),
+    refineRiskBoundary("External cash addition avoiding pre-retirement investment draws (CAD)",[0,10000,25000,50000],1000,true,n=>run(r,n),o=>!o.forcedDraw && !o.fundingFailure,o=>o.forcedDraw ?? o.fundingFailure),
+    refineRiskBoundary("Post-reemployment gross salary maintaining the goal (CAD/year)",r.unemploymentMonths && r.postEmployment.mode === "gross_estimate" ? [0,50000,100000,150000,200000] : [],1000,true,n=>run({...r,postEmployment:{mode:"gross_estimate",annualGrossToday:n}}),o=>o.goalMet === true,consequence),
+    refineRiskBoundary("Retirement delay maintaining the goal (years)",[1,2,3],1,true,n=>mitigations.find(m=>m.label.startsWith("Years") && m.value===n)!.outcome,o=>o.goalMet === true,consequence),
+  ];
+  return { unemploymentEnd: monthAt(inputs, offsetOf(inputs, r.startMonth) + r.unemploymentMonths), recoveryEnd: r.shock > 0 && r.recoveryMonths > 0 ? monthAt(inputs, offsetOf(inputs, r.startMonth) + r.recoveryMonths) : null, date: inputs.startDate, retirementAge: inputs.person.retirementAge, request: r, baseline, market, employment, combined, matrix, mitigations,
+    register: {market:compare(baseline,market),employment:compare(baseline,employment),combined:compare(baseline,combined)}, boundaries, simulations };
 }

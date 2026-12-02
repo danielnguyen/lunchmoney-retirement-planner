@@ -258,10 +258,26 @@ is deflated by the engine's monthly inflation factor. Charts, ledger and conclus
 consume these same observations. Incomplete and unavailable results never become
 passing outcomes. The existing tax coverage limitation remains visible.
 
-At most 25 editable matrix cells hold other assumptions fixed. Boundaries expose
-all tested durations/shocks and their spacing; cash, salary and later-retirement
-controls use explicit bounded candidate lists. No unsampled global threshold is
-claimed. Hypothetical external cash enters once in the configured reserve refill
+Whole-plan first reserve breaches remain distinct from shock-start runway. Runway
+uses the reserve state entering the shock month and the first subsequent breach;
+a recovered historical deficit cannot set it to zero. When required expenses go
+unpaid, ending margins are null. Later positive balances in the chart/ledger are
+explicitly conditional on leaving those bills unpaid, not evidence of affordability.
+
+At most 25 editable matrix cells hold other assumptions fixed. Boundary searches
+refine observed pass/fail transitions with up to 24 additional engine probes each:
+one month for unemployment, one percentage point for shock size, and CAD 1,000 for
+external cash and gross salary. Dates and amounts explain the failing side.
+Unavailable inner probes preserve the wider supported bracket; observed reversals
+are flagged. Matching endpoints do not rule out untested islands. All samples,
+ranges and target resolutions remain inspectable; no global threshold is claimed.
+Retirement delay retains the explicit one-, two- and three-year candidates.
+
+Register and mitigation comparisons aggregate the same engine rows: deposited
+employment income, investment withdrawals, unpaid expenses, shock-month balance
+impact and first draw timing. Baseline conditions are separated from incremental
+changes. Selected spending-plus-external-cash combinations are explicitly tested;
+no untested combination or affordability after unpaid bills is inferred. Hypothetical external cash enters once in the configured reserve refill
 account; no existing investment is counted again. Retirement delay explicitly
 extends selected reemployment terms and does not invent a saving extension. Gross
 salary candidates are unavailable for explicit-net terms. Request work is bounded

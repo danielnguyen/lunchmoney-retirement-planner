@@ -46,3 +46,18 @@ it("shows calculation failures without fictional outcomes",async()=>{
   render(<AnalysisPages inputs={fireInputs()} definitions={[]} onResult={vi.fn()} page="risk-resilience"/>);
   fireEvent.click(screen.getByRole("button",{name:"Calculate"}));expect(await screen.findByRole("alert")).toHaveTextContent("Risk calculation failed");expect(screen.queryByRole("heading",{name:"Risk register"})).not.toBeInTheDocument();
 });
+
+it("explains failed funding without a positive margin and quantifies a passing mitigation",async()=>{
+  const inputs=fireInputs();inputs.accounts.forEach(a=>a.openingBalance=0);
+  vi.stubGlobal("fetch",vi.fn(async(_url:string,init:RequestInit)=>POST(new Request("http://localhost/api/v1/projections",init))));
+  render(<AnalysisPages inputs={inputs} definitions={[]} onResult={vi.fn()} page="risk-resilience"/>);
+  fireEvent.click(screen.getByRole("button",{name:"Calculate"}));await screen.findByRole("heading",{name:"Risk register"});
+  const summary=document.querySelector(".analysis-summary")!;
+  expect(summary).toHaveTextContent("Ending margins are withheld");expect(summary).toHaveTextContent("Ending assets above the required floor: Unavailable");
+  expect(screen.getAllByText(/Cash before shock: \$0/).length).toBe(2);
+  expect(screen.getAllByText("This tested change restores the retirement goal.").length).toBeGreaterThan(0);
+  expect(document.querySelector(".mitigation-conclusions")).toHaveTextContent("Unpaid expenses decrease by $6,000");
+  expect(screen.getAllByText(/Tested boundary:/).length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole("button",{name:/Hypothetical external cash.*10,000/}));
+  expect(summary).not.toHaveTextContent("Ending margins are withheld");expect(summary).toHaveTextContent("retirement goal");
+});

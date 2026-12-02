@@ -1,5 +1,5 @@
 // Synthetic production-browser acceptance. Run after npm run build with Chromium installed:
-// node --import tsx tests/employment-income-browser.ts
+// node --import tsx tests/risk-resilience-browser.ts
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -8,6 +8,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { currentBaselineFixture } from "./fixtures/projection";
+import type { RiskResult } from "../src/domain/projection/risk-resilience";
 import { fireInputs } from "./fixtures/fire-milestones";
 
 async function port() {
@@ -49,7 +50,7 @@ async function main() {
     const baseline = structuredClone(currentBaselineFixture);
     const exceptions: string[] = [];
     let calls = 0, failNext = false;
-    const observed: { result: { combined: { reason: string; terminalMarginToday: number | null }; matrix: unknown[] } | null } = { result: null };
+    const observed: { result: RiskResult | null } = { result: null };
     ws.onmessage = event => {
       const message = JSON.parse(String(event.data));
       if (message.id) { const task = pending.get(message.id); pending.delete(message.id); if (message.error) task?.reject(new Error(message.error.message)); else task?.resolve(message.result); }
@@ -78,7 +79,7 @@ async function main() {
     const evidence: Array<Record<string, unknown>> = [];
     const capture = async (name: string, selector = "#risk-heading") => {
       if (!evidenceDir) return;
-      await evaluate(`document.documentElement.style.scrollBehavior = "auto"; window.scrollTo({ top: document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().top + scrollY - document.querySelector(".application-header").getBoundingClientRect().height - 16, behavior: "instant" })`);
+      await evaluate(`document.documentElement.style.scrollBehavior = "auto"; window.scrollTo({ top: document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().top + scrollY - (getComputedStyle(document.querySelector(".application-header")).position === "sticky" ? document.querySelector(".application-header").getBoundingClientRect().height : 0) - 16, behavior: "instant" })`);
       await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
       const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
       await writeFile(join(evidenceDir, `${name}.png`), Buffer.from(String(shot.data), "base64"));
@@ -103,9 +104,29 @@ async function main() {
         if (kind === "reserve") assert(text.includes("First recovery to the reserve target: 2026-"), text);
         if (kind === "forced") assert(text.includes("Account classes: TFSA"));
         if (kind === "goal") assert(text.includes("retirement ending-asset goal is missed"));
-        if (kind === "shortfall") assert(text.includes("Required expenses cannot all be paid"));
+        if (kind === "shortfall") {
+          assert(text.includes("Required expenses cannot all be paid"));
+          assert(text.includes("Ending margins are withheld"));
+          assert.equal(observed.result.combined.terminalMarginToday, null);
+          assert(observed.result.combined.rows.at(-1)!.cashToday + observed.result.combined.rows.at(-1)!.investmentsToday > 0);
+          assert(String(await evaluate('document.querySelector(".mitigation-conclusions").innerText')).includes("Unpaid expenses decrease by $6,000"));
+          await capture(`mitigations-${width}`, "#risk-mitigations");
+        }
+        if (kind === "forced") {
+          assert(observed.result.boundaries[1].brackets.length > 0);
+          assert(String(await evaluate('document.body.innerText')).includes("Tested boundary:"));
+          await capture(`boundaries-${width}`, "#risk-boundaries");
+        }
         if (kind === "unavailable") assert(text.includes("overlaps a configured"));
         await capture(`${kind}-${width}`);
+        if (kind === "shortfall") {
+          await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.startsWith("Hypothetical external cash") && b.textContent.includes("10,000")).click()');
+          const mitigated = String(await evaluate('document.querySelector(".analysis-summary").innerText'));
+          const serverMitigation=observed.result.mitigations.find(m=>m.label.startsWith("Hypothetical") && m.value===10000)!;
+          assert.equal(serverMitigation.outcome.goalMet,true);assert(mitigated.includes(serverMitigation.outcome.reason));
+          assert(!mitigated.includes("Ending margins are withheld"));
+          await capture(`shortfall-mitigated-${width}`);
+        }
         if (kind === "passing") await capture(`matrix-${width}`, ".risk-matrix");
         assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), true, "No page overflow");
         assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);

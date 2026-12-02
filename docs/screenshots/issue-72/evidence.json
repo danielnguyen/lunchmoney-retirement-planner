@@ -4,7 +4,7 @@
   "evidence": [
     {
       "name": "passing-1440",
-      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed from shock start in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
       "server": {
         "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
         "terminalMarginToday": 198000.00000000012
@@ -12,7 +12,7 @@
     },
     {
       "name": "matrix-1440",
-      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed from shock start in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
       "server": {
         "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
         "terminalMarginToday": 198000.00000000012
@@ -24,6 +24,14 @@
       "server": {
         "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
         "terminalMarginToday": 198000.00000000012
+      }
+    },
+    {
+      "name": "boundaries-1440",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal is funded, using investments before retirement.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: 2026-01: $1,000. Investments are sold before retirement to support the configured cash flows.\n\nAccount classes: TFSA $1,000; RRSP/RRIF $0; non-registered $0.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $176,837. Retirement asset funding margin: $176,837.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "server": {
+        "reason": "The retirement goal is funded, using investments before retirement.",
+        "terminalMarginToday": 176837.0708479024
       }
     },
     {
@@ -43,11 +51,27 @@
       }
     },
     {
-      "name": "shortfall-1440",
-      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nRequired expenses cannot all be paid.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: 2026-01: $1,000. Required spending or outflows cannot be funded by income and available withdrawals.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $84,000. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "name": "mitigations-1440",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nRequired expenses cannot all be paid.\n\nFirst required funding failure: 2026-01: $1,000. Required spending or outflows cannot be funded by income and available withdrawals.\n\nEnding margins are withheld because required expenses went unpaid. Later balances are conditional on leaving those bills unpaid; they do not establish affordability.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: Unavailable. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
       "server": {
         "reason": "Required expenses cannot all be paid.",
-        "terminalMarginToday": 84000
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-1440",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nRequired expenses cannot all be paid.\n\nFirst required funding failure: 2026-01: $1,000. Required spending or outflows cannot be funded by income and available withdrawals.\n\nEnding margins are withheld because required expenses went unpaid. Later balances are conditional on leaving those bills unpaid; they do not establish affordability.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: Unavailable. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-mitigated-1440",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: Hypothetical external cash added at projection start; not existing assets: $10,000.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\n\nFirst reserve breach: 2026-01: $10,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-09. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $88,000. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
       }
     },
     {
@@ -76,7 +100,7 @@
     },
     {
       "name": "passing-390",
-      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed from shock start in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
       "server": {
         "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
         "terminalMarginToday": 198000.00000000012
@@ -84,7 +108,7 @@
     },
     {
       "name": "matrix-390",
-      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal and cash cushion are maintained under these assumptions.\n\nFirst reserve breach: None observed in the calculated months.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: no breach observed from shock start in calculated months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $198,000. Retirement asset funding margin: $198,000.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
       "server": {
         "reason": "The retirement goal and cash cushion are maintained under these assumptions.",
         "terminalMarginToday": 198000.00000000012
@@ -96,6 +120,14 @@
       "server": {
         "reason": "The retirement goal is funded, but the cash cushion is below target at least once.",
         "terminalMarginToday": 198000.00000000012
+      }
+    },
+    {
+      "name": "boundaries-390",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nThe retirement goal is funded, using investments before retirement.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: 2026-01: $1,000. Investments are sold before retirement to support the configured cash flows.\n\nAccount classes: TFSA $1,000; RRSP/RRIF $0; non-registered $0.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $176,837. Retirement asset funding margin: $176,837.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "server": {
+        "reason": "The retirement goal is funded, using investments before retirement.",
+        "terminalMarginToday": 176837.0708479024
       }
     },
     {
@@ -115,11 +147,27 @@
       }
     },
     {
-      "name": "shortfall-390",
-      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nRequired expenses cannot all be paid.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: 2026-01: $1,000. Required spending or outflows cannot be funded by income and available withdrawals.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $84,000. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "name": "mitigations-390",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nRequired expenses cannot all be paid.\n\nFirst required funding failure: 2026-01: $1,000. Required spending or outflows cannot be funded by income and available withdrawals.\n\nEnding margins are withheld because required expenses went unpaid. Later balances are conditional on leaving those bills unpaid; they do not establish affordability.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: Unavailable. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
       "server": {
         "reason": "Required expenses cannot all be paid.",
-        "terminalMarginToday": 84000
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-390",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: selected combined scenario.\n\nRequired expenses cannot all be paid.\n\nFirst required funding failure: 2026-01: $1,000. Required spending or outflows cannot be funded by income and available withdrawals.\n\nEnding margins are withheld because required expenses went unpaid. Later balances are conditional on leaving those bills unpaid; they do not establish affordability.\n\nFirst reserve breach: 2026-01: $20,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-10. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: Unavailable. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
+      }
+    },
+    {
+      "name": "shortfall-mitigated-390",
+      "summary": "Active plan dated 2026-01-01; retirement at age 42, tested through age 44. All amounts are present-day CAD. Temporary plan overrides apply.\n\nShowing: Hypothetical external cash added at projection start; not existing assets: $10,000.\n\nThe retirement goal is funded, but the cash cushion is below target at least once.\n\nFirst reserve breach: 2026-01: $10,000. The opening reserve target is not funded; this is not insolvency.\n\nFirst recovery to the reserve target: 2026-09. Later breaches remain visible in the ledger.\n\nFirst pre-retirement investment draw: None observed in the calculated months.\n\nFirst required funding failure: None observed in the calculated months.\n\nReserve runway from shock start: 0 months. This measures the configured cushion, not time until insolvency.\n\nEnding assets above the required floor: $88,000. Retirement asset funding margin: Unavailable.\n\nTax coverage is provisional in this plan; the result is conditional on its configured tax model.",
+      "server": {
+        "reason": "Required expenses cannot all be paid.",
+        "terminalMarginToday": null
       }
     },
     {
