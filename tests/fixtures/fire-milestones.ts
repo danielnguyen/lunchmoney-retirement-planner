@@ -108,3 +108,15 @@ export function nearFundedAnnualTaxInputs(): ProjectionInputsWithReturnPaths {
   p.retirementRequirement.minimumEndingFinancialAssetsToday = 424243.03;
   return p;
 }
+
+/** Synthetic low-pay job: working withdrawals breach the protected cash reserve. */
+export function zeroWorkBoundaryInputs(): ProjectionInputsWithReturnPaths {
+  const p = fireInputs();
+  p.surplusAllocation.targetCashReserveToday = 20000;
+  p.surplusAllocation.reserveIndexingRate = 0;
+  p.spendingPhases = [
+    { ...p.spendingPhases[0], endAge: 42, essentialMultiplier: 7 },
+    { ...p.spendingPhases[0], id: "synthetic-retirement", startAge: 42, essentialMultiplier: 1 },
+  ];
+  return p;
+}

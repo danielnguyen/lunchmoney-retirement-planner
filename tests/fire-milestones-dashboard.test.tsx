@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { PlannerDashboard } from "@/components/planner-dashboard";
 import { FireMilestones } from "@/components/fire-milestones";
 import { POST } from "@/app/api/v1/projections/route";
-import { fireInputs, fireRequest } from "./fixtures/fire-milestones";
+import { fireInputs, fireRequest, zeroWorkBoundaryInputs } from "./fixtures/fire-milestones";
 import { calculateProjection } from "@/src/domain/projection/calculate";
 import { createProjectionSnapshot } from "@/src/domain/projection/export";
 import { currentBaselineFixture } from "./fixtures/projection";
@@ -47,7 +47,8 @@ it("calculates fresh defaults through the real API, edits terms and clears stale
   expect(onResult).toHaveBeenLastCalledWith(JSON.stringify(changed), null);
   await waitFor(() => expect(screen.getByRole("button", { name: "Calculate" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
-  await waitFor(() => expect(screen.getAllByText(/Not by age/)).toHaveLength(3));
+  await waitFor(() => expect(screen.getAllByText(/Not by age/)).toHaveLength(1));
+  expect(screen.getAllByText("No earlier transition found")).toHaveLength(2);
 
   const baseline = structuredClone(currentBaselineFixture);
   baseline.scenarioComparison = definitions;
@@ -362,7 +363,7 @@ it("orders independent dates and keeps missing reserve amounts unknown", async (
   const request = fireRequest(inputs);
   request.coast!.phases[0].employment = { mode: "net_override", annualNetCashToday: 0, annualTaxableEmploymentIncomeToday: 0, annualEligibleEarnedIncomeToday: 0 };
   const result = calculateFireMilestones(inputs, request);
-  expect(result.results.find(r => r.kind === "coast")!.candidate!.age).toBe(42);
+  expect(result.results.find(r => r.kind === "coast")!).toMatchObject({ status: "not_found", candidate: null });
   expect(result.results.find(r => r.kind === "full")!.candidate!.age).toBe(40);
   vi.stubGlobal("fetch", vi.fn(async () => Response.json(result)));
   const { unmount } = render(<FireMilestones inputs={inputs} definitions={[]} onResult={vi.fn()} />);
@@ -374,4 +375,33 @@ it("orders independent dates and keeps missing reserve amounts unknown", async (
   render(<FundingExplanation inputs={inputs} failure={{ category: "reserve", date: "2027-03", shortfallToday: null, message: "Reserve unavailable", action: "Review" }} />);
   expect(screen.getByText(/shortfall amount could not be determined/)).toHaveTextContent("2027-03");
   expect(document.body).not.toHaveTextContent("$0.00");
+});
+
+
+it("shows the real API's failed $60k job separately from earlier retirement and retains a valid job", async () => {
+  const inputs = zeroWorkBoundaryInputs();
+  const before = structuredClone(inputs);
+  let result: import("@/src/domain/projection/fire-milestones").FireMilestoneResult | undefined;
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    const response = await POST(new Request("http://localhost/api/v1/projections", init));
+    result = await response.clone().json();
+    return response;
+  }));
+  render(<FireMilestones inputs={inputs} definitions={[]} onResult={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  await screen.findByText("Your choices along the way");
+  const card = document.querySelector('[data-milestone="baseline-barista"]')!;
+  expect(result!.results.find(r => r.kind === "barista")).toMatchObject({ status: "not_found", candidate: null });
+  expect(result!.results.find(r => r.kind === "full")!.candidate!.age).toBe(40);
+  expect(card).toHaveClass("milestone-failure");
+  expect(card).toHaveTextContent("No earlier transition found");
+  expect(card).toHaveTextContent("No tested date to change jobs before retirement at age 42 works with $60,000.00 / year gross");
+  expect(card).toHaveTextContent("Separately, full retirement is funded at age 40");
+  expect(card).not.toHaveTextContent(/Age 42|tested 0 months|from age 42 to 42/);
+  fireEvent.change(screen.getByLabelText("Annual salary — work less (CAD)"), { target: { value: "150000" } });
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  await waitFor(() => expect(document.querySelector('[data-milestone="baseline-barista"]')).toHaveClass("milestone-success"));
+  expect(result!.results.find(r => r.kind === "barista")!.candidate!.monthlyFunding!.months).toBe(24);
+  expect(document.querySelector('[data-milestone="baseline-barista"]')).toHaveTextContent("Age 40");
+  expect(inputs).toEqual(before);
 });

@@ -919,3 +919,20 @@ Validation uses synthetic production desktop before/after evidence, API parity,
 negative and unavailable cases, the existing repository gates and export privacy.
 Independent exact-head comprehension review and owner deployed acceptance remain
 separate. #48 and documented #65 calculation limitations are unchanged.
+
+
+## Positive-work FIRE milestones (#70)
+
+Coast and Barista candidates must precede the chosen retirement age so their job
+terms apply to a positive working interval. Full FIRE retains its final boundary;
+an earlier baseline endpoint remains eligible for employment when the chosen goal
+is later. Preserve the chronological grid, forward checks, budgets and separate
+return paths. No passing employment date means no tested earlier job-change or
+stop-saving option under the selected pay and terms. Show independently funded
+full retirement separately, without implying a combined path or a global minimum.
+
+Scope: candidate eligibility, existing FIRE card presentation, directly affected
+synthetic tests and roadmap/index. Funding math, assumptions, charts, controls,
+exports and #65 limits remain unchanged. Carry forward #68 comprehension evidence;
+require API-backed desktop low-salary and valid-job regressions, existing checks,
+and independent exact-head review. Owner retains merge and deployment.

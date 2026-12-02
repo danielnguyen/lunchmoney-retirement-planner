@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { calculateFireMilestones, evaluateFireCandidate, materializeFireCandidate, parseFireMilestoneRequest, searchFireCandidates } from "@/src/domain/projection/fire-milestones";
 import { calculateProjection, evaluateMilestoneFunding, type ComparisonProjectionOptions } from "@/src/domain/projection/calculate";
-import { fireInputs, fireRequest } from "./fixtures/fire-milestones";
+import { fireInputs, fireRequest, zeroWorkBoundaryInputs } from "./fixtures/fire-milestones";
 import { projectionFixture } from "./fixtures/projection";
 
 
@@ -78,12 +78,12 @@ describe("conditional FIRE candidate simulation", () => {
     expect(pass.annual.every(y => y.real.outflows.unmetSpending <= .005)).toBe(true);
     expect(result.tested.slice(0, -1).every(c => !c.passes)).toBe(true);
   });
-  it("handles infeasible, unavailable and later-than-Full Coast without imposing milestone order", () => {
+  it("handles infeasible and unavailable employment without treating retirement as Coast", () => {
     const p = fireInputs();
     const r = fireRequest(p);
     r.coast!.phases[0].employment = { mode: "net_override", annualNetCashToday: 0, annualTaxableEmploymentIncomeToday: 0, annualEligibleEarnedIncomeToday: 0 };
     const result = calculateFireMilestones(p, r);
-    expect(result.results[0].candidate!.age).toBe(42);
+    expect(result.results[0]).toMatchObject({ status: "not_found", candidate: null });
     expect(result.results[2].candidate!.age).toBe(40);
     p.retirementRequirement.minimumEndingFinancialAssetsToday = 10000000;
     expect(calculateFireMilestones(p, r).results.every(x => x.status === "not_found")).toBe(true);
@@ -172,7 +172,7 @@ it("handles an unfunded debt at opening in the shared ordinary projection", () =
   expect(projected.annual).toHaveLength(0);
   const searched = calculateFireMilestones(p, fireRequest(p));
   expect(searched.results.every(r => r.status === "not_found")).toBe(true);
-  expect(searched.results.every(r => r.tested.length === 3)).toBe(true);
+  expect(searched.results.map(r => r.tested.length)).toEqual([2, 2, 3]);
 });
 
 it("honors changed retirement spending and excludes unrealized home equity", () => {
@@ -360,7 +360,11 @@ it("reconciles near-funded and just-underfunded retirement boundaries with ordin
       expect(Math.abs(boundary.failure!.shortfallToday! - 5000)).toBeLessThanOrEqual(.01);
       const milestones = calculateFireMilestones(p, req);
       expect(milestones.results.every(r => r.status === "not_found")).toBe(true);
-      expect(milestones.results.every(r => r.tested.at(-1)?.failure?.category === "terminal_floor")).toBe(true);
+      expect(milestones.results.find(r => r.kind === "full")!.tested.at(-1)?.failure?.category).toBe("terminal_floor");
+      for (const milestone of milestones.results.filter(r => r.kind !== "full")) {
+        expect(milestone.tested.map(c => c.age)).toEqual([40, 41]);
+        for (const candidate of milestone.tested) expect(candidate.failure).toEqual(evaluateFireCandidate(p, req, milestone.kind, candidate.age).failure);
+      }
     }
   }
 }, 30000);
@@ -630,4 +634,80 @@ it("reports unavailable future Coast balances when a monthly account capture is 
     expect(progress.deposits).toEqual([]);
     expect(progress.reason).toBe("The transition balances could not be captured.");
   } finally { spy.mockRestore(); }
+});
+
+// The zero-work boundary may fund retirement, but cannot fund a job transition.
+it.each([1, 12])("excludes zero-work employment milestones on the %s-month grid", stepMonths => {
+  const p = zeroWorkBoundaryInputs();
+  const before = structuredClone(p);
+  const r = { ...fireRequest(p), stepMonths };
+  for (const kind of ["coast", "barista"] as const) {
+    r[kind]!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 60000 }; });
+    expect(evaluateFireCandidate(p, r, kind, 42).passes).toBe(true);
+    for (let offset = 0; offset < 24; offset += stepMonths) {
+      expect(evaluateFireCandidate(p, r, kind, 40 + offset / 12).passes).toBe(false);
+    }
+  }
+  const result = calculateFireMilestones(p, r);
+  for (const kind of ["coast", "barista"] as const) {
+    const milestone = result.results.find(x => x.kind === kind)!;
+    expect(milestone.status).toBe("not_found");
+    expect(milestone.candidate).toBeNull();
+    expect(milestone.tested.map(c => c.age)).toEqual(Array.from({ length: 24 / stepMonths }, (_, i) => 40 + i * stepMonths / 12));
+  }
+  expect(result.results.find(x => x.kind === "full")!.candidate!.age).toBe(40);
+  expect(p).toEqual(before);
+});
+
+it.each([1, 12])("keeps fractional Full FIRE boundaries and earlier baseline employment endpoints (%s months)", stepMonths => {
+  const p = zeroWorkBoundaryInputs();
+  const r = { ...fireRequest(p), stepMonths, retirementAge: 41.5 };
+  for (const kind of ["coast", "barista"] as const) r[kind]!.phases.forEach(phase => { phase.employment = { mode: "gross_estimate", annualGrossToday: 60000 }; });
+  p.returnScenario = { label: "Synthetic constant path", source: "explicit_configuration" };
+  p.accounts[1].returnPath = { mode: "annual", source: "explicit_configuration", entries: [{ calendarYear: 2026, annualReturn: 0 }] };
+  const result = calculateFireMilestones(p, r);
+  expect(result.results).toHaveLength(6);
+  for (const milestone of result.results.filter(x => x.kind !== "full")) {
+    expect(milestone.status).toBe("not_found");
+    expect(milestone.tested.every(c => c.age < 41.5)).toBe(true);
+    expect(milestone.tested).toHaveLength(stepMonths === 1 ? 18 : 2);
+  }
+  // A baseline endpoint before the goal still leaves real work and must be tested.
+  r.retirementAge = 43;
+  for (const kind of ["coast", "barista"] as const) {
+    const phase = r[kind]!.phases[0];
+    r[kind]!.retirementAge = 43;
+    r[kind]!.phases = [phase, { ...phase, id: "later-job", startAge: 42, endAge: 43, essentialMultiplier: 1 }];
+  }
+  const laterGoal = calculateFireMilestones(p, r);
+  for (const milestone of laterGoal.results.filter(x => x.kind !== "full")) {
+    expect(milestone.candidate!.age).toBe(42);
+    expect(milestone.candidate!.monthlyFunding!.months).toBe(12);
+    expect(evaluateFireCandidate(p, r, milestone.kind, 42).passes).toBe(true);
+  }
+  // Force Full FIRE to pass only at its fractional final boundary.
+  const fullInputs = fireInputs();
+  fullInputs.accounts.forEach(a => { a.openingBalance = 0; });
+  const fullRequest = { ...fireRequest(fullInputs), stepMonths, retirementAge: 41.5, coast: null, barista: null };
+  fullInputs.retirementRequirement.minimumEndingFinancialAssetsToday = evaluateFireCandidate(fullInputs, fullRequest, "full", 41.5).terminalFinancialAssetsToday!;
+  const full = calculateFireMilestones(fullInputs, fullRequest).results.find(x => x.kind === "full")!;
+  expect(full.candidate!.age).toBe(41.5);
+  expect(full.tested.slice(0, -1).every(c => !c.passes)).toBe(true);
+  expect(full.candidate!.terminalFinancialAssetsToday).toBe(calculateProjection(materializeFireCandidate(fullInputs, fullRequest, "full", 41.5)).summary.endingFinancialAssetsToday);
+});
+
+it("retains a positive-work Coast opportunity later than independently funded Full FIRE", () => {
+  const p = fireInputs(), r = fireRequest(p);
+  const phase = r.coast!.phases[0];
+  r.coast!.phases = [
+    { ...phase, endAge: 41, employment: { mode: "net_override", annualNetCashToday: 0, annualTaxableEmploymentIncomeToday: 0, annualEligibleEarnedIncomeToday: 0 } },
+    { ...phase, id: "later-coast", startAge: 41 },
+  ];
+  const result = calculateFireMilestones(p, r);
+  const coast = result.results.find(x => x.kind === "coast")!;
+  expect(coast.candidate!.age).toBe(41);
+  expect(coast.candidate!.monthlyFunding!.months).toBe(12);
+  expect(evaluateFireCandidate(p, r, "coast", 40).passes).toBe(false);
+  expect(evaluateFireCandidate(p, r, "coast", 41).passes).toBe(true);
+  expect(result.results.find(x => x.kind === "full")!.candidate!.age).toBe(40);
 });
