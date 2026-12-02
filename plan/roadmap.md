@@ -961,3 +961,17 @@ Required validation: focused analytical/parity and API/UI negative cases, comple
 repository checks, production desktop/mobile and export privacy, hosted exact-head
 Docker if local socket access is denied, and independent review. No new dependency,
 CI permission/credential change, merge or deployment. #48 acceptance stays separate.
+
+
+### Risk & Resilience visual correction (#74)
+
+Default unemployment isolates the gap from the active dated career path, retaining
+later earnings, saving and room terms and indexing anchors. Explicit gross/net
+alternatives remain opt-in; retirement extensions need explicit future work terms.
+Lead with reserve-target percentage shortfall, cash/target gauge, observed time to
+forced draw or unpaid expenses, and the selected retirement outcome. Compare the
+four scenarios visually, expose material salary differences, and label retirement
+funding versus end-of-plan balance/floor in dated today-dollar units. Keep matrix,
+breaking points and tested mitigation effects compact; collapse full risk register,
+samples, formulas and monthly ledgers. Validate with synthetic multi-phase engine,
+API and desktop/mobile production-browser evidence, retaining #72 safeguards.

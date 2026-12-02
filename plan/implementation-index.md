@@ -6,6 +6,53 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
+- PR #73 merged as `8e6d4e83f04e45bda4d12bdc89807a218b8c83a2`.
+  Draft [PR #76](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/76)
+  addresses Issue #74 on `openhands/issue-74`, from that clean main revision.
+  Tested implementation: `a33d034ea047dd61faa6a2121bdcf136d5d230b2`; this follow-up
+  only records the published PR link. No competing PR was open at execution start.
+- The live #74 body matched SHA-256
+  `fd8e0ebdee7efd2bef8d4bf261c3243ea914bfcb72e2a6869658fabf2220cbf7`.
+  Read issue/comments, #72, #73 merge/body, target AGENTS, roadmap/index,
+  architecture/return-path documentation and affected engine/UI/tests. Read shared
+  AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3` through repository APIs.
+- Scope: risk domain/UI/styles, directly affected projection seams and synthetic
+  tests/browser captures, README/architecture/roadmap/index. No new dependencies,
+  live/private data, configuration writes, CI changes, merge or deployment.
+- Configured-path mode preserves employment and saving indexing outside the gap;
+  explicit overrides retain their intentional different future salary. Retirement
+  delay with no explicit future terms is unavailable. Results now show reserve
+  progress, practical dated liquidity consequences, distinct retirement/end amounts,
+  scenario and mitigation charts, a color-and-text matrix and collapsed evidence.
+- Final local validation: 917 tests in 51 files passed (`npm test`, 82.36 seconds);
+  36 focused risk tests also passed. Typecheck, lint, production build, Compose,
+  ten real-HTTP production-browser cases at 1440px and 390px, and eight production
+  HTTP export/privacy checks passed. The 55-year synthetic plan tests exact gap
+  boundaries, lower later pay, global/local saving and income anchors, independent
+  room growth, simple/advanced saving, zero withholding, zero-duration identity,
+  deliberate overrides, no mutation and API/matrix parity.
+- Production-browser evidence covers adequate/below-target reserves, forced draw,
+  missed goal, unpaid expenses, unavailable overlap, multi-phase default, higher/
+  lower alternative pay and no recovery. Numeric chart captions match HTTP
+  margins; income changes have both signs. Matrix/mitigation selection, stale/error
+  behavior, keyboard focus, horizontal overflow and storage privacy are checked.
+- Visually inspected final desktop/mobile reserve, failure, matrix, breaking-point,
+  mitigation and changed-income comparison captures. A separate production build
+  of merged #73 used equivalent synthetic short-horizon cases: default-visible text
+  falls about 70–77% (82% for unavailable), measured with browser `innerText`; exact counts and captures
+  are in [issue-74 evidence](../docs/screenshots/issue-74/text-comparison.json).
+  Full samples, register, tax/room caveats, formulas and ledgers remain expandable.
+- Intermediate checks caught outdated wording assertions, a fixture normalization
+  side effect and labels below the repository's 14px floor; these were corrected.
+  A suite overlapped a source/test edit; the stable final rerun passed all 917.
+  No assertions, financial checks, test budgets or font-size safeguards were waived.
+- Local Docker build was attempted and denied at the socket. Exact-head hosted
+  Docker and independent visual/domain review remain required; automation owns
+  review requests and labels. #48 and owner-only merge/deployment remain separate.
+
+## PR #73 original implementation record
+
 - Draft [PR #73](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/73)
   implements Issue #72 on `openhands/issue-72`, based on clean current main
   `24cceead03377c2cba83e7974f43dcf1d8a512e0` (PR #71 merged). No open PR existed

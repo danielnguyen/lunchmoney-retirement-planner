@@ -27,8 +27,11 @@ Overview remains the default report. Use the planner navigation for:
 - **FIRE milestones** (`/#/fire-milestones`): conditional Coast, Barista and Full
   FIRE dates, with editable retirement and employment assumptions.
 - **Risk & Resilience** (`/#/risk-resilience`): combined investment/employment
-  shocks, dated funding consequences, selectable scenario matrix and bounded
-  mitigation comparisons using the active plan.
+  shocks with reserve progress, time before forced draws/unpaid expenses, dated
+  retirement/end-balance comparisons and a selectable risk matrix. Unemployment
+  resumes the configured career path by default, including later salary and saving
+  changes. Alternative reemployment pay must be selected explicitly. Full risk
+  register, mitigation and monthly evidence remain expandable.
 - **Spending capacity** (`/#/spending-capacity`): supported monthly lifestyle
   amounts for selected retirement spending phases.
 

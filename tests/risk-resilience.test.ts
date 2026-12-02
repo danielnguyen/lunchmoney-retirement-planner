@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { calculateRiskResilience, evaluateRisk, materializeRisk, parseRiskRequest, refineRiskBoundary, type RiskRequest } from "@/src/domain/projection/risk-resilience";
 import { calculateProjection, evaluateMilestoneFunding } from "@/src/domain/projection/calculate";
-import { resolveMonthlyReturn } from "@/src/domain/projection/return-path";
-import { fireInputs, annualTaxCareerInputs } from "./fixtures/fire-milestones";
+import { buildInflationFactors, resolveMonthlyReturn } from "@/src/domain/projection/return-path";
+import { fireInputs, annualTaxCareerInputs, multiPhaseRiskInputs, constrainedSavingInputs } from "./fixtures/fire-milestones";
 import { validateProjectionInputs } from "@/src/domain/projection/types";
 import { POST } from "@/app/api/v1/projections/route";
 const request = (): RiskRequest => ({ startMonth: "2026-01", shock: .2, unemploymentMonths: 6, recoveryMonths: 12, spendingReduction: 0, postEmployment: { mode: "gross_estimate", annualGrossToday: 60000 }, durations: [0,6,12], shocks: [0,.2,.4] });
@@ -196,4 +196,101 @@ it("refines cash, shock and salary brackets to the declared resolution with stan
       expect(sample.passes).toBe(index===4?!outcome.forcedDraw&&!outcome.fundingFailure:outcome.goalMet);
     }
   }
+});
+
+describe("configured career path default", () => {
+  const configured = (): RiskRequest => ({ ...request(), shock: 0, recoveryMonths: 0, postEmployment: { mode: "configured_path" } });
+  it.each([
+    ["2026-01", 6], ["2035-10", 6], ["2036-01", 6], ["2035-07", 6], ["2050-07", 6],
+  ])("preserves monthly employment and planned saving outside %s + %i months", (startMonth, unemploymentMonths) => {
+    const p = multiPhaseRiskInputs(), original = structuredClone(p);
+    const r = { ...configured(), startMonth, unemploymentMonths };
+    const m = materializeRisk(p,r);
+    const baseline: Array<{ date: string; employment: number; planned: number }> = [];
+    const changed: typeof baseline = [];
+    evaluateMilestoneFunding(structuredClone(p), { onMonth: ({date,flow}) => baseline.push({date,employment:flow.income.employment,planned:flow.contributions.planned}) });
+    evaluateMilestoneFunding(m, { onMonth: ({date,flow}) => changed.push({date,employment:flow.income.employment,planned:flow.contributions.planned}) });
+    expect(changed).toHaveLength(660);
+    const start = (Number(startMonth.slice(0,4))-2026)*12+Number(startMonth.slice(5,7))-1;
+    for (let i=0;i<changed.length;i++) {
+      const gap = i>=start && i<start+unemploymentMonths;
+      expect(changed[i].employment, changed[i].date).toBeCloseTo(gap ? 0 : baseline[i].employment, 6);
+      expect(changed[i].planned, changed[i].date).toBeCloseTo(gap ? 0 : baseline[i].planned, 6);
+    }
+    expect(m.spendingPhases).toEqual(p.spendingPhases);
+    expect(m.person.cpp).toEqual(p.person.cpp);
+    expect(p).toEqual(original);
+  });
+  it("preserves taxable earnings and room anchors with independent growth across the gap", () => {
+    const p=multiPhaseRiskInputs(), r={...configured(),startMonth:"2036-04"};
+    const m=materializeRisk(p,r), original=p.person.employmentIncomePhases[1], resumed=m.person.employmentIncomePhases.at(-1)!;
+    const inflation=buildInflationFactors({fallbackAnnualInflation:p.annualInflation,path:p.returnScenario?.inflationPath,startYear:2026,startMonth:1,totalMonths:660});
+    const factor=(phase:typeof original,rate:number,month:number)=>inflation[Math.round((phase.startAge-40)*12)]*Math.pow(1+rate,(month-Math.round((phase.startAge-40)*12))/12);
+    for(let month=130;month<=300;month++) {
+      expect(resumed.annualTaxableEmploymentIncomeToday!*factor(resumed,resumed.annualGrowth,month)).toBeCloseTo(original.annualTaxableEmploymentIncomeToday!*factor(original,original.annualGrowth,month),6);
+      for(const key of ["annualEligibleEarnedIncomeToday","annualPensionAdjustmentToday","annualOtherRoomReductionToday"] as const) expect(resumed.rrspRoomGeneration![key]*factor(resumed,resumed.rrspRoomGeneration!.annualGrowth,month)).toBeCloseTo(original.rrspRoomGeneration![key]*factor(original,original.rrspRoomGeneration!.annualGrowth,month),6);
+    }
+    const projection=calculateProjection(m);
+    const baseline=calculateProjection(p);
+    const nextYear=projection.registeredAccountRoom.annual.find(x=>x.calendarYear===2037)!.nominal.rrsp;
+    const baselineYear=baseline.registeredAccountRoom.annual.find(x=>x.calendarYear===2037)!.nominal.rrsp;
+    expect(nextYear.previousYearEligibleEarnedIncome).toBeLessThan(baselineYear.previousYearEligibleEarnedIncome);
+    expect(nextYear.previousYearEligibleEarnedIncome).toBeGreaterThan(0);
+  });
+  it("reproduces the old uplift only with an intentional first-salary override; default has API/matrix parity", async () => {
+    const p=multiPhaseRiskInputs();
+    const r={...configured(),durations:[0,6],shocks:[0]};
+    const initial=p.person.employmentIncomePhases[0];
+    const override={...r,postEmployment:{mode:"net_override" as const,annualNetCashToday:initial.annualNetCashToday,annualTaxableEmploymentIncomeToday:initial.annualTaxableEmploymentIncomeToday!,annualEligibleEarnedIncomeToday:initial.rrspRoomGeneration!.annualEligibleEarnedIncomeToday}};
+    const baseline=evaluateRisk(p,r.startMonth), standard=evaluateRisk(materializeRisk(p,r),r.startMonth), alternative=evaluateRisk(materializeRisk(p,override),r.startMonth);
+    expect(standard.rows[180].employmentToday).toBeCloseTo(baseline.rows[180].employmentToday,8);
+    expect(alternative.rows[180].employmentToday).toBeGreaterThan(standard.rows[180].employmentToday*2);
+    expect(alternative.terminalBalanceToday!).toBeGreaterThan(standard.terminalBalanceToday!+100000);
+    expect(materializeRisk(p,{...r,unemploymentMonths:0})).toEqual(validateProjectionInputs(structuredClone(p)));
+    const res=await POST(new Request("http://localhost/api/v1/projections",{method:"POST",body:JSON.stringify({inputs:p,riskResilience:r})}));
+    expect(res.status).toBe(200);
+    const result=await res.json();
+    expect(result.combined.rows).toEqual(standard.rows);
+    expect(result.matrix.find((c:{months:number})=>c.months===6).outcome.rows).toEqual(standard.rows);
+    expect(result.mitigations.filter((m:{label:string})=>m.label.startsWith("Years")).every((m:{outcome:{status:string;reason:string}})=>m.outcome.status==="unavailable"&&m.outcome.reason.includes("explicit future employment"))).toBe(true);
+    expect(p.person.employmentIncomePhases).toHaveLength(2);
+  }, 30000);
+  it("keeps reserve shortfall separate from observed survival and handles zero targets",()=>{
+    const p=fireInputs();p.surplusAllocation.targetCashReserveToday=40000;
+    const r=configured(),o=evaluateRisk(materializeRisk(p,r),r.startMonth);
+    expect(o.openingReserve).toEqual({availableToday:20000,targetToday:40000,gapToday:20000,shortfallPercent:50});
+    expect(o.reserveRunwayMonths).toBe(0);expect(o.monthsBeforeLiquidityEvent).toBeNull();expect(o.observedShockMonths).toBe(48);
+    p.surplusAllocation.targetCashReserveToday=0;
+    expect(evaluateRisk(p,r.startMonth).openingReserve?.shortfallPercent).toBeNull();
+    p.accounts[0].openingBalance=2000;
+    expect(evaluateRisk(materializeRisk(p,r),r.startMonth).monthsBeforeLiquidityEvent).toBe(2);
+  });
+});
+
+
+it.each([false,true])("preserves simple saving and employment indexing (local %s), suspending withholding only in the gap",local=>{
+  const p=constrainedSavingInputs("cash");
+  p.annualInflation=.02;
+  p.person.employmentIncomePhases[0].phaseLocalIndexing=local;
+  p.person.employmentIncomePhases[0].annualGrowth=.04;
+  p.person.employmentIncomePhases[0].rrspRoomGeneration!.annualGrowth=.01;
+  p.accounts[1].contributionPhases[0].phaseLocalIndexing=local;
+  p.accounts[1].contributionPhases[0].monthlyAmountToday=200;
+  p.accounts[1].contributionPhases[0].indexingRate=.03;
+  p.accounts[1].contributionPhases[0].funding="income_withheld";
+  if(p.savingsPolicy.mode!=="simple") throw new Error("Expected simple fixture");
+  p.savingsPolicy.reserveBuildingPhases=[{id:"synthetic-reserve",label:"Synthetic reserve saving",startAge:40,endAge:42,monthlyAmountToday:100,indexingRate:.025}];
+  const r:RiskRequest={...request(),startMonth:"2026-04",unemploymentMonths:6,shock:0,postEmployment:{mode:"configured_path"}};
+  const before=structuredClone(p),m=materializeRisk(p,r);
+  expect(p).toEqual(before);
+  const rows:(readonly number[])[]=[];
+  evaluateMilestoneFunding(structuredClone(p),{onMonth:({flow})=>rows.push([flow.income.employment,flow.contributions.planned,flow.savingsPolicy.reservePlanned])});
+  let i=0;
+  evaluateMilestoneFunding(m,{onMonth:({flow})=>{
+    const gap=i>=3&&i<9;
+    [flow.income.employment,flow.contributions.planned,flow.savingsPolicy.reservePlanned].forEach((v,j)=>expect(v).toBeCloseTo(gap?0:rows[i][j],6));
+    if(gap) {expect(flow.contributions.incomeWithheld).toBe(0);expect(flow.contributions.cashFunded).toBe(0);}
+    i++;
+  }});
+  expect(i).toBe(48);
 });
