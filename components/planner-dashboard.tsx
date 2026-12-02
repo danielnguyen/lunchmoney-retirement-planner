@@ -1971,7 +1971,7 @@ export function PlannerDashboard() {
                 />
                 <strong>{currency.format(projection.summary.retirementGoalToday)}</strong>
                 <small>
-                  Your chosen savings target is the main comparison for this outlook.
+                  Your chosen savings target is separate from the assets the model needs to fund your spending.
                 </small>
               </article>
             </div>

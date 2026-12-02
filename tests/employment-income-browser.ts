@@ -185,6 +185,20 @@ async function main() {
           && r.result.active.spending.phases.every(p => text.includes(money(p.monthlyLifestyleCapacityToday)));
       })()`), true);
       await capture(`overview-${width}-readiness`, '[aria-label="Retirement decision"]');
+      const downside = nearFundedAnnualTaxInputs();
+      downside.accounts[1].returnPath = { mode: "annual", source: "explicit_configuration", entries: [{ calendarYear: 2028, annualReturn: -.1 }] };
+      baseline.projectionInputs = downside;
+      await openPage('overview', '[aria-label="Retirement decision"]');
+      await evaluate(`document.querySelector('[aria-label="Retirement decision"] button').click()`);
+      await until(() => evaluate(`window.syntheticRequests.at(-1)?.result?.constantReturns != null`), Boolean, 35000);
+      assert.equal(await evaluate(`(() => {
+        const r = window.syntheticRequests.at(-1).result;
+        const text = document.querySelector('[aria-label="Retirement decision"]').textContent;
+        const money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);
+        return text.includes('Comparison with constant returns and inflation') && text.includes('not a probability or guarantee')
+          && [r.active, r.constantReturns].every(a => !a.requirement || text.includes(money(a.requirement.projectedFinancialAssetsToday)));
+      })()`), true);
+      await capture(`overview-${width}-downside`, '[aria-label="Retirement decision"]');
       // A funded Barista job with working withdrawals stays funded in Overview.
       baseline.projectionInputs = fireInputs();
       baseline.projectionInputs.accounts[0].openingBalance = 0;
@@ -250,7 +264,7 @@ async function main() {
         const result = window.syntheticRequests.at(-1).result.job;
         const text = document.querySelector('.analysis-summary').textContent;
         const money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);
-        return result.request.annualSalary === 60000 && text.includes(money(result.currentPlan.target.annualTakeHome)) && text.includes(money(result.currentPlan.target.monthlyInvested));
+        return result.request.annualSalary === 60000 && text.includes(money(result.currentPlan.target.annualTakeHome)) && text.includes(money(result.currentPlan.target.annualTakeHome / 12)) && text.includes(money(result.currentPlan.target.monthlyInvested));
       })()`), true, "Job pay and actual deposits agree with the production response");
       await capture(`income-${width}-completed`, '.income-panel');
       await checkDrawer('.income-panel', `income-${width}`);
@@ -332,6 +346,24 @@ async function main() {
           return !job.reserveFunding && job.currentPlan.target.status === '${gap < 100000 ? "funded" : "shortfall"}';
         })()`), true);
       }
+      // The opening top-up is hypothetical; a later failure is not a recurring budget cut.
+      baseline.projectionInputs = fireInputs();
+      baseline.projectionInputs.accounts[0].openingBalance = 0;
+      baseline.projectionInputs.surplusAllocation.targetCashReserveToday = 1000;
+      baseline.projectionInputs.surplusAllocation.reserveIndexingRate = 0;
+      await openPage('career-independence', '.income-panel');
+      await setInput('Annual salary (CAD)', 0);
+      await calculate('.income-panel');
+      assert.equal(await evaluate(`(() => {
+        const job = window.syntheticRequests.at(-1).result.job;
+        const failure = job.reserveFunding.comparison.target.failure;
+        const text = document.querySelector('.analysis-summary').textContent;
+        const money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);
+        return job.reserveFunding.comparison.target.status === 'shortfall'
+          && text.includes('top-up alone is not enough') && text.includes(failure.date)
+          && text.includes(money(failure.shortfallToday)) && !text.includes('What must I save before changing jobs?');
+      })()`), true);
+      await capture(`income-${width}-reserve-later-failure`, '.income-panel');
       // Positive, near-funded and mixed FIRE outcomes, verified against real API.
       for (const [name, input] of [['positive', fireInputs()], ['near-funded', nearFundedAnnualTaxInputs()]] as const) {
         baseline.projectionInputs = input;
@@ -340,10 +372,13 @@ async function main() {
         await calculate('.fire-panel');
         assert.equal(await evaluate(`(() => {
           const result = window.syntheticRequests.at(-1).result;
-          const cards = [...document.querySelectorAll('.analysis-summary article')];
-          return result.results.every((r, i) => cards[i].textContent.includes(r.candidate ? 'Age ' + Number(r.candidate.age.toFixed(1)) : 'Not by age ' + result.lastCandidateAge));
+          return result.results.every(r => document.querySelector('[data-milestone="' + r.path + '-' + r.kind + '"]').textContent.includes(r.candidate ? 'Age ' + Number(r.candidate.age.toFixed(1)) : 'Not by age ' + result.lastCandidateAge));
         })()`), true);
         assert.equal(await evaluate('document.querySelectorAll(".milestone-points").length'), 0);
+        assert.equal(await evaluate(`(() => {
+          const text = document.querySelector('.analysis-summary').textContent;
+          return text.includes('independent alternatives, not steps to combine') && !/lower minimum|retirement funding is checked separately/i.test(text);
+        })()`), true);
         if (name === 'near-funded') {
           const adjustment = await evaluate('JSON.stringify(window.syntheticRequests.at(-1).result.fundingAdjustments)');
           assert.equal(await evaluate(`(() => {
@@ -370,10 +405,21 @@ async function main() {
       await openPage('fire-milestones', '.fire-panel'); await calculate('.fire-panel');
       assert.equal(await evaluate(`(() => {
         const result = window.syntheticRequests.at(-1).result;
-        const cards = [...document.querySelectorAll('.analysis-summary article')];
-        return result.results.every((r, i) => cards[i].textContent.includes(r.status === 'unavailable' ? 'Could not be checked' : 'Not by age'));
+        return result.results.every(r => document.querySelector('[data-milestone="' + r.path + '-' + r.kind + '"]').textContent.includes(r.status === 'unavailable' ? 'Could not be checked' : 'Not by age'));
       })()`), true);
       await capture(`fire-${width}-mixed-unavailable`, '.fire-panel');
+      baseline.projectionInputs = nearFundedAnnualTaxInputs();
+      await openPage('spending-capacity', '.capacity-panel'); await calculate('.capacity-panel');
+      assert.equal(await evaluate(`(() => {
+        const r = window.syntheticRequests.at(-1).result;
+        const text = document.querySelector('.analysis-summary').textContent;
+        const money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);
+        return r.status === 'available' && r.phases.some(p => p.monthlyDifferenceToday < 0)
+          && text.includes('needs a lower monthly budget')
+          && r.phases.every(p => text.includes(money(Math.abs(p.monthlyDifferenceToday))) && text.includes(money(p.monthlyLifestyleCapacityToday)))
+          && !!document.querySelector('.income-curve svg');
+      })()`), true);
+      await capture(`capacity-${width}-underfunded`, '.capacity-panel');
       baseline.projectionInputs = fireInputs();
       baseline.projectionInputs.accounts[0].openingBalance = 1000000;
       baseline.projectionInputs.monthlyDiscretionarySpendingToday = 1000;

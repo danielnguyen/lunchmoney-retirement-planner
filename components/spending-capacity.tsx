@@ -55,22 +55,24 @@ export function SpendingCapacityView({ state, cashFlowAudit }: { state: ReturnTy
   return <section className="report-card analysis-panel comparison-panel capacity-panel" aria-labelledby="capacity-heading">
     <div className="explainable-title-row"><h2 id="capacity-heading" tabIndex={-1}>Spending capacity</h2><InfoTooltip title="Spending capacity" content="See the monthly retirement budget your plan can fund. Bills and needs keep their planned allowances; lifestyle spending can change. All selected periods must work together." /></div>
     <p>How much can I spend each month in retirement?</p>
-    <p>To compare extra saving or a different retirement age, <a href="#/career-independence">calculate a job and saving plan</a>, then use the verified temporary plan across all pages. Return here to compare its monthly budget.</p>
     <div className="analysis-summary" aria-live="polite" aria-label="Spending capacity summary">
       <p>Retirement age: {inputs.person.retirementAge}. Amounts are monthly, in today’s Canadian dollars. Future returns and taxes may differ.</p>
       {result && <div aria-live="polite">
-        {result.status !== "available" && <p><strong>{result.status === "unavailable" ? "Result unavailable." : "No funded discretionary budget found."}</strong> Try lower spending or a later retirement age. Details are below.</p>}
+        {result.status !== "available" && <p><strong>{result.status === "unavailable" ? "Result unavailable." : "No funded discretionary budget found."}</strong> A spending adjustment alone has not been verified. Review the funding condition in Calculation details before choosing a different plan.</p>}
         {result.status === "available" && <>
+          <h3>{result.phases.some(p => p.monthlyDifferenceToday! < 0) ? "Your planned lifestyle needs a lower monthly budget." : "Your planned lifestyle fits within the tested monthly budget."}</h3>
+          <p>With {money.format(result.effectiveInputs.projectedRetirementAssetsToday)} expected at retirement, these monthly amounts work together through age {result.effectiveInputs.terminalAge}, keeping at least {money.format(result.effectiveInputs.minimumEndingFinancialAssetsToday)} at the end under the tested assumptions.</p>
           <div className="comparison-cards">{result.phases.map(phase => <article key={phase.phaseId}>
             <h3>{eligible.find(p => p.id === phase.phaseId)?.label ?? "Retirement spending"}: ages {phase.startAge}–{phase.endAge}</h3>
-            <p><strong>{money.format(phase.monthlyLifestyleCapacityToday!)} / month</strong></p>
+            <p><strong>{money.format(phase.monthlyLifestyleCapacityToday!)} / month affordable</strong> versus {money.format(phase.monthlyEssentialToday + phase.configuredMonthlyDiscretionaryToday)} / month planned.</p>
             <p>{money.format(phase.monthlyEssentialToday)} for bills and needs + {money.format(phase.monthlyDiscretionaryCapacityToday!)} for lifestyle and wants.</p>
             <p>{phase.monthlyEssentialToday > result.phases[0].monthlyEssentialToday ? "Your plan allows more for essentials in this period." : phase.monthlyEssentialToday < result.phases[0].monthlyEssentialToday ? "Your plan allows less for essentials in this period." : "Uses your planned allowance for essentials."}</p>
-            <p>Planned: {money.format(phase.monthlyEssentialToday + phase.configuredMonthlyDiscretionaryToday)} / month. {money.format(Math.abs(phase.monthlyDifferenceToday!))} {phase.monthlyDifferenceToday! >= 0 ? "above" : "below"} planned monthly spending.</p>
+            <p>{phase.monthlyDifferenceToday! >= 0 ? "Room for" : "Reduce lifestyle and wants by"} <strong>{money.format(Math.abs(phase.monthlyDifferenceToday!))} / month</strong>{phase.monthlyDifferenceToday! >= 0 ? " more than planned, or keep the smaller planned budget." : " to use this tested budget; bills and needs keep their allowance."}</p><p>Configured lifestyle allowance: {money.format(phase.configuredMonthlyDiscretionaryToday)} / month. The same adjustment is applied proportionally across the selected ages.</p>
           </article>)}</div>
 </>}
       </div>}
       {!result && <p>{busy ? "Calculating…" : "Calculate to see the monthly spending your plan could support."}</p>}
+      <p>To compare extra saving or a different retirement age, <a href="#/career-independence">calculate a job and saving plan</a>, then use the verified temporary plan across all pages. Return here to compare its monthly budget.</p>
       {result && <p>{result.effectiveInputs.inflationPath || result.effectiveInputs.accounts.some(account => account.returnPath) ? "Uses your plan’s changing returns and inflation." : "Uses your plan’s returns and inflation."}</p>}
     </div>
     <>

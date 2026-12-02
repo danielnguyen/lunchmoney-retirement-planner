@@ -900,3 +900,22 @@ reports cannot adopt a job whose special cash rules produce a different ledger.
 Full FIRE does not extrapolate employment beyond the configured path; Career labels
 continued selected job terms for later retirement comparisons. #48 remains open for
 owner financial acceptance and CRA cross-check.
+
+## Financial context and independent choices (#68)
+
+Present the answer, related supporting amounts and verified choices on all four
+existing pages. FIRE dates are independent alternatives under the existing plan
+until each date, never a combined sequence. A passing Coast investment balance is
+sufficient under the tested assumptions, not a claimed minimum. Show Barista income,
+withdrawals and costs as monthly averages over the tested interval, including zero
+withdrawals. Career separates actual funding from hypothetical external reserve
+cash and puts verified timing, saving or salary alternatives next to the chosen goal.
+Overview and Spending relate assets and monthly lifestyles to gaps and choices;
+keep personal targets distinct from model requirements and historical categories
+separate from future allowances. Preserve charts, controls, underlying series,
+detailed evidence, temporary-plan semantics and all financial calculations.
+
+Validation uses synthetic production desktop before/after evidence, API parity,
+negative and unavailable cases, the existing repository gates and export privacy.
+Independent exact-head comprehension review and owner deployed acceptance remain
+separate. #48 and documented #65 calculation limitations are unchanged.

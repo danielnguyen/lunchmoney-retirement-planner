@@ -17,6 +17,11 @@ function displayAge(age: number) {
   const years = Math.floor(totalMonths / 12), months = totalMonths % 12;
   return months ? `${years} years, ${months} ${months === 1 ? "month" : "months"}` : String(years);
 }
+function AssetComparison({ requirement }: { requirement: NonNullable<FireMilestoneResult["progress"]>[number]["requirement"] }) {
+  if (!requirement || requirement.status !== "available" || requirement.requiredFinancialAssetsToday === null) return <p>The assets needed at this date could not be determined.</p>;
+  const gap = requirement.projectedFinancialAssetsToday - requirement.requiredFinancialAssetsToday;
+  return <p><strong>{money.format(Math.abs(gap))} {gap >= 0 ? "above" : "short of"} the assets needed</strong>: {money.format(requirement.projectedFinancialAssetsToday)} expected versus {money.format(requirement.requiredFinancialAssetsToday)} needed with this account mix, in today’s dollars.</p>;
+}
 export function FundingExplanation({ failure, inputs }: { failure: FundingFailure; inputs: ProjectionInputs }) {
   const descriptions: Record<FundingFailure["category"], string> = {
     terminal_floor: "More savings needed at the end of your plan",
@@ -29,7 +34,7 @@ export function FundingExplanation({ failure, inputs }: { failure: FundingFailur
     living_costs: "Income cannot cover living costs",
     incomplete: "The calculation stopped before the end of your plan",
   };
-  return <p>{descriptions[failure.category]}{failure.shortfallToday !== null ? ` by ${money.format(failure.shortfallToday)}` : ""} ({failure.date}).
+  return <p>{descriptions[failure.category]}{failure.shortfallToday !== null ? ` by ${money.format(failure.shortfallToday)}` : "; the shortfall amount could not be determined"} ({failure.date}).
     {failure.category !== "terminal_floor" && failure.category !== "reserve" && " This is a monthly gap, not the total savings needed."}
     {" "}{failure.category === "reserve" ? failure.message.includes("at transition") ? "Set aside this one-time amount before changing jobs; it is not a monthly spending gap." : "The reserve falls short during the plan; review income and spending at this date." : failure.category === "terminal_floor" ? `Save more or retire later to leave your chosen amount at age ${inputs.endAge}.` : "Review spending and the plan’s funding before retirement."}
   </p>;
@@ -94,33 +99,34 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
     return same ? [{ path, failure: boundary.failure }] : [];
   });
   return <section className="report-card analysis-panel comparison-panel fire-panel" aria-labelledby="fire-heading">
-    <div className="explainable-title-row"><h2 id="fire-heading" tabIndex={-1}>FIRE milestones</h2><InfoTooltip title="FIRE milestones" content="See when you can stop saving, work less or stop working while funding your plan." /></div>
-    <p>When could I stop saving for retirement, work less, or stop working?</p>
+    <div className="explainable-title-row"><h2 id="fire-heading" tabIndex={-1}>FIRE milestones</h2><InfoTooltip title="FIRE milestones" content="See when you can stop saving, change jobs or stop working while funding your plan." /></div>
+    <p>When could I stop saving for retirement, change jobs, or stop working?</p>
     <p>Estimates depend on your plan’s spending, returns and job terms; they are not guarantees.</p>
     <div className="analysis-summary" aria-live="polite" aria-label="FIRE milestones summary">
-      <p>Retirement goal: age {request.retirementAge}.</p>
+      <p>Today, age {displayAge(inputs.person.currentAge)}: {money.format(inputs.accounts.filter(a => a.type !== "cash").reduce((sum, a) => sum + a.openingBalance, 0))} invested toward your choices below. Retirement goal: age {displayAge(request.retirementAge)}. Amounts are in today’s Canadian dollars.</p>
       {current?.result ? <>
-        {current.result.progress && <div className="table-scroll"><h3>Progress toward full retirement</h3><p>Projected versus required assets if you stop work at each tested age. Required assets use that date’s projected account mix, taxes and withdrawal access.</p><table><thead><tr><th>Age</th><th>Return assumptions</th><th>Projected assets</th><th>Required assets</th></tr></thead><tbody>{current.result.progress.map(p => <tr key={`${p.path}-${p.retirementAge}`}><td>{displayAge(p.retirementAge)}</td><td>{p.path === "baseline" ? "Constant returns" : "Configured return path"}</td><td>{p.requirement ? money.format(p.requirement.projectedFinancialAssetsToday) : "Unavailable"}</td><td>{p.requirement?.status === "available" ? money.format(p.requirement.requiredFinancialAssetsToday!) : p.reason ?? "No verified asset target"}</td></tr>)}</tbody></table></div>}
-
-        {current.result.fundingAdjustments?.map(a => a.status === "funded" ? <p key={a.path}>{a.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}: retirement at the selected age {displayAge(a.retirementAge)} passes the funding check ({a.date}).</p> : <div key={a.path} className="funding-explanation">
-          <h3>{a.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}: ways to fund retirement at age {displayAge(a.retirementAge)}</h3>
-          {a.extraAssetsAtRetirementToday !== null && <p>Add <strong>{money.format(a.extraAssetsAtRetirementToday)}</strong> to retirement assets at {a.date}, in today’s dollars, using the projected account mix. This hypothetical total passes the retirement funding check; it is not cash available today or a monthly saving amount.</p>}
-          {a.spending && <><p>Or use these verified monthly retirement budgets, in today’s dollars:</p><ul>{a.spending.phases.map(p => <li key={p.phaseId}>Ages {displayAge(p.startAge)}–{displayAge(p.endAge)}: <strong>{money.format(p.monthlyLifestyleCapacityToday!)}</strong> per month, {money.format(-p.monthlyDifferenceToday!)} less than planned. Bills and needs stay at {money.format(p.monthlyEssentialToday)}.</li>)}</ul></>}
-          {a.reason && <p>{a.reason}</p>}
-          {(a.status === "blocked" || a.status === "unavailable") && a.failure && <FundingExplanation failure={a.failure} inputs={inputs} />}
-        </div>)}
-        {sharedFailures.filter(s => !current.result!.fundingAdjustments?.some(a => a.path === s.path && a.status !== "funded")).map(({ path, failure }) => <div key={path} className="funding-explanation">
-          <h3>{path === "baseline" ? "Current plan" : "Your return scenario"}: retirement needs more funding</h3>
-          <FundingExplanation failure={failure} inputs={inputs} />
-        </div>)}
-        <div className="comparison-cards">{current.result.results.map(r => <article className={r.candidate ? "milestone-success" : "milestone-failure"} key={`${r.path}-${r.kind}`}>
-          <h3>{r.kind === "full" ? "When can I stop working?" : r.kind === "coast" ? "When can I stop saving for retirement?" : "When can I work less?"} — {r.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}</h3>
+        <h3>Your choices along the way</h3>
+        <p>Each option keeps your existing plan until its own date. These are independent alternatives, not steps to combine into one journey.</p>
+        <p>{current.result.results.some(r => r.candidate) ? "Continue your planned saving until the date of the option you choose." : "No funded date was returned by the goal. Keep the current accumulation plan as the comparison; the gaps and verified adjustments below show what would need to change."}</p>
+        <div className="comparison-cards">{[...current.result.results].sort((a, b) => a.path.localeCompare(b.path) || (a.candidate?.age ?? Infinity) - (b.candidate?.age ?? Infinity)).map(r => <article className={r.candidate ? "milestone-success" : "milestone-failure"} key={`${r.path}-${r.kind}`} data-milestone={`${r.path}-${r.kind}`}>
+          <h3>{r.kind === "full" ? "When can I stop working?" : r.kind === "coast" ? "When can I stop saving for retirement?" : "When can I take a different job?"} — {r.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}</h3>
           <p><strong>{r.candidate ? `Age ${displayAge(r.candidate.age)}` : r.status === "not_found" ? `Not by age ${displayAge(current.result!.lastCandidateAge)}` : "Could not be checked"}</strong></p>
           {r.tested.some(c => c.coastIncome?.status === "not_found") && <p>{r.reason}</p>}
-          {r.kind === "coast" && (() => { const c = r.candidate ?? r.tested[0]; const pay = c?.coastIncome; return pay?.annualGrossToday !== null && pay?.annualGrossToday !== undefined ? <p>Living-cost salary at age {displayAge(c.age)}: <strong>{money.format(pay.annualGrossToday)} / year</strong> gross. {pay.annualGrossToday > 0 ? "The next $100 lower tested salary does not cover living costs." : "No employment income is needed."} Retirement funding is checked separately.</p> : null; })()}
-          <p>{r.kind === "coast" ? "Coast salary covers living costs after stopping retirement saving; higher salary does not add retirement investments in this mode." : r.kind === "barista" ? "Work-less salary is employment income while drawing on savings under the selected terms." : "Full retirement depends on your plan before stopping work, not either salary entered; no paid-work interval remains at that boundary."}</p>
-          {r.kind === "coast" && r.tested.some(c => c.assetProgress) && <div><h4>Investments when saving stops</h4>{r.tested.filter(c => c.assetProgress).map(c => <div key={c.date}><p>Age {displayAge(c.age)}: projected {c.assetProgress!.projectedInvestmentsToday === null ? "unavailable" : money.format(c.assetProgress!.projectedInvestmentsToday!)}{c.assetProgress!.requiredInvestmentsToday !== null && <>; verified target {money.format(c.assetProgress!.requiredInvestmentsToday)} — add {money.format(c.assetProgress!.additionalInvestmentsToday!)} at transition</>}.</p><p>{c.assetProgress!.reason}</p></div>)}</div>}
-          {r.kind === "barista" && (() => { const c = r.candidate ?? r.tested[0]; const f = c?.monthlyFunding; return f ? <div><h4>Monthly funding from age {displayAge(c.age)} to {displayAge(request.retirementAge)}</h4><p>Average over {f.months} months: take-home employment {money.format(f.employment)}, other income {money.format(f.otherIncome)}, portfolio withdrawals {money.format(f.withdrawals)}. Living costs and debt {money.format(f.livingCosts)}, plus remaining tax {money.format(f.tax)}. Employment is already after payroll deductions; these taxes are additional modelled tax. Surplus and saving remain in the ledger.</p></div> : null; })()}
+          {r.kind === "coast" && (() => { const c = r.candidate ?? r.tested[0]; const pay = c?.coastIncome; return pay?.annualGrossToday !== null && pay?.annualGrossToday !== undefined ? <p>Living-cost salary at age {displayAge(c.age)}: <strong>{money.format(pay.annualGrossToday)} / year</strong> gross. {pay.annualGrossToday > 0 ? "The next $100 lower tested salary does not cover living costs." : "No employment income is needed."} {c.passes ? `This salary and investment balance fund the plan through retirement at age ${displayAge(request.retirementAge)} under these assumptions.` : `This covers living costs; the retirement goal at age ${displayAge(request.retirementAge)} still needs funding.`}</p> : null; })()}
+          <p>{r.kind === "coast" ? "Coast salary covers living costs after stopping retirement saving; higher salary does not add retirement investments in this mode." : r.kind === "barista" ? "The tested job changes pay and job terms; it does not specify fewer working hours." : "Full retirement depends on your plan before stopping work, not either salary entered; no paid-work interval remains at that boundary."}</p>
+          {r.kind !== "full" && (r.kind === "barista" || !request.solveCoastIncome) && request[r.kind] && <ul>{request[r.kind]!.phases.map((p, i, phases) => <li key={i}>{p.employment.mode === "gross_estimate" ? `${money.format(p.employment.annualGrossToday)} / year gross` : "Selected take-home job terms"}{phases.length > 1 ? `; configured ages ${displayAge(p.startAge)}–${displayAge(p.endAge)}` : ` until retirement at age ${displayAge(request.retirementAge)}`}</li>)}</ul>}
+          {r.kind === "coast" && r.tested.some(c => c.assetProgress) && <div><h4>Investments when saving stops</h4>{r.tested.filter(c => c.assetProgress).map(c => <div key={c.date}>
+            <p>Age {displayAge(c.age)} ({c.date}): {c.assetProgress!.projectedInvestmentsToday === null ? "The investment balance could not be determined." : <><strong>{money.format(c.assetProgress!.projectedInvestmentsToday!)} invested</strong>{c.passes ? " is enough under the tested salary and assumptions, with no further retirement saving or investment withdrawals." : " expected under your existing plan."}</>}</p>
+            {c.assetProgress!.requiredInvestmentsToday !== null ? <p>To fund this option: {money.format(c.assetProgress!.requiredInvestmentsToday)} in investments, including <strong>{money.format(c.assetProgress!.additionalInvestmentsToday!)} extra at this date</strong>. This verified alternative adds hypothetical taxable investments; it is not a monthly saving amount.</p> : !c.passes && <>{c.failure ? <FundingExplanation failure={c.failure} inputs={inputs} /> : <p>The investment amount needed with this salary and account access could not be determined.</p>}</>}
+          </div>)}</div>}
+          {r.kind === "full" && r.candidate && <AssetComparison requirement={current.result?.progress?.find(p => p.path === r.path && p.retirementAge === r.candidate!.age)?.requirement ?? null} />}
+          {r.kind === "barista" && (() => { const c = r.candidate ?? r.tested[0]; const f = c?.monthlyFunding; return f ? <div><h4>Monthly funding from age {displayAge(c.age)} to {displayAge(request.retirementAge)}</h4>
+            <p>Monthly averages over the tested {f.months} months:</p>
+            <dl><dt>Take-home employment + other income</dt><dd>{money.format(f.employment)} + {money.format(f.otherIncome)} / month</dd>
+              <dt>Investment withdrawals</dt><dd>{money.format(f.withdrawals)} / month{f.withdrawals === 0 ? " — investments are not used for spending in this interval." : " used alongside income."}</dd>
+              <dt>Living costs and debt + remaining tax</dt><dd>{money.format(f.livingCosts)} + {money.format(f.tax)} = {money.format(f.livingCosts + f.tax)} / month</dd></dl>
+            <p>Employment is after payroll deductions. Remaining tax is additional; surplus and saving stay in the ledger. Monthly amounts can vary.</p>
+          </div> : null; })()}
           {r.status === "unavailable" && <p>{/18–64/.test(r.reason) ? "The payroll illustration only supports ages 18–64. Review the job terms." : "Review job terms or calculation limits in Advanced settings; details are below."}</p>}
           {r.kind !== "full" && r.candidate && r.candidate.age >= request.retirementAge && <p>This date is full retirement: there is no remaining paid-work interval.</p>}
           {r.status === "not_found" && !sharedFailures.some(s => s.path === r.path) && !current.result!.fundingAdjustments?.some(a => a.path === r.path && a.status !== "funded" && JSON.stringify(a.failure) === JSON.stringify(r.tested.at(-1)?.failure)) && (() => {
@@ -129,6 +135,19 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
           })()}
 
         </article>)}</div>
+        {current.result.progress && <div className="table-scroll"><h3>Progress toward full retirement</h3><p>Projected versus required assets if you stop work at each tested age. Required assets use that date’s projected account mix, taxes and withdrawal access.</p><table><thead><tr><th>Age</th><th>Return assumptions</th><th>Projected assets</th><th>Required assets</th><th>Gap or surplus</th></tr></thead><tbody>{current.result.progress.map(p => <tr key={`${p.path}-${p.retirementAge}`}><td>{displayAge(p.retirementAge)}</td><td>{p.path === "baseline" ? "Constant returns" : "Configured return path"}</td><td>{p.requirement ? money.format(p.requirement.projectedFinancialAssetsToday) : "Unavailable"}</td><td>{p.requirement?.status === "available" ? money.format(p.requirement.requiredFinancialAssetsToday!) : "Could not determine the assets needed"}</td><td>{p.requirement?.status === "available" && p.requirement.requiredFinancialAssetsToday !== null ? `${money.format(Math.abs(p.requirement.projectedFinancialAssetsToday - p.requirement.requiredFinancialAssetsToday))} ${p.requirement.projectedFinancialAssetsToday >= p.requirement.requiredFinancialAssetsToday ? "above needed" : "short"}` : "Could not be determined"}</td></tr>)}</tbody></table></div>}
+
+        {current.result.fundingAdjustments?.map(a => a.status === "funded" ? <p key={a.path}>{a.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}: retirement at the selected age {displayAge(a.retirementAge)} passes the funding check ({a.date}).</p> : <div key={a.path} className="funding-explanation">
+          <h3>{a.path === "baseline" ? current.result?.stressConfigured ? "Constant-return comparison" : "Current plan" : "Active configured return path"}: ways to fund retirement at age {displayAge(a.retirementAge)}</h3>
+          {a.extraAssetsAtRetirementToday !== null && <p>Add <strong>{money.format(a.extraAssetsAtRetirementToday)}</strong> to retirement assets at {a.date}, in today’s dollars, using the projected account mix. This hypothetical total passes the retirement funding check; it is not cash available today or a monthly saving amount.</p>}
+          {a.spending && <><p>Or use these verified monthly retirement budgets, in today’s dollars:</p><ul>{a.spending.phases.map(p => <li key={p.phaseId}>Ages {displayAge(p.startAge)}–{displayAge(p.endAge)}: <strong>{money.format(p.monthlyLifestyleCapacityToday!)}</strong> per month, {money.format(-p.monthlyDifferenceToday!)} less than planned. Bills and needs stay at {money.format(p.monthlyEssentialToday)}.</li>)}</ul></>}
+          {(a.status === "blocked" || a.status === "unavailable") && !a.failure && <p>The retirement adjustment could not be determined with the current salary, reserves and account access.</p>}
+          {(a.status === "blocked" || a.status === "unavailable") && a.failure && <FundingExplanation failure={a.failure} inputs={inputs} />}
+        </div>)}
+        {sharedFailures.filter(s => !current.result!.fundingAdjustments?.some(a => a.path === s.path && a.status !== "funded")).map(({ path, failure }) => <div key={path} className="funding-explanation">
+          <h3>{path === "baseline" ? "Current plan" : "Your return scenario"}: retirement needs more funding</h3>
+          <FundingExplanation failure={failure} inputs={inputs} />
+        </div>)}
         <p>Full-retirement dates end at the existing employment plan; wages are not extended. To test working longer with explicit job terms, <a href="#/career-independence">try a job salary</a> or <a href="#/spending-capacity">review retirement spending</a>.</p>
 </> : <p>{busy ? "Calculating…" : "Calculate to see when each option could work with your plan."}</p>}
     </div>
@@ -174,8 +193,11 @@ export function FireMilestonesView({ inputs, definitions, state }: Omit<FireProp
       {current?.error && <p role="alert">{current.error}</p>}
       {current?.result && <details className="analysis-audit"><summary>Calculation details</summary><div aria-live="polite">
         {current.result.results.map(r => <article key={`${r.path}-${r.kind}`}><h3>{r.kind} — {r.path}</h3><p>{r.reason}</p>
+          <ul>{r.tested.filter(c => c.assetProgress).map(c => <li key={c.date}>{c.date}: {c.assetProgress!.reason}</li>)}</ul>
           <section><h3>Candidate evidence ({r.tested.length} tested)</h3><ul>{r.tested.map(c => <li key={c.date}>{c.date}: {c.passes ? "Pass" : c.reason}{c.failure && <> Shortfall / disallowed funding: {c.failure.shortfallToday?.toFixed(2) ?? "unavailable"} today ({c.failure.category}).</>}; terminal financial assets today {c.terminalFinancialAssetsToday?.toFixed(2) ?? "unavailable"}.</li>)}</ul></section>
         </article>)}
+        {current.result.progress?.map(p => <p key={`${p.path}-${p.retirementAge}`}>{p.path}, age {displayAge(p.retirementAge)}: {p.reason}</p>)}
+        {current.result.fundingAdjustments?.map(a => <p key={a.path}>{a.path}: {a.reason}</p>)}
         <section><h3>Result scope and limitations</h3><p>Effective {current.result.effectiveDate}; {request.stepMonths}-month grid through age {current.result.lastCandidateAge}. Horizon {inputs.endAge}; terminal financial asset floor {inputs.retirementRequirement.minimumEndingFinancialAssetsToday} today ({inputs.retirementRequirement.activeValueSource}). Home equity is excluded. Tax model: {inputs.tax.mode}; existing tax coverage limitations apply.</p></section>
         {!current.result.stressConfigured && <p>Stress unavailable: no explicit return or inflation path configured. No stress assumptions were invented.</p>}
         <section><h3>Exact active assumptions</h3>
@@ -213,12 +235,12 @@ export function RetirementReadiness({ inputs }: { inputs: ProjectionInputs }) {
   const busy = submission?.key === key && current === null;
   const answer = (a: Readiness["active"], label: string) => <article>
     <h3>{label}</h3>
-    {a.requirement?.status === "available" && <p>Projected retirement assets: <strong>{money.format(a.requirement.projectedFinancialAssetsToday)}</strong>. Required with this account mix: <strong>{money.format(a.requirement.requiredFinancialAssetsToday!)}</strong>.</p>}
+    <p><strong>{a.status === "funded" ? "Your planned retirement spending is funded under these assumptions." : a.status === "adjustment" ? `Retirement at age ${displayAge(a.retirementAge)} needs a change to assets or spending.` : a.status === "blocked" ? "An earlier funding gap must be resolved before relying on this retirement plan." : "Retirement funding could not be determined for this plan."}</strong></p>
+    {a.requirement && <AssetComparison requirement={a.requirement} />}
     {a.extraAssetsAtRetirementToday !== null && <p>Add {money.format(a.extraAssetsAtRetirementToday)} at retirement with the projected account mix{a.spending ? ", or reduce spending to the verified budget below." : "."}</p>}
-    {a.spending && <div className="table-scroll"><p>These budgets round down the shared lifestyle allowance and pass a fresh funding check. Spending capacity shows the highest tested allowance.</p><table><thead><tr><th>Ages</th><th>Planned / month</th><th>Funded budget / month</th><th>Bills and needs</th></tr></thead><tbody>{a.spending.phases.map(p => <tr key={p.phaseId}><td>{displayAge(p.startAge)}–{displayAge(p.endAge)}</td><td>{money.format(p.monthlyEssentialToday + p.configuredMonthlyDiscretionaryToday)}</td><td>{money.format(p.monthlyLifestyleCapacityToday!)}</td><td>{money.format(p.monthlyEssentialToday)}</td></tr>)}</tbody></table></div>}
-    {a.status === "funded" && <p>Your planned retirement spending is funded under these assumptions.</p>}
+    {a.spending && <div className="table-scroll"><p>Choose the monthly lifestyle below as an alternative to changing retirement assets. These periods work together through age {displayAge(inputs.endAge)}.</p><table><thead><tr><th>Ages</th><th>Planned / month</th><th>Funded budget / month</th><th>Bills and needs / month</th><th>Change / month</th></tr></thead><tbody>{a.spending.phases.map(p => <tr key={p.phaseId}><td>{displayAge(p.startAge)}–{displayAge(p.endAge)}</td><td>{money.format(p.monthlyEssentialToday + p.configuredMonthlyDiscretionaryToday)}</td><td>{money.format(p.monthlyLifestyleCapacityToday!)}</td><td>{money.format(p.monthlyEssentialToday)}</td><td>{money.format(Math.abs(p.monthlyDifferenceToday!))} {p.monthlyDifferenceToday! >= 0 ? "more" : "less"}</td></tr>)}</tbody></table></div>}
     {!a.spending && <p>A joint monthly budget could not be verified for the configured spending periods.</p>}
-    {a.reason && <p>{a.reason}</p>}
+    <details className="analysis-audit"><summary>Calculation details — {label}</summary>{a.reason && <p>{a.reason}</p>}<p>Budget alternatives round down the shared lifestyle allowance and pass a fresh funding check. Spending capacity shows the highest tested allowance. Asset requirements use the projected account mix, taxes and withdrawal access; they are separate from your personal savings target.</p></details>
     {a.status === "blocked" && a.failure && <FundingExplanation failure={a.failure} inputs={inputs} />}
   </article>;
   return <section className="report-card analysis-panel" aria-label="Retirement decision">
