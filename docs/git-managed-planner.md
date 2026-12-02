@@ -236,3 +236,126 @@ Independent review must cover the exact PR head before owner merge. Hosted Docke
 validation is required if local Docker cannot build. Real credential provisioning,
 private deployment, permission preflight and the first phone/VPN verification
 remain owner operations after deployment; synthetic checks do not claim those ran.
+
+## Private ChatGPT saved-plan tools
+
+The optional `/mcp` endpoint lets a private ChatGPT connection ask about the saved
+plan and compare prospective salaries without an export. It uses the same saved
+configuration, fresh Lunch Money baseline, projection and fixed-salary Career
+calculations as the planner. Browser edits are not visible to this connection.
+
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `saved_plan_summary` | `{}` | Saved ages, inflation/tax assumptions, retirement assets and goal gap, depletion/end assets, completion, data dates and warning codes |
+| `compare_career_scenarios` | `jobChangeAge`, `annualGrossSalaries` (1–5 numbers, CAD 0–1,000,000), optional `preferredRetirementAge` | For each salary, preferred-date funding and the first passing tested full-retirement date, or `not_found`/`unavailable` |
+
+Amounts are today's CAD; take-home is annual and saving amounts are monthly
+averages over the job interval. The comparison defaults to the saved retirement
+age and uses the existing illustrative Ontario 2026 gross-pay estimate, no new
+workplace withholding or employer match, unchanged CPP multiplier, saved personal
+saving/spending/return/reserve rules and inflation-indexed salary. The saved career
+continues until the job change; the selected new job then continues to each tested
+retirement date. It does not add saving, infer future employers, or test resilience.
+The chronological grid starts one year after job change, includes the preferred
+age and final endpoint, and ends at age 65 or the earlier plan horizon. A missing
+or unavailable earlier check prevents a claim about the earliest passing date.
+No passing tested date does not mean retirement is impossible outside that range.
+
+Outputs allow only selected amounts, dates, enums and fixed explanations. They
+exclude account/category identifiers, labels, raw transactions, provenance text,
+configuration, YAML and exports. Warning codes refer back to the dashboard for
+full context. The personal retirement goal and its gap are not a guarantee that
+all monthly funding obligations pass. Career results separately apply the existing
+whole-plan funding checks. What-ifs are calculated in memory and never saved.
+
+### Settings and synthetic smoke test
+
+The endpoint is disabled unless `PLANNER_MCP_ENABLED=true` and a nonempty
+`PLANNER_MCP_TOKEN` are both set. The MCP token must differ from
+`PLANNER_EXPORT_TOKEN`; reusing it disables MCP. Every HTTP method, discovery,
+notification and tool call requires `Authorization: Bearer <MCP token>` before any
+planner data access. The existing export token alone cannot access MCP, and the
+MCP token does not unlock export, configuration or dashboard endpoints.
+
+For a disposable synthetic service only, example settings are:
+
+```dotenv
+PLANNER_MCP_ENABLED=true
+PLANNER_MCP_TOKEN=synthetic-demo-mcp-secret
+PLANNER_EXPORT_TOKEN=synthetic-demo-export-secret
+PLANNER_MCP_ORIGIN=
+```
+
+Keep real tokens server-side and out of `NEXT_PUBLIC_*`, command arguments,
+configuration repositories and chat. Compose forwards these opt-in settings.
+An absent Origin is accepted for server-to-server clients. An Origin header is
+rejected unless it exactly matches `PLANNER_MCP_ORIGIN`; leave it empty unless the
+verified client needs one. Never use `*`, `null`, or derive trust from the Host
+header. Invalid Origin returns 403 even for unsupported methods.
+
+Run the built-service acceptance test without any real upstream connection:
+
+```sh
+npm ci
+npm run build
+node --import tsx tests/mcp-http.ts
+node --import tsx tests/export-http.ts
+```
+
+The MCP test creates temporary example YAML and synthetic Lunch Money responses,
+blocks external fetches in its child service, and uses the SDK Streamable HTTP
+client for initialize, discovery and both tools. It changes the synthetic baseline,
+checks summary/export parity, verifies one baseline per comparison and unchanged
+saved YAML/following summary, and checks refusals before any upstream read, safe
+errors, no-store responses and log privacy. It removes its temporary files.
+
+The transport is stateless Streamable HTTP with JSON responses. It supports
+initialize, initialized notification, ping, tools/list and tools/call; it exposes
+no resources, prompts, writes, sessions or open SSE stream. Authenticated GET and
+DELETE return 405. Limits are an 8 KiB request, ten seconds to read the body, one
+active MCP request per Node process (429 when busy), a shared 15-second upstream
+read deadline, and the existing 30-second/two-million-simulated-month calculation
+budget. Summary inverse checks use that budget too. Calculation deadlines are
+checked between engine simulations, not by interrupting an individual simulation.
+Tool data is limited to 16 KiB and the complete protocol response to 32 KiB.
+No request bodies, credentials or financial amounts are logged or cached by MCP.
+
+### Owner-controlled tunnel rollout and rollback
+
+Implementation tests do not establish a live private connection. The owner must
+perform rollout separately, following the current [Secure MCP Tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
+and the installed tunnel client's upstream-credential configuration. The endpoint
+expects an upstream-injected `Authorization: Bearer` header containing the dedicated
+MCP secret. Keep that secret in the tunnel client's supported secret/environment
+reference, separate from its OpenAI control-plane key. Do not ask ChatGPT to supply
+it as a tool argument, and do not use a generic HTTP-callout proxy for this service.
+
+1. With synthetic data still active, bind the tunnel's HTTP MCP target to the exact
+   private planner URL ending `/mcp`, with no query, path override or other HTTP
+   targets. Restrict network/proxy access to this path; the application as a whole
+   is not protected by the MCP token. Keep the planner off public ingress. Use
+   loopback when colocated, or HTTPS on an approved private network.
+2. Verify the tunnel's associated personal Platform organization and ChatGPT
+   workspace belong only to the owner. Review their members, tunnel Read/Use
+   permissions and custom-app sharing. An upstream bearer secret authenticates the
+   tunnel client, not individual ChatGPT users: do not enable live data in a shared
+   organization/workspace or share the custom app. Check that a non-owner account
+   cannot discover or call the tunnel/app, and that direct unauthenticated access
+   is refused. If owner-only access cannot be demonstrated, leave MCP disabled.
+3. Run `tunnel-client doctor --profile <name> --explain`, check readiness/polling,
+   select that tunnel in the owner's private ChatGPT custom MCP connection and
+   verify exactly the two tools above. Test a synthetic summary and salary
+   comparison, wrong/missing upstream credentials, an export-token-only call and
+   a disallowed Origin. Verify other planner paths are unreachable through this
+   connection. Keep raw HTTP/body logging off on the client and reverse proxy.
+4. Only after the owner approves these checks, activate the private saved plan
+   and dedicated real credential. Record access-check results without financial
+   values or secrets. Normal ChatGPT app logging/data handling still applies;
+   the tunnel is private transport, not a promise that tool output is unrecorded.
+
+Rollback: set `PLANNER_MCP_ENABLED=false`, remove its secret from the service and
+upstream injection, and have the owner apply the service configuration change.
+Disconnect the custom app/tunnel binding and verify `/mcp` returns 404 even with
+the previous credential. This leaves saved configuration, browser behavior and
+the separately protected export unchanged. No deployment or tunnel creation is
+performed by this PR.

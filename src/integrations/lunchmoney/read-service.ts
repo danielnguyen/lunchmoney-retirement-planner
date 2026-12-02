@@ -70,6 +70,7 @@ export class LunchMoneyReadService implements LunchMoneyReader {
 
 export function createLunchMoneyReadService(
   apiToken = process.env.LUNCHMONEY_API_TOKEN,
+  signal?: AbortSignal,
 ): LunchMoneyReadService {
   if (!apiToken) {
     throw new PlannerRuntimeError(
@@ -81,6 +82,7 @@ export function createLunchMoneyReadService(
   const client = new LunchMoneyClient({
     apiKey: apiToken,
     baseUrl: "https://api.lunchmoney.dev/v2",
+    ...(signal ? { fetch: (request: Request) => fetch(request, { signal, cache: "no-store" }) } : {}),
   });
   return new LunchMoneyReadService(client);
 }

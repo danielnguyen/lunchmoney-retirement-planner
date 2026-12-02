@@ -9,6 +9,9 @@ services:
       PLANNER_CONFIG_PATH: /app/config/planner.local.yaml
       PLANNER_CONFIG_WRITE_ENABLED: ${PLANNER_CONFIG_WRITE_ENABLED:-false}
       PLANNER_EXPORT_TOKEN: ${PLANNER_EXPORT_TOKEN:-}
+      PLANNER_MCP_ENABLED: ${PLANNER_MCP_ENABLED:-false}
+      PLANNER_MCP_TOKEN: ${PLANNER_MCP_TOKEN:-}
+      PLANNER_MCP_ORIGIN: ${PLANNER_MCP_ORIGIN:-}
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Retirement Planner}
     volumes:
       - ./config:/app/config:rw,Z

@@ -24,6 +24,24 @@ describe("Lunch Money read-only boundary", () => {
     expect(() => createLunchMoneyReadService("")).toThrow("LUNCHMONEY_API_TOKEN is not configured");
   });
 
+  it("shares an optional deadline and disables caching across MCP reads", async () => {
+    const controller = new AbortController();
+    const fetcher = vi.fn(async (_request: Request, init?: RequestInit) => {
+      expect(init?.signal).toBe(controller.signal);
+      expect(init?.cache).toBe("no-store");
+      init?.signal?.throwIfAborted();
+      return Response.json({ categories: [] });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    try {
+      const reader = createLunchMoneyReadService("synthetic-lunch-token", controller.signal);
+      expect(await reader.getCategories()).toEqual([]);
+      controller.abort();
+      await expect(reader.getTransactions("2026-01-01", "2026-02-01")).rejects.toThrow();
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it("sanitizes an invalid-token API response", () => {
     const sanitized = sanitizeLunchMoneyError(
       new LunchMoneyError("raw upstream detail", 401, { token: "must-not-escape" }),

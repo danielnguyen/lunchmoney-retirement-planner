@@ -4,7 +4,41 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
-## Current position
+## Private saved-plan MCP delivery (#78)
+
+- Branch `openhands/issue-78` starts from merged #77 on current main
+  `f46ccd24cfc2995b19ff2e1f425c08c3d2cc3fb2`; no competing PR was open.
+  The live issue body matches the accepted SHA-256
+  `1ecfae375f01ec6bc1c52014c77005a545e7790f083fee8f5a9e73b0daf3be07`.
+- Shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
+  were read at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, along with target
+  rules, roadmap/index, architecture, #39/#75 and relevant source/tests.
+  The original checkout disappeared before publication. This single recovery
+  verified a new clean checkout survived `npm ci` before editing.
+- Scope: opt-in `/mcp`, narrow server adapters, an optional upstream abort signal,
+  pinned MCP SDK/Zod dependencies, synthetic tests, Compose/env wiring and existing
+  docs/roadmap/index. No financial formulas, dashboard, export contracts, private
+  config, CI permissions, tunnel creation or deployment changed.
+- Both typed tools authenticate before data access and use one fresh server
+  baseline. The summary allowlist excludes raw inputs, exports, identifiers and
+  free text. Career comparisons reuse the fixed-salary evaluator and chronological
+  grid, retaining earlier/later/not-found/unavailable outcomes and shared budgets.
+  Cloned inputs avoid the existing projection validator's normalization side effect.
+- Coverage includes disabled/equal/export-only credentials, Origin and HTTP/protocol
+  refusals, oversized/stalled bodies, one active call, upstream cancellation,
+  no-store, fresh baseline parity, earlier/later/no date salary comparisons, safe
+  errors, output size/privacy and unchanged following summary/configuration.
+- Final local validation: all 978 tests in 54 files passed (62.54 seconds),
+  plus typecheck, lint, production build and Compose. Built MCP client acceptance
+  and eight export HTTP/privacy checks passed. Production Career/FIRE/Spending
+  desktop and career-FIRE desktop/mobile regression journeys passed. Published
+  exact-head CI/review evidence is recorded in the PR.
+  Local Docker build was attempted and denied at the socket; hosted exact-head
+  Docker remains required. Independent review is pending through the configured
+  automation, which owns review requests and workflow labels. Owner retains
+  readiness, merge, live private connection and deployment decisions.
+
+## Prior career-FIRE delivery (#75, merged #77)
 
 - Issue #75 implements career-based FIRE on `openhands/issue-75`, from current
   main `3f5543bc6807f0343573b4fd69870bced44d6258`. PR #76 merged at that revision;

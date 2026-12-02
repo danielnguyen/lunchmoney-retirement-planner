@@ -1008,3 +1008,18 @@ and no nested income/asset inverse solves. Preserve configured returns, existing
 charts, the goal analysis, other pages and typed export privacy. Validate actual
 production desktop/mobile behavior, ordinary monthly parity and independent
 exact-head review. #48 owner financial acceptance remains separate.
+
+## Private saved-plan MCP connection (#78)
+
+Offer an opt-in `/mcp` in the existing service for a concise fresh saved-plan summary
+and temporary fixed-salary career comparisons. Require a dedicated endpoint token,
+Origin validation, bounded requests/work/results and a personal owner-only tunnel.
+Reuse existing baseline, projection, Career/FIRE date grid and privacy boundaries;
+allow only typed salary/age inputs and selected amounts, assumptions, dates and
+warning codes in outputs. Preserve first-passing dates and unavailable results,
+one fresh baseline per comparison and unchanged saved state. No full inputs,
+exports, config, private labels, writes or generic proxy are exposed through MCP.
+Validate real built HTTP using an MCP client and synthetic data, failure/privacy
+cases, projection/Career parity, freshness and immutability, plus repository checks.
+Independent exact-head review remains required; live connection and deployment
+are a separate owner-controlled rollout with verified owner-only access.
