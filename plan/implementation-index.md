@@ -6,7 +6,37 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
-- Draft [PR #71](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/71)
+- Issue #72 implementation on `openhands/issue-72`, based on clean current main
+  `24cceead03377c2cba83e7974f43dcf1d8a512e0` (PR #71 merged). No open PR existed
+  at execution start. The live issue hash matched the trusted contract.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
+  at `f3e619116a87fa872269460aa70c74ef9157ee4f`, target AGENTS, roadmap/index,
+  architecture/return-path documentation, relevant career/monthly engine and tests,
+  predecessor merge and #48's continuing owner acceptance boundary.
+- Risk scenarios clone active inputs and reuse existing career, return-path,
+  monthly evidence and bounded forward-check seams. No saved plan or private data
+  was accessed. Tests and browser fixtures are synthetic.
+- All 899 tests in 51 files passed with two workers (65.52 seconds). After a
+  final wording clarification distinguishing an existing reserve gap from reserve
+  use, all 18 focused risk tests passed again. Typecheck, lint, production build,
+  Compose and eight production HTTP export/privacy checks passed.
+- Production Chromium at 1440px and 390px passed with real projection HTTP
+  responses: maintained goal, reserve use/recovery, forced investment draw,
+  missed terminal goal, required spending shortfall, unavailable path overlap,
+  matrix selection, stale/error state, keyboard focus, overflow and storage privacy.
+  Summary and matrix captures were visually inspected; synthetic captures and
+  server-summary evidence are in `docs/screenshots/issue-72`.
+- Earlier full runs identified the existing exact four-page navigation and heading
+  lists; both assertions now include the fifth page. No assertion or timeout was
+  weakened. Browser harness navigation and screenshot scroll synchronization were
+  corrected before the final passing runs.
+- Local Docker build is blocked by socket permission denial; hosted exact-head
+  Docker is required. Automation owns independent review and label transitions.
+  Owner retains ready/merge/deployment and #48 acceptance.
+
+## PR #71 merged delivery record
+
+- Merged [PR #71](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/71)
   implements Issue #70 on `openhands/issue-70` from current main `26738aa`
   (merged PR #69). No open implementation PR existed at execution start.
 - Shared rules read at `f3e619116a87fa872269460aa70c74ef9157ee4f`; live issue
@@ -159,8 +189,8 @@ Planning order is project-management shorthand only. Production names must descr
 
 ## New-conversation handoff
 
-Continue #70 on its existing branch/PR; verify its exact head, checks and independent
-review. PR #69 is merged; the documented #65 calculation limitations remain open. Keep #48 open for owner financial acceptance. Do not merge or deploy.
+Continue #72 on its existing branch/PR; verify its exact head, checks and independent
+review. PR #71 is merged; the documented #65 calculation limitations remain open. Keep #48 open for owner financial acceptance. Do not merge or deploy.
 
 ## Issue #36 execution record
 

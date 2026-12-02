@@ -1,5 +1,6 @@
 "use client";
 
+import { RiskResilienceView, useRiskResilience } from "./risk-resilience";
 import type { CashFlowAudit } from "@/src/domain/baseline/types";
 import type { ComparisonScenarioConfig } from "@/src/config/types";
 import type { ProjectionInputsWithReturnPaths } from "@/src/domain/projection/return-path-model";
@@ -20,7 +21,9 @@ export function AnalysisPages({ page, inputs, definitions, onResult, cashFlowAud
 }) {
   const income = useEmploymentIncome({ inputs, definitions });
   const fire = useFireMilestones({ inputs, definitions, onResult });
+  const risk = useRiskResilience(inputs);
   const capacity = useSpendingCapacity({ inputs });
+  if (page === "risk-resilience") return <RiskResilienceView state={risk} />;
   if (page === "career-independence") return <EmploymentIncomeView inputs={inputs} definitions={definitions} state={income} onUseScenario={onUseScenario} />;
   if (page === "fire-milestones") return <FireMilestonesView inputs={inputs} definitions={definitions} state={fire} />;
   if (page === "spending-capacity") return <SpendingCapacityView state={capacity} cashFlowAudit={cashFlowAudit} />;

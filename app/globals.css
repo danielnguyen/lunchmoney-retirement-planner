@@ -104,7 +104,7 @@ main { width: min(1540px, calc(100% - 32px)); margin: 0 auto; padding: var(--spa
 .segmented button { border: 0; border-radius: var(--radius-control); padding: 7px 11px; color: var(--muted); background: transparent; }
 .segmented button:hover { color: var(--text); background: var(--surface-3); }
 .segmented button.active { color: #062117; background: var(--accent); box-shadow: inset 0 0 0 1px #062117; font-weight: 800; }
-#overview, #retirement-income, #spending, #accounts, #plan-details, #assumptions, #income-heading, #fire-heading, #capacity-heading { scroll-margin-top: 110px; }
+#overview, #retirement-income, #spending, #accounts, #plan-details, #assumptions, #income-heading, #fire-heading, #capacity-heading, #risk-heading { scroll-margin-top: 110px; }
 
 .retirement-outlook { padding: var(--space-5); margin-bottom: var(--space-4); border: 1px solid rgba(112, 214, 178, 0.42); border-radius: var(--radius-section); background: var(--surface-2); }
 .retirement-outlook:focus-visible { outline: var(--focus-outline); outline-offset: 4px; }
@@ -356,7 +356,7 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
   .model-minimum-explanation { padding: var(--space-4) 0 0; border-top: 1px solid var(--border); border-left: 0; }
   .application-header-row { align-items: flex-start; flex-direction: column; gap: 10px; }
   .application-actions { justify-content: flex-start; }
-  #overview, #retirement-income, #spending, #accounts, #plan-details, #assumptions, #income-heading, #fire-heading, #capacity-heading { scroll-margin-top: 12rem; }
+  #overview, #retirement-income, #spending, #accounts, #plan-details, #assumptions, #income-heading, #fire-heading, #capacity-heading, #risk-heading { scroll-margin-top: 12rem; }
   .two-column { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
@@ -380,7 +380,7 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
   .application-status-controls { align-items: stretch; flex-direction: column; }
   .application-status-controls .button, .application-status-controls .segmented { width: 100%; }
   .application-status-controls .segmented button { flex: 1; min-width: 0; }
-  #overview, #retirement-income, #spending, #accounts, #plan-details, #assumptions, #income-heading, #fire-heading, #capacity-heading { scroll-margin-top: 1rem; }
+  #overview, #retirement-income, #spending, #accounts, #plan-details, #assumptions, #income-heading, #fire-heading, #capacity-heading, #risk-heading { scroll-margin-top: 1rem; }
   .chart-shell.compact, .chart-shell.medium { height: clamp(18rem, 95vw, 22rem); }
   .chart-shell.tall { height: clamp(20rem, 105vw, 25rem); }
   .explainable-heading { align-items: flex-start; }
@@ -529,3 +529,9 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
 /* Keep the three practical analysis inputs together on the existing desktop grid. */
 .income-panel > .career-editor, .fire-panel > .career-editor { max-width: 1050px; }
 .analysis-comparison .career-editor { max-width: 340px; }
+
+.risk-table { overflow-x: auto; max-width: 100%; margin-block: 1rem; }
+.risk-table table { width: 100%; border-collapse: collapse; }
+.risk-table th, .risk-table td { padding: .65rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.risk-table button { min-height: 44px; white-space: normal; padding: .5rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-control); }
+.risk-table button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -223,3 +223,48 @@ No separate tax arithmetic, withdrawal engine or optimization framework is added
 Stopped projections show terminal results as unavailable. The inverse solver
 retains its existing search; an explicitly fixed consumption target makes phase
 capacity unavailable, with a reason, instead of silently overriding candidates.
+
+
+## Risk and resilience
+
+The optional `riskResilience` selection on the existing projection POST route
+validates bounded scenario controls and composes cloned active inputs. It never
+loads live data, saves configuration or changes exports. The monthly engine is
+still the only financial calculator: `evaluateMilestoneFunding` supplies forward
+checks and monthly evidence; `calculateProjection` supplies the selected combined
+scenario's inverse retirement asset margin within the same request budget.
+
+Investment shocks compound with the fallback return in the selected month.
+Cash and nonfinancial assets are untouched. An optional N-month catch-up applies
+`(1 - shock)^(-1/N)` to each following month's fallback factor, targeting the
+unshocked price path before cash flows. Zero N resumes ordinary returns without
+catch-up. This hypothetical path promises neither market recovery nor recovery of
+a balance affected by withdrawals. Configured investment rates outside the window
+and all inflation/cash paths survive; overlapping investment paths are rejected.
+There is no security-level exposure inference or probability model.
+
+Unemployment removes salary, taxable/eligible earnings, room reductions and
+scheduled contributions during the exact interval. Reemployment uses the existing
+career materializer with explicit net/taxable/eligible amounts or the existing
+Ontario gross estimate, inflation indexing and no workplace match/withholding.
+Personal saving resumes as configured. Zero unemployment leaves employment intact.
+CPP remains configured; EI and unknown employer benefits are not invented.
+Discretionary mitigation begins at the shock and preserves essential spending.
+
+The result separates reserve breach/recovery, pre-retirement investment draws by
+account class, unfunded required expenses, unmet mandatory plan conditions and the
+terminal asset goal. Reserve breach alone is not insolvency. All monetary evidence
+is deflated by the engine's monthly inflation factor. Charts, ledger and conclusion
+consume these same observations. Incomplete and unavailable results never become
+passing outcomes. The existing tax coverage limitation remains visible.
+
+At most 25 editable matrix cells hold other assumptions fixed. Boundaries expose
+all tested durations/shocks and their spacing; cash, salary and later-retirement
+controls use explicit bounded candidate lists. No unsampled global threshold is
+claimed. Hypothetical external cash enters once in the configured reserve refill
+account; no existing investment is counted again. Retirement delay explicitly
+extends selected reemployment terms and does not invent a saving extension. Gross
+salary candidates are unavailable for explicit-net terms. Request work is bounded
+by 30 seconds and two million projected months, with unavailable cells on budget
+exhaustion. Analysis state is in memory, keyed to full active inputs and controls;
+late stale results are hidden and navigation submits no new requests.

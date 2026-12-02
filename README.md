@@ -26,6 +26,9 @@ Overview remains the default report. Use the planner navigation for:
   exact tested transition age.
 - **FIRE milestones** (`/#/fire-milestones`): conditional Coast, Barista and Full
   FIRE dates, with editable retirement and employment assumptions.
+- **Risk & Resilience** (`/#/risk-resilience`): combined investment/employment
+  shocks, dated funding consequences, selectable scenario matrix and bounded
+  mitigation comparisons using the active plan.
 - **Spending capacity** (`/#/spending-capacity`): supported monthly lifestyle
   amounts for selected retirement spending phases.
 

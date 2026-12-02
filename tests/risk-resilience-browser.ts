@@ -1,0 +1,137 @@
+// Synthetic production-browser acceptance. Run after npm run build with Chromium installed:
+// node --import tsx tests/employment-income-browser.ts
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { currentBaselineFixture } from "./fixtures/projection";
+import { fireInputs } from "./fixtures/fire-milestones";
+
+async function port() {
+  const server = createServer().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert(address && typeof address === "object");
+  await new Promise<void>(done => server.close(() => done()));
+  return address.port;
+}
+async function until<T>(read: () => Promise<T>, accepts: (v: T) => boolean, timeout = 15000): Promise<T> {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    try { const value = await read(); if (accepts(value)) return value; } catch { /* Startup/navigation may not be ready. */ }
+    await new Promise(done => setTimeout(done, 100));
+  }
+  throw new Error("Synthetic browser condition timed out");
+}
+async function main() {
+  const appPort = await port(), debugPort = await port();
+  const profile = await mkdtemp(join(tmpdir(), "risk-browser-"));
+  await cp(resolve(".next/static"), resolve(".next/standalone/.next/static"), { recursive: true });
+  const app = spawn(process.execPath, [resolve(".next/standalone/server.js")], { env: { ...process.env, HOSTNAME: "127.0.0.1", PORT: String(appPort), LUNCHMONEY_API_TOKEN: "", PLANNER_CONFIG_PATH: "/nonexistent/synthetic-config.yaml" }, stdio: "ignore" });
+  const chrome = spawn("chromium", ["--headless", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-background-networking", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, "about:blank"], { env: { ...process.env, XDG_CONFIG_HOME: join(profile, "config"), XDG_CACHE_HOME: join(profile, "cache") }, stdio: "ignore" });
+  const appClosed = once(app, "close"), chromeClosed = once(chrome, "close");
+  let ws: WebSocket | undefined;
+  try {
+    await until(async () => (await fetch(`http://127.0.0.1:${appPort}/api/v1/health`)).status, s => s === 200);
+    const tabs = await until(async () => await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json() as Array<{ type: string; webSocketDebuggerUrl: string }>, t => t.some(x => x.type === "page"));
+    ws = new WebSocket(tabs.find(t => t.type === "page")!.webSocketDebuggerUrl);
+    await new Promise<void>((done, reject) => { ws!.onopen = () => done(); ws!.onerror = () => reject(new Error("Chromium connection failed")); });
+    let id = 0;
+    const pending = new Map<number, { resolve: (v: Record<string, unknown>) => void; reject: (e: Error) => void }>();
+    const send = (method: string, params: Record<string, unknown> = {}): Promise<Record<string, unknown>> => new Promise((resolve, reject) => {
+      const key = ++id;
+      pending.set(key, { resolve, reject });
+      ws!.send(JSON.stringify({ id: key, method, params }));
+    });
+    const baseline = structuredClone(currentBaselineFixture);
+    const exceptions: string[] = [];
+    let calls = 0, failNext = false;
+    const observed: { result: { combined: { reason: string; terminalMarginToday: number | null }; matrix: unknown[] } | null } = { result: null };
+    ws.onmessage = event => {
+      const message = JSON.parse(String(event.data));
+      if (message.id) { const task = pending.get(message.id); pending.delete(message.id); if (message.error) task?.reject(new Error(message.error.message)); else task?.resolve(message.result); }
+      if (message.method === "Runtime.exceptionThrown") exceptions.push(message.params.exceptionDetails.text);
+      if (message.method === "Fetch.requestPaused") {
+        const req = message.params.request;
+        if (req.url.endsWith("/projections")) {
+          const body = JSON.parse(req.postData);
+          if (body.riskResilience) {
+            calls++;
+            if (failNext) { failNext = false; void send("Fetch.fulfillRequest", { requestId: message.params.requestId, responseCode: 400, body: Buffer.from('{}').toString('base64') }); return; }
+            // Observe real production HTTP evidence; no fixture replaces projection results.
+            void fetch(`http://127.0.0.1:${appPort}/api/v1/projections`, { method: "POST", headers: { "Content-Type": "application/json" }, body: req.postData }).then(async response => {
+              const text = await response.text(); observed.result = JSON.parse(text);
+              await send("Fetch.fulfillRequest", { requestId: message.params.requestId, responseCode: response.status, responseHeaders: [{ name: "Content-Type", value: "application/json" }], body: Buffer.from(text).toString("base64") });
+            });
+          } else void send("Fetch.continueRequest", { requestId: message.params.requestId });
+        } else void send("Fetch.fulfillRequest", { requestId: message.params.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }], body: Buffer.from(JSON.stringify(req.url.includes("/config/sync") ? { available: false } : baseline)).toString("base64") });
+      }
+    };
+    await send("Page.enable"); await send("Runtime.enable");
+    await send("Fetch.enable", { patterns: [{ urlPattern: "*/api/v1/baseline/current" }, { urlPattern: "*/api/v1/config/sync" }, { urlPattern: "*/api/v1/projections" }] });
+    const evaluate = async (expression: string) => { const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error("Browser script failed"); return (r.result as { value: unknown }).value; };
+    const evidenceDir = process.env.RISK_EVIDENCE_DIR;
+    if (evidenceDir) await mkdir(evidenceDir, { recursive: true });
+    const evidence: Array<Record<string, unknown>> = [];
+    const capture = async (name: string, selector = "#risk-heading") => {
+      if (!evidenceDir) return;
+      await evaluate(`document.documentElement.style.scrollBehavior = "auto"; window.scrollTo({ top: document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().top + scrollY - document.querySelector(".application-header").getBoundingClientRect().height - 16, behavior: "instant" })`);
+      await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+      const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+      await writeFile(join(evidenceDir, `${name}.png`), Buffer.from(String(shot.data), "base64"));
+      evidence.push({ name, summary: await evaluate('document.querySelector(".analysis-summary").innerText'), server: observed.result ? { reason: observed.result.combined.reason, terminalMarginToday: observed.result.combined.terminalMarginToday } : null });
+    };
+    for (const width of [1440, 390]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width < 500 });
+      for (const kind of ["passing", "reserve", "forced", "goal", "shortfall", "unavailable"] as const) {
+        const p = fireInputs(); p.surplusAllocation.reserveIndexingRate = 0;
+        if (kind !== "passing") p.surplusAllocation.targetCashReserveToday = 20000;
+        if (["forced", "shortfall"].includes(kind)) p.accounts[0].openingBalance = 0;
+        if (kind === "goal") p.retirementRequirement.minimumEndingFinancialAssetsToday = 1000000;
+        if (kind === "shortfall") p.accounts[1].openingBalance = 0;
+        if (kind === "unavailable") { p.returnScenario = { label: "Synthetic overlap", source: "explicit_configuration" }; p.accounts[1].returnPath = { mode: "monthly", source: "explicit_configuration", entries: [{ calendarMonth: "2026-01", monthlyReturn: -.1 }] }; }
+        baseline.projectionInputs = p;
+        await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/?syntheticCase=${kind}-${width}#/risk-resilience` });
+        await until(() => evaluate('!!document.querySelector("#risk-heading") && !document.body.innerText.includes("Combined risk matrix")'), Boolean);
+        await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Calculate").click()');
+        await until(() => evaluate('document.body.innerText.includes("Combined risk matrix")'), Boolean);
+        const text = String(await evaluate('document.querySelector(".analysis-summary").innerText'));
+        assert(observed.result); assert(text.includes(observed.result.combined.reason), "Visible conclusion matches production server evidence");
+        if (kind === "reserve") assert(text.includes("First recovery to the reserve target: 2026-"), text);
+        if (kind === "forced") assert(text.includes("Account classes: TFSA"));
+        if (kind === "goal") assert(text.includes("retirement ending-asset goal is missed"));
+        if (kind === "shortfall") assert(text.includes("Required expenses cannot all be paid"));
+        if (kind === "unavailable") assert(text.includes("overlaps a configured"));
+        await capture(`${kind}-${width}`);
+        if (kind === "passing") await capture(`matrix-${width}`, ".risk-matrix");
+        assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), true, "No page overflow");
+        assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);
+        await evaluate('Array.from(document.querySelectorAll("button")).find(b => (b.getAttribute("aria-label") || "").startsWith("0 months unemployment, 0%")).click()');
+        assert(String(await evaluate('document.querySelector(".analysis-summary").innerText')).includes("0 months unemployment and 0% investment loss"));
+      }
+      await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Advanced settings").click()');
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      assert.equal(await evaluate('document.querySelector("[role=dialog]").contains(document.activeElement)'), true);
+      await evaluate('(() => {const e=document.querySelector("[role=dialog] input[type=number]");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,"10"); e.dispatchEvent(new Event("input",{bubbles:true}));})()');
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+      await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+      assert.equal(await evaluate('document.activeElement.textContent'), "Advanced settings");
+      assert.equal(await evaluate('document.querySelector(".analysis-summary").textContent.includes("Assumptions changed")'), true);
+      await capture(`stale-${width}`);
+      failNext = true;
+      await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent==="Calculate").click()');
+      await until(() => evaluate('!!document.querySelector("[role=alert]")'), Boolean);
+      await capture(`error-${width}`);
+      console.log(`PASS: production risk API/summary parity, six outcomes, matrix selection, stale/error, keyboard, overflow and privacy at ${width}px.`);
+    }
+    assert(calls >= 14); assert.deepEqual(exceptions, []);
+    if (evidenceDir) await writeFile(join(evidenceDir, "evidence.json"), JSON.stringify({ synthetic: true, productionProjectionRoute: true, evidence }, null, 2));
+  } finally {
+    ws?.close(); app.kill("SIGTERM"); chrome.kill("SIGTERM");
+    await Promise.all([appClosed, chromeClosed]); await rm(profile, { recursive: true, force: true });
+  }
+}
+void main().catch(error => { console.error(error); process.exitCode = 1; });
