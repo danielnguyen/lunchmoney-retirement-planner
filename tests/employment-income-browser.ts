@@ -152,6 +152,7 @@ async function main() {
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: `http://127.0.0.1:${appPort}/#/${page}` });
       await until(() => evaluate(`!!document.querySelector('${panel}') && window.syntheticRequests.length === ${baseline.scenarioComparison?.length ? 2 : 1}`), Boolean);
+      if (page === "fire-milestones") await evaluate('Array.from(document.querySelectorAll("summary")).find(s=>s.textContent==="Existing goal-based FIRE analysis").click()');
     };
     const calculate = async (panel: string) => {
       const count = Number(await evaluate('window.syntheticRequests.length'));
@@ -390,6 +391,7 @@ async function main() {
       })()`), true, 'Existing charts retain Full FIRE and omit the false job marker');
       await evaluate('location.hash = "#/fire-milestones"');
       await until(() => evaluate('!!document.querySelector(".fire-panel")'), Boolean);
+      await evaluate('Array.from(document.querySelectorAll("summary")).find(s=>s.textContent==="Existing goal-based FIRE analysis").click()');
       await setInput('Annual salary — work less (CAD)', 150000);
       await calculate('.fire-panel');
       assert.equal(await evaluate(`(() => {

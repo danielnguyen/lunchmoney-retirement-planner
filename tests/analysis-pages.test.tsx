@@ -76,12 +76,13 @@ it.each(["career-independence", "fire-milestones", "spending-capacity"] as const
     { ...inputs.spendingPhases[0], id: "retirement", startAge: 42, source: "explicit_configuration" }];
   const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
   const { container } = render(<AnalysisPages page={page} inputs={inputs} definitions={[]} onResult={vi.fn()} />);
+  if (page === "fire-milestones") fireEvent.click(screen.getByText("Existing goal-based FIRE analysis"));
   const opener = screen.getByRole("button", { name: "Advanced settings" });
   fireEvent.click(opener);
   const dialog = screen.getByRole("dialog");
   expect(dialog).toHaveClass("scenario-controls-drawer");
   expect(dialog).toContainElement(document.activeElement as HTMLElement);
-  expect(dialog.querySelector("details details")).toBeNull();
+  expect(dialog.querySelector(":scope details details")).toBeNull();
   const control = dialog.querySelector("input, select")!;
   if (page === "spending-capacity") fireEvent.click(control);
   else fireEvent.change(control, { target: { value: page === "fire-milestones" ? "3" : "" } });

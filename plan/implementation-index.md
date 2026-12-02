@@ -6,6 +6,64 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current position
 
+- Issue #75 implements career-based FIRE on `openhands/issue-75`, from current
+  main `3f5543bc6807f0343573b4fd69870bced44d6258`. PR #76 merged at that revision;
+  #74 closed completed after independent approval of `5650d060f219f0a5af6b6e8ddc951149ef17821a`
+  and passing hosted validation/Docker. Its original delivery record follows.
+- No competing implementation PR was open. Live #75 body matched SHA-256
+  `d6f82d635210a7015060872b0e0efe3ab7a4c514f53f4d99a3093257fa0b8f3b`.
+  Shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides were
+  read at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; target rules, roadmap/index,
+  architecture, relevant predecessor issues and #76 review were inspected.
+- The first checkout disappeared before validation or publication. This single
+  recovery used a fresh clean checkout and verified it survived dependency
+  installation. No original changes, branch or PR survived; retry limits remain.
+- Scope: shared fixed-salary evaluator/grid extraction, bounded career-FIRE
+  orchestration and request/result types, existing projection route and FIRE page,
+  styles, focused synthetic tests/browser captures and existing documentation.
+  Dedicated domain/view files keep composition separate from financial formulas;
+  no engine, payroll policy, dependency, CI, export or private-data changes.
+- Comparisons retain pre-job inputs and explicit new-job terms, with actual cash
+  and investment saving. Full retirement can precede/follow the preferred age.
+  Coast/Barista are independent dated alternatives; a later endpoint search names
+  its own retirement date. Expected trials are cached and selected risk cases use
+  the same career; unavailable earlier checks block earliest-date claims.
+- Validation: 933 tests in 53 files passed (67.79 seconds). After strengthening
+  the phase-crossing fixture, all 14 career-FIRE domain cases passed again.
+  Typecheck, lint, production build and Compose validation passed. Local Docker
+  build was attempted and denied at its socket; no bypass or waiver was used.
+- Production Chromium passed at 1440px and 390px against actual projection HTTP:
+  three unfamiliar salaries, two job-change ages, user salary edit, selected
+  risks, old goal analysis, page navigation, stale/error state, focus, overflow
+  and browser-storage privacy. The existing desktop Career/FIRE/Spending journey,
+  twenty Risk & Resilience desktop/mobile cases and eight HTTP export checks
+  also passed. Final synthetic captures were visually inspected in
+  [issue-75 evidence](../docs/screenshots/issue-75/evidence.json).
+- Tests verify fixed-salary Career parity, adjacent failure, pre-job/pre-transition
+  monthly flows, contribution/asset/spending equality, earlier/later/no retirement,
+  fractional endpoints, independent later partial paths, zero/positive withdrawals,
+  configured returns, phase-crossing shocks and explicit reemployment overrides.
+  They distinguish missing risk selections, inapplicable windows, partial budget
+  exhaustion and positive terminal assets that fail mandatory saving or reserve.
+- In the ten-year synthetic example, annual gross salaries 17,000 / 53,700 /
+  113,900 yield no Full FIRE date / age 45 / age 43 against preferred age 44.
+  A 30% loss with no catch-up and six months unemployment delays the funded dates
+  to 46 / 44. Browser captures use the separate visible 20%/12-month recovery
+  settings. These are synthetic examples, not personal financial forecasts.
+- Measured three-salary/all-three-risk comparisons: ten-year horizon 182 ms,
+  75 simulations/9,000 months; 55-year horizon 10,497 ms, 599 simulations/395,340
+  months. Both retain the shared 30-second/two-million-month limits. Later partial
+  searches test only the final supported retirement target, not a joint optimum.
+- Checks caught composed interval-ID collisions, a missing risk-case filter in an
+  independent test, a disclosure-dependent focus assertion and desktop table
+  overflow. Corrections preserve financial rules, test assertions and budgets.
+  The risk evaluator adds an optional observer only; #74 semantics are unchanged.
+- Independent exact-head review and hosted Docker remain required. Automation owns
+  review requests and labels; owner controls ready/merge/deployment. #48 deployed
+  financial acceptance remains separate.
+
+## PR #76 merged implementation record
+
 - PR #73 merged as `8e6d4e83f04e45bda4d12bdc89807a218b8c83a2`.
   Draft [PR #76](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/76)
   addresses Issue #74 on `openhands/issue-74`, from that clean main revision.

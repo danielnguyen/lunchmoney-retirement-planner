@@ -275,52 +275,68 @@ export function materializeEarlySaving(inputs: ProjectionInputs, endAge: number,
   return validateProjectionInputs(modified);
 }
 
+export function evaluateFixedSalaryJob(inputs: ProjectionInputs, request: JobEvaluationRequest, plan: ProjectionInputs, jobAge: number, retirementAge: number, beforeSimulation: () => void, observe?: (month: CareerMonth) => void, salary = request.annualSalary): JobTrial {
+  const start = inputs.person.currentAge;
+  try {
+    const terms = { ...request, retirementAge };
+    const candidate = materializeIncomeCandidate(plan, terms, jobAge, salary);
+    const phases = careerPhasesForInterval(request.career!, jobAge, retirementAge);
+    let invested = 0, cashSaved = 0, months = 0;
+    beforeSimulation();
+    const result = evaluateCareerFunding(candidate, jobAge, retirementAge, phases[0].kind, phases, month => {
+      observe?.(month);
+      if (month.age >= jobAge - 1e-8 && month.age < retirementAge - 1e-8) { invested += careerInvestmentDeposits(candidate, month); cashSaved += candidate.accounts.filter(a => a.type === "cash").reduce((sum, a) => sum + (month.flow.accountSurplusAllocations[a.id] ?? 0), 0) / month.inflationFactor; months++; }
+    });
+    const employment = candidate.person.employmentIncomePhases.find(p => Math.abs(p.startAge - jobAge) < 1e-8)!;
+    return { retirementAge, status: result.passes ? "funded" : "shortfall", failure: result.failure ?? null, reason: result.reason,
+      annualTakeHome: employment.annualNetCashToday, monthlyInvested: months === Math.round((retirementAge - jobAge) * 12) ? invested / months : null, monthlyCashSaved: months === Math.round((retirementAge - jobAge) * 12) ? cashSaved / months : null, terminalFinancialAssetsToday: result.terminalFinancialAssetsToday };
+  } catch (error) {
+    if (error instanceof Error && error.message === "Employee withholding exceeds estimated net cash.") {
+      const net = estimateOntarioEmployment(salary).annualNetCashToday;
+      const phase = careerPhasesForInterval(request.career!, jobAge, retirementAge).find(p => p.contributions.filter(c => c.funding === "income_withheld").reduce((n, c) => n + c.monthlyAmountToday * 12, 0) > net)!;
+      const offset = Math.round((phase.startAge - start) * 12);
+      const date = new Date(Date.UTC(Number(inputs.startDate.slice(0, 4)), Number(inputs.startDate.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
+      const shortfallToday = (phase.contributions.filter(c => c.funding === "income_withheld").reduce((n, c) => n + c.monthlyAmountToday * 12, 0) - net) / 12;
+      return { retirementAge, status: "shortfall", failure: { date, category: "required_savings", shortfallToday, message: "Salary cannot cover required workplace saving.", action: "Increase salary or review workplace saving." }, reason: error.message, annualTakeHome: null, monthlyInvested: null, monthlyCashSaved: null, terminalFinancialAssetsToday: null };
+    }
+    return { retirementAge, status: "unavailable", failure: null, reason: error instanceof Error ? error.message : "Job calculation unavailable.", annualTakeHome: null, monthlyInvested: null, monthlyCashSaved: null, terminalFinancialAssetsToday: null };
+  }
+}
+
+/** Annual fixed-salary grid, including the preferred date and fractional endpoint. */
+export function fixedSalaryRetirementAges(jobAge: number, preferredAge: number, lastAge: number) {
+  const ages = [preferredAge, lastAge];
+  for (let age = jobAge + 1; age <= lastAge + 1e-8; age++) ages.push(age);
+  return [...new Set(ages)].sort((a, b) => a - b);
+}
+
+export function validateJobEvaluationAges(inputs: ProjectionInputs, request: JobEvaluationRequest) {
+  const start = inputs.person.currentAge;
+  if (request.jobAge < start || request.jobAge > inputs.person.retirementAge || request.jobAge < 18 || request.jobAge >= 65 || Math.abs((request.jobAge - start) * 12 - Math.round((request.jobAge - start) * 12)) > 1e-7) throw new Error("Job-change age must fall within your current working plan and supported payroll ages 18–64.");
+  if (request.retirementAge < request.jobAge + 1 || request.retirementAge > Math.min(65, inputs.endAge) || Math.abs((request.retirementAge - start) * 12 - Math.round((request.retirementAge - start) * 12)) > 1e-7) throw new Error("Choose retirement at least one year after changing jobs, no later than age 65 or the end of your plan.");
+}
+
 /** Fixed salary and chronological annual searches share the existing forward
  * evaluator. A search ceiling is never substituted for the entered salary. */
 export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, raw: unknown): EmploymentIncomeResult {
   const request = parseJobEvaluationRequest(raw);
   const start = inputs.person.currentAge;
-  if (request.jobAge < start || request.jobAge > inputs.person.retirementAge || request.jobAge < 18 || request.jobAge >= 65 || Math.abs((request.jobAge - start) * 12 - Math.round((request.jobAge - start) * 12)) > 1e-7) throw new Error("Job-change age must fall within your current working plan and supported payroll ages 18–64.");
-  if (request.retirementAge < request.jobAge + 1 || request.retirementAge > Math.min(65, inputs.endAge) || Math.abs((request.retirementAge - start) * 12 - Math.round((request.retirementAge - start) * 12)) > 1e-7) throw new Error("Choose retirement at least one year after changing jobs, no later than age 65 or the end of your plan.");
+  validateJobEvaluationAges(inputs, request);
   const deadline = Date.now() + 30000;
   let simulations = 0, simulatedMonths = 0;
-  const evaluate = (plan: ProjectionInputs, jobAge: number, retirementAge: number, observe?: (month: CareerMonth) => void, salary = request.annualSalary): JobTrial => {
-    try {
+  const evaluate = (plan: ProjectionInputs, jobAge: number, retirementAge: number, observe?: (month: CareerMonth) => void, salary = request.annualSalary) =>
+    evaluateFixedSalaryJob(inputs, request, plan, jobAge, retirementAge, () => {
       if (Date.now() > deadline || simulatedMonths + Math.round((plan.endAge - start) * 12) > 2000000) throw new Error("Calculation limit reached. Some ages could not be checked.");
-      const terms = { ...request, retirementAge };
-      const candidate = materializeIncomeCandidate(plan, terms, jobAge, salary);
-      const phases = careerPhasesForInterval(request.career!, jobAge, retirementAge);
-      let invested = 0, cashSaved = 0, months = 0;
       simulations++;
-      simulatedMonths += Math.round((candidate.endAge - start) * 12);
-      const result = evaluateCareerFunding(candidate, jobAge, retirementAge, phases[0].kind, phases, month => {
-        observe?.(month);
-        if (month.age >= jobAge - 1e-8 && month.age < retirementAge - 1e-8) { invested += careerInvestmentDeposits(candidate, month); cashSaved += candidate.accounts.filter(a => a.type === "cash").reduce((sum, a) => sum + (month.flow.accountSurplusAllocations[a.id] ?? 0), 0) / month.inflationFactor; months++; }
-      });
-      const employment = candidate.person.employmentIncomePhases.find(p => Math.abs(p.startAge - jobAge) < 1e-8)!;
-      return { retirementAge, status: result.passes ? "funded" : "shortfall", failure: result.failure ?? null, reason: result.reason,
-        annualTakeHome: employment.annualNetCashToday, monthlyInvested: months === Math.round((retirementAge - jobAge) * 12) ? invested / months : null, monthlyCashSaved: months === Math.round((retirementAge - jobAge) * 12) ? cashSaved / months : null, terminalFinancialAssetsToday: result.terminalFinancialAssetsToday };
-    } catch (error) {
-      if (error instanceof Error && error.message === "Employee withholding exceeds estimated net cash.") {
-        const net = estimateOntarioEmployment(salary).annualNetCashToday;
-        const phase = careerPhasesForInterval(request.career!, jobAge, retirementAge).find(p => p.contributions.filter(c => c.funding === "income_withheld").reduce((n, c) => n + c.monthlyAmountToday * 12, 0) > net)!;
-        const offset = Math.round((phase.startAge - start) * 12);
-        const date = new Date(Date.UTC(Number(inputs.startDate.slice(0, 4)), Number(inputs.startDate.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
-        const shortfallToday = (phase.contributions.filter(c => c.funding === "income_withheld").reduce((n, c) => n + c.monthlyAmountToday * 12, 0) - net) / 12;
-        return { retirementAge, status: "shortfall", failure: { date, category: "required_savings", shortfallToday, message: "Salary cannot cover required workplace saving.", action: "Increase salary or review workplace saving." }, reason: error.message, annualTakeHome: null, monthlyInvested: null, monthlyCashSaved: null, terminalFinancialAssetsToday: null };
-      }
-      return { retirementAge, status: "unavailable", failure: null, reason: error instanceof Error ? error.message : "Job calculation unavailable.", annualTakeHome: null, monthlyInvested: null, monthlyCashSaved: null, terminalFinancialAssetsToday: null };
-    }
-  };
+      simulatedMonths += Math.round((plan.endAge - start) * 12);
+    }, observe, salary);
   const search = (plan: ProjectionInputs, checkWaiting = true): JobPlanResult => {
     const target = evaluate(plan, request.jobAge, request.retirementAge);
     const tested: JobTrial[] = [];
     const lastRetirementAge = Math.min(65, inputs.endAge);
     let earliestRetirementAge: number | null = null;
     // Include the supported endpoint even when annual steps start at a fractional age.
-    const ages = [request.retirementAge, lastRetirementAge];
-    for (let age = request.jobAge + 1; age <= lastRetirementAge + 1e-8; age++) ages.push(age);
-    for (const age of [...new Set(ages)].sort((a, b) => a - b)) {
+    for (const age of fixedSalaryRetirementAges(request.jobAge, request.retirementAge, lastRetirementAge)) {
       const trial = age === request.retirementAge ? target : evaluate(plan, request.jobAge, age);
       tested.push(trial);
       if (trial.status === "unavailable") break;

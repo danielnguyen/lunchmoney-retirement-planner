@@ -1,5 +1,6 @@
 "use client";
 
+import { CareerFireView, useCareerFire } from "./career-fire";
 import { RiskResilienceView, useRiskResilience } from "./risk-resilience";
 import type { CashFlowAudit } from "@/src/domain/baseline/types";
 import type { ComparisonScenarioConfig } from "@/src/config/types";
@@ -22,10 +23,11 @@ export function AnalysisPages({ page, inputs, definitions, onResult, cashFlowAud
   const income = useEmploymentIncome({ inputs, definitions });
   const fire = useFireMilestones({ inputs, definitions, onResult });
   const risk = useRiskResilience(inputs);
+  const journey = useCareerFire(inputs, income, fire, risk);
   const capacity = useSpendingCapacity({ inputs });
   if (page === "risk-resilience") return <RiskResilienceView state={risk} />;
   if (page === "career-independence") return <EmploymentIncomeView inputs={inputs} definitions={definitions} state={income} onUseScenario={onUseScenario} />;
-  if (page === "fire-milestones") return <FireMilestonesView inputs={inputs} definitions={definitions} state={fire} />;
+  if (page === "fire-milestones") return <><CareerFireView inputs={inputs} state={journey} income={income} fire={fire} risk={risk} /><details className="report-card"><summary>Existing goal-based FIRE analysis</summary><FireMilestonesView inputs={inputs} definitions={definitions} state={fire} headingId="goal-fire-heading" /></details></>;
   if (page === "spending-capacity") return <SpendingCapacityView state={capacity} cashFlowAudit={cashFlowAudit} />;
   return null;
 }
