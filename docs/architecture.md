@@ -361,9 +361,9 @@ chart markers; career comparison rows describe separate paths in their own table
 
 `app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
 exact Origin validation, bounded request reading and a stateless SDK Streamable
-HTTP transport. Only two typed read-only tools are registered. `src/mcp/planner.ts`
-loads one fresh server baseline per call and clones resolved inputs before invoking
-the existing projection or fixed-salary evaluator/grid. The output is a separate
+HTTP transport. Eight typed read-only tools are registered. `src/mcp/planner.ts`
+loads one fresh server baseline per call. The adapters in `src/mcp/analysis.ts`
+clone resolved inputs before invoking existing projection and analysis engines. The output is a separate
 small allowlist, never the full export, inputs, domain error text or source labels.
 Comparison searches share one calculation budget and preserve the first passing
 age, with unavailable earlier evidence blocking earliest-date claims. Saved config
@@ -371,3 +371,13 @@ is never written. The optional read-service AbortSignal applies only to MCP and
 preserves other callers. See the private ChatGPT section in
 [the operator guide](git-managed-planner.md#private-chatgpt-saved-plan-tools) for
 limits, synthetic production acceptance and owner-only tunnel rollout.
+
+The analysis catalog exposes targeted assumptions, paged annual chart aggregates,
+goal/career FIRE, exact-age Career Independence, Spending Capacity and Risk &
+Resilience. Outputs select scalar fields and neutral period selectors instead of
+forwarding whole domain results, errors, labels or identifiers. The income request's
+optional `transitionAge` selects one existing curve point on the monthly grid;
+without it the dashboard curve is unchanged. No financial solver is duplicated.
+Series and risk detail retain partial/incomplete periods and continuation markers,
+with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
+authentication, upstream deadlines and calculation budgets remain in place.

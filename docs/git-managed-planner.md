@@ -249,6 +249,48 @@ calculations as the planner. Browser edits are not visible to this connection.
 | `saved_plan_summary` | `{}` | Saved ages, inflation/tax assumptions, retirement assets and goal gap, depletion/end assets, completion, data dates and warning codes |
 | `compare_career_scenarios` | `jobChangeAge`, `annualGrossSalaries` (1–5 numbers, CAD 0–1,000,000), optional `preferredRetirementAge` | For each salary, preferred-date funding and the first passing tested full-retirement date, or `not_found`/`unavailable` |
 
+| `saved_plan_assumptions` | `topics`: any of `mortgages`, `spending`, `returns`, `benefits`, `inflation`, `targets`; optional `asOfMonth` | Resolved values, units and safe source/effective dates. Primary mortgages only; neutral investment items and spending period numbers. Dated rates default to the projection start month. Missing provenance is explicit. |
+| `saved_projection_series` | `measures`, optional `mode` (`real` default or `nominal`), `fromYear`, `throughYear` | Up to 20 annual aggregate points with dates, age, partial-period and completion status; `nextYear` continues the selected range. |
+| `fire_milestones` | `mode`: `goal` or `career`; optional retirement/grid/CPP controls and explicit `coast`/`barista` employment; career requires `jobChangeAge`, 1–5 `annualGrossSalaries` | Separate Coast, Barista and Full alternatives, preferred/later retirement endpoints, availability and first passing tested dates. Career optionally accepts explicit `risks` and `risk` terms. |
+| `career_independence` | `jobChangeAge`, `retirementAge`; optional `strategy` (`accumulation` default or `barista`), gross cap and resolution | Whole-plan and living-cost gross/net thresholds at the exact supported monthly transition age; verified adjacent boundary and applicable baseline/stress paths. Defaults: CAD 500,000 annual cap and CAD 100 resolution. |
+| `spending_capacity` | `periods`: 1–12 unique neutral numbers discovered from the spending assumptions | Monthly essentials, supported discretionary/total lifestyle, difference from configured spending, ages and constraint status. Only explicit retirement periods are eligible. |
+| `risk_resilience` | `startMonth`, `shock`, `unemploymentMonths`, `recoveryMonths`; optional reemployment, spending reduction, matrix candidates, `includeMatrix`, `includeMitigations`, `detail` | Baseline/market/employment/combined outcomes, reserve gap and timing, investment draws/funding failures, retirement and ending margins. Optional monthly detail is paged with `nextMonth`. |
+
+The series measure allowlist is `financialAssets`, `totalNetWorth`,
+`grossCashInflow`, `netCashAvailable`, `essential`, `discretionary`, `tax`,
+`liabilityCashPayment`, `actualContributions` and `totalOutflows`. These are the
+existing chart/engine aggregates: gross cash inflow includes withdrawals, net cash
+available subtracts tax, and total outflows uses the engine's cash-flow definition.
+Annual flows cover only the reported period; balances are period-end. Real values
+use the engine's inflation adjustment. No incomplete or partial period is filled.
+Continue with `fromYear: nextYear`, retaining the other selections. Each page loads
+a fresh saved baseline; compare its data dates when combining pages.
+
+FIRE defaults to the saved retirement age, 12-month candidate spacing and unchanged
+CPP. Supply Coast/Barista employment as `{mode: "gross_estimate",
+annualGrossToday: ...}` or explicit `net_override` with annual net, taxable and
+eligible earnings. Missing terms leave that alternative unavailable. Goal mode
+can select `solveCoastIncome`; career mode uses explicit pay. Alternatives preserve
+the saved spending schedule, inflation-indexed pay and personal saving (Coast
+removes saving); no new match or workplace withholding is assumed. Expected and
+resilient Full results are distinct. No selected risks means resilience is untested.
+
+Risk controls retain the dashboard's fractions and month counts: shock 0–0.9,
+unemployment 0–60 months and recovery 0–120 months. Defaults resume the configured
+career, leave spending unchanged and test the supplied duration/shock as one matrix
+cell. Explicit reemployment supports the same gross/net terms as FIRE. Matrix
+arrays accept up to five unique values each. `detail` selects one scenario, an
+optional `fromMonth` and 1–24 `months` (default 24); continue at `nextMonth` with the
+same scenario controls. Missing events mean not observed, not guaranteed absence.
+Reserve pressure is separate from insolvency, and balances after unpaid expenses
+are conditional on leaving them unpaid. Mitigation intervention enums identify
+spending cuts, hypothetical external cash, salary changes and retirement delay;
+these alternatives are calculated only in memory.
+
+All tools retain explicit unavailable/no-result states. Solver reasons containing
+private labels are omitted; inspect the dashboard for detailed diagnostics. Large
+assumption selections can hit the result limit; select fewer topics in that case.
+
 Amounts are today's CAD; take-home is annual and saving amounts are monthly
 averages over the job interval. The comparison defaults to the saved retirement
 age and uses the existing illustrative Ontario 2026 gross-pay estimate, no new
@@ -315,7 +357,7 @@ no resources, prompts, writes, sessions or open SSE stream. Authenticated GET an
 DELETE return 405. Limits are an 8 KiB request, ten seconds to read the body, one
 active MCP request per Node process (429 when busy), a shared 15-second upstream
 read deadline, and the existing 30-second/two-million-simulated-month calculation
-budget. Summary inverse checks use that budget too. Calculation deadlines are
+budget. Summary, chart and spending inverse checks use that budget too. Calculation deadlines are
 checked between engine simulations, not by interrupting an individual simulation.
 Tool data is limited to 16 KiB and the complete protocol response to 32 KiB.
 No request bodies, credentials or financial amounts are logged or cached by MCP.
@@ -344,7 +386,7 @@ it as a tool argument, and do not use a generic HTTP-callout proxy for this serv
    is refused. If owner-only access cannot be demonstrated, leave MCP disabled.
 3. Run `tunnel-client doctor --profile <name> --explain`, check readiness/polling,
    select that tunnel in the owner's private ChatGPT custom MCP connection and
-   verify exactly the two tools above. Test a synthetic summary and salary
+   verify exactly the eight tools above. Test a synthetic summary and salary
    comparison, wrong/missing upstream credentials, an export-token-only call and
    a disallowed Origin. Verify other planner paths are unreachable through this
    connection. Keep raw HTTP/body logging off on the client and reverse proxy.

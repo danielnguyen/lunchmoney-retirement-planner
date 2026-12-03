@@ -86,11 +86,11 @@ describe("MCP boundary", () => {
     } finally { vi.useRealTimers(); }
     expect((await POST(request(rpc("tools/list")))).status).toBe(200);
   });
-  it("initializes and discovers exactly two typed read-only tools without reading data", async () => {
+  it("initializes and discovers eight typed read-only tools without reading data", async () => {
     const init = await result(rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "synthetic", version: "1" } }));
     expect(init.serverInfo.name).toBe("saved-retirement-planner");
     const list = await result(rpc("tools/list"));
-    expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_plan_summary", "compare_career_scenarios"]);
+    expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_plan_summary", "compare_career_scenarios", "saved_plan_assumptions", "saved_projection_series", "fire_milestones", "career_independence", "spending_capacity", "risk_resilience"]);
     for (const tool of list.tools) { expect(tool.annotations.readOnlyHint).toBe(true); expect(tool.inputSchema.additionalProperties).toBe(false); }
     expect(load).not.toHaveBeenCalled();
   });
@@ -153,5 +153,30 @@ describe("saved plan and comparison", () => {
     const compared = compareCareers(b, { jobChangeAge: 40, annualGrossSalaries: [113900] });
     expect(compared.rows[0].earliest.status).toBe("unavailable"); expect(compared.rows[0].earliest.result).toBeNull();
     expect(() => savedPlanSummary(b)).not.toThrow();
+  });
+});
+
+
+describe("analysis transport privacy and limits", () => {
+  it.each([
+    ["saved_plan_assumptions", { topics: ["raw"] }],
+    ["saved_projection_series", { measures: ["financialAssets"], fromYear: 2030, throughYear: 2020 }],
+    ["career_independence", { jobChangeAge: 40, retirementAge: 42, maxAnnualGrossToday: 123 }],
+    ["fire_milestones", { mode: "career", jobChangeAge: 40, annualGrossSalaries: [1], risks: ["market"] }],
+    ["spending_capacity", { periods: [1, 1] }],
+    ["risk_resilience", { startMonth: "2026-01", shock: .2, unemploymentMonths: 6, recoveryMonths: 12, postEmployment: { mode: "configured_path", private: "secret" } }],
+  ])("refuses invalid %s before loading the baseline", async (name, args) => {
+    expect((await POST(request(call(name, args)))).status).toBe(400); expect(load).not.toHaveBeenCalled();
+  });
+  it("sanitizes unavailable and oversized results without leaking partial data", async () => {
+    const b = baseline();
+    b.projectionInputs.accounts = Array.from({ length: 1000 }, (_, i) => ({ ...b.projectionInputs.accounts[0], id: `synthetic-private-${i}` }));
+    load.mockResolvedValue(b);
+    const oversized = await result(call("saved_plan_assumptions", { topics: ["returns"] }));
+    expect(oversized.isError).toBe(true); expect(oversized.structuredContent).toBeUndefined(); expect(JSON.stringify(oversized)).not.toContain("synthetic-private");
+    load.mockResolvedValue(baseline());
+    const badAge = await result(call("career_independence", { jobChangeAge: 18, retirementAge: 42 }));
+    expect(badAge.isError).toBe(true); expect(JSON.stringify(badAge)).not.toContain("employmentIncomePhases");
+    expect(load).toHaveBeenCalledTimes(2);
   });
 });

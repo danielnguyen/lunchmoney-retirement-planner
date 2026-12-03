@@ -5,13 +5,21 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import { z } from "zod";
 import { comparisonInput, summaryInput, savedBaseline, savedPlanSummary, compareCareers, McpPlannerError } from "./planner";
 
+import { assumptionsInput, seriesInput, incomeInput, spendingInput, fireInput, riskInput, savedAssumptions, savedSeries, careerIndependence, spendingCapacity, fireMilestones, riskResilience } from "./analysis";
+
 const MAX_BODY = 8192, MAX_RESULT = 16384;
 let active = false;
 const headers = { "Cache-Control": "no-store" };
 const refuse = (status: number, error: string) => Response.json({ error }, { status, headers: { ...headers, ...(status === 405 ? { Allow: "POST" } : {}) } });
 const definitions = [
-  { name: "saved_plan_summary", description: "Fresh concise saved-plan projection in today's CAD. No raw inputs or export.", schema: summaryInput },
-  { name: "compare_career_scenarios", description: "Temporary comparison of 1–5 gross annual salaries from a job-change age. Preferred retirement defaults to the saved age; searches the first passing full-retirement date through age 65 or plan end using illustrative Ontario payroll and saved personal saving. Does not save changes.", schema: comparisonInput },
+  { name: "saved_plan_summary", description: "Fresh concise saved-plan projection in today's CAD. No raw inputs or export.", schema: summaryInput, run: savedPlanSummary },
+  { name: "compare_career_scenarios", description: "Temporary comparison of 1–5 gross annual salaries from a job-change age. Preferred retirement defaults to the saved age; searches the first passing full-retirement date through age 65 or plan end using illustrative Ontario payroll and saved personal saving. Does not save changes.", schema: comparisonInput, run: compareCareers },
+  { name: "saved_plan_assumptions", description: "Selected resolved saved assumptions with units and safe source/date provenance. Spending returns neutral period numbers for spending_capacity. Empty item lists mean no configured items.", schema: assumptionsInput, run: savedAssumptions },
+  { name: "saved_projection_series", description: "Annual saved chart aggregates, at most 20 periods per call with nextYear continuation. Defaults to real today's CAD. Flows cover reported partial periods; balances are period-end.", schema: seriesInput, run: savedSeries },
+  { name: "fire_milestones", description: "Existing goal or career FIRE: separate Coast, Barista, Full and explicitly selected resilience alternatives. Defaults: saved retirement, annual grid, unchanged CPP, no partial employment terms or career risk selection; goal mode retains configured stress. Supply Coast/Barista job pay explicitly. Does not save changes.", schema: fireInput, run: fireMilestones },
+  { name: "career_independence", description: "Existing inverse salary solver at exact job-change and retirement ages. Whole-plan and living-cost tested gross/net boundaries. Defaults: accumulation, 500000 cap, 100 CAD/year resolution. Saved personal saving; no new match/withholding.", schema: incomeInput, run: careerIndependence },
+  { name: "spending_capacity", description: "Existing inverse discretionary-spending solver for selected neutral retirement period numbers from saved_plan_assumptions. Essentials and unselected periods remain fixed.", schema: spendingInput, run: spendingCapacity },
+  { name: "risk_resilience", description: "Existing bounded market, employment and combined stress calculation. Explicit timing/shock/recovery; default configured reemployment, zero spending reduction, one selected matrix cell. Optional matrix/mitigations and 1–24 monthly detail points with continuation.", schema: riskInput, run: riskResilience },
 ];
 async function readBody(request: Request) {
   if (Number(request.headers.get("content-length")) > MAX_BODY) throw new Error("large");
@@ -62,7 +70,8 @@ export async function handleMcp(request: Request): Promise<Response> {
     server.setRequestHandler(CallToolRequestSchema, async call => {
       try {
         const baseline = await savedBaseline();
-        const result = call.params.name === "saved_plan_summary" ? savedPlanSummary(baseline) : compareCareers(baseline, call.params.arguments);
+        const definition = definitions.find(d => d.name === call.params.name)!;
+        const result = definition.run(baseline, call.params.arguments ?? {});
         const text = JSON.stringify(result);
         if (Buffer.byteLength(text) > MAX_RESULT) throw new Error("Result limit");
         return { content: [{ type: "text", text }], structuredContent: result };

@@ -1023,3 +1023,19 @@ Validate real built HTTP using an MCP client and synthetic data, failure/privacy
 cases, projection/Career parity, freshness and immutability, plus repository checks.
 Independent exact-head review remains required; live connection and deployment
 are a separate owner-controlled rollout with verified owner-only access.
+
+
+## Saved-plan analysis and chart tools over MCP (#80)
+
+Extend the same private connection with targeted saved assumptions, bounded annual
+projection points and the existing FIRE, Career Independence, Spending Capacity
+and Risk & Resilience calculations. Reuse dashboard engines and return safe typed
+allowlists with units, dates, source/status and reported defaults. Keep exact
+monthly transitions, separate FIRE alternatives, preferred/later endpoints,
+explicit risk terms and verified inverse boundaries. Neutral spending period
+numbers are discoverable through assumptions. Series and risk detail paginate
+without filling or omitting periods silently. Preserve the two original tools,
+fresh baseline per call, read-only state, authentication, privacy and work budgets.
+Synthetic engine parity, real production MCP-client calls, repository checks and
+independent exact-head review are required. #48 deployed owner acceptance remains
+separate; this adds no service, UI, export path, credentials or deployment.
