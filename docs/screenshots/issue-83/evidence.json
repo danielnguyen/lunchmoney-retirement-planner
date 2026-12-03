@@ -1,0 +1,56 @@
+{
+  "fixture": "Synthetic simpleSavingsFixture with operating target 100 and sweeping enabled",
+  "productionProjectionRoute": true,
+  "projectionResponses": [
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    }
+  ],
+  "ledger": {
+    "headers": [
+      "Year",
+      "Age",
+      "Income",
+      "Withdrawals",
+      "Tax",
+      "Spending",
+      "Liability payments",
+      "Actual contributions",
+      "Surplus funded",
+      "Financial assets",
+      "Total net worth",
+      "Milestones"
+    ],
+    "cells": [
+      "2026 (Jan) · partial period",
+      "40.08",
+      "$5,000",
+      "$0",
+      "$0",
+      "$0",
+      "$0",
+      "$6,400",
+      "$3,600",
+      "$6,800",
+      "$6,800",
+      "Retirement"
+    ]
+  },
+  "reserveRedirected": 1100,
+  "unplannedCashSwept": 2500,
+  "surplusFunded": 3600,
+  "financialAssets": 6800,
+  "evidence": [
+    {
+      "capture": "surplus-ledger",
+      "projectionRequests": 1,
+      "text": "Annual details\nInspectable projection ledger\ni\nExplain\nExport CSV\nYear\tAge\tIncome\tWithdrawals\tTax\tSpending\tLiability payments\tActual contributions\tSurplus funded\tFinancial assets\tTotal net worth\tMilestones\n2026 (Jan) · partial period\t40.08\t$5,000\t$0\t$0\t$0\t$0\t$6,400\t$3,600\t$6,800\t$6,800\tRetirement"
+    },
+    {
+      "capture": "surplus-explanation",
+      "projectionRequests": 1,
+      "text": "Calculation explanation\nInspectable projection ledger\n×\n\nThe annual projection rows shared by the report charts, showing period flows, ending financial assets, and milestones.\n\nLEDGER VIEW\nToday’s dollars\n2026-01-15 to 2026-01-31\nAdjusted for inflation\nActive assumptions and sources\nRetirement age\nRetirement age from planner configuration\nEffective 2026-07-14\n40.083333333333336\nLocal configuration\nCPP start age\nConfigured CPP claim age\nEffective 2026-07-14\n65\nLocal configuration\nOAS start age\nConfigured OAS claim age\nEffective 2026-07-14\n65\nLocal configuration\nProjection end age\nProjection end age from planner configuration\nEffective 2026-07-14\n40.083333333333336\nLocal configuration\nInflation\nInflation from planner configuration\nEffective 2026-07-14\n0%\nLocal configuration\nEssential monthly spending\nTrailing transaction average\nEffective 2026-07-14\n$0.00\nLunch Money\nDiscretionary monthly spending\nTrailing transaction average\nEffective 2026-07-14\n$0.00\nLunch Money\nSimplified retirement tax rate\nTax assumption from planner configuration\nEffective 2026-07-14\n0%\nLocal configuration\nOperating cash annual return\n0%\nProjection\nReserve refill annual return\n0%\nProjection\nPersonal TFSA annual return\n0%\nProjection\nPersonal TFSA · Personal plan monthly contribution\n$1,000.00\nProjection\nPersonal RRSP annual return\n0%\nProjection\nWorkplace RRSP annual return\n0%\nProjection\nWorkplace RRSP · Workplace plan monthly contribution\n$1,800.00\nProjection\nFuture taxable annual return\n0%\nProjection\nWorking annual net cash\n$60,000.00\nProjection\nWorking annual growth\n0%\nProjection\nFuture events\n0 configured\nProjection\nEvidence and data\nColumn meanings\nColumn\tMeaning\nYear\tLabelled calendar period; partial months are shown in parentheses.\nAge\tAge at the end of the projection period.\nIncome\tEmployment, CPP, OAS, pension, and one-time inflows during the period.\nWithdrawals\tGross amounts withdrawn from financial accounts during the period.\nTax\tSimplified retirement and RRSP/RRIF withdrawal tax during the period.\nSpending\tEssential, discretionary, and one-time spending during the period.\nLiability payment\tRequired scheduled cash payment, split into interest and principal.\nActual contributions\tAll investment deposits from personal and workplace plans, reserve-plan redirection, and unplanned cash sweeps.\nSurplus funded\tCash-funded investment deposits including reserve-plan redirection and unplanned cash sweeps.\nSurplus generated\tPositive unassigned monthly cash generated during the period after targeted inflows are isolated.\nReserve refill\tPolicy-generated surplus used to close the indexed reserve shortfall.\nRetained as cash\tPolicy-generated surplus deposited into the reserve refill account.\nRedirected\tPolicy-generated surplus deposited into the configured non-registered destination.\nReserve target\tActive indexed reserve target at the period boundary.\nPositive cash available\tPositive cash available to explicit cash-funded plans in simple mode.\nPersonal plan\tExplicit personal planned, invested, and unallocated amounts.\nReserve-building plan\tExplicit reserve planned, funded, retained, redirected, and unfunded amounts.\nWorkplace plan\tExplicit income-withheld workplace planned, invested, and unallocated amounts.\nTarget funding retained\tCash retained to close the indexed operating and combined reserve shortfalls without double-counting overlapping roles.\nUnplanned cash retained\tUnplanned positive cash retained to close an operating or combined reserve shortfall.\nUnplanned cash swept\tUnplanned positive cash above both applicable targets invested through TFSA, personal RRSP, then taxable.\nTotal investment deposits\tAll actual personal, workplace, reserve-plan, and unplanned-sweep investment deposits.\nFinancial assets\tEnd-of-period cash and investment balance snapshot; debt excluded.\nTotal net worth\tEnd-of-period total assets minus total liabilities.\nMilestones\tEvents crossed during the period: retirement, CPP, OAS, or RRIF conversion.\nDisplayed ledger data\n\nThese are the exact values displayed in the annual ledger.\n\nYear\tAge\tIncome\tWithdrawals\tTax\tSpending\tLiability payment\tLiability interest\tLiability principal\tLiability lump sums\tActual contributions\tSurplus funded\tSurplus generated\tReserve refill\tRetained as cash\tRedirected\tReserve target\tPositive cash available\tPersonal planned\tPersonal invested\tPersonal unallocated\tReserve planned\tReserve funded\tReserve cash retained\tReserve invested\tReserve unfunded\tWorkplace planned\tWorkplace invested\tWorkplace unallocated\tOperating target\tOperating balance\tCombined reserve target\tCombined reserve balance\tTarget funding retained\tUnplanned cash retained\tUnplanned cash swept\tOperating target unfunded\tReserve target unfunded\tInvestment deposits\tFinancial assets\tNon-financial assets\tTotal liabilities\tHome equity\tTotal net worth\tMilestones\n2026 (Jan) · partial period\t40.08\t5,000\t0\t0\t0\t0\t0\t0\t0\t6,400\t3,600\t4,000\t300\t400\t3,600\t400\t5,000\t1,000\t1,000\t0\t1,500\t1,500\t400\t1,100\t0\t1,800\t1,800\t0\t100\t100\t400\t400\t400\t0\t2,500\t0\t0\t6,400\t6,800\t—\t0\t0\t6,800\tRetirement\nImportant caveats\nFlows cover the labelled period; balances are end-of-period snapshots.\nMilestones are assigned when the model crosses their configured age during a period.\nThe active chart view is Today’s dollars.\nThe first and final rows may be partial periods because the projection starts in the live data-through month, ends at the configured age, or stops before an unfunded required liability payment.\nThe chart and this table consume the same annual projection result."
+    }
+  ]
+}

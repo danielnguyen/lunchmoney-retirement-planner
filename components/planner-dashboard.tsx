@@ -2424,7 +2424,7 @@ export function PlannerDashboard() {
                 />
                 <div className="table-shell">
                   <table>
-                    <thead><tr><th>Year</th><th>Age</th><th>Income</th><th>Withdrawals</th><th>Tax</th><th>Spending</th><th>Liability payments</th><th>Actual contributions</th><th>{inputs.savingsPolicy.mode === "simple" ? "Reserve-plan investing" : "Surplus funded"}</th><th>Financial assets</th><th>Total net worth</th><th>Milestones</th></tr></thead>
+                    <thead><tr><th>Year</th><th>Age</th><th>Income</th><th>Withdrawals</th><th>Tax</th><th>Spending</th><th>Liability payments</th><th>Actual contributions</th><th>Surplus funded</th><th>Financial assets</th><th>Total net worth</th><th>Milestones</th></tr></thead>
                     <tbody>
                       {ledgerData.map((row) => (
                         <tr key={row.year}>

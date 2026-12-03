@@ -56,7 +56,7 @@ Synthetic source audit at main `b9c1aad5435ab0fbc4138b1d0f11555e9dd0d774`
 found no income annualization or surplus-routing arithmetic violation of the
 existing contract. It did reproduce an explanation defect: the registered-room
 steps and annual ledger/routing columns called combined surplus-funded deposits
-“Reserve-plan investing.” Those labels now say “Surplus funded”; the ledger
+“Reserve-plan investing.” Those labels and the displayed dashboard ledger header now say “Surplus funded”; the ledger
 meaning includes both reserve-plan redirection and unplanned sweeps. Values,
 financial policy, inputs, and export fields are unchanged.
 

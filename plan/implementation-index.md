@@ -38,6 +38,30 @@ Public tracking must remain generic and must not contain private financial value
   automation owns workflow labels.
   Owner controls merge/deployment; #48 private acceptance remains unvalidated.
 
+### PR #84 displayed-ledger correction
+
+- Read the current review, inline comments (none), discussion and checks at exact
+  head `182119729315bab7c8c0a554a8ce4ccaaf6371fc`. Hosted validate/Docker passed;
+  the review correctly found the visible ledger still called combined surplus
+  “Reserve-plan investing.” Shared policy remains `9dcd0db`; main `b9c1aad`.
+- Corrected the existing dashboard header to match Explain. This directly
+  implicated presentation file and browser evidence are a bounded completion of
+  the original correction, with no financial/input/export-policy changes.
+- Moved the existing synthetic savings fixture unchanged into a shared test
+  fixture so the existing production browser harness exercises the same case.
+  The new `SURPLUS_EVIDENCE_DIR` mode fails on the old rendered header and checks
+  the ledger and open explanation against the real projection HTTP response:
+  1,100 reserve redirection + 2,500 sweep = 3,600 surplus, with assets still 6,800.
+- Synthetic captures and their numeric/HTTP evidence are retained under
+  `docs/screenshots/issue-83/`; run after building with
+  `SURPLUS_EVIDENCE_DIR=docs/screenshots/issue-83 node --import tsx tests/employment-income-browser.ts`.
+- Revision validation: all 1,020 tests in 55 files passed (60.47 seconds),
+  typecheck, lint, production build and Compose passed. The focused production
+  ledger/Explain regression and eight export HTTP/privacy checks passed. Both
+  retained captures were visually inspected. Local Docker build again hit socket
+  permission denial; revised-head hosted Docker and independent review remain
+  required. No private acceptance or deployment is claimed.
+
 ## Saved-plan analysis MCP expansion (#80)
 
 - Branch `openhands/issue-80` starts from current main
