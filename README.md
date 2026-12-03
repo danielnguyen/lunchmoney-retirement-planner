@@ -697,3 +697,7 @@ liabilities and terminal floor. Results depend on the selected salary relation
 and sampled monotonicity checks; they are not certified global minima or safety
 guarantees. Unsupported net overrides/matching are unavailable. Baseline and
 configured stress paths are separate. See [required income assumptions and limits](docs/retirement-strategy.md#career-independence-required-employment-income).
+
+For private ChatGPT access to a concise saved-plan summary and temporary career
+comparisons, see [Private saved-plan MCP tools](docs/git-managed-planner.md#private-chatgpt-saved-plan-tools).
+The endpoint is disabled by default; live tunnel setup remains owner-controlled.

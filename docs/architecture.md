@@ -356,3 +356,18 @@ and controls. Navigating retains it; edits hide stale results, including respons
 that finish after an edit. No saved config, storage, live-data request or export
 allowlist is changed. The original goal-based results still supply their existing
 chart markers; career comparison rows describe separate paths in their own table.
+
+## Private MCP boundary
+
+`app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
+exact Origin validation, bounded request reading and a stateless SDK Streamable
+HTTP transport. Only two typed read-only tools are registered. `src/mcp/planner.ts`
+loads one fresh server baseline per call and clones resolved inputs before invoking
+the existing projection or fixed-salary evaluator/grid. The output is a separate
+small allowlist, never the full export, inputs, domain error text or source labels.
+Comparison searches share one calculation budget and preserve the first passing
+age, with unavailable earlier evidence blocking earliest-date claims. Saved config
+is never written. The optional read-service AbortSignal applies only to MCP and
+preserves other callers. See the private ChatGPT section in
+[the operator guide](git-managed-planner.md#private-chatgpt-saved-plan-tools) for
+limits, synthetic production acceptance and owner-only tunnel rollout.

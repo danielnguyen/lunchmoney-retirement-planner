@@ -1,0 +1,157 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST, GET } from "@/app/mcp/route";
+import { loadCurrentBaseline } from "@/src/domain/baseline/load";
+import { calculateProjection } from "@/src/domain/projection/calculate";
+import { calculateJobEvaluation } from "@/src/domain/projection/employment-income";
+import { compareCareers, savedPlanSummary } from "@/src/mcp/planner";
+import { currentBaselineFixture } from "./fixtures/projection";
+import { careerFireInputs, careerFireRequest } from "./fixtures/fire-milestones";
+
+vi.mock("@/src/domain/baseline/load", () => ({ loadCurrentBaseline: vi.fn() }));
+const load = vi.mocked(loadCurrentBaseline);
+const token = "synthetic-mcp-token";
+function baseline() { return { ...structuredClone(currentBaselineFixture), projectionInputs: careerFireInputs() }; }
+const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) });
+const call = (name = "saved_plan_summary", args: unknown = {}) => rpc("tools/call", { name, arguments: args });
+function request(body: unknown, overrides: Record<string, string> = {}, method = "POST", query = "") {
+  return new Request(`http://localhost/mcp${query}`, { method, headers: { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream", "content-type": "application/json", ...overrides }, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) });
+}
+async function result(body = call()) {
+  const response = await POST(request(body));
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.status).toBe(200);
+  return (await response.json()).result;
+}
+beforeEach(() => {
+  vi.stubEnv("PLANNER_MCP_ENABLED", "true"); vi.stubEnv("PLANNER_MCP_TOKEN", token);
+  vi.stubEnv("PLANNER_EXPORT_TOKEN", "synthetic-export-token"); vi.stubEnv("PLANNER_MCP_ORIGIN", "");
+  vi.stubEnv("LUNCHMONEY_API_TOKEN", "synthetic-lunch-token");
+  load.mockReset(); load.mockResolvedValue(baseline());
+});
+afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+describe("MCP boundary", () => {
+  it.each([undefined, "false", "TRUE"])("is disabled unless explicitly enabled: %s", async enabled => {
+    vi.stubEnv("PLANNER_MCP_ENABLED", enabled);
+    expect((await POST(request(call()))).status).toBe(404); expect(load).not.toHaveBeenCalled();
+  });
+  it.each(["", "synthetic-export-token"])("requires a separate nonempty MCP credential: %s", async value => {
+    vi.stubEnv("PLANNER_MCP_TOKEN", value);
+    expect((await POST(request(call()))).status).toBe(404); expect(load).not.toHaveBeenCalled();
+  });
+  it.each(["", "Bearer wrong", "Bearer synthetic-export-token"])("rejects credentials before data access", async authorization => {
+    const response = await POST(request(call(), { authorization }));
+    expect(response.status).toBe(401); expect(response.headers.get("cache-control")).toBe("no-store"); expect(load).not.toHaveBeenCalled();
+  });
+  it.each(["https://evil.example", "null"])("validates Origin on POST and GET: %s", async origin => {
+    for (const method of ["POST", "GET"]) expect((await POST(request(call(), { origin }, method))).status).toBe(403);
+    expect(load).not.toHaveBeenCalled();
+  });
+  it("accepts only the configured exact origin", async () => {
+    vi.stubEnv("PLANNER_MCP_ORIGIN", "https://owner.example");
+    expect((await POST(request(rpc("tools/list"), { origin: "https://owner.example" }))).status).toBe(200);
+    expect((await POST(request(call(), { origin: "https://owner.example.evil" }))).status).toBe(403);
+    expect(load).not.toHaveBeenCalled();
+  });
+  it.each(["GET", "DELETE", "PUT", "PATCH", "OPTIONS", "HEAD"])("authenticates unsupported HTTP %s", async method => {
+    expect((await GET(request(null, { authorization: "" }, method))).status).toBe(401);
+    const response = await GET(request(null, {}, method));
+    expect(response.status).toBe(405); expect(response.headers.get("cache-control")).toBe("no-store"); expect(load).not.toHaveBeenCalled();
+  });
+  it.each([{ ...call(), inputs: {} }, rpc("tools/call", { name: "saved_plan_summary", arguments: {}, inputs: {} }), rpc("resources/read"), rpc("prompts/get"), rpc("logging/setLevel"), [call(), call()], call("export"), call("saved_plan_summary", { inputs: {} }), call("compare_career_scenarios", { jobChangeAge: 40, annualGrossSalaries: [] }), call("compare_career_scenarios", { jobChangeAge: 40, annualGrossSalaries: Array(6).fill(1) }), call("compare_career_scenarios", { jobChangeAge: 40, annualGrossSalaries: [-1] }), call("compare_career_scenarios", { jobChangeAge: 40, annualGrossSalaries: [1000001] }), call("compare_career_scenarios", { jobChangeAge: "40", annualGrossSalaries: [1000] }), call("compare_career_scenarios", { jobChangeAge: 40, annualGrossSalaries: [1000], inputs: {} })])("refuses unsupported operation or input before reading", async body => {
+    expect((await POST(request(body))).status).toBe(400); expect(load).not.toHaveBeenCalled();
+  });
+  it("bounds declared and streamed bodies, rejects query and encoding", async () => {
+    for (const r of [request(call(), { "content-length": "9000" }), request("x".repeat(9000))]) expect((await POST(r)).status).toBe(413);
+    for (const r of [request(call(), {}, "POST", "?inputs=secret"), request(call(), { "content-encoding": "gzip" }), request("invalid")]) expect((await POST(r)).status).toBe(400);
+    expect(load).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["accept", "text/plain"], ["content-type", "text/plain"], ["mcp-protocol-version", "unsupported"],
+  ])("rejects invalid transport headers before reading", async (name, value) => {
+    const response = await POST(request(call(), { [name]: value }));
+    expect(response.status).toBeGreaterThanOrEqual(400); expect(load).not.toHaveBeenCalled();
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+  it("cancels a stalled body and releases admission without a baseline read", async () => {
+    vi.useFakeTimers();
+    try {
+      const cancel = vi.fn();
+      const stream = new ReadableStream({ cancel });
+      const pending = POST(new Request("http://localhost/mcp", {
+        method: "POST", headers: { authorization: `Bearer ${token}` }, body: stream, duplex: "half",
+      } as RequestInit));
+      await vi.advanceTimersByTimeAsync(10001);
+      expect((await pending).status).toBe(400); expect(cancel).toHaveBeenCalled(); expect(load).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+    expect((await POST(request(rpc("tools/list")))).status).toBe(200);
+  });
+  it("initializes and discovers exactly two typed read-only tools without reading data", async () => {
+    const init = await result(rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "synthetic", version: "1" } }));
+    expect(init.serverInfo.name).toBe("saved-retirement-planner");
+    const list = await result(rpc("tools/list"));
+    expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_plan_summary", "compare_career_scenarios"]);
+    for (const tool of list.tools) { expect(tool.annotations.readOnlyHint).toBe(true); expect(tool.inputSchema.additionalProperties).toBe(false); }
+    expect(load).not.toHaveBeenCalled();
+  });
+  it("sanitizes baseline and protocol errors", async () => {
+    load.mockRejectedValue(new Error("synthetic-private-yaml-and-token"));
+    const error = await result();
+    expect(error.isError).toBe(true); expect(JSON.stringify(error)).toContain("Lunch Money connection"); expect(JSON.stringify(error)).not.toContain("synthetic-private");
+    const response = await POST(request(rpc("initialize", { protocolVersion: "secret", capabilities: "synthetic-private" })));
+    expect(await response.text()).not.toContain("synthetic-private");
+  });
+  it("admits only one active request per process", async () => {
+    let release!: (b: ReturnType<typeof baseline>) => void;
+    load.mockImplementation(() => new Promise(resolve => { release = resolve; }));
+    const pending = POST(request(call()));
+    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+    expect((await POST(request(call()))).status).toBe(429);
+    release(baseline()); expect((await pending).status).toBe(200);
+  });
+});
+describe("saved plan and comparison", () => {
+  it("uses fresh changing baselines with exact projection parity and a small allowlist", async () => {
+    const a = baseline(), b = baseline(); b.projectionInputs.accounts[1].openingBalance += 1234;
+    for (const item of [a, b]) {
+      item.warnings.push({ code: "no_transactions", severity: "warning", message: "synthetic-secret-free-text", identifier: "synthetic-source-id" });
+      item.projectionInputs.accounts[0].label = "synthetic-private-label";
+    }
+    load.mockResolvedValueOnce(a).mockResolvedValueOnce(b);
+    const first = await result(), second = await result();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(first.structuredContent.financialAssetsAtRetirementToday).toBe(calculateProjection(a.projectionInputs).summary.financialAssetsAtRetirementToday);
+    expect(second.structuredContent.financialAssetsAtRetirementToday).toBe(calculateProjection(b.projectionInputs).summary.financialAssetsAtRetirementToday);
+    expect(first.structuredContent).not.toEqual(second.structuredContent);
+    expect(second.structuredContent.dataThrough).toBe(b.dataThrough);
+    expect(second.structuredContent.retirementDate).toBe(calculateProjection(b.projectionInputs).summary.retirementDate);
+    const serialized = JSON.stringify(second);
+    expect(Buffer.byteLength(serialized)).toBeLessThan(32768);
+    for (const marker of ["synthetic-secret", "synthetic-source-id", "synthetic-private-label", "manual:", "projectionInputs", "provenance", "lunchMoneyMappings"]) expect(serialized).not.toContain(marker);
+  });
+  it("matches fixed-salary Career at earlier, later and no-result dates without mutation", async () => {
+    const b = baseline(), before = structuredClone(b), salaries = [17000, 53700, 113900];
+    load.mockResolvedValue(b);
+    const summary = await result();
+    const comparison = await result(call("compare_career_scenarios", { jobChangeAge: 40, annualGrossSalaries: salaries }));
+    expect(load).toHaveBeenCalledTimes(2); // One baseline for all salaries.
+    expect(comparison.structuredContent.rows.map((r: { earliest: { result: { retirementAge: number } | null } }) => r.earliest.result?.retirementAge ?? null)).toEqual([null, 45, 43]);
+    for (const row of comparison.structuredContent.rows) {
+      const expected = calculateJobEvaluation(structuredClone(b.projectionInputs), { ...careerFireRequest(b.projectionInputs).job, annualSalary: row.annualGrossSalaryToday }).job!.currentPlan;
+      expect(row.preferred.status).toBe(expected.target.status);
+      expect(row.preferred.terminalFinancialAssetsToday).toBe(expected.target.terminalFinancialAssetsToday);
+      expect(row.preferred.monthlyInvestedToday).toBe(expected.target.monthlyInvested);
+      expect(row.earliest.result?.retirementAge ?? null).toBe(expected.earliestRetirementAge);
+    }
+    expect(b).toEqual(before); expect((await result()).structuredContent).toEqual(summary.structuredContent);
+  });
+  it("rejects saved-plan-relative invalid ages and preserves unavailable searches", () => {
+    const b = baseline();
+    expect(() => compareCareers(b, { jobChangeAge: 39, annualGrossSalaries: [60000] })).toThrow("within the saved working plan");
+    expect(() => compareCareers(b, { jobChangeAge: 40, annualGrossSalaries: [60000], preferredRetirementAge: 40.5 })).toThrow("at least one year");
+    vi.spyOn(Date, "now").mockReturnValueOnce(0).mockReturnValue(31000);
+    const compared = compareCareers(b, { jobChangeAge: 40, annualGrossSalaries: [113900] });
+    expect(compared.rows[0].earliest.status).toBe("unavailable"); expect(compared.rows[0].earliest.result).toBeNull();
+    expect(() => savedPlanSummary(b)).not.toThrow();
+  });
+});
