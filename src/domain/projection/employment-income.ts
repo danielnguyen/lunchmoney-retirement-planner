@@ -9,6 +9,7 @@ import type { ProjectionInputsWithReturnPaths } from "./return-path-model";
 import { validateProjectionInputs, type ProjectionInputs, type FundingFailure } from "./types";
 
 export type EmploymentIncomeRequest = {
+  transitionAge?: number;
   retirementAge: number;
   stepMonths: number;
   maxAnnualGrossToday: number;
@@ -39,14 +40,15 @@ export type EmploymentIncomeResult = {
 export function parseEmploymentIncomeRequest(raw: unknown): EmploymentIncomeRequest {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Employment income assumptions must be an object.");
   const r = raw as Record<string, unknown>;
-  if (Object.keys(r).some(k => !["retirementAge", "stepMonths", "maxAnnualGrossToday", "resolutionAnnualGrossToday", "career"].includes(k))) throw new Error("Unknown employment income assumption.");
+  if (Object.keys(r).some(k => !["transitionAge", "retirementAge", "stepMonths", "maxAnnualGrossToday", "resolutionAnnualGrossToday", "career"].includes(k))) throw new Error("Unknown employment income assumption.");
   if (typeof r.retirementAge !== "number" || !Number.isFinite(r.retirementAge)) throw new Error("Choose a full retirement age.");
   if (![1, 3, 12].includes(r.stepMonths as number)) throw new Error("Transition spacing must be 1, 3 or 12 months.");
   if (typeof r.maxAnnualGrossToday !== "number" || !Number.isFinite(r.maxAnnualGrossToday) || r.maxAnnualGrossToday <= 0 || r.maxAnnualGrossToday > 1000000) throw new Error("Gross search cap must be positive and at most 1,000,000 today.");
   if (typeof r.resolutionAnnualGrossToday !== "number" || ![1, 10, 100, 1000].includes(r.resolutionAnnualGrossToday) || r.maxAnnualGrossToday % r.resolutionAnnualGrossToday !== 0) throw new Error("Resolution must be 1, 10, 100 or 1,000 annual gross dollars and divide the search cap.");
   const career = r.career === null ? null : parseCareerTransition(r.career);
   if (career && (career.phases.some(p => p.kind === "coast" || p.kind !== career.phases[0].kind))) throw new Error("Select accumulation or Barista employment intervals of the same kind; Coast is a separate no-saving objective.");
-  return { retirementAge: r.retirementAge, stepMonths: r.stepMonths as number, maxAnnualGrossToday: r.maxAnnualGrossToday, resolutionAnnualGrossToday: r.resolutionAnnualGrossToday, career };
+  if (r.transitionAge !== undefined && (typeof r.transitionAge !== "number" || !Number.isFinite(r.transitionAge))) throw new Error("Choose a finite transition age.");
+  return { ...(r.transitionAge === undefined ? {} : { transitionAge: r.transitionAge as number }), retirementAge: r.retirementAge, stepMonths: r.stepMonths as number, maxAnnualGrossToday: r.maxAnnualGrossToday, resolutionAnnualGrossToday: r.resolutionAnnualGrossToday, career };
 }
 
 const unavailable = (reason: string): IncomeBoundary => ({ status: "unavailable", annualGrossToday: null, annualNetCashToday: null, adjacentLowerFails: null, reason, testedCount: 0, tested: [] });
@@ -102,8 +104,10 @@ export function calculateEmploymentIncome(inputs: ProjectionInputsWithReturnPath
   const start = inputs.person.currentAge;
   if (request.retirementAge <= start || request.retirementAge > inputs.endAge || Math.abs((request.retirementAge - start) * 12 - Math.round((request.retirementAge - start) * 12)) > 1e-7) throw new Error("Full retirement must align to a projection month after the starting age and within the horizon.");
   const lastMonth = Math.min(Math.round((inputs.person.retirementAge - start) * 12), Math.round((request.retirementAge - start) * 12) - 1);
-  const offsets = Array.from({ length: Math.floor(lastMonth / request.stepMonths) + 1 }, (_, i) => i * request.stepMonths);
-  if (offsets.at(-1) !== lastMonth) offsets.push(lastMonth);
+  const selectedMonth = request.transitionAge === undefined ? undefined : (request.transitionAge - start) * 12;
+  if (selectedMonth !== undefined && (Math.round(selectedMonth) < 0 || Math.round(selectedMonth) > lastMonth || Math.abs(selectedMonth - Math.round(selectedMonth)) > 1e-7)) throw new Error("Transition must align to a supported working month.");
+  const offsets = selectedMonth === undefined ? Array.from({ length: Math.floor(lastMonth / request.stepMonths) + 1 }, (_, i) => i * request.stepMonths) : [Math.round(selectedMonth)];
+  if (selectedMonth === undefined && offsets.at(-1) !== lastMonth) offsets.push(lastMonth);
   if (offsets.length > 61) throw new Error("Income curve exceeds 61 transition dates; choose coarser spacing.");
   const normal = structuredClone(inputs);
   const stressConfigured = !!inputs.returnScenario?.inflationPath || inputs.accounts.some(a => !!a.returnPath);

@@ -60,7 +60,7 @@ try {
     const client = new Client({ name: "synthetic-acceptance", version: "1.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
     try {
-      const list = await client.listTools(); assert.equal(list.tools.length, 2);
+      const list = await client.listTools(); assert.equal(list.tools.length, 8);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
@@ -79,6 +79,33 @@ try {
       assert.ok(!comparison.isError, "Comparison succeeds");
       assert.equal(((comparison.structuredContent as Record<string, unknown>).rows as unknown[]).length, 3);
       assert.equal((await readFile(readsPath, "utf8")).split("\n").length - readCount, 5, "One baseline for all salaries");
+      const freshReadCount = async () => (await readFile(readsPath, "utf8")).split("\n").length;
+      const invoke = async (name: string, args: Record<string, unknown>) => {
+        const before = await freshReadCount();
+        const response = await client.callTool({ name, arguments: args });
+        assert.ok(!response.isError, `${name} succeeds`);
+        assert.equal(await freshReadCount() - before, 5, `${name} resolves exactly one baseline`);
+        const text = JSON.stringify(response);
+        assert.ok(Buffer.byteLength(text) < 32768);
+        for (const marker of ["synthetic-private", "manual:", "projectionInputs", "lunchMoneyMappings", token, "sourceDescription"]) assert.ok(!text.includes(marker), `${name} privacy`);
+        return response.structuredContent as Record<string, unknown>;
+      };
+      const assumptions = await invoke("saved_plan_assumptions", { topics: ["mortgages", "spending", "returns", "benefits", "inflation", "targets"] });
+      const series = await invoke("saved_projection_series", { measures: ["financialAssets", "totalNetWorth", "grossCashInflow", "actualContributions", "totalOutflows"] });
+      assert.ok((series.points as unknown[]).length <= 20);
+      await invoke("career_independence", { jobChangeAge: b.currentAge, retirementAge: b.retirementAge });
+      await invoke("fire_milestones", { mode: "goal" });
+      await invoke("fire_milestones", { mode: "career", jobChangeAge: b.currentAge, annualGrossSalaries: [76800], coast: { mode: "gross_estimate", annualGrossToday: 18000 }, barista: { mode: "gross_estimate", annualGrossToday: 10000 } });
+      const spending = (assumptions.topics as { spending: { periods: Array<{ period: number; startAge: number }> } }).spending;
+      const period = spending.periods.find(p => p.startAge >= Number(b.retirementAge));
+      assert.ok(period, "Synthetic saved plan has a discoverable retirement period");
+      await invoke("spending_capacity", { periods: [period.period] });
+      await invoke("risk_resilience", { startMonth: String(b.projectionStartDate).slice(0, 7), shock: .2, unemploymentMonths: 6, recoveryMonths: 12, includeMatrix: true, includeMitigations: true, detail: { scenario: "combined", months: 12 } });
+      const beforeInvalid = await freshReadCount();
+      for (const [name, args] of [["saved_plan_assumptions", { topics: ["raw"] }], ["career_independence", { jobChangeAge: 40, retirementAge: 50, maxAnnualGrossToday: 123 }], ["risk_resilience", { startMonth: "2026-01", shock: .2, unemploymentMonths: 6, recoveryMonths: 12, detail: { scenario: "combined", months: 25 } }]] as const) {
+        assert.equal((await raw(origin, rpc("tools/call", { name, arguments: args }))).status, 400);
+      }
+      assert.equal(await freshReadCount(), beforeInvalid, "New invalid tools fail before data access");
       assert.deepEqual(await summarize(), b, "Comparison leaves following summary unchanged");
       assert.equal(await readFile(active, "utf8"), original, "Saved configuration unchanged");
       await fixture(true);
@@ -86,7 +113,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all eight tools and both FIRE modes, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

@@ -14,8 +14,8 @@ export const comparisonInput = z.strictObject({
   preferredRetirementAge: z.number().finite().min(19).max(65).optional(),
 });
 export class McpPlannerError extends Error {}
-const date = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
-function context(b: CurrentBaseline) {
+export const date = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+export function context(b: CurrentBaseline) {
   return {
     source: "saved_configuration_and_fresh_lunch_money",
     dataThrough: date(b.dataThrough), analysisDate: new Date().toISOString().slice(0, 10),
@@ -32,7 +32,7 @@ export async function savedBaseline() {
     return await loadCurrentBaseline({ reader });
   } catch { throw new McpPlannerError("Saved plan unavailable. Check the saved configuration and Lunch Money connection in the planner, then retry."); }
 }
-function calculationBudget(b: CurrentBaseline) {
+export function calculationBudget(b: CurrentBaseline) {
   const deadline = Date.now() + 30000;
   let months = 0;
   return () => {

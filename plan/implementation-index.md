@@ -4,6 +4,46 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved-plan analysis MCP expansion (#80)
+
+- Branch `openhands/issue-80` starts from current main
+  `f6f124a8d8c5e4975aab2799e147032498a67ee9`; no other implementation PR was open.
+  The live issue matched SHA-256
+  `a99ef4c8c4559c049e9a6ecb670576feb02306a36f90dcc7b08a2cb11b6d0867`
+  at intake and again before publication. The separate checkout survived `npm ci`.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
+  at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; read target contribution rules,
+  relevant roadmap/index and architecture/operator docs, #48, #78, #79 and affected
+  MCP, projection, presentation, inverse solver, career/risk source and tests.
+- Scope: six new typed MCP adapters, existing catalog dispatch, one optional exact
+  transition age in the existing income solver, synthetic tests and existing docs.
+  No financial formulas, UI, dependencies, credentials, workflows, persisted config
+  or export contracts changed. #48 owner deployed acceptance remains separate.
+- Targeted assumptions expose resolved values and safe source/date provenance,
+  neutral spending selectors and dated return/inflation rates. Projection pages
+  reuse chart/engine aggregates with real/nominal and incomplete-period semantics.
+  FIRE preserves separate alternatives and preferred/later/resilient results;
+  income and spending reuse verified inverse boundaries. Risk preserves configured
+  resumption or explicit reemployment, reserve/withdrawal timing and paged detail.
+- Each handler resolves one fresh saved baseline and uses explicit output fields.
+  Existing auth-before-read, no-store, admission, body/result limits and calculation
+  budgets remain. New tests exercise private markers, invalid/oversized requests
+  and results, missing data, exact ages, stress paths, payload bounds, engine parity,
+  budget exhaustion and unchanged following summary/YAML.
+- Production MCP-client acceptance passed for all eight tools and both FIRE modes.
+  Eight export HTTP/privacy checks and existing production desktop Career/FIRE/
+  Spending plus desktop/mobile career-FIRE and Risk journeys passed. Fixtures and
+  all runtime inputs were synthetic. Build, typecheck, lint and Compose passed.
+- Checks caught fixture shape/normalization errors and a long pagination test
+  repeatedly doing unrelated annual-tax inverse work. Its valid 55-year fixture
+  now isolates pagination with the same assertions and timeout. An existing config
+  editor test timed out when build and the full suite overlapped; final validation
+  runs the suite alone, without relaxing limits or changing that test.
+- Final `npm test`: 1,008 tests in 55 files passed in 59.69 seconds. Local Docker
+  build was attempted and denied at the socket; no bypass or waiver. Hosted exact-head CI,
+  Docker and independent review remain gates recorded on the PR. The configured
+  automation owns review requests and labels; owner retains ready/merge/deployment.
+
 ## Private saved-plan MCP delivery (#78)
 
 - Branch `openhands/issue-78` starts from merged #77 on current main
