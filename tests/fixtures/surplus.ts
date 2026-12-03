@@ -188,4 +188,3 @@ export function simpleSavingsFixture(months = 1): ProjectionInputs {
   input.events = [];
   return input;
 }
-
