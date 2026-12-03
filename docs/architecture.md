@@ -50,6 +50,113 @@ No source-system record ID crosses the export boundary, including recurring-item
 
 The detailed category/account audit structure is available to the local dashboard but is not copied into exports. JSON includes only the explicitly transformed debt-payment summary needed to prove schedule replacement, with liability aliases and no category, account, institution, or transaction identifiers. Export construction remains a typed allowlist and ignores additive baseline fields unless they receive an explicit share-safe transformation.
 
+## Income and first-year surplus audit (#83)
+
+Synthetic source audit at main `b9c1aad5435ab0fbc4138b1d0f11555e9dd0d774`
+found no income annualization or surplus-routing arithmetic violation of the
+existing contract. It did reproduce an explanation defect: the registered-room
+steps and annual ledger/routing columns called combined surplus-funded deposits
+“Reserve-plan investing.” Those labels now say “Surplus funded”; the ledger
+meaning includes both reserve-plan redirection and unplanned sweeps. Values,
+financial policy, inputs, and export fields are unchanged.
+
+Source map (audited base revision): `baseline/derive.ts:350` deduplicates;
+`:630` gates source/category and `:677` signs income; `:815` annualizes;
+`:1108` resolves contribution funding; `:1761` resolves live income;
+`:3038` selects the projection date. `baseline/load.ts:17` defines the window;
+`integrations/lunchmoney/read-service.ts:39` requests paginated transactions.
+`projection/calculate.ts:152` selects phases, `:2203` projects income, `:2339`
+applies events, `:2384`–`:2517` routes contributions, and `:3231`–`:3429`
+funds targets and sweeps cash. Existing `baseline.test.ts`, `projection.test.ts`,
+`registered-room.test.ts` and `explanations.test.ts` cover these seams.
+`explanations/build.ts:1564` exposes the income audit;
+`mcp/analysis.ts:36` limits assumption topics and annual series measures.
+Paths are under `src/domain` unless prefixed `integrations` or `mcp` (under `src`).
+
+### Reproducible synthetic evidence
+
+The audit cases in `tests/baseline.test.ts` use six posted monthly payroll credits
+of CAD 4,000, a six-month window ending 2026-07-15, and explicit income mapping.
+The historical total is 24,000, monthly average 4,000, and resolved annual cash
+48,000. Adding a 6,000 income-mapped bonus produces 30,000 / 5,000 / 60,000.
+Adding a 1,200 income-mapped reimbursement instead produces 25,200 / 4,200 /
+50,400. A 1,000 debit reversal produces 23,000 / 3,833.33 / 45,999.96 because
+monthly cash is rounded before multiplying by twelve. A 1,000 group-child credit
+produces 25,000 / 4,166.67 / 50,000.04. Mirrored transfer-category records,
+excluded accounts/categories, pending/deletion-pending/group-parent records and
+a duplicate transaction ID leave payroll unchanged. The same sparse payroll
+history divided by twelve months yields only 24,000 annual cash: the engine does
+not infer missing history or a new employment start date.
+
+These are correctly applied mappings and window assumptions, not proof that a
+bonus or reimbursement is recurring employment pay. `uniqueTransactions` keeps
+the last record for each ID and removes pending, deletion-pending and group-parent
+records; split parents are excluded by the upstream API default. Distinct IDs
+representing duplicate real deposits are not deduplicated by amount or payee.
+`deriveCurrentBaseline` gates transactions by source-scoped account inclusion and
+category, reverses signed income amounts, divides by configured trailing months,
+and resolves `live_baseline`. Reviewed recurring items do not determine income
+recurrence. `trailingWindow` requests calendar-month-offset dates, clamping the
+start day at month end; derivation trusts the reader's date-filtered response.
+The latest surviving transaction date becomes projection start, independently of
+individual account balance timestamps. These dates need private reconciliation.
+
+`tests/projection.test.ts` starts a zero-return/zero-inflation synthetic plan on
+2026-07-15. July is a whole modeled month, not a daily-prorated remainder. Monthly
+net cash is 5,000, personal saving 1,000, reserve plan 1,500, and workplace
+withholding 1,800. Opening balances are zero; starting TFSA/RRSP room is 500/2,000.
+In month one, workplace receives 1,800 first; personal deposits use 500 TFSA,
+200 personal RRSP and 300 taxable. The reserve plan retains 400 (100 operating
+inside the combined target, 300 reserve) and redirects 1,100; unplanned sweep is
+2,500. Closing balances are 100 operating + 300 reserve + 500 TFSA + 200 personal
+RRSP + 1,800 workplace RRSP + 3,900 taxable = 6,800. Net cash plus separate
+withholding equals closing assets; personal investing is a use of cash, not new
+income. The explanation regression proves the mislabeled combined value was
+3,600, not the 1,100 reserve-plan redirection.
+
+Every monthly account reconciles within one cent. Investment contributions
+already include surplus allocations: adding both fields would double-count.
+July–December income is 30,000 and allowed withholding 1,800, giving 31,800 closing
+assets. Exhausted RRSP room leaves subsequent workplace plans unallocated; they
+are not credited to cash. The next full year's 60,000 income yields 91,800 closing
+assets, including January TFSA-room renewal. Raising monthly income to 10,000
+raises the first sweep from 2,500 to 7,500 and closing assets by 5,000; planned
+saving stays unchanged. A separate nonzero-return case reconciles 10,000 opening
+cash, 12% effective annual return, 5,000 income and 6,000 spending: first-month
+return 94.887929, withdrawal 1,000, closing 9,094.887929.
+
+A phase-boundary case produces 30,000 July–December employment and 24,000
+January–June under a second 48,000 annual phase. Starts are inclusive and ends
+exclusive. An August 6,000 event adds another 6,000 independently: no identity
+connects it to a historical bonus already annualized. Whether that represents
+another expected payment or counts the same assumption twice is an unresolved
+input choice, not an independently verified calculation defect.
+
+### Private reconciliation handoff
+
+The coordinator needs the exact refreshed window, retrieval/data-through dates,
+source-account inclusion and category mappings, signed included deposits and
+excluded/skipped records, duplicate/group/split status, and evidence separating
+recurring payroll from bonuses, reimbursements and transfers. Match net deposits
+to payroll deductions/employer contributions; verify separate taxable and
+RRSP-eligible earnings, phase dates/growth, and future events. Confirm opening
+balance dates, planned personal/workplace/reserve schedules, operating/reserve
+overlap, starting room and prior-year generation assumptions, return paths and
+nominal versus today-dollar basis. Reconcile each account's opening balance plus
+deposits/transfers/returns minus withdrawals to closing, and annual income to
+uses, before accepting any personal surplus.
+
+Existing Explain/Evidence provides category/account aggregates, phase provenance,
+contribution sources, room and surplus totals. It cannot establish deposit
+recurrence or transaction identity. The current MCP assumptions topics omit
+employment/savings; its projection series is annual aggregates, not a monthly
+per-account bridge or transaction evidence. Detailed audit groups are also
+excluded from public exports. Use existing authorized private evidence; do not
+send raw private records to workers or infer missing mappings. Unsupported
+surplus remains unvalidated for decisions until the coordinator resolves the
+income input; disabling sweep alone would retain it as cash. This audit does not
+validate the owner's surplus, retirement date or separate #48 financial acceptance.
+
 ## Baseline derivation
 
 Account mappings are explicit and source-scoped. Category mappings classify only transactions and reviewed recurring items associated with included accounts. Transfers, excluded mappings, Lunch Money categories excluded from totals, pending transactions, deletion-pending transactions, split parents, and group parents are not counted.

@@ -2388,13 +2388,13 @@ function ledgerDocument(context: ExplanationContext): ExplanationDocument {
           {
             column: "Actual contributions",
             meaning: simple
-              ? "All investment deposits from personal, workplace, and reserve-building plans."
+              ? "All investment deposits from personal and workplace plans, reserve-plan redirection, and unplanned cash sweeps."
               : "All investment deposits, including planned-route and surplus-funded deposits.",
           },
           {
-            column: simple ? "Reserve-plan investing" : "Surplus funded",
+            column: "Surplus funded",
             meaning: simple
-              ? "The funded reserve-building amount redirected to investments after the reserve target."
+              ? "Cash-funded investment deposits including reserve-plan redirection and unplanned cash sweeps."
               : "Cash-funded investment deposits originating from the surplus waterfall.",
           },
           { column: "Surplus generated", meaning: "Positive unassigned monthly cash generated during the period after targeted inflows are isolated." },
@@ -2432,7 +2432,7 @@ function ledgerDocument(context: ExplanationContext): ExplanationDocument {
           { key: "actualContributions", label: "Actual contributions" },
           {
             key: "surplusFundedContributions",
-            label: simple ? "Reserve-plan investing" : "Surplus funded",
+            label: "Surplus funded",
           },
           { key: "surplusGenerated", label: "Surplus generated" },
           { key: "surplusReserveRefill", label: "Reserve refill" },
@@ -3612,9 +3612,7 @@ function registeredAccountRoomDocument(
         sourceType: "projection",
       },
       {
-        label: simple
-          ? "Reserve-plan investment deposits"
-          : "Surplus-funded deposits",
+        label: "Surplus-funded deposits",
         value: exactCurrency.format(surplusFunded),
         rawValue: surplusFunded,
         operation: "add",
@@ -3791,7 +3789,7 @@ function registeredAccountRoomDocument(
           { key: "allowed", label: "Allowed from planned routes" },
           {
             key: "surplusFunded",
-            label: simple ? "Reserve-plan investing" : "Surplus funded",
+            label: "Surplus funded",
           },
           { key: "actual", label: "Total actual" },
           { key: "cashFunded", label: "Cash funded" },
@@ -3976,7 +3974,7 @@ function registeredAccountRoomDocument(
           { key: "redirectedOut", label: "Redirected out" },
           {
             key: "surplus",
-            label: simple ? "Reserve-plan investing" : "Surplus funded",
+            label: "Surplus funded",
           },
           { key: "cashFunded", label: "Cash funded" },
           { key: "incomeWithheld", label: "Income withheld" },
