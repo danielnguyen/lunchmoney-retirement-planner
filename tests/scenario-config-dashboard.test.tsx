@@ -247,28 +247,33 @@ describe("scenario-to-config dashboard workflow", () => {
     }, { writeEnabled: false });
     render(<PlannerDashboard />);
     await waitForDashboard();
+    const header = within(screen.getByRole("banner"));
+    const drawer = () => within(screen.getByTestId("scenario-controls-overlay"));
 
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit YAML" }));
-    const editor = await screen.findByLabelText("Planner YAML");
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Edit YAML" }));
+    const editor = await drawer().findByLabelText("Planner YAML");
     fireEvent.change(editor, {
       target: {
         value: "annualInflation: 0.03\nannualNetCashToday: live_baseline\n# manual edit\n",
       },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Close planner configuration" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Close planner configuration" }));
 
-    await overrideInflation();
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    fireEvent.change(await drawer().findByLabelText("Inflation"), {
+      target: { value: "2.5" },
+    });
     const unifiedOverlay = screen.getByTestId("scenario-controls-overlay");
-    fireEvent.change(screen.getByLabelText("Essential monthly spending"), {
+    fireEvent.change(drawer().getByLabelText("Essential monthly spending"), {
       target: { value: "3300.25" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Apply scenario to config" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Apply scenario to config" }));
 
-    expect(await screen.findByRole("dialog", { name: "Planner YAML configuration" })).toBeInTheDocument();
+    expect(await drawer().findByRole("dialog", { name: "Planner YAML configuration" })).toBeInTheDocument();
     expect(screen.getByTestId("scenario-controls-overlay")).toBe(unifiedOverlay);
     expect(screen.queryByTestId("planner-config-overlay")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Planner YAML")).toHaveValue(
+    expect(drawer().getByLabelText("Planner YAML")).toHaveValue(
       "annualInflation: 0.025\nannualNetCashToday: live_baseline\n# manual edit\n\n# scenario patch\n",
     );
     expect(requestBodies[0]).toMatchObject({
@@ -285,47 +290,47 @@ describe("scenario-to-config dashboard workflow", () => {
       liveBaselineAction: "keep",
       contents: expect.stringContaining("# manual edit"),
     });
-    expect(screen.getByText("Applied config changes")).toBeInTheDocument();
-    expect(screen.getByText("Scenario-only values not applied")).toBeInTheDocument();
-    expect(screen.getByText("This value is calculated from Lunch Money transactions.", {
+    expect(drawer().getByText("Applied config changes")).toBeInTheDocument();
+    expect(drawer().getByText("Scenario-only values not applied")).toBeInTheDocument();
+    expect(drawer().getByText("This value is calculated from Lunch Money transactions.", {
       exact: false,
     })).toBeInTheDocument();
-    expect(screen.getByText("Applied to YAML draft only—review these changes and press Save config separately.")).toBeInTheDocument();
-    expect(screen.getByText("Active baseline: 2%")).toBeInTheDocument();
-    expect(screen.getByText("Current YAML draft: 3%")).toBeInTheDocument();
-    expect(screen.getByText("Scenario: 2.5%")).toBeInTheDocument();
-    expect(screen.getByText("Saving is disabled.", { exact: false })).toBeInTheDocument();
+    expect(drawer().getByText("Applied to YAML draft only—review these changes and press Save config separately.")).toBeInTheDocument();
+    expect(drawer().getByText("Active baseline: 2%")).toBeInTheDocument();
+    expect(drawer().getByText("Current YAML draft: 3%")).toBeInTheDocument();
+    expect(drawer().getByText("Scenario: 2.5%")).toBeInTheDocument();
+    expect(drawer().getByText("Saving is disabled.", { exact: false })).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false);
 
-    fireEvent.click(screen.getByRole("button", { name: "Close planner configuration" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit YAML" }));
-    expect((await screen.findByLabelText("Planner YAML") as HTMLTextAreaElement).value)
+    fireEvent.click(drawer().getByRole("button", { name: "Close planner configuration" }));
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Edit YAML" }));
+    expect((await drawer().findByLabelText("Planner YAML") as HTMLTextAreaElement).value)
       .toContain("# manual edit");
-    expect(screen.getByText("Applied config changes")).toBeInTheDocument();
+    expect(drawer().getByText("Applied config changes")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Planner YAML"), {
+    fireEvent.change(drawer().getByLabelText("Planner YAML"), {
       target: {
-        value: `${(screen.getByLabelText("Planner YAML") as HTMLTextAreaElement).value}# edited after apply\n`,
+        value: `${(drawer().getByLabelText("Planner YAML") as HTMLTextAreaElement).value}# edited after apply\n`,
       },
     });
-    expect(screen.getByText(
+    expect(drawer().getByText(
       "The YAML draft has been edited since this scenario was applied. Review the YAML as the source of truth.",
     )).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Close planner configuration" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Apply scenario to config" }));
-    expect(await screen.findByText("Last scenario application")).toBeInTheDocument();
+    fireEvent.click(drawer().getByRole("button", { name: "Close planner configuration" }));
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    fireEvent.click(await drawer().findByRole("button", { name: "Apply scenario to config" }));
+    expect(await drawer().findByText("Last scenario application")).toBeInTheDocument();
     expect(screen.queryByText(
       "The YAML draft has been edited since this scenario was applied. Review the YAML as the source of truth.",
     )).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Revert changes" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Revert changes" }));
     await waitFor(() => {
       expect(screen.queryByText("Applied config changes")).not.toBeInTheDocument();
     });
-    expect(screen.getByLabelText("Planner YAML")).toHaveValue(
+    expect(drawer().getByLabelText("Planner YAML")).toHaveValue(
       "annualInflation: 0.02\nannualNetCashToday: live_baseline\n",
     );
   }, 10_000);

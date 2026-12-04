@@ -39,6 +39,13 @@ Public tracking must remain generic and must not contain private financial value
   MCP mode and existing mortgage/revolving production browser modes also passed. Docker build was attempted and denied at the
   local socket; no bypass. Exact-head hosted Docker/CI and independent approval
   remain publication gates, owned by the existing automation.
+- Hosted CI and Docker passed implementation head `c10ea413`; Docker also passed
+  the OAS documentation clarification at `9e6bfd98`. CI at that clarification
+  timed out in the unchanged dirty-draft dashboard test, including one retry.
+  Scoped that test's queries to the existing header/drawer, following the same
+  file's validation-failure case. Assertions, interactions and the 10-second
+  timeout are unchanged; the focused eight-test suite and all 1,054 tests
+  passed locally (66.43 seconds), as did typecheck and lint.
 - Owner controls readiness, merge and deployment. #48 acceptance and private
   income/debt reconciliation remain open. This audit certifies neither personal
   benefit entitlement nor a retirement date, and makes no probability claim.
