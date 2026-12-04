@@ -10,6 +10,7 @@ import type {
 import { describe, expect, it } from "vitest";
 import type { PlannerConfig } from "@/src/config/types";
 import { deriveCurrentBaseline } from "@/src/domain/baseline/derive";
+import { createProjectionSnapshot } from "@/src/domain/projection/export";
 import { calculateProjection } from "@/src/domain/projection/calculate";
 import { buildBalanceSheetReconciliation } from "@/src/domain/projection/presentation";
 import type { LunchMoneyData } from "@/src/integrations/lunchmoney/read-service";
@@ -275,6 +276,218 @@ function lunchMoneyData(): LunchMoneyData {
 const window = { startDate: "2025-07-14", endDate: "2026-07-14", trailingMonths: 12 };
 
 describe("live baseline derivation", () => {
+  it.each(["manual", "plaid"] as const)("honours v2 credit/loan signs for %s balances", (source) => {
+    for (const sourceType of ["credit", "loan", "other liability"] as const) {
+      for (const signed of [-120, 0, 3000]) {
+        const config = structuredClone(configFixture);
+        const data = lunchMoneyData();
+        config.contributionWaterfall!.routes = [];
+        const id = `${source}:3`;
+        const record = { ...data.manualAccounts[1], type: sourceType, balance: String(signed / 1.5),
+          currency: "usd", to_base: signed, limit: 25000, status: "active" as const,
+          balance_last_update: "2026-07-10T00:00:00Z" };
+        if (source === "manual") data.manualAccounts[1] = record;
+        else {
+          data.manualAccounts.pop();
+          data.plaidAccounts.push(record as unknown as PlaidAccount);
+        }
+        config.accountMappings[id] = { include: true, type: "debt", liability: {
+          mode: "payoff_at_projection_start", historicalPayment: { mode: "already_excluded_or_transfer" },
+        } };
+        data.transactions = [];
+        data.recurringItems = [];
+        const baseline = deriveCurrentBaseline(config, data, window, window.endDate);
+        const debt = baseline.projectionInputs.liabilities[0];
+        expect(debt.openingBalance).toBe(Math.max(0, signed));
+        expect(debt.balanceAsOf).toBe("2026-07-10");
+        expect(baseline.projectionInputs.accounts.some(a => a.id === id)).toBe(false);
+        expect(baseline.provenance[`liabilities.${id}.importedBalance`].value).toEqual({
+          signedToBase: signed, balance: String(signed / 1.5), currency: "usd",
+          type: sourceType, status: "active",
+        });
+        expect(baseline.warnings.some(w => w.code === "liability_credit_balance")).toBe(signed < 0);
+        const result = calculateProjection(baseline.projectionInputs);
+        expect(result.annual[0].nominal.outflows.liabilityCashPayment).toBe(Math.max(0, signed));
+        const exported = JSON.stringify(createProjectionSnapshot(result, baseline, {}));
+        expect(exported).not.toContain("signedToBase");
+        expect(exported).not.toContain("importedBalance");
+        expect(exported).not.toContain(id);
+        if (signed < 0) expect(exported).toContain("liability_credit_balance");
+      }
+    }
+  });
+
+  it.each(["cash", "depository", "unknown"])("handles negative %s mapped debt without guessing a credit balance", (sourceType) => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    const id = sourceType === "depository" ? "plaid:3" : "manual:3";
+    config.accountMappings[id] = { include: true, type: "debt", liability: {
+      mode: "payoff_at_projection_start", historicalPayment: { mode: "already_excluded_or_transfer" },
+    } };
+    if (sourceType === "depository") {
+      data.manualAccounts.pop();
+      data.plaidAccounts.push({ ...data.plaidAccounts[0], id: 3, type: sourceType, to_base: -120 });
+    } else {
+      data.manualAccounts[1] = { ...data.manualAccounts[1], type: sourceType as ManualAccount["type"], to_base: -120 };
+    }
+    data.transactions = []; data.recurringItems = [];
+    config.contributionWaterfall!.routes = [];
+    if (sourceType === "unknown") {
+      expect(() => deriveCurrentBaseline(config, data, window, window.endDate)).toThrow("unsupported source account type");
+    } else {
+      expect(deriveCurrentBaseline(config, data, window, window.endDate).projectionInputs.liabilities[0].openingBalance).toBe(120);
+    }
+  });
+
+  it("preserves explicit inventory exclusions, stale state and separate mortgage ownership", () => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    config.primaryResidence = { currentValue: 10000, asOf: "2026-07-01", annualAppreciation: 0 };
+    config.contributionWaterfall = { routes: [], surplusDestinationAccountIds: [] };
+    config.accountMappings["manual:3"] = { include: true, type: "debt", roles: ["primary_mortgage"], liability: {
+      mode: "amortizing", annualInterestRate: .04, interestRateConvention: "canadian_mortgage",
+      regularPayment: { amount: 100, frequency: "monthly" }, scheduleStartDate: "2026-01-01", lumpSumPayments: [],
+    } };
+    config.accountMappings["plaid:2"] = { include: true, type: "debt", liability: {
+      mode: "payoff_at_projection_start",
+    } };
+    config.categoryMappings["16"] = { classification: "debt_payment", liabilityRole: "primary_mortgage" };
+    config.categoryMappings["17"] = { classification: "debt_payment", liabilityId: "plaid:2" };
+    data.manualAccounts[1].type = "loan";
+    data.plaidAccounts[0] = { ...data.plaidAccounts[0], name: data.manualAccounts[1].name,
+      type: "credit", to_base: 3000, status: "relink", balance_last_update: "2025-01-01" };
+    data.transactions = [transaction(1, 100, 16), transaction(2, 300, 17), transaction(3, -300, 17, { plaid: 2 })];
+    data.recurringItems = [];
+    const baseline = deriveCurrentBaseline(config, data, window, window.endDate);
+    expect(baseline.projectionInputs.liabilities.map(l => [l.id, l.openingBalance, l.role])).toEqual([
+      ["manual:3", 999, "primary_mortgage"], ["plaid:2", 3000, null],
+    ]);
+    expect(baseline.provenance["liabilities.plaid:2.importedBalance"].value).toMatchObject({ status: "relink" });
+    expect(baseline.projectionInputs.liabilities[1].balanceAsOf).toBe("2025-01-01");
+    expect(baseline.cashFlowAudit.debtPayments.liabilities.map(l => l.monthlyAverage)).toEqual([8.33, 25]);
+    config.accountMappings["plaid:2"] = { include: false, type: "exclude" };
+    config.categoryMappings["17"] = "exclude";
+    const excluded = deriveCurrentBaseline(config, data, window, window.endDate);
+    expect(excluded.projectionInputs.liabilities.map(l => l.id)).toEqual(["manual:3"]);
+    expect(excluded.provenance["liabilities.plaid:2.importedBalance"]).toBeUndefined();
+  });
+
+  it("projects a paid-off primary mortgage with no payments and full home equity", () => {
+    const config = structuredClone(configFixture);
+    const data = lunchMoneyData();
+    config.primaryResidence = { currentValue: 10000, asOf: "2026-07-01", annualAppreciation: 0 };
+    config.accountMappings["manual:3"] = {
+      include: true,
+      type: "debt",
+      roles: ["primary_mortgage"],
+      liability: {
+        mode: "amortizing",
+        annualInterestRate: 0.04,
+        interestRateConvention: "canadian_mortgage",
+        regularPayment: { amount: 300, frequency: "monthly" },
+        scheduleStartDate: "2026-01-01",
+        lumpSumPayments: [],
+        historicalPayment: { mode: "already_excluded_or_transfer" },
+      },
+    };
+    data.manualAccounts[1] = { ...data.manualAccounts[1], type: "loan", balance: "0", to_base: 0 };
+
+    const baseline = deriveCurrentBaseline(config, data, window, window.endDate);
+
+    expect(baseline.projectionInputs.liabilities[0]).toMatchObject({
+      role: "primary_mortgage",
+      openingBalance: 0,
+      treatment: { mode: "zero_balance" },
+    });
+    const result = calculateProjection(baseline.projectionInputs);
+    expect(result.annual[0].nominal.outflows.liabilityCashPayment).toBe(0);
+    expect(result.annual[0].nominal.balances.homeEquity).toBe(10000);
+  });
+
+  it("resolves an undrawn configured facility to zero without silently dropping prepayments", () => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    config.accountMappings["manual:3"] = { include: true, type: "debt", liability: {
+      mode: "amortizing", annualInterestRate: .12, interestRateConvention: "effective_annual",
+      regularPayment: { amount: 300, frequency: "monthly" }, scheduleStartDate: "2026-01-01", lumpSumPayments: [],
+      historicalPayment: { mode: "already_excluded_or_transfer" },
+    } };
+    data.manualAccounts[1] = { ...data.manualAccounts[1], type: "credit", to_base: 0 };
+    const baseline = deriveCurrentBaseline(config, data, window, window.endDate);
+    expect(baseline.projectionInputs.liabilities[0].treatment).toEqual({ mode: "zero_balance" });
+    const treatment = config.accountMappings["manual:3"].liability!;
+    if (treatment.mode !== "amortizing") throw new Error("fixture");
+    treatment.lumpSumPayments = [{ date: "2026-08-01", amount: 100 }];
+    expect(() => deriveCurrentBaseline(config, data, window, window.endDate)).toThrow("cannot consume configured lump-sum payments");
+  });
+
+  it("reconciles a carried revolving balance, purchases, mirrored payments and separately posted interest", () => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    config.projectionEndAge = 42; config.retirementAge = 41;
+    config.assumptions.inflation = 0; config.assumptions.cashReturn = 0;
+    config.contributionWaterfall = { routes: [], surplusDestinationAccountIds: [] };
+    delete config.registeredAccountRoom;
+    config.accountMappings["plaid:2"] = { include: false, type: "exclude" };
+    config.accountMappings["manual:3"] = { include: true, type: "debt", liability: {
+      mode: "amortizing", annualInterestRate: 1.01 ** 12 - 1,
+      interestRateConvention: "effective_annual", regularPayment: { amount: 300, frequency: "monthly" },
+      scheduleStartDate: "2026-01-01", lumpSumPayments: [],
+    } };
+    config.categoryMappings["16"] = { classification: "debt_payment", liabilityId: "manual:3" };
+    // This category is exclusively interest already represented by the explicit schedule.
+    // It must not also become a recurring lifestyle cost.
+    config.categoryMappings["17"] = "exclude";
+    data.categories.push(category(16, "Synthetic repayment"), category(17, "Synthetic scheduled interest"));
+    data.manualAccounts[0].to_base = 10000;
+    data.manualAccounts[1] = { ...data.manualAccounts[1], type: "credit", to_base: 3000,
+      balance: "3000", currency: "cad", balance_as_of: "2026-01-01" };
+    const posted = { date: "2026-01-01" };
+    data.transactions = [
+      transaction(1, 100, 10, { manual: 3 }, posted),
+      transaction(2, 300, 16, { manual: 1 }, posted),
+      transaction(3, -300, 16, { manual: 3 }, posted),
+      transaction(4, 30, 17, { manual: 3 }, posted),
+      transaction(5, 500, 13, { manual: 1 }, posted),
+      transaction(6, -500, 13, { manual: 3 }, posted),
+      transaction(7, 800, 10, { plaid: 2 }, posted),
+      transaction(8, 800, 10, { manual: 3 }, { ...posted, is_pending: true }),
+    ];
+    data.transactions.push(structuredClone(data.transactions[1]));
+    const recurring = data.recurringItems[0];
+    data.recurringItems = [16, 17].map((categoryId, i) => ({ ...structuredClone(recurring), id: 60 + i,
+      overrides: { category_id: categoryId }, transaction_criteria: { ...recurring.transaction_criteria,
+        granularity: "month", amount: String(i ? 30 : 300), to_base: i ? 30 : 300 } }));
+    const auditWindow = { startDate: "2025-12-01", endDate: "2026-01-01", trailingMonths: 1 };
+    const baseline = deriveCurrentBaseline(config, data, auditWindow, auditWindow.endDate);
+    expect(baseline.derived.essentialSpending.monthlyAverage).toBe(100);
+    expect(baseline.derived.recurringExpenses.monthlyTotal).toBe(0);
+    expect(baseline.derived.debtPayments).toMatchObject({ monthlyAverage: 300, transactionCount: 1 });
+    expect(baseline.cashFlowAudit.debtPayments.breakdown).toEqual([expect.objectContaining({ accountId: "manual:1", trailingTotal: 300 })]);
+    expect(baseline.cashFlowAudit.debtPayments.liabilities).toEqual([expect.objectContaining({ liabilityId: "manual:3", monthlyAverage: 300 })]);
+    let debt = 3000, cash = 10000, monthCount = 0;
+    const result = calculateProjection(baseline.projectionInputs, { onMonth: ({ flow }) => {
+      const row = flow.liabilitySchedules["manual:3"];
+      const interest = debt * .01, payment = Math.min(300, debt + interest);
+      debt += interest - payment; cash -= payment + 100;
+      expect(row.interest).toBeCloseTo(interest, 2);
+      expect(row.principal).toBeCloseTo(payment - interest, 2);
+      expect(row.closingBalance).toBeCloseTo(debt, 2);
+      expect(flow.balances.financialAssets).toBeCloseTo(cash, 2);
+      expect(flow.balances.totalNetWorth).toBeCloseTo(cash - debt, 2);
+      if (monthCount++ === 0) {
+        expect(row.interest).toBeCloseTo(30, 2);
+        expect(row.principal).toBeCloseTo(270, 2);
+        expect(row.closingBalance).toBeCloseTo(2730, 2);
+        expect(flow.balances.financialAssets).toBeCloseTo(9600, 2);
+        expect(flow.balances.totalNetWorth).toBeCloseTo(6870, 2);
+      }
+    } });
+    const year = result.annual[0].nominal;
+    // Independent Decimal reference, no intermediate rounding: payoff in month 11.
+    expect(year.liabilitySchedules["manual:3"].interest).toBeCloseTo(176.954640036453, 2);
+    expect(year.outflows.liabilityCashPayment).toBeCloseTo(3176.954640036453, 2);
+    expect(year.outflows.essential).toBe(1200);
+    expect(year.balances.totalNetWorth).toBeCloseTo(5623.045359963547, 2);
+    expect(year.balances.financialAssets).toBeCloseTo(5623.045359963547, 2);
+  });
+
   it("resolves complete per-account simplified non-registered ACB evidence", () => {
     const config = structuredClone(configFixture);
     config.accountMappings["manual:3"] = {

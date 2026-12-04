@@ -22,6 +22,7 @@ export const baselineWarningCodes = [
   "invalid_manual_contribution",
   "withdrawal_priority_required",
   "negative_asset_balance",
+  "liability_credit_balance",
   "long_live_baseline_income",
   "cpp_canadian_reference_in_use",
   "oas_canadian_reference_in_use",

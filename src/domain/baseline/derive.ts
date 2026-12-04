@@ -59,6 +59,9 @@ type RawAccount = {
   status: string;
   balance: number;
   balanceAsOf: string;
+  sourceType?: string;
+  sourceBalance?: string;
+  currency?: string;
 };
 
 type CategoryRecord = Category | ChildCategory;
@@ -178,6 +181,9 @@ function rawAccounts(data: LunchMoneyData, endDate: string, includeCash: boolean
     ),
     status: account.status,
     balance: account.to_base,
+    sourceType: account.type,
+    sourceBalance: account.balance,
+    currency: account.currency,
     balanceAsOf: account.balance_as_of,
   }));
   const plaid = data.plaidAccounts.map((account: PlaidAccount): RawAccount => ({
@@ -191,6 +197,9 @@ function rawAccounts(data: LunchMoneyData, endDate: string, includeCash: boolean
     ),
     status: account.status,
     balance: account.to_base,
+    sourceType: account.type,
+    sourceBalance: account.balance,
+    currency: account.currency,
     balanceAsOf: account.balance_last_update || account.last_fetch || endDate,
   }));
   return [
@@ -900,7 +909,29 @@ export function deriveCurrentBaseline(
         message: `Included financial account ${account.canonicalId} needs an explicit withdrawalPriority.`,
       });
     }
-    const rawBalance = type === "debt" ? Math.abs(account.balance) : account.balance;
+    let rawBalance = account.balance;
+    if (type === "debt" && rawBalance < 0) {
+      if (["credit", "loan", "other liability"].includes(account.sourceType ?? "")) {
+        // V2 liability balances are positive when owed. A provider credit is
+        // neither outstanding principal nor a supported spendable asset.
+        rawBalance = 0;
+        warnings.push({
+          code: "liability_credit_balance",
+          severity: "warning",
+          identifier: account.canonicalId,
+          message: "An imported liability has a credit balance. It contributes zero debt; the provider credit is not included in financial assets. Review the source balance before relying on net worth.",
+        });
+      } else if (["cash", "depository"].includes(account.sourceType ?? "")) {
+        // Explicitly debt-mapped deposit accounts retain overdraft treatment.
+        rawBalance = -rawBalance;
+      } else {
+        throw new PlannerRuntimeError(
+          "configuration_required",
+          "A negative debt balance has an unsupported source account type; verify the source type or explicitly exclude the account.",
+          422,
+        );
+      }
+    }
     if (rawBalance < 0) {
       warnings.push({
         code: "negative_asset_balance",
@@ -960,8 +991,15 @@ export function deriveCurrentBaseline(
           422,
         );
       }
+      if (balance === 0 && treatment?.mode === "amortizing" && treatment.lumpSumPayments.length > 0) {
+        throw new PlannerRuntimeError(
+          "invalid_planner_config",
+          "A zero liability balance cannot consume configured lump-sum payments.",
+          422,
+        );
+      }
       const resolvedTreatment: ProjectionInputs["liabilities"][number]["treatment"] =
-        balance === 0 && !treatment
+        balance === 0
           ? { mode: "zero_balance" }
           : treatment?.mode === "amortizing"
             ? {
@@ -1054,6 +1092,17 @@ export function deriveCurrentBaseline(
         historicalMonthlyAverage,
       });
       const prefix = `liabilities.${account.canonicalId}`;
+      provenance[`${prefix}.importedBalance`] = derivedValue(
+        {
+          signedToBase: account.balance,
+          balance: account.sourceBalance,
+          currency: account.currency,
+          type: account.sourceType,
+          status: account.status,
+        },
+        "Signed Lunch Money source balance and account state before liability normalization; to_base is in the primary currency",
+        account.balanceAsOf,
+      );
       provenance[`${prefix}.openingBalance`] = derivedValue(
         balance,
         "Imported Lunch Money liability opening balance",

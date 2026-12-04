@@ -464,6 +464,7 @@ const SAFE_WARNING_MESSAGES: Record<BaselineWarningCode, string> = {
   invalid_manual_contribution: "A configured contribution requires review.",
   withdrawal_priority_required: "An investment account requires a withdrawal priority.",
   negative_asset_balance: "An included financial account has a negative opening balance.",
+  liability_credit_balance: "A liability credit balance contributes zero debt and is excluded from financial assets.",
   long_live_baseline_income:
     "Current imported employment income is assumed to continue for more than five years.",
   cpp_canadian_reference_in_use:
