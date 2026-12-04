@@ -6,6 +6,7 @@ import {
 } from "@/src/domain/projection/calculate";
 import type { ProjectionInputs } from "@/src/domain/projection/types";
 import { projectionFixture } from "./fixtures/projection";
+import { simpleSavingsFixture } from "./fixtures/surplus";
 
 function oneYearFixture(): ProjectionInputs {
   const input = structuredClone(projectionFixture);
@@ -199,194 +200,6 @@ function surplusFixture(months = 1): ProjectionInputs {
       mode: "allocate_to_account",
       destinationAccountId: "projection:future-taxable",
     },
-  };
-  input.events = [];
-  return input;
-}
-
-function simpleSavingsFixture(months = 1): ProjectionInputs {
-  const input = structuredClone(projectionFixture);
-  const endAge = 40 + months / 12;
-  input.startDate = "2026-01-15";
-  input.person.currentAge = 40;
-  input.person.retirementAge = endAge;
-  input.endAge = endAge;
-  input.annualInflation = 0;
-  input.monthlyEssentialSpendingToday = 0;
-  input.monthlyDiscretionarySpendingToday = 0;
-  input.tax.effectiveTaxRate = 0;
-  input.tax.oasRecoveryRate = 0;
-  input.person.employmentIncomePhases = [
-    {
-      id: "working",
-      label: "Working",
-      startAge: 40,
-      endAge,
-      annualNetCashToday: 60000,
-      annualGrowth: 0,
-      rrspRoomGeneration: {
-        annualEligibleEarnedIncomeToday: 0,
-        annualPensionAdjustmentToday: 0,
-        annualOtherRoomReductionToday: 0,
-        annualGrowth: 0,
-      },
-    },
-  ];
-  input.person.annualPensionToday = 0;
-  input.person.cpp.startAge = 65;
-  input.person.oas.startAge = 65;
-  input.accounts = [
-    {
-      id: "manual:operating",
-      label: "Operating cash",
-      origin: "lunchmoney",
-      type: "cash",
-      openingBalance: 0,
-      annualReturn: 0,
-      contributionPhases: [],
-      withdrawalPriority: 1,
-      allocation: { cash: 1, fixedIncome: 0, equity: 0 },
-    },
-    {
-      id: "manual:reserve-refill",
-      label: "Reserve refill",
-      origin: "lunchmoney",
-      type: "cash",
-      openingBalance: 0,
-      annualReturn: 0,
-      contributionPhases: [],
-      withdrawalPriority: 2,
-      allocation: { cash: 1, fixedIncome: 0, equity: 0 },
-    },
-    {
-      id: "plaid:personal-tfsa",
-      label: "Personal TFSA",
-      origin: "lunchmoney",
-      type: "tfsa",
-      openingBalance: 0,
-      annualReturn: 0,
-      contributionPhases: [
-        {
-          id: "personal-plan",
-          label: "Personal plan",
-          startAge: 40,
-          endAge,
-          monthlyAmountToday: 1000,
-          funding: "cash",
-          indexingRate: 0,
-        },
-      ],
-      withdrawalPriority: 3,
-      allocation: { cash: 0, fixedIncome: 0.2, equity: 0.8 },
-    },
-    {
-      id: "plaid:personal-rrsp",
-      label: "Personal RRSP",
-      origin: "lunchmoney",
-      type: "rrsp_rrif",
-      openingBalance: 0,
-      annualReturn: 0,
-      contributionPhases: [],
-      withdrawalPriority: 4,
-      allocation: { cash: 0, fixedIncome: 0.3, equity: 0.7 },
-    },
-    {
-      id: "plaid:workplace-rrsp",
-      label: "Workplace RRSP",
-      origin: "lunchmoney",
-      type: "rrsp_rrif",
-      openingBalance: 0,
-      annualReturn: 0,
-      contributionPhases: [
-        {
-          id: "workplace-plan",
-          label: "Workplace plan",
-          startAge: 40,
-          endAge,
-          monthlyAmountToday: 1800,
-          funding: "income_withheld",
-          indexingRate: 0,
-        },
-      ],
-      withdrawalPriority: 5,
-      allocation: { cash: 0, fixedIncome: 0.3, equity: 0.7 },
-    },
-    {
-      id: "projection:future-taxable",
-      label: "Future taxable",
-      origin: "projection_configuration",
-      type: "non_registered",
-      openingBalance: 0,
-      annualReturn: 0,
-      contributionPhases: [],
-      withdrawalPriority: 6,
-      allocation: { cash: 0.05, fixedIncome: 0.25, equity: 0.7 },
-    },
-  ];
-  input.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = 500;
-  input.registeredAccountRoom!.rrsp.startingAvailableDeductionRoom.amount =
-    2000;
-  input.registeredAccountRoom!.rrsp.newRoom.startYearBeforeProjectionMonth = {
-    calendarYear: 2026,
-    eligibleEarnedIncome: 0,
-    pensionAdjustment: 0,
-    otherRoomReduction: 0,
-  };
-  input.contributionWaterfall = {
-    mode: "simple_policy",
-    routes: [
-      {
-        sourceAccountId: "plaid:workplace-rrsp",
-        destinationAccountIds: ["plaid:workplace-rrsp"],
-      },
-      {
-        sourceAccountId: "plaid:personal-tfsa",
-        destinationAccountIds: [
-          "plaid:personal-tfsa",
-          "plaid:personal-rrsp",
-          "projection:future-taxable",
-        ],
-      },
-    ],
-    surplusDestinationAccountIds: [
-      "plaid:personal-tfsa",
-      "plaid:personal-rrsp",
-      "projection:future-taxable",
-    ],
-  };
-  input.surplusAllocation = {
-    reserveAccountIds: ["manual:operating", "manual:reserve-refill"],
-    reserveRefillAccountId: "manual:reserve-refill",
-    targetCashReserveToday: 400,
-    reserveIndexingRate: 0,
-    excess: { mode: "allocate_through_contribution_waterfall" },
-  };
-  input.savingsPolicy = {
-    mode: "simple",
-    operatingCashAccountId: "manual:operating",
-    reserveAccountIds: ["manual:operating", "manual:reserve-refill"],
-    reserveRefillAccountId: "manual:reserve-refill",
-    personalTfsaAccountId: "plaid:personal-tfsa",
-    personalRrspAccountId: "plaid:personal-rrsp",
-    workplaceRrspAccountId: "plaid:workplace-rrsp",
-    taxableAccountId: "projection:future-taxable",
-    taxableAccountOrigin: "projection_configuration",
-    reserveBuildingPhases: [
-      {
-        id: "reserve-plan",
-        label: "Reserve plan",
-        startAge: 40,
-        endAge,
-        monthlyAmountToday: 1500,
-        indexingRate: 0,
-      },
-    ],
-    operatingCashTarget: null,
-    unplannedCash: "retain_in_operating_cash",
-    personalOrder: ["personal_tfsa", "personal_rrsp", "taxable"],
-    workplaceRoomPriority: "first",
-    workplaceOverflow: "unallocated",
-    reserveAfterTarget: "personal_investing",
   };
   input.events = [];
   return input;
@@ -2090,5 +1903,89 @@ describe("annual presentation compatibility", () => {
     expect(result.financialAssetsBridge.real.startingFinancialAssets).toBe(200000);
     expect(result.netWorthBridge.real.startingLiabilities).toBe(10000);
     expect(result.inputs.accounts.some((account) => account.id === "manual:3")).toBe(false);
+  });
+});
+
+
+describe("synthetic first-year surplus audit", () => {
+  function auditInput(months = 18): ProjectionInputs {
+    const input = simpleSavingsFixture(months);
+    input.startDate = "2026-07-15";
+    if (input.savingsPolicy.mode !== "simple") throw new Error("fixture");
+    input.savingsPolicy.operatingCashTarget = { targetToday: 100, indexingRate: 0 };
+    input.savingsPolicy.unplannedCash = "sweep_above_targets";
+    return input;
+  }
+
+  it("reconciles monthly accounts and partial/full years without counting surplus twice", () => {
+    const input = auditInput();
+    let previous = Object.fromEntries(input.accounts.map(account => [account.id, account.openingBalance]));
+    const result = calculateProjection(input, { onMonth: ({ flow }) => {
+      expect(flow.withdrawals.total).toBe(0);
+      for (const account of input.accounts) {
+        // Investment surplus is already included in accountContributions.
+        // These accounts have explicit zero returns and no targeted events.
+        const deposits = account.type === "cash"
+          ? flow.accountSurplusAllocations[account.id] ?? 0
+          : flow.accountContributions[account.id] ?? 0;
+        expect(flow.accountBalances[account.id]).toBeCloseTo(previous[account.id]! + deposits, 2);
+      }
+      const opening = Object.values(previous).reduce((sum, balance) => sum + balance, 0);
+      expect(flow.balances.financialAssets).toBeCloseTo(
+        opening + flow.income.total + flow.contributions.incomeWithheld, 2,
+      );
+      previous = { ...flow.accountBalances };
+    } });
+    const partial = result.annual[0]!.nominal;
+    const full = result.annual[1]!.nominal;
+    expect(partial.income.employment).toBe(30000);
+    expect(partial.contributions.incomeWithheld).toBe(1800);
+    expect(partial.balances.financialAssets).toBe(31800);
+    expect(full.income.employment).toBe(60000);
+    expect(full.contributions.incomeWithheld).toBe(0); // Explicit RRSP room exhausted.
+    expect(full.balances.financialAssets).toBe(91800);
+  });
+
+  it("routes higher income into sweep without increasing planned saving", () => {
+    const input = auditInput(1);
+    const low = calculateProjection(input).retirementSnapshot.nominal;
+    input.person.employmentIncomePhases[0]!.annualNetCashToday = 120000;
+    const high = calculateProjection(input).retirementSnapshot.nominal;
+    expect(low.savingsPolicy.reserveRedirected).toBe(1100);
+    expect(low.savingsPolicy.unplannedCashSwept).toBe(2500);
+    expect(high.savingsPolicy.unplannedCashSwept).toBe(7500);
+    expect(high.savingsPolicy.personalAllowed).toBe(low.savingsPolicy.personalAllowed);
+    expect(high.balances.financialAssets - low.balances.financialAssets).toBe(5000);
+  });
+
+  it("keeps future events independent from income and phase ends exclusive", () => {
+    const input = auditInput(12);
+    const first = input.person.employmentIncomePhases[0]!;
+    first.endAge = 40.5;
+    input.person.employmentIncomePhases.push({ ...first, id: "second", startAge: 40.5, endAge: 41, annualNetCashToday: 48000 });
+    input.events = [{ id: "bonus", label: "Synthetic bonus", calendarYear: 2026, month: 8, amountToday: 6000, direction: "inflow" }];
+    const result = calculateProjection(input);
+    expect(result.annual[0]!.nominal.income.employment).toBe(30000);
+    expect(result.annual[0]!.nominal.income.other).toBe(6000);
+    expect(result.annual[1]!.nominal.income.employment).toBe(24000);
+  });
+
+  it("reconciles nonzero cash returns and withdrawals each month", () => {
+    const input = simpleSavingsFixture(3);
+    if (input.savingsPolicy.mode !== "simple") throw new Error("fixture");
+    input.accounts.flatMap(account => account.contributionPhases).forEach(phase => { phase.monthlyAmountToday = 0; });
+    input.savingsPolicy.reserveBuildingPhases = [];
+    input.surplusAllocation.targetCashReserveToday = 0;
+    input.accounts[0]!.openingBalance = 10000;
+    input.accounts[0]!.annualReturn = 0.12;
+    input.monthlyEssentialSpendingToday = 6000;
+    let opening = 10000;
+    calculateProjection(input, { onMonth: ({ flow }) => {
+      const returns = opening * (Math.pow(1.12, 1 / 12) - 1);
+      const closing = opening + returns + 5000 - 6000;
+      expect(flow.withdrawals.cash).toBeCloseTo(1000, 2);
+      expect(flow.accountBalances[input.accounts[0]!.id]).toBeCloseTo(closing, 2);
+      opening = closing;
+    } });
   });
 });

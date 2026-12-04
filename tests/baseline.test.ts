@@ -2406,3 +2406,46 @@ describe("live baseline derivation", () => {
     }
   });
 });
+
+
+describe("synthetic income annualization audit", () => {
+  it.each([
+    { name: "payroll", extra: [], total: 24000, annual: 48000 },
+    { name: "bonus", extra: [transaction(20, -6000, 12)], total: 30000, annual: 60000 },
+    { name: "reimbursement mapped as income", extra: [transaction(21, -1200, 12)], total: 25200, annual: 50400 },
+    { name: "signed reversal", extra: [transaction(22, 1000, 12)], total: 23000, annual: 45999.96 },
+    { name: "mirrored transfer", extra: [transaction(23, 2000, 13), transaction(24, -2000, 13, { plaid: 2 })], total: 24000, annual: 48000 },
+    { name: "group child", extra: [transaction(25, -1000, 12, undefined, { group_parent_id: 30 })], total: 25000, annual: 50000.04 },
+    { name: "excluded and skipped", extra: [
+      transaction(26, -9000, 12, { manual: 3 }),
+      transaction(27, -9000, 15),
+      transaction(28, -9000, 12, undefined, { is_pending: true }),
+      transaction(29, -9000, 12, undefined, { status: "delete_pending" }),
+      transaction(30, -9000, 12, undefined, { is_group_parent: true }),
+      transaction(1, -4000, 12, undefined, { date: "2026-02-01" }),
+    ], total: 24000, annual: 48000 },
+  ])("annualizes $name according to the explicit mapping", ({ extra, total, annual }) => {
+    const config = structuredClone(configFixture);
+    config.transactionTrailingMonths = 6;
+    config.contributionWaterfall!.routes = [];
+    config.categoryMappings["15"] = "income";
+    const data = lunchMoneyData();
+    data.categories.push(category(15, "Synthetic excluded income", true));
+    data.recurringItems = [];
+    data.transactions = Array.from({ length: 6 }, (_, index) =>
+      transaction(index + 1, -4000, 12, undefined, {
+        date: `2026-${String(index + 2).padStart(2, "0")}-01`,
+      }),
+    ).concat(extra);
+    const window = { startDate: "2026-01-15", endDate: "2026-07-15", trailingMonths: 6 };
+    const baseline = deriveCurrentBaseline(config, data, window, "2026-07-15T00:00:00Z");
+    expect(baseline.derived.monthlyIncome.trailingTotal).toBe(total);
+    expect(baseline.projectionInputs.person.employmentIncomePhases[0]!.annualNetCashToday).toBe(annual);
+    // Sparse data does not change the configured denominator or prove recurrence.
+    config.transactionTrailingMonths = 12;
+    const sparse = deriveCurrentBaseline(config, data, {
+      ...window, startDate: "2025-07-15", trailingMonths: 12,
+    }, "2026-07-15T00:00:00Z");
+    expect(sparse.derived.monthlyIncome.monthlyAverage).toBeCloseTo(total / 12, 2);
+  });
+});

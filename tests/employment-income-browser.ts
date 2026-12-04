@@ -1,5 +1,6 @@
 // Synthetic production-browser acceptance. Run after npm run build with Chromium installed:
 // node --import tsx tests/employment-income-browser.ts
+// For the focused ledger/Explain regression and captures, set SURPLUS_EVIDENCE_DIR.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -9,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { careerPreset } from "../src/domain/scenario/career";
 import { currentBaselineFixture } from "./fixtures/projection";
+import { simpleSavingsFixture } from "./fixtures/surplus";
 import { annualTaxCareerInputs, fireInputs, nearFundedAnnualTaxInputs, zeroWorkBoundaryInputs } from "./fixtures/fire-milestones";
 
 async function port() {
@@ -80,7 +82,7 @@ async function main() {
       if (r.exceptionDetails) throw new Error("Browser script failed");
       return (r.result as { value: unknown }).value;
     };
-    const evidenceDir = process.env.CAREER_EVIDENCE_DIR;
+    const evidenceDir = process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
     const evidence: Array<Record<string, unknown>> = [];
     if (evidenceDir) await mkdir(evidenceDir, { recursive: true });
     const capture = async (name: string, selector: string) => {
@@ -170,6 +172,56 @@ async function main() {
         return response;
       };
     ` });
+    if (process.env.SURPLUS_EVIDENCE_DIR) {
+      const input = simpleSavingsFixture();
+      if (input.savingsPolicy.mode !== "simple") throw new Error("fixture");
+      input.savingsPolicy.operatingCashTarget = { targetToday: 100, indexingRate: 0 };
+      input.savingsPolicy.unplannedCash = "sweep_above_targets";
+      baseline.projectionInputs = input;
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+      await openPage("overview", "#accounts");
+      await evaluate(`(() => {
+        const heading = [...document.querySelectorAll('h2,h3')].find(h => h.textContent === 'Inspectable projection ledger');
+        heading.closest('article').id = 'synthetic-ledger';
+      })()`);
+      const ledger = await evaluate(`(() => {
+        const table = document.querySelector('#synthetic-ledger table');
+        return { headers: [...table.querySelectorAll('th')].map(c => c.textContent), cells: [...table.querySelectorAll('tbody tr:first-child td')].map(c => c.textContent) };
+      })()`) as { headers: string[]; cells: string[] };
+      assert(ledger.headers.includes("Surplus funded"));
+      assert(!ledger.headers.includes("Reserve-plan investing"));
+      assert.equal(ledger.cells[ledger.headers.indexOf("Surplus funded")], "$3,600");
+      assert.equal(ledger.cells[ledger.headers.indexOf("Financial assets")], "$6,800");
+      assert.equal(await evaluate(`(() => {
+        const f = window.syntheticRequests[0].result.annual[0].nominal;
+        return f.savingsPolicy.reserveRedirected === 1100 && f.savingsPolicy.unplannedCashSwept === 2500 && f.contributions.surplusFunded === 3600;
+      })()`), true);
+      await capture("surplus-ledger", "#synthetic-ledger");
+      await evaluate(`[...document.querySelectorAll('#synthetic-ledger button')].find(b => b.textContent === 'Explain').click()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      await evaluate(`document.querySelectorAll('[role=dialog] details').forEach(d => d.open = true)`);
+      assert.equal(await evaluate(`(() => {
+        const d = document.querySelector('[role=dialog]');
+        return [...d.querySelectorAll('th')].some(c => c.textContent === 'Surplus funded')
+          && d.textContent.includes('including reserve-plan redirection and unplanned cash sweeps')
+          && d.textContent.includes('3,600');
+      })()`), true);
+      await evaluate(`(() => {
+        const section = [...document.querySelectorAll('[role=dialog] details')].find(d => d.querySelector('summary')?.textContent === 'Displayed ledger data');
+        section.scrollIntoView({ block: 'start' });
+        const header = [...section.querySelectorAll('th')].find(c => c.textContent === 'Surplus funded');
+        header.scrollIntoView({ block: 'nearest', inline: 'center' });
+      })()`);
+      await capture("surplus-explanation", "[role=dialog]");
+      assert.deepEqual(exceptions, []);
+      await writeFile(join(evidenceDir!, "evidence.json"), JSON.stringify({
+        fixture: "Synthetic simpleSavingsFixture with operating target 100 and sweeping enabled",
+        productionProjectionRoute: true, projectionResponses, ledger,
+        reserveRedirected: 1100, unplannedCashSwept: 2500, surplusFunded: 3600, financialAssets: 6800, evidence,
+      }, null, 2));
+      console.log("PASS: production ledger and Explain both label the synthetic 3,600 combined surplus correctly; assets remain 6,800.");
+      return;
+    }
     for (const width of [1440]) {
       await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
       // Overview: exact active inputs and practical joint budgets, including a tiny gap.

@@ -1477,6 +1477,34 @@ describe("calculation explanations", () => {
     );
   });
 
+  it("identifies combined reserve redirection and sweeps as surplus-funded deposits", () => {
+    for (const mode of ["real", "nominal"] as const) {
+      const value = sweepContext();
+      value.displayMode = mode;
+      const flow = value.projection.annual[0]![mode];
+      expect(flow.savingsPolicy.reserveRedirected).toBe(1100);
+      expect(flow.savingsPolicy.unplannedCashSwept).toBe(2500);
+      expect(flow.contributions.surplusFunded).toBe(3600);
+      const room = buildExplanation("registered-account-room", value);
+      expect(room.steps).toContainEqual(expect.objectContaining({
+        label: "Surplus-funded deposits", rawValue: 3600,
+      }));
+      for (const [title, key] of [
+        ["Annual registered room and routing", "surplusFunded"],
+        ["Annual account contribution routing", "surplus"],
+      ]) {
+        expect(section(room, title!).columns).toContainEqual({ key, label: "Surplus funded" });
+      }
+      const ledger = buildExplanation("annual-ledger", value);
+      expect(section(ledger, "Displayed ledger data").columns).toContainEqual({
+        key: "surplusFundedContributions", label: "Surplus funded",
+      });
+      expect(JSON.stringify(ledger)).toContain("including reserve-plan redirection and unplanned cash sweeps");
+      expect(room.reconciliation?.matched).toBe(true);
+      expect(flow.balances.financialAssets).toBe(6800);
+    }
+  });
+
   it("explains indexed operating targets and unplanned sweeps from shared results", () => {
     const value = sweepContext();
     const document = buildExplanation("surplus-allocation", value);

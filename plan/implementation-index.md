@@ -4,6 +4,64 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Income and first-year surplus audit (#83)
+
+- Intake main `b9c1aad5435ab0fbc4138b1d0f11555e9dd0d774`, clean dedicated
+  checkout on `openhands/issue-83`, no competing PR. Issue body matched required
+  SHA-256 `59098e2401c2d0dd21ddf1306665c7607028b9710cc0005686b54ea2ce85019a`.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING, ChatGPT/OpenHands guides at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; target AGENTS, relevant roadmap/index,
+  architecture, #83/comments, #82 handoff, relevant #48/#65/#80 decisions,
+  baseline/reader, projection, explanations, MCP and associated tests/history.
+- Purpose: distinguish verified calculation defects from historical-income and
+  prospective-pay assumptions using synthetic evidence. Allowed changes are
+  existing explanations, focused baseline/projection/explanation tests and these
+  existing docs. No private records/configuration, new income policy, engine
+  formulas, dependencies, integration, deployment or later #82 work.
+- Audit found no annualization/routing arithmetic defect. Confirmed narrow
+  explanation defect: combined reserve redirection and unplanned sweep labeled
+  reserve-plan investing. Corrected only labels/meaning; regression fails before
+  correction and passes after with identical financial values (1,100 reserve
+  redirection + 2,500 sweep = 3,600 surplus-funded deposits).
+- Synthetic cases and private evidence contract are in the architecture audit
+  section. Initial scratch audit passed 12 cases; initial unchanged suite passed
+  1,008 tests. Scratch fixture errors were corrected (obsolete route, nonexistent
+  account-return field, and double-counted surplus subset); they were not engine
+  defects. Durable focused tests retain annualization, exclusions, monthly and
+  annual reconciliation, returns/withdrawals, phase/event and income sensitivity.
+- Final validation: 1,020 tests in 55 files passed (72.04 seconds), typecheck,
+  lint, production build and Compose passed. Production desktop journey at
+  1440px, eight HTTP export checks, and MCP-client acceptance for all eight
+  tools/both FIRE modes passed with synthetic inputs and privacy checks.
+  Local Docker build was attempted and denied at the socket; no bypass.
+  Independent exact-head review and hosted CI/Docker remain publication gates;
+  automation owns workflow labels.
+  Owner controls merge/deployment; #48 private acceptance remains unvalidated.
+
+### PR #84 displayed-ledger correction
+
+- Read the current review, inline comments (none), discussion and checks at exact
+  head `182119729315bab7c8c0a554a8ce4ccaaf6371fc`. Hosted validate/Docker passed;
+  the review correctly found the visible ledger still called combined surplus
+  “Reserve-plan investing.” Shared policy remains `9dcd0db`; main `b9c1aad`.
+- Corrected the existing dashboard header to match Explain. This directly
+  implicated presentation file and browser evidence are a bounded completion of
+  the original correction, with no financial/input/export-policy changes.
+- Moved the existing synthetic savings fixture unchanged into a shared test
+  fixture so the existing production browser harness exercises the same case.
+  The new `SURPLUS_EVIDENCE_DIR` mode fails on the old rendered header and checks
+  the ledger and open explanation against the real projection HTTP response:
+  1,100 reserve redirection + 2,500 sweep = 3,600 surplus, with assets still 6,800.
+- Synthetic captures and their numeric/HTTP evidence are retained under
+  `docs/screenshots/issue-83/`; run after building with
+  `SURPLUS_EVIDENCE_DIR=docs/screenshots/issue-83 node --import tsx tests/employment-income-browser.ts`.
+- Revision validation: all 1,020 tests in 55 files passed (60.47 seconds),
+  typecheck, lint, production build and Compose passed. The focused production
+  ledger/Explain regression and eight export HTTP/privacy checks passed. Both
+  retained captures were visually inspected. Local Docker build again hit socket
+  permission denial; revised-head hosted Docker and independent review remain
+  required. No private acceptance or deployment is claimed.
+
 ## Saved-plan analysis MCP expansion (#80)
 
 - Branch `openhands/issue-80` starts from current main
