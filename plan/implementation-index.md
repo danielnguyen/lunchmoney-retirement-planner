@@ -4,6 +4,52 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Canadian calculation benchmark and dashboard/MCP parity (#89)
+
+- Intake: verified issue SHA-256 `5163dc6fd4cb50567f1bf22cf6dc8942dbdbd4c9ef18d62bafe48b975bd02a89`,
+  no competing open PR, clean main `d7c895a8c6d62e28630195ace17c11c0503caad3`.
+  Work is isolated on `openhands/issue-89` in a new repository checkout.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and both integration guides
+  at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; target AGENTS, relevant roadmap,
+  report model, architecture/index, #89/comments, #82, #48, #83, #85, #87 and
+  #88 merge/review/check evidence; affected tax, benefits, RRIF, projection,
+  room, MCP, export and production harness source/tests.
+- Scope: two synthetic fixtures, focused independent arithmetic tests, existing
+  browser and MCP HTTP harnesses, public-safe captures and existing docs/index.
+  No production logic, private input, policy, dependency, workflow, credential,
+  deployment or merge changes. #88 is merged with final-head approval and CI/Docker;
+  its paid-off mortgage correction is retained.
+- [Benchmark evidence](../docs/architecture.md#canadian-calculation-benchmark-and-dashboardmcp-parity-89)
+  records primary references, retrieved PDF hashes, executable Decimal arithmetic,
+  expected/actual values and zero cent-rounded deltas. Reuses #83 routing, #85
+  renewal, #87 debt and existing registered-room cases. No calculation defect
+  demonstrated. Initial fixture mistakes (unsupported opening RRIF conversion
+  context and nonexistent period month-count field) were corrected without
+  changing production rules. Browser input identity initially compared an
+  undefined optional property with omitted JSON; the fixture now omits it.
+- Production browser/API and live MCP agree for identical resolved annual-tax
+  inputs, all ten series measures in both bases, summary and goal-FIRE outcomes.
+  Preferred age 62 is policy-blocked by required saving in 2028 despite positive
+  terminal assets; Full FIRE at 38 fails the reserve, 39 passes on a 12-month grid.
+  Zero transaction-derived lifestyle spending and all evidence gaps are explicit.
+  Three retained ledger captures were visually inspected; they are synthetic.
+- Local validation: full suite passed 1,054 tests across 57 files; typecheck,
+  lint, production build, Compose, production Chromium/MCP and eight HTTP
+  export/privacy checks passed. The final full run took 89.40 seconds. Legacy
+  MCP mode and existing mortgage/revolving production browser modes also passed. Docker build was attempted and denied at the
+  local socket; no bypass. Exact-head hosted Docker/CI and independent approval
+  remain publication gates, owned by the existing automation.
+- Hosted CI and Docker passed implementation head `c10ea413`; Docker also passed
+  the OAS documentation clarification at `9e6bfd98`. CI at that clarification
+  timed out in the unchanged dirty-draft dashboard test, including one retry.
+  Scoped that test's queries to the existing header/drawer, following the same
+  file's validation-failure case. Assertions, interactions and the 10-second
+  timeout are unchanged; the focused eight-test suite and all 1,054 tests
+  passed locally (66.43 seconds), as did typecheck and lint.
+- Owner controls readiness, merge and deployment. #48 acceptance and private
+  income/debt reconciliation remain open. This audit certifies neither personal
+  benefit entitlement nor a retirement date, and makes no probability claim.
+
 ## Revolving balance and payment audit (#87)
 
 - Started from clean main `4494bd4dff0e3ab064dcc658791e5dd193b2a37e` on

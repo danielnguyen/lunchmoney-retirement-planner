@@ -81,3 +81,12 @@ JSON is the canonical, complete analysis export and includes the resolved baseli
 CSV is a conventional automatically anonymized annual analysis table: exactly one header and one row per projection period. It includes scalar financial/non-financial assets, liabilities, home equity, net worth, liability cash/interest/principal/lump-sum flows, explicit-plan, room, contribution and deterministic per-account fields. It has no schedules, metadata preamble, arrays, maps, delimited lists, embedded JSON or second schema.
 
 Both formats preserve financial values, assumptions, dates, benefit calculations, reconciliation bridges, and allowlisted public Canadian reference metadata while removing raw source-system IDs, credentials, and user-authored descriptive text. Account, institution, employer, category, event, recurring, warning, and phase text is replaced with generic aliases; provenance descriptions come from a small safe vocabulary. There is no raw or private export mode. The files are intended to be shareable for external financial analysis without manual identifier editing.
+
+The [Canadian benchmark audit](architecture.md#canadian-calculation-benchmark-and-dashboardmcp-parity-89)
+records independent 2026 arithmetic and production browser/MCP parity. Embedded
+annual tax is modeled liability on income already reflected in net pay, not an
+observed payroll withholding amount. Ordinary preferred-age asset balances,
+fixed-target policy feasibility and a first passing tested FIRE date are separate
+results. A later working path can fail required savings even when an earlier
+retirement path passes. Unavailable details remain unavailable, including MCP
+room/tax component ledgers and uncomputed Full FIRE monthly funding.

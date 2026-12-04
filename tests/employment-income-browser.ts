@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { accumulationBenchmark, withdrawalBenchmark } from "./fixtures/canadian-benchmark";
+import { createProjectionSnapshot } from "../src/domain/projection/export";
 import { mortgageRenewalInputs } from "./fixtures/mortgage-renewals";
 import { calculateProjection } from "../src/domain/projection/calculate";
 import { savedAssumptions } from "../src/mcp/analysis";
@@ -85,7 +88,7 @@ async function main() {
       if (r.exceptionDetails) throw new Error("Browser script failed");
       return (r.result as { value: unknown }).value;
     };
-    const evidenceDir = process.env.REVOLVING_EVIDENCE_DIR ?? process.env.MORTGAGE_EVIDENCE_DIR ?? process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
+    const evidenceDir = process.env.BENCHMARK_EVIDENCE_DIR ?? process.env.REVOLVING_EVIDENCE_DIR ?? process.env.MORTGAGE_EVIDENCE_DIR ?? process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
     const evidence: Array<Record<string, unknown>> = [];
     if (evidenceDir) await mkdir(evidenceDir, { recursive: true });
     const capture = async (name: string, selector: string) => {
@@ -175,6 +178,45 @@ async function main() {
         return response;
       };
     ` });
+    if (process.env.BENCHMARK_EVIDENCE_DIR) {
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+      const cases = [
+        { name: "accumulation", baseline: { ...structuredClone(baseline), projectionInputs: accumulationBenchmark() } },
+        { name: "withdrawal", baseline: { ...structuredClone(baseline), projectionInputs: withdrawalBenchmark() } },
+      ];
+      if (process.env.BENCHMARK_BASELINE_PATH) cases.push({ name: "saved-mcp-plan",
+        baseline: JSON.parse(await readFile(process.env.BENCHMARK_BASELINE_PATH, "utf8")) });
+      for (const entry of cases) {
+        Object.assign(baseline, entry.baseline);
+        const domain = calculateProjection(baseline.projectionInputs);
+        await openPage("overview", "#accounts");
+        const http = await evaluate('window.syntheticRequests[0].result') as typeof domain;
+        const request = await evaluate('window.syntheticRequests[0].request') as { inputs: typeof domain.inputs };
+        assert.deepEqual(request.inputs, baseline.projectionInputs, "Browser submits identical resolved input");
+        assert.deepEqual(http.annual, domain.annual);
+        assert.deepEqual(http.summary, domain.summary);
+        await evaluate(`(() => {
+          const heading = [...document.querySelectorAll('h2,h3')].find(h => h.textContent === 'Inspectable projection ledger');
+          heading.closest('article').id = 'synthetic-ledger';
+        })()`);
+        const text = await evaluate('document.querySelector("#synthetic-ledger").innerText') as string;
+        assert(text.includes(Math.round(domain.annual[0].real.balances.financialAssets).toLocaleString("en-CA")), "Displayed first-year assets agree with HTTP");
+        await evaluate(`document.querySelectorAll('#synthetic-ledger *').forEach(element => { element.scrollLeft = 0; })`);
+        await capture(`${entry.name}-ledger`, "#synthetic-ledger");
+        const safe = createProjectionSnapshot(http, baseline, {}, "2026-12-04T00:00:00.000Z");
+        // The public request is the actual resolved input transformed by the existing allowlist.
+        await writeFile(join(evidenceDir!, `${entry.name}.json`), JSON.stringify({ synthetic: true,
+          route: "/api/v1/projections", request: { inputs: safe.projection.inputs },
+          response: { summary: safe.projection.summary,
+            annual: safe.projection.annual.filter((a, i, rows) => entry.name !== "saved-mcp-plan"
+              || i === 0 || a.calendarYear === http.summary.retirementYear || i === rows.length - 1) } }, null, 2) + "\n");
+        assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);
+      }
+      assert.deepEqual(exceptions, []);
+      assert(projectionResponses.every(r => r.status === 200));
+      console.log("PASS: synthetic Canadian benchmark production browser requests, ledger and projection parity; empty browser storage.");
+      return;
+    }
     if (process.env.REVOLVING_EVIDENCE_DIR) {
       await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
       const input = mortgageRenewalInputs();

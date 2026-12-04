@@ -1,0 +1,3543 @@
+{
+  "synthetic": true,
+  "scenario": "same saved synthetic plan",
+  "projectionRequest": {
+    "inputs": {
+      "startDate": "2026-12-04",
+      "endAge": 95,
+      "annualInflation": 0.02,
+      "monthlyEssentialSpendingToday": 0,
+      "monthlyDiscretionarySpendingToday": 0,
+      "spendingPhases": [
+        {
+          "id": "spending_phase_1",
+          "label": "Spending phase 1",
+          "startAge": 38,
+          "endAge": 62,
+          "essentialMultiplier": 1,
+          "discretionaryMultiplier": 1,
+          "source": "explicit_configuration"
+        },
+        {
+          "id": "spending_phase_2",
+          "label": "Spending phase 2",
+          "startAge": 62,
+          "endAge": 95,
+          "essentialMultiplier": 1,
+          "discretionaryMultiplier": 0.6,
+          "source": "explicit_configuration"
+        }
+      ],
+      "retirementGoalToday": 0,
+      "retirementRequirement": {
+        "minimumEndingFinancialAssetsToday": 0,
+        "baselineSource": "explicit_configuration",
+        "activeValueSource": "explicit_configuration"
+      },
+      "rrifMinimumWithdrawals": {
+        "mode": "statutory",
+        "source": "explicit_configuration",
+        "ageBasis": "owner_age",
+        "settlementTiming": "december_true_up",
+        "supportedRrifClass": "all_other_rrifs"
+      },
+      "nonRegisteredTaxation": {
+        "mode": "not_modelled_compatibility",
+        "source": "explicit_configuration"
+      },
+      "tax": {
+        "mode": "canadian_annual",
+        "source": "explicit_configuration",
+        "province": "ON",
+        "referenceYear": 2026,
+        "futureIndexingRate": 0.02,
+        "effectiveTaxRate": 0.22,
+        "oasRecoveryThresholdToday": 90000,
+        "oasRecoveryRate": 0.15,
+        "openingTaxYearBeforeProjectionMonth": {
+          "calendarYear": 2026,
+          "throughMonth": 11,
+          "income": {
+            "employment": 91666.66666666667,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "source": "explicit_configuration"
+        },
+        "limitations": [
+          "non_registered_investment_income_not_modelled",
+          "full_tax_return_deductions_and_refundable_credits_not_modelled"
+        ]
+      },
+      "person": {
+        "currentAge": 38,
+        "retirementAge": 62,
+        "employmentIncomePhases": [
+          {
+            "id": "employment_phase_1",
+            "label": "Employment phase 1",
+            "startAge": 38,
+            "endAge": 41,
+            "annualNetCashToday": 48000,
+            "annualTaxableEmploymentIncomeToday": 100000,
+            "annualGrowth": 0,
+            "rrspRoomGeneration": {
+              "annualEligibleEarnedIncomeToday": 100000,
+              "annualPensionAdjustmentToday": 0,
+              "annualOtherRoomReductionToday": 0,
+              "annualGrowth": 0
+            }
+          },
+          {
+            "id": "employment_phase_2",
+            "label": "Employment phase 2",
+            "startAge": 41,
+            "endAge": 62,
+            "annualNetCashToday": 72000,
+            "annualTaxableEmploymentIncomeToday": 110000,
+            "annualGrowth": 0.02,
+            "rrspRoomGeneration": {
+              "annualEligibleEarnedIncomeToday": 110000,
+              "annualPensionAdjustmentToday": 0,
+              "annualOtherRoomReductionToday": 0,
+              "annualGrowth": 0.02
+            }
+          }
+        ],
+        "annualPensionToday": 0,
+        "pensionStartAge": 65,
+        "pensionIndexingRate": 0.02,
+        "pensionIncomeCreditEligible": false,
+        "cpp": {
+          "startAge": 65,
+          "monthlyAmountAt65Today": 877.01,
+          "indexingRate": 0.02
+        },
+        "oas": {
+          "startAge": 65,
+          "fullMonthlyAmountAt65Today": 751.97,
+          "eligibility": {
+            "mode": "full",
+            "qualifyingResidenceYearsAfter18": null,
+            "fraction": 1
+          },
+          "indexingRate": 0.02,
+          "age75IncreaseRate": 0.1
+        },
+        "rrifConversionAge": 71
+      },
+      "accounts": [
+        {
+          "id": "cash_1",
+          "label": "Cash account 1",
+          "origin": "lunchmoney",
+          "type": "cash",
+          "openingBalance": 11000,
+          "annualReturn": 0.02,
+          "contributionPhases": [],
+          "withdrawalPriority": 1,
+          "allocation": {
+            "cash": 1,
+            "fixedIncome": 0,
+            "equity": 0
+          }
+        },
+        {
+          "id": "cash_2",
+          "label": "Cash account 2",
+          "origin": "lunchmoney",
+          "type": "cash",
+          "openingBalance": 11000,
+          "annualReturn": 0.02,
+          "contributionPhases": [],
+          "withdrawalPriority": 2,
+          "allocation": {
+            "cash": 1,
+            "fixedIncome": 0,
+            "equity": 0
+          }
+        },
+        {
+          "id": "tfsa_1",
+          "label": "TFSA account 1",
+          "origin": "lunchmoney",
+          "type": "tfsa",
+          "openingBalance": 11000,
+          "annualReturn": 0.05,
+          "contributionPhases": [
+            {
+              "id": "contribution_phase_1",
+              "label": "Contribution phase 1",
+              "startAge": 38,
+              "endAge": 41,
+              "monthlyAmountToday": 1000,
+              "funding": "cash",
+              "indexingRate": 0
+            },
+            {
+              "id": "contribution_phase_2",
+              "label": "Contribution phase 2",
+              "startAge": 41,
+              "endAge": 62,
+              "monthlyAmountToday": 1250,
+              "funding": "cash",
+              "indexingRate": 0.02
+            }
+          ],
+          "withdrawalPriority": 3,
+          "allocation": {
+            "cash": 0,
+            "fixedIncome": 0.2,
+            "equity": 0.8
+          }
+        },
+        {
+          "id": "rrsp_1",
+          "label": "RRSP/RRIF account 1",
+          "origin": "lunchmoney",
+          "type": "rrsp_rrif",
+          "openingBalance": 11000,
+          "annualReturn": 0.05,
+          "contributionPhases": [],
+          "withdrawalPriority": 4,
+          "allocation": {
+            "cash": 0,
+            "fixedIncome": 0.3,
+            "equity": 0.7
+          }
+        },
+        {
+          "id": "rrsp_2",
+          "label": "RRSP/RRIF account 2",
+          "origin": "lunchmoney",
+          "type": "rrsp_rrif",
+          "openingBalance": 11000,
+          "annualReturn": 0.05,
+          "contributionPhases": [
+            {
+              "id": "contribution_phase_3",
+              "label": "Contribution phase 3",
+              "startAge": 38,
+              "endAge": 62,
+              "monthlyAmountToday": 800,
+              "funding": "income_withheld",
+              "indexingRate": 0.02
+            }
+          ],
+          "withdrawalPriority": 5,
+          "allocation": {
+            "cash": 0,
+            "fixedIncome": 0.3,
+            "equity": 0.7
+          }
+        },
+        {
+          "id": "non_registered_1",
+          "label": "Non-registered account 1",
+          "origin": "projection_configuration",
+          "type": "non_registered",
+          "openingBalance": 0,
+          "annualReturn": 0.05,
+          "contributionPhases": [],
+          "withdrawalPriority": 6,
+          "allocation": {
+            "cash": 0.05,
+            "fixedIncome": 0.25,
+            "equity": 0.7
+          }
+        }
+      ],
+      "nonFinancialAssets": [
+        {
+          "id": "non_financial_asset_1",
+          "label": "Non-financial asset 1",
+          "origin": "lunchmoney",
+          "type": "primary_residence",
+          "openingValue": 11000,
+          "valueAsOf": "2026-07-01",
+          "annualAppreciation": 0.02,
+          "availableForWithdrawals": false
+        }
+      ],
+      "liabilities": [
+        {
+          "id": "liability_1",
+          "label": "Liability 1",
+          "origin": "lunchmoney",
+          "openingBalance": 11000,
+          "balanceAsOf": "2026-07-01",
+          "role": "primary_mortgage",
+          "treatment": {
+            "mode": "amortizing",
+            "annualInterestRate": 0.04,
+            "interestRateConvention": "canadian_mortgage",
+            "regularPayment": {
+              "amount": 1200,
+              "frequency": "biweekly",
+              "monthlyEquivalent": 2600
+            },
+            "scheduleStartDate": "2026-01-15",
+            "lumpSumPayments": []
+          },
+          "historicalPaymentHandling": "payee_and_source_account",
+          "historicalMonthlyAverage": 0
+        }
+      ],
+      "registeredAccountRoom": {
+        "tfsa": {
+          "startingAvailableRoom": {
+            "source": "configured_amount",
+            "amount": 12000,
+            "sourceDescription": "Personal TFSA room supplied through private configuration",
+            "effectiveDate": "2026-07-01"
+          },
+          "annualNewRoom": {
+            "source": "canadian_reference",
+            "futureIndexingRate": 0.02,
+            "roundingIncrement": 500
+          },
+          "carryForwardUnusedRoom": true,
+          "withdrawalRoomRecredit": "next_calendar_year"
+        },
+        "rrsp": {
+          "startingAvailableDeductionRoom": {
+            "source": "configured_amount",
+            "amount": 18000,
+            "sourceDescription": "Personal RRSP room supplied through private configuration",
+            "effectiveDate": "2026-07-01"
+          },
+          "carryForwardUnusedRoom": true,
+          "newRoom": {
+            "source": "earned_income",
+            "annualCap": {
+              "source": "canadian_reference",
+              "futureGrowthRate": 0.03,
+              "futureRoundingIncrement": 10
+            },
+            "startYearBeforeProjectionMonth": {
+              "calendarYear": 2026,
+              "eligibleEarnedIncome": 50000,
+              "pensionAdjustment": 4000,
+              "otherRoomReduction": 0
+            }
+          }
+        }
+      },
+      "contributionWaterfall": {
+        "mode": "simple_policy",
+        "routes": [
+          {
+            "sourceAccountId": "rrsp_2",
+            "destinationAccountIds": [
+              "rrsp_2"
+            ]
+          },
+          {
+            "sourceAccountId": "tfsa_1",
+            "destinationAccountIds": [
+              "tfsa_1",
+              "rrsp_1",
+              "non_registered_1"
+            ]
+          }
+        ],
+        "surplusDestinationAccountIds": [
+          "tfsa_1",
+          "rrsp_1",
+          "non_registered_1"
+        ]
+      },
+      "surplusAllocation": {
+        "reserveAccountIds": [
+          "cash_1",
+          "cash_2"
+        ],
+        "reserveRefillAccountId": "cash_2",
+        "targetCashReserveToday": 40000,
+        "reserveIndexingRate": 0.02,
+        "excess": {
+          "mode": "allocate_through_contribution_waterfall"
+        }
+      },
+      "savingsPolicy": {
+        "mode": "simple",
+        "operatingCashAccountId": "cash_1",
+        "reserveAccountIds": [
+          "cash_1",
+          "cash_2"
+        ],
+        "reserveRefillAccountId": "cash_2",
+        "personalTfsaAccountId": "tfsa_1",
+        "personalRrspAccountId": "rrsp_1",
+        "workplaceRrspAccountId": "rrsp_2",
+        "taxableAccountId": "non_registered_1",
+        "taxableAccountOrigin": "projection_configuration",
+        "reserveBuildingPhases": [
+          {
+            "id": "savings_phase_1",
+            "label": "Savings phase 1",
+            "startAge": 38,
+            "endAge": 45,
+            "monthlyAmountToday": 500,
+            "indexingRate": 0
+          }
+        ],
+        "operatingCashTarget": {
+          "targetToday": 10000,
+          "indexingRate": 0.02
+        },
+        "unplannedCash": "sweep_above_targets",
+        "personalOrder": [
+          "personal_tfsa",
+          "personal_rrsp",
+          "taxable"
+        ],
+        "workplaceRoomPriority": "first",
+        "workplaceOverflow": "unallocated",
+        "reserveAfterTarget": "personal_investing"
+      },
+      "events": []
+    }
+  },
+  "summary": {
+    "source": "saved_configuration_and_fresh_lunch_money",
+    "dataThrough": "2026-12-04",
+    "analysisDate": "2026-12-04",
+    "transactionWindow": {
+      "startDate": "2025-12-04",
+      "endDate": "2026-12-04"
+    },
+    "projectionStartDate": "2026-12-04",
+    "currency": "CAD",
+    "amounts": "today_dollars",
+    "warnings": [
+      "no_transactions",
+      "canadian_tax_provisional",
+      "inactive_flat_tax_fields",
+      "oas_recovery_threshold_estimate",
+      "suspicious_employment_income_bases",
+      "cpp_canadian_reference_in_use",
+      "oas_canadian_reference_in_use",
+      "opening_tax_year_context_active",
+      "non_registered_tax_not_modelled",
+      "rrif_statutory_minimums_active"
+    ],
+    "caveats": [
+      "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+    ],
+    "currentAge": 38,
+    "retirementAge": 62,
+    "endAge": 95,
+    "annualInflation": 0.02,
+    "assumptions": {
+      "taxMode": "canadian_annual",
+      "minimumEndingFinancialAssetsToday": 0,
+      "returns": "Saved account returns and configured return paths",
+      "spending": "Saved spending schedule",
+      "benefits": "Saved CPP, OAS and pension assumptions"
+    },
+    "completion": "complete",
+    "retirementDate": "2050-11-30",
+    "financialAssetsAtRetirementToday": 2530805.2,
+    "retirementGoalToday": 0,
+    "goalGapToday": 2530805.2,
+    "financialAssetsDepletionAge": null,
+    "endingFinancialAssetsToday": 7125358.34
+  },
+  "assumptions": {
+    "source": "saved_configuration_and_fresh_lunch_money",
+    "dataThrough": "2026-12-04",
+    "analysisDate": "2026-12-04",
+    "transactionWindow": {
+      "startDate": "2025-12-04",
+      "endDate": "2026-12-04"
+    },
+    "projectionStartDate": "2026-12-04",
+    "currency": "CAD",
+    "amounts": "today_dollars",
+    "warnings": [
+      "no_transactions",
+      "canadian_tax_provisional",
+      "inactive_flat_tax_fields",
+      "oas_recovery_threshold_estimate",
+      "suspicious_employment_income_bases",
+      "cpp_canadian_reference_in_use",
+      "oas_canadian_reference_in_use",
+      "opening_tax_year_context_active",
+      "non_registered_tax_not_modelled",
+      "rrif_statutory_minimums_active"
+    ],
+    "caveats": [
+      "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+    ],
+    "topics": {
+      "mortgages": [
+        {
+          "item": 1,
+          "role": "primary_mortgage",
+          "treatment": "amortizing",
+          "rate": {
+            "value": 0.04,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "convention": {
+            "value": "canadian_mortgage",
+            "unit": "convention",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "payment": {
+            "value": 1200,
+            "unit": "CAD_nominal",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "frequency": "biweekly",
+          "monthlyEquivalent": {
+            "value": 2600,
+            "unit": "CAD_nominal_per_month",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "scheduleStartDate": "2026-01-15",
+          "selectedMonth": "2026-12",
+          "termKind": "legacy",
+          "termEndDate": null,
+          "projectionBoundary": "whole_calendar_month_before_interest_and_payment"
+        }
+      ],
+      "spending": {
+        "essential": {
+          "value": 0,
+          "unit": "CAD_today_per_month",
+          "source": "lunchmoney_derived",
+          "effectiveDate": "2026-12-04"
+        },
+        "discretionary": {
+          "value": 0,
+          "unit": "CAD_today_per_month",
+          "source": "lunchmoney_derived",
+          "effectiveDate": "2026-12-04"
+        },
+        "periods": [
+          {
+            "period": 1,
+            "startAge": 38,
+            "endAge": 62,
+            "source": "explicit_configuration",
+            "essentialMultiplier": {
+              "value": 1,
+              "unit": "multiplier",
+              "source": "local_configuration",
+              "effectiveDate": "2026-12-04"
+            },
+            "discretionaryMultiplier": {
+              "value": 1,
+              "unit": "multiplier",
+              "source": "local_configuration",
+              "effectiveDate": "2026-12-04"
+            }
+          },
+          {
+            "period": 2,
+            "startAge": 62,
+            "endAge": 95,
+            "source": "explicit_configuration",
+            "essentialMultiplier": {
+              "value": 1,
+              "unit": "multiplier",
+              "source": "local_configuration",
+              "effectiveDate": "2026-12-04"
+            },
+            "discretionaryMultiplier": {
+              "value": 0.6,
+              "unit": "multiplier",
+              "source": "local_configuration",
+              "effectiveDate": "2026-12-04"
+            }
+          }
+        ]
+      },
+      "returns": [
+        {
+          "item": 1,
+          "type": "cash",
+          "annualReturn": {
+            "value": 0.02,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "configuredPath": false,
+          "selectedMonth": "2026-12",
+          "selectedRate": 0.02,
+          "rateUnit": "annual_fraction",
+          "rateSource": "constant_annual_fallback"
+        },
+        {
+          "item": 2,
+          "type": "cash",
+          "annualReturn": {
+            "value": 0.02,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "configuredPath": false,
+          "selectedMonth": "2026-12",
+          "selectedRate": 0.02,
+          "rateUnit": "annual_fraction",
+          "rateSource": "constant_annual_fallback"
+        },
+        {
+          "item": 3,
+          "type": "tfsa",
+          "annualReturn": {
+            "value": 0.05,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "configuredPath": false,
+          "selectedMonth": "2026-12",
+          "selectedRate": 0.05,
+          "rateUnit": "annual_fraction",
+          "rateSource": "constant_annual_fallback"
+        },
+        {
+          "item": 4,
+          "type": "rrsp_rrif",
+          "annualReturn": {
+            "value": 0.05,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "configuredPath": false,
+          "selectedMonth": "2026-12",
+          "selectedRate": 0.05,
+          "rateUnit": "annual_fraction",
+          "rateSource": "constant_annual_fallback"
+        },
+        {
+          "item": 5,
+          "type": "rrsp_rrif",
+          "annualReturn": {
+            "value": 0.05,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "configuredPath": false,
+          "selectedMonth": "2026-12",
+          "selectedRate": 0.05,
+          "rateUnit": "annual_fraction",
+          "rateSource": "constant_annual_fallback"
+        },
+        {
+          "item": 6,
+          "type": "non_registered",
+          "annualReturn": {
+            "value": 0.05,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "configuredPath": false,
+          "selectedMonth": "2026-12",
+          "selectedRate": 0.05,
+          "rateUnit": "annual_fraction",
+          "rateSource": "constant_annual_fallback"
+        }
+      ],
+      "benefits": {
+        "cpp": {
+          "amountAt65": {
+            "value": 877.01,
+            "unit": "CAD_today_per_month",
+            "source": "canadian_reference",
+            "effectiveDate": "2026-04-01"
+          },
+          "startAge": {
+            "value": 65,
+            "unit": "age_years",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "indexing": {
+            "value": 0.02,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          }
+        },
+        "oas": {
+          "fullAmountAt65": {
+            "value": 751.97,
+            "unit": "CAD_today_per_month",
+            "source": "canadian_reference",
+            "effectiveDate": "2026-07-01"
+          },
+          "eligibilityFraction": {
+            "value": 1,
+            "unit": "fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "startAge": {
+            "value": 65,
+            "unit": "age_years",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "indexing": {
+            "value": 0.02,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          }
+        },
+        "pension": {
+          "amount": {
+            "value": 0,
+            "unit": "CAD_today_per_year",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "startAge": {
+            "value": 65,
+            "unit": "age_years",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          },
+          "indexing": {
+            "value": 0.02,
+            "unit": "annual_fraction",
+            "source": "local_configuration",
+            "effectiveDate": "2026-12-04"
+          }
+        }
+      },
+      "inflation": {
+        "fallback": {
+          "value": 0.02,
+          "unit": "annual_fraction",
+          "source": "local_configuration",
+          "effectiveDate": "2026-12-04"
+        },
+        "configuredPath": false,
+        "selectedMonth": "2026-12",
+        "selectedRate": 0.02,
+        "rateUnit": "annual_fraction",
+        "rateSource": "constant_annual_fallback"
+      },
+      "targets": {
+        "retirementAge": {
+          "value": 62,
+          "unit": "age_years",
+          "source": "local_configuration",
+          "effectiveDate": "2026-12-04"
+        },
+        "terminalAge": {
+          "value": 95,
+          "unit": "age_years",
+          "source": "local_configuration",
+          "effectiveDate": "2026-12-04"
+        },
+        "retirementGoal": {
+          "value": 0,
+          "unit": "CAD_today",
+          "source": "local_configuration",
+          "effectiveDate": "2026-12-04"
+        },
+        "terminalFloor": {
+          "value": 0,
+          "unit": "CAD_today",
+          "source": "local_configuration",
+          "effectiveDate": "2026-12-04"
+        }
+      }
+    }
+  },
+  "parity": [
+    {
+      "tool": "saved_projection_series",
+      "request": {
+        "mode": "real",
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ]
+      },
+      "response": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-12-04",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-12-04",
+          "endDate": "2026-12-04"
+        },
+        "projectionStartDate": "2026-12-04",
+        "currency": "CAD",
+        "amounts": "today_dollars",
+        "warnings": [
+          "no_transactions",
+          "canadian_tax_provisional",
+          "inactive_flat_tax_fields",
+          "oas_recovery_threshold_estimate",
+          "suspicious_employment_income_bases",
+          "cpp_canadian_reference_in_use",
+          "oas_canadian_reference_in_use",
+          "opening_tax_year_context_active",
+          "non_registered_tax_not_modelled",
+          "rrif_statutory_minimums_active"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "mode": "real",
+        "completion": "complete",
+        "completedThroughDate": "2083-11-30",
+        "completedThroughAge": 95,
+        "stoppedBeforeMonth": null,
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": null,
+        "throughYear": null,
+        "points": [
+          {
+            "year": 2026,
+            "age": 38.08,
+            "startDate": "2026-12-04",
+            "endDate": "2026-12-31",
+            "status": "partial_period",
+            "values": {
+              "financialAssets": 57277.51,
+              "totalNetWorth": 59855.06,
+              "grossCashInflow": 3993.4,
+              "netCashAvailable": 3993.4,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 2595.71,
+              "actualContributions": 1798.35,
+              "totalOutflows": 3594.06
+            }
+          },
+          {
+            "year": 2027,
+            "age": 39.08,
+            "startDate": "2027-01-01",
+            "endDate": "2027-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 107175.71,
+              "totalNetWorth": 118175.71,
+              "grossCashInflow": 47410.35,
+              "netCashAvailable": 47410.35,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 8452.55,
+              "actualContributions": 30957.14,
+              "totalOutflows": 29809.69
+            }
+          },
+          {
+            "year": 2028,
+            "age": 40.08,
+            "startDate": "2028-01-01",
+            "endDate": "2028-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 162774.84,
+              "totalNetWorth": 173774.84,
+              "grossCashInflow": 46480.74,
+              "netCashAvailable": 46480.74,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 52880.74,
+              "totalOutflows": 46480.74
+            }
+          },
+          {
+            "year": 2029,
+            "age": 41.08,
+            "startDate": "2029-01-01",
+            "endDate": "2029-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 219705.04,
+              "totalNetWorth": 230705.04,
+              "grossCashInflow": 47806.28,
+              "netCashAvailable": 47806.28,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 52606.28,
+              "totalOutflows": 47806.28
+            }
+          },
+          {
+            "year": 2030,
+            "age": 42.08,
+            "startDate": "2030-01-01",
+            "endDate": "2030-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 301230.28,
+              "totalNetWorth": 312230.28,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2031,
+            "age": 43.08,
+            "startDate": "2031-01-01",
+            "endDate": "2031-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 385153.33,
+              "totalNetWorth": 396153.33,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2032,
+            "age": 44.08,
+            "startDate": "2032-01-01",
+            "endDate": "2032-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 471544.7,
+              "totalNetWorth": 482544.7,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2033,
+            "age": 45.08,
+            "startDate": "2033-01-01",
+            "endDate": "2033-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 560477,
+              "totalNetWorth": 571477,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2034,
+            "age": 46.08,
+            "startDate": "2034-01-01",
+            "endDate": "2034-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 652024.96,
+              "totalNetWorth": 663024.96,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2035,
+            "age": 47.08,
+            "startDate": "2035-01-01",
+            "endDate": "2035-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 746265.49,
+              "totalNetWorth": 757265.49,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2036,
+            "age": 48.08,
+            "startDate": "2036-01-01",
+            "endDate": "2036-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 843277.81,
+              "totalNetWorth": 854277.81,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2037,
+            "age": 49.08,
+            "startDate": "2037-01-01",
+            "endDate": "2037-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 943143.44,
+              "totalNetWorth": 954143.44,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2038,
+            "age": 50.08,
+            "startDate": "2038-01-01",
+            "endDate": "2038-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1045946.28,
+              "totalNetWorth": 1056946.28,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2039,
+            "age": 51.08,
+            "startDate": "2039-01-01",
+            "endDate": "2039-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1151772.74,
+              "totalNetWorth": 1162772.74,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2040,
+            "age": 52.08,
+            "startDate": "2040-01-01",
+            "endDate": "2040-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1260711.74,
+              "totalNetWorth": 1271711.74,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2041,
+            "age": 53.08,
+            "startDate": "2041-01-01",
+            "endDate": "2041-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1372854.84,
+              "totalNetWorth": 1383854.84,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2042,
+            "age": 54.08,
+            "startDate": "2042-01-01",
+            "endDate": "2042-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1488296.25,
+              "totalNetWorth": 1499296.25,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2043,
+            "age": 55.08,
+            "startDate": "2043-01-01",
+            "endDate": "2043-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1607133,
+              "totalNetWorth": 1618133,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2044,
+            "age": 56.08,
+            "startDate": "2044-01-01",
+            "endDate": "2044-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1729464.96,
+              "totalNetWorth": 1740464.96,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2045,
+            "age": 57.08,
+            "startDate": "2045-01-01",
+            "endDate": "2045-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1855394.91,
+              "totalNetWorth": 1866394.91,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          }
+        ],
+        "nextYear": 2046,
+        "availablePeriodsInRange": 58,
+        "semantics": "Annual flows cover only the reported period; balances are period-end. No missing months are filled. Request nextYear as fromYear to continue."
+      }
+    },
+    {
+      "tool": "saved_projection_series",
+      "request": {
+        "mode": "real",
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2046
+      },
+      "response": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-12-04",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-12-04",
+          "endDate": "2026-12-04"
+        },
+        "projectionStartDate": "2026-12-04",
+        "currency": "CAD",
+        "amounts": "today_dollars",
+        "warnings": [
+          "no_transactions",
+          "canadian_tax_provisional",
+          "inactive_flat_tax_fields",
+          "oas_recovery_threshold_estimate",
+          "suspicious_employment_income_bases",
+          "cpp_canadian_reference_in_use",
+          "oas_canadian_reference_in_use",
+          "opening_tax_year_context_active",
+          "non_registered_tax_not_modelled",
+          "rrif_statutory_minimums_active"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "mode": "real",
+        "completion": "complete",
+        "completedThroughDate": "2083-11-30",
+        "completedThroughAge": 95,
+        "stoppedBeforeMonth": null,
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2046,
+        "throughYear": null,
+        "points": [
+          {
+            "year": 2046,
+            "age": 58.08,
+            "startDate": "2046-01-01",
+            "endDate": "2046-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1985028.67,
+              "totalNetWorth": 1996028.67,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2047,
+            "age": 59.08,
+            "startDate": "2047-01-01",
+            "endDate": "2047-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2118475.21,
+              "totalNetWorth": 2129475.21,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2048,
+            "age": 60.08,
+            "startDate": "2048-01-01",
+            "endDate": "2048-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2255846.63,
+              "totalNetWorth": 2266846.63,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2049,
+            "age": 61.08,
+            "startDate": "2049-01-01",
+            "endDate": "2049-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2397258.4,
+              "totalNetWorth": 2408258.4,
+              "grossCashInflow": 72000,
+              "netCashAvailable": 72000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 75200,
+              "totalOutflows": 72000
+            }
+          },
+          {
+            "year": 2050,
+            "age": 62.08,
+            "startDate": "2050-01-01",
+            "endDate": "2050-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2536829.33,
+              "totalNetWorth": 2547829.33,
+              "grossCashInflow": 66000,
+              "netCashAvailable": 66000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 69200,
+              "totalOutflows": 66000
+            }
+          },
+          {
+            "year": 2051,
+            "age": 63.08,
+            "startDate": "2051-01-01",
+            "endDate": "2051-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2610265.49,
+              "totalNetWorth": 2621265.49,
+              "grossCashInflow": 0,
+              "netCashAvailable": 0,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 0,
+              "totalOutflows": 0
+            }
+          },
+          {
+            "year": 2052,
+            "age": 64.08,
+            "startDate": "2052-01-01",
+            "endDate": "2052-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2685861.53,
+              "totalNetWorth": 2696861.53,
+              "grossCashInflow": 0,
+              "netCashAvailable": 0,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 0,
+              "totalOutflows": 0
+            }
+          },
+          {
+            "year": 2053,
+            "age": 65.08,
+            "startDate": "2053-01-01",
+            "endDate": "2053-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2766942.89,
+              "totalNetWorth": 2777942.89,
+              "grossCashInflow": 3257.96,
+              "netCashAvailable": 3257.96,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 3257.96,
+              "totalOutflows": 3257.96
+            }
+          },
+          {
+            "year": 2054,
+            "age": 66.08,
+            "startDate": "2054-01-01",
+            "endDate": "2054-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2866782.5,
+              "totalNetWorth": 2877782.5,
+              "grossCashInflow": 19547.76,
+              "netCashAvailable": 19374.74,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 173.02,
+              "liabilityCashPayment": 0,
+              "actualContributions": 19374.74,
+              "totalOutflows": 19547.76
+            }
+          },
+          {
+            "year": 2055,
+            "age": 67.08,
+            "startDate": "2055-01-01",
+            "endDate": "2055-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2969561.93,
+              "totalNetWorth": 2980561.93,
+              "grossCashInflow": 19547.76,
+              "netCashAvailable": 19378.1,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 169.66,
+              "liabilityCashPayment": 0,
+              "actualContributions": 19378.1,
+              "totalOutflows": 19547.76
+            }
+          },
+          {
+            "year": 2056,
+            "age": 68.08,
+            "startDate": "2056-01-01",
+            "endDate": "2056-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3075367.51,
+              "totalNetWorth": 3086367.51,
+              "grossCashInflow": 19547.76,
+              "netCashAvailable": 19381.38,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 166.38,
+              "liabilityCashPayment": 0,
+              "actualContributions": 19381.38,
+              "totalOutflows": 19547.76
+            }
+          },
+          {
+            "year": 2057,
+            "age": 69.08,
+            "startDate": "2057-01-01",
+            "endDate": "2057-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3184288.2,
+              "totalNetWorth": 3195288.2,
+              "grossCashInflow": 19547.76,
+              "netCashAvailable": 19384.6,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 163.16,
+              "liabilityCashPayment": 0,
+              "actualContributions": 19384.6,
+              "totalOutflows": 19547.76
+            }
+          },
+          {
+            "year": 2058,
+            "age": 70.08,
+            "startDate": "2058-01-01",
+            "endDate": "2058-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3296397.54,
+              "totalNetWorth": 3307397.54,
+              "grossCashInflow": 19547.76,
+              "netCashAvailable": 19369.74,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 178.02,
+              "liabilityCashPayment": 0,
+              "actualContributions": 19369.74,
+              "totalOutflows": 19547.76
+            }
+          },
+          {
+            "year": 2059,
+            "age": 71.08,
+            "startDate": "2059-01-01",
+            "endDate": "2059-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3411784.83,
+              "totalNetWorth": 3422784.83,
+              "grossCashInflow": 19547.76,
+              "netCashAvailable": 19350.39,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 197.37,
+              "liabilityCashPayment": 0,
+              "actualContributions": 19350.39,
+              "totalOutflows": 19547.76
+            }
+          },
+          {
+            "year": 2060,
+            "age": 72.08,
+            "startDate": "2060-01-01",
+            "endDate": "2060-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3520155.43,
+              "totalNetWorth": 3531155.43,
+              "grossCashInflow": 68939.18,
+              "netCashAvailable": 58331.4,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10607.78,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58331.4,
+              "totalOutflows": 68939.18
+            }
+          },
+          {
+            "year": 2061,
+            "age": 73.08,
+            "startDate": "2061-01-01",
+            "endDate": "2061-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3631720.24,
+              "totalNetWorth": 3642720.24,
+              "grossCashInflow": 68932.58,
+              "netCashAvailable": 58331.64,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10600.94,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58331.64,
+              "totalOutflows": 68932.58
+            }
+          },
+          {
+            "year": 2062,
+            "age": 74.08,
+            "startDate": "2062-01-01",
+            "endDate": "2062-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3746571.24,
+              "totalNetWorth": 3757571.24,
+              "grossCashInflow": 68931.5,
+              "netCashAvailable": 58335.45,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10596.05,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58335.45,
+              "totalOutflows": 68931.5
+            }
+          },
+          {
+            "year": 2063,
+            "age": 75.08,
+            "startDate": "2063-01-01",
+            "endDate": "2063-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3864857.24,
+              "totalNetWorth": 3875857.24,
+              "grossCashInflow": 69001,
+              "netCashAvailable": 58386.84,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10614.16,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58386.84,
+              "totalOutflows": 69001
+            }
+          },
+          {
+            "year": 2064,
+            "age": 76.08,
+            "startDate": "2064-01-01",
+            "endDate": "2064-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3987205.91,
+              "totalNetWorth": 3998205.91,
+              "grossCashInflow": 69807.72,
+              "netCashAvailable": 58938.23,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10869.49,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58938.24,
+              "totalOutflows": 69807.73
+            }
+          },
+          {
+            "year": 2065,
+            "age": 77.08,
+            "startDate": "2065-01-01",
+            "endDate": "2065-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4113172,
+              "totalNetWorth": 4124172,
+              "grossCashInflow": 69762.52,
+              "netCashAvailable": 58911.99,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10850.53,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58912,
+              "totalOutflows": 69762.53
+            }
+          }
+        ],
+        "nextYear": 2066,
+        "availablePeriodsInRange": 38,
+        "semantics": "Annual flows cover only the reported period; balances are period-end. No missing months are filled. Request nextYear as fromYear to continue."
+      }
+    },
+    {
+      "tool": "saved_projection_series",
+      "request": {
+        "mode": "real",
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2066
+      },
+      "response": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-12-04",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-12-04",
+          "endDate": "2026-12-04"
+        },
+        "projectionStartDate": "2026-12-04",
+        "currency": "CAD",
+        "amounts": "today_dollars",
+        "warnings": [
+          "no_transactions",
+          "canadian_tax_provisional",
+          "inactive_flat_tax_fields",
+          "oas_recovery_threshold_estimate",
+          "suspicious_employment_income_bases",
+          "cpp_canadian_reference_in_use",
+          "oas_canadian_reference_in_use",
+          "opening_tax_year_context_active",
+          "non_registered_tax_not_modelled",
+          "rrif_statutory_minimums_active"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "mode": "real",
+        "completion": "complete",
+        "completedThroughDate": "2083-11-30",
+        "completedThroughAge": 95,
+        "stoppedBeforeMonth": null,
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2066,
+        "throughYear": null,
+        "points": [
+          {
+            "year": 2066,
+            "age": 78.08,
+            "startDate": "2066-01-01",
+            "endDate": "2066-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4242821.12,
+              "totalNetWorth": 4253821.12,
+              "grossCashInflow": 69842.84,
+              "netCashAvailable": 58970.49,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10872.35,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58970.49,
+              "totalOutflows": 69842.84
+            }
+          },
+          {
+            "year": 2067,
+            "age": 79.08,
+            "startDate": "2067-01-01",
+            "endDate": "2067-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4376307.42,
+              "totalNetWorth": 4387307.42,
+              "grossCashInflow": 69781.52,
+              "netCashAvailable": 58933.18,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10848.34,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58933.19,
+              "totalOutflows": 69781.53
+            }
+          },
+          {
+            "year": 2068,
+            "age": 80.08,
+            "startDate": "2068-01-01",
+            "endDate": "2068-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4513715.69,
+              "totalNetWorth": 4524715.69,
+              "grossCashInflow": 69806.71,
+              "netCashAvailable": 58954.29,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10852.42,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58954.3,
+              "totalOutflows": 69806.72
+            }
+          },
+          {
+            "year": 2069,
+            "age": 81.08,
+            "startDate": "2069-01-01",
+            "endDate": "2069-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4655167.86,
+              "totalNetWorth": 4666167.86,
+              "grossCashInflow": 69811.45,
+              "netCashAvailable": 58961.49,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10849.96,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58961.49,
+              "totalOutflows": 69811.45
+            }
+          },
+          {
+            "year": 2070,
+            "age": 82.08,
+            "startDate": "2070-01-01",
+            "endDate": "2070-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4800796.42,
+              "totalNetWorth": 4811796.42,
+              "grossCashInflow": 69774.15,
+              "netCashAvailable": 58940.26,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10833.89,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58940.26,
+              "totalOutflows": 69774.15
+            }
+          },
+          {
+            "year": 2071,
+            "age": 83.08,
+            "startDate": "2071-01-01",
+            "endDate": "2071-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4950701.09,
+              "totalNetWorth": 4961701.09,
+              "grossCashInflow": 69807.59,
+              "netCashAvailable": 58966.66,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10840.93,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58966.66,
+              "totalOutflows": 69807.59
+            }
+          },
+          {
+            "year": 2072,
+            "age": 84.08,
+            "startDate": "2072-01-01",
+            "endDate": "2072-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5105020.77,
+              "totalNetWorth": 5116020.77,
+              "grossCashInflow": 69800.39,
+              "netCashAvailable": 58965.55,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10834.84,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58965.55,
+              "totalOutflows": 69800.39
+            }
+          },
+          {
+            "year": 2073,
+            "age": 85.08,
+            "startDate": "2073-01-01",
+            "endDate": "2073-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5263889.35,
+              "totalNetWorth": 5274889.35,
+              "grossCashInflow": 69780.51,
+              "netCashAvailable": 58955.79,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10824.72,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58955.79,
+              "totalOutflows": 69780.51
+            }
+          },
+          {
+            "year": 2074,
+            "age": 86.08,
+            "startDate": "2074-01-01",
+            "endDate": "2074-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5427421.87,
+              "totalNetWorth": 5438421.87,
+              "grossCashInflow": 69818.17,
+              "netCashAvailable": 58984.79,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10833.38,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58984.79,
+              "totalOutflows": 69818.17
+            }
+          },
+          {
+            "year": 2075,
+            "age": 87.08,
+            "startDate": "2075-01-01",
+            "endDate": "2075-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5595778.23,
+              "totalNetWorth": 5606778.23,
+              "grossCashInflow": 69785.47,
+              "netCashAvailable": 58966.23,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10819.24,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58966.24,
+              "totalOutflows": 69785.48
+            }
+          },
+          {
+            "year": 2076,
+            "age": 88.08,
+            "startDate": "2076-01-01",
+            "endDate": "2076-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5769091.21,
+              "totalNetWorth": 5780091.21,
+              "grossCashInflow": 69780.93,
+              "netCashAvailable": 58966.66,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10814.27,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58966.66,
+              "totalOutflows": 69780.93
+            }
+          },
+          {
+            "year": 2077,
+            "age": 89.08,
+            "startDate": "2077-01-01",
+            "endDate": "2077-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5947497.72,
+              "totalNetWorth": 5958497.72,
+              "grossCashInflow": 69803.44,
+              "netCashAvailable": 58985.27,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10818.17,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58985.27,
+              "totalOutflows": 69803.44
+            }
+          },
+          {
+            "year": 2078,
+            "age": 90.08,
+            "startDate": "2078-01-01",
+            "endDate": "2078-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6131149.8,
+              "totalNetWorth": 6142149.8,
+              "grossCashInflow": 69818.7,
+              "netCashAvailable": 58998.88,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10819.82,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58998.88,
+              "totalOutflows": 69818.7
+            }
+          },
+          {
+            "year": 2079,
+            "age": 91.08,
+            "startDate": "2079-01-01",
+            "endDate": "2079-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6320212.05,
+              "totalNetWorth": 6331212.05,
+              "grossCashInflow": 69801.93,
+              "netCashAvailable": 58990.8,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10811.13,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58990.8,
+              "totalOutflows": 69801.93
+            }
+          },
+          {
+            "year": 2080,
+            "age": 92.08,
+            "startDate": "2080-01-01",
+            "endDate": "2080-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6514789.53,
+              "totalNetWorth": 6525789.53,
+              "grossCashInflow": 69793.19,
+              "netCashAvailable": 58936.71,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10856.48,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58936.71,
+              "totalOutflows": 69793.2
+            }
+          },
+          {
+            "year": 2081,
+            "age": 93.08,
+            "startDate": "2081-01-01",
+            "endDate": "2081-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6715093.05,
+              "totalNetWorth": 6726093.05,
+              "grossCashInflow": 69796.55,
+              "netCashAvailable": 58943.2,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10853.35,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58943.2,
+              "totalOutflows": 69796.55
+            }
+          },
+          {
+            "year": 2082,
+            "age": 94.08,
+            "startDate": "2082-01-01",
+            "endDate": "2082-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6921281.63,
+              "totalNetWorth": 6932281.63,
+              "grossCashInflow": 69828.38,
+              "netCashAvailable": 58968.78,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 10859.6,
+              "liabilityCashPayment": 0,
+              "actualContributions": 58968.79,
+              "totalOutflows": 69828.39
+            }
+          },
+          {
+            "year": 2083,
+            "age": 95,
+            "startDate": "2083-01-01",
+            "endDate": "2083-11-30",
+            "status": "partial_period",
+            "values": {
+              "financialAssets": 7125358.34,
+              "totalNetWorth": 7136358.34,
+              "grossCashInflow": 18745.95,
+              "netCashAvailable": 18550.56,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 195.39,
+              "liabilityCashPayment": 0,
+              "actualContributions": 18550.56,
+              "totalOutflows": 18745.95
+            }
+          }
+        ],
+        "nextYear": null,
+        "availablePeriodsInRange": 18,
+        "semantics": "Annual flows cover only the reported period; balances are period-end. No missing months are filled. Request nextYear as fromYear to continue."
+      }
+    },
+    {
+      "tool": "saved_projection_series",
+      "request": {
+        "mode": "nominal",
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ]
+      },
+      "response": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-12-04",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-12-04",
+          "endDate": "2026-12-04"
+        },
+        "projectionStartDate": "2026-12-04",
+        "currency": "CAD",
+        "amounts": "nominal_dollars",
+        "warnings": [
+          "no_transactions",
+          "canadian_tax_provisional",
+          "inactive_flat_tax_fields",
+          "oas_recovery_threshold_estimate",
+          "suspicious_employment_income_bases",
+          "cpp_canadian_reference_in_use",
+          "oas_canadian_reference_in_use",
+          "opening_tax_year_context_active",
+          "non_registered_tax_not_modelled",
+          "rrif_statutory_minimums_active"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "mode": "nominal",
+        "completion": "complete",
+        "completedThroughDate": "2083-11-30",
+        "completedThroughAge": 95,
+        "stoppedBeforeMonth": null,
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": null,
+        "throughYear": null,
+        "points": [
+          {
+            "year": 2026,
+            "age": 38.08,
+            "startDate": "2026-12-04",
+            "endDate": "2026-12-31",
+            "status": "partial_period",
+            "values": {
+              "financialAssets": 57372.1,
+              "totalNetWorth": 59953.91,
+              "grossCashInflow": 4000,
+              "netCashAvailable": 4000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 2600,
+              "actualContributions": 1801.32,
+              "totalOutflows": 3600
+            }
+          },
+          {
+            "year": 2027,
+            "age": 39.08,
+            "startDate": "2027-01-01",
+            "endDate": "2027-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 109499.77,
+              "totalNetWorth": 120738.3,
+              "grossCashInflow": 48000,
+              "netCashAvailable": 48000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 8496.79,
+              "actualContributions": 31412.06,
+              "totalOutflows": 30189.14
+            }
+          },
+          {
+            "year": 2028,
+            "age": 40.08,
+            "startDate": "2028-01-01",
+            "endDate": "2028-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 169630.64,
+              "totalNetWorth": 181093.94,
+              "grossCashInflow": 48000,
+              "netCashAvailable": 48000,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 54587.57,
+              "totalOutflows": 48000
+            }
+          },
+          {
+            "year": 2029,
+            "age": 41.08,
+            "startDate": "2029-01-01",
+            "endDate": "2029-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 233537.81,
+              "totalNetWorth": 245230.38,
+              "grossCashInflow": 50377.76,
+              "netCashAvailable": 50377.76,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 55408.93,
+              "totalOutflows": 50377.76
+            }
+          },
+          {
+            "year": 2030,
+            "age": 42.08,
+            "startDate": "2030-01-01",
+            "endDate": "2030-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 326599.86,
+              "totalNetWorth": 338526.28,
+              "grossCashInflow": 77359.77,
+              "netCashAvailable": 77359.77,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 80775.31,
+              "totalOutflows": 77359.77
+            }
+          },
+          {
+            "year": 2031,
+            "age": 43.08,
+            "startDate": "2031-01-01",
+            "endDate": "2031-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 425942.72,
+              "totalNetWorth": 438107.67,
+              "grossCashInflow": 78906.96,
+              "netCashAvailable": 78906.96,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 82390.82,
+              "totalOutflows": 78906.96
+            }
+          },
+          {
+            "year": 2032,
+            "age": 44.08,
+            "startDate": "2032-01-01",
+            "endDate": "2032-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 531912.97,
+              "totalNetWorth": 544321.22,
+              "grossCashInflow": 80485.1,
+              "netCashAvailable": 80485.1,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 84038.63,
+              "totalOutflows": 80485.1
+            }
+          },
+          {
+            "year": 2033,
+            "age": 45.08,
+            "startDate": "2033-01-01",
+            "endDate": "2033-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 644875.2,
+              "totalNetWorth": 657531.61,
+              "grossCashInflow": 82094.81,
+              "netCashAvailable": 82094.81,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 85719.41,
+              "totalOutflows": 82094.81
+            }
+          },
+          {
+            "year": 2034,
+            "age": 46.08,
+            "startDate": "2034-01-01",
+            "endDate": "2034-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 765212.88,
+              "totalNetWorth": 778122.42,
+              "grossCashInflow": 83736.7,
+              "netCashAvailable": 83736.7,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 87433.79,
+              "totalOutflows": 83736.7
+            }
+          },
+          {
+            "year": 2035,
+            "age": 47.08,
+            "startDate": "2035-01-01",
+            "endDate": "2035-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 893329.31,
+              "totalNetWorth": 906497.04,
+              "grossCashInflow": 85411.44,
+              "netCashAvailable": 85411.44,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 89182.47,
+              "totalOutflows": 85411.44
+            }
+          },
+          {
+            "year": 2036,
+            "age": 48.08,
+            "startDate": "2036-01-01",
+            "endDate": "2036-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1029648.7,
+              "totalNetWorth": 1043079.78,
+              "grossCashInflow": 87119.66,
+              "netCashAvailable": 87119.66,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 90966.12,
+              "totalOutflows": 87119.66
+            }
+          },
+          {
+            "year": 2037,
+            "age": 49.08,
+            "startDate": "2037-01-01",
+            "endDate": "2037-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1174617.08,
+              "totalNetWorth": 1188316.79,
+              "grossCashInflow": 88862.06,
+              "netCashAvailable": 88862.06,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 92785.44,
+              "totalOutflows": 88862.06
+            }
+          },
+          {
+            "year": 2038,
+            "age": 50.08,
+            "startDate": "2038-01-01",
+            "endDate": "2038-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1328703.63,
+              "totalNetWorth": 1342677.33,
+              "grossCashInflow": 90639.3,
+              "netCashAvailable": 90639.3,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 94641.15,
+              "totalOutflows": 90639.3
+            }
+          },
+          {
+            "year": 2039,
+            "age": 51.08,
+            "startDate": "2039-01-01",
+            "endDate": "2039-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1492401.61,
+              "totalNetWorth": 1506654.78,
+              "grossCashInflow": 92452.09,
+              "netCashAvailable": 92452.09,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 96533.97,
+              "totalOutflows": 92452.09
+            }
+          },
+          {
+            "year": 2040,
+            "age": 52.08,
+            "startDate": "2040-01-01",
+            "endDate": "2040-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1666229.74,
+              "totalNetWorth": 1680767.98,
+              "grossCashInflow": 94301.13,
+              "netCashAvailable": 94301.13,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 98464.65,
+              "totalOutflows": 94301.13
+            }
+          },
+          {
+            "year": 2041,
+            "age": 53.08,
+            "startDate": "2041-01-01",
+            "endDate": "2041-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 1850733.46,
+              "totalNetWorth": 1865562.46,
+              "grossCashInflow": 96187.15,
+              "netCashAvailable": 96187.15,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 100433.95,
+              "totalOutflows": 96187.15
+            }
+          },
+          {
+            "year": 2042,
+            "age": 54.08,
+            "startDate": "2042-01-01",
+            "endDate": "2042-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2046486.19,
+              "totalNetWorth": 2061611.77,
+              "grossCashInflow": 98110.89,
+              "netCashAvailable": 98110.89,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 102442.63,
+              "totalOutflows": 98110.89
+            }
+          },
+          {
+            "year": 2043,
+            "age": 55.08,
+            "startDate": "2043-01-01",
+            "endDate": "2043-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2254090.88,
+              "totalNetWorth": 2269518.97,
+              "grossCashInflow": 100073.11,
+              "netCashAvailable": 100073.11,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 104491.48,
+              "totalOutflows": 100073.11
+            }
+          },
+          {
+            "year": 2044,
+            "age": 56.08,
+            "startDate": "2044-01-01",
+            "endDate": "2044-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2474181.4,
+              "totalNetWorth": 2489918.06,
+              "grossCashInflow": 102074.57,
+              "netCashAvailable": 102074.57,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 106581.31,
+              "totalOutflows": 102074.57
+            }
+          },
+          {
+            "year": 2045,
+            "age": 57.08,
+            "startDate": "2045-01-01",
+            "endDate": "2045-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2707424.18,
+              "totalNetWorth": 2723475.57,
+              "grossCashInflow": 104116.06,
+              "netCashAvailable": 104116.06,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 108712.93,
+              "totalOutflows": 104116.06
+            }
+          }
+        ],
+        "nextYear": 2046,
+        "availablePeriodsInRange": 58,
+        "semantics": "Annual flows cover only the reported period; balances are period-end. No missing months are filled. Request nextYear as fromYear to continue."
+      }
+    },
+    {
+      "tool": "saved_projection_series",
+      "request": {
+        "mode": "nominal",
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2046
+      },
+      "response": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-12-04",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-12-04",
+          "endDate": "2026-12-04"
+        },
+        "projectionStartDate": "2026-12-04",
+        "currency": "CAD",
+        "amounts": "nominal_dollars",
+        "warnings": [
+          "no_transactions",
+          "canadian_tax_provisional",
+          "inactive_flat_tax_fields",
+          "oas_recovery_threshold_estimate",
+          "suspicious_employment_income_bases",
+          "cpp_canadian_reference_in_use",
+          "oas_canadian_reference_in_use",
+          "opening_tax_year_context_active",
+          "non_registered_tax_not_modelled",
+          "rrif_statutory_minimums_active"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "mode": "nominal",
+        "completion": "complete",
+        "completedThroughDate": "2083-11-30",
+        "completedThroughAge": 95,
+        "stoppedBeforeMonth": null,
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2046,
+        "throughYear": null,
+        "points": [
+          {
+            "year": 2046,
+            "age": 58.08,
+            "startDate": "2046-01-01",
+            "endDate": "2046-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 2954519.77,
+              "totalNetWorth": 2970892.19,
+              "grossCashInflow": 106198.39,
+              "netCashAvailable": 106198.39,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 110887.19,
+              "totalOutflows": 106198.39
+            }
+          },
+          {
+            "year": 2047,
+            "age": 59.08,
+            "startDate": "2047-01-01",
+            "endDate": "2047-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3216204.63,
+              "totalNetWorth": 3232904.5,
+              "grossCashInflow": 108322.35,
+              "netCashAvailable": 108322.35,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 113104.94,
+              "totalOutflows": 108322.35
+            }
+          },
+          {
+            "year": 2048,
+            "age": 60.08,
+            "startDate": "2048-01-01",
+            "endDate": "2048-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3493252.91,
+              "totalNetWorth": 3510286.77,
+              "grossCashInflow": 110488.8,
+              "netCashAvailable": 110488.8,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 115367.04,
+              "totalOutflows": 110488.8
+            }
+          },
+          {
+            "year": 2049,
+            "age": 61.08,
+            "startDate": "2049-01-01",
+            "endDate": "2049-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 3786478.37,
+              "totalNetWorth": 3803852.91,
+              "grossCashInflow": 112698.58,
+              "netCashAvailable": 112698.58,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 117674.38,
+              "totalOutflows": 112698.58
+            }
+          },
+          {
+            "year": 2050,
+            "age": 62.08,
+            "startDate": "2050-01-01",
+            "endDate": "2050-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4087069.79,
+              "totalNetWorth": 4104791.82,
+              "grossCashInflow": 105285.99,
+              "netCashAvailable": 105285.99,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 110361.3,
+              "totalOutflows": 105285.99
+            }
+          },
+          {
+            "year": 2051,
+            "age": 63.08,
+            "startDate": "2051-01-01",
+            "endDate": "2051-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4289489.96,
+              "totalNetWorth": 4307566.43,
+              "grossCashInflow": 0,
+              "netCashAvailable": 0,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 0,
+              "totalOutflows": 0
+            }
+          },
+          {
+            "year": 2052,
+            "age": 64.08,
+            "startDate": "2052-01-01",
+            "endDate": "2052-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4501992.49,
+              "totalNetWorth": 4520430.49,
+              "grossCashInflow": 0,
+              "netCashAvailable": 0,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 0,
+              "totalOutflows": 0
+            }
+          },
+          {
+            "year": 2053,
+            "age": 65.08,
+            "startDate": "2053-01-01",
+            "endDate": "2053-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4730657.59,
+              "totalNetWorth": 4749464.35,
+              "grossCashInflow": 5565.56,
+              "netCashAvailable": 5565.56,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 0,
+              "liabilityCashPayment": 0,
+              "actualContributions": 5565.56,
+              "totalOutflows": 5565.56
+            }
+          },
+          {
+            "year": 2054,
+            "age": 66.08,
+            "startDate": "2054-01-01",
+            "endDate": "2054-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 4999381,
+              "totalNetWorth": 5018563.9,
+              "grossCashInflow": 33781.88,
+              "netCashAvailable": 33481.88,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 300,
+              "liabilityCashPayment": 0,
+              "actualContributions": 33481.88,
+              "totalOutflows": 33781.88
+            }
+          },
+          {
+            "year": 2055,
+            "age": 67.08,
+            "startDate": "2055-01-01",
+            "endDate": "2055-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5282190.36,
+              "totalNetWorth": 5301756.91,
+              "grossCashInflow": 34457.52,
+              "netCashAvailable": 34157.52,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 300,
+              "liabilityCashPayment": 0,
+              "actualContributions": 34157.52,
+              "totalOutflows": 34457.52
+            }
+          },
+          {
+            "year": 2056,
+            "age": 68.08,
+            "startDate": "2056-01-01",
+            "endDate": "2056-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5579802.87,
+              "totalNetWorth": 5599760.76,
+              "grossCashInflow": 35146.67,
+              "netCashAvailable": 34846.67,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 300,
+              "liabilityCashPayment": 0,
+              "actualContributions": 34846.67,
+              "totalOutflows": 35146.67
+            }
+          },
+          {
+            "year": 2057,
+            "age": 69.08,
+            "startDate": "2057-01-01",
+            "endDate": "2057-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 5892971.94,
+              "totalNetWorth": 5913328.98,
+              "grossCashInflow": 35849.6,
+              "netCashAvailable": 35549.6,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 300,
+              "liabilityCashPayment": 0,
+              "actualContributions": 35549.6,
+              "totalOutflows": 35849.6
+            }
+          },
+          {
+            "year": 2058,
+            "age": 70.08,
+            "startDate": "2058-01-01",
+            "endDate": "2058-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6222454.91,
+              "totalNetWorth": 6243219.09,
+              "grossCashInflow": 36566.59,
+              "netCashAvailable": 36232.59,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 334,
+              "liabilityCashPayment": 0,
+              "actualContributions": 36232.59,
+              "totalOutflows": 36566.59
+            }
+          },
+          {
+            "year": 2059,
+            "age": 71.08,
+            "startDate": "2059-01-01",
+            "endDate": "2059-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6569071.41,
+              "totalNetWorth": 6590250.88,
+              "grossCashInflow": 37297.92,
+              "netCashAvailable": 36920.04,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 377.88,
+              "liabilityCashPayment": 0,
+              "actualContributions": 36920.04,
+              "totalOutflows": 37297.92
+            }
+          },
+          {
+            "year": 2060,
+            "age": 72.08,
+            "startDate": "2060-01-01",
+            "endDate": "2060-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 6913283.4,
+              "totalNetWorth": 6934886.46,
+              "grossCashInflow": 135044.4,
+              "netCashAvailable": 114213.82,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 20830.58,
+              "liabilityCashPayment": 0,
+              "actualContributions": 114213.82,
+              "totalOutflows": 135044.4
+            }
+          },
+          {
+            "year": 2061,
+            "age": 73.08,
+            "startDate": "2061-01-01",
+            "endDate": "2061-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 7275034.86,
+              "totalNetWorth": 7297069.98,
+              "grossCashInflow": 137732.06,
+              "netCashAvailable": 116498.57,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 21233.49,
+              "liabilityCashPayment": 0,
+              "actualContributions": 116498.57,
+              "totalOutflows": 137732.06
+            }
+          },
+          {
+            "year": 2062,
+            "age": 74.08,
+            "startDate": "2062-01-01",
+            "endDate": "2062-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 7655205.6,
+              "totalNetWorth": 7677681.42,
+              "grossCashInflow": 140484.49,
+              "netCashAvailable": 118836.35,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 21648.14,
+              "liabilityCashPayment": 0,
+              "actualContributions": 118836.35,
+              "totalOutflows": 140484.49
+            }
+          },
+          {
+            "year": 2063,
+            "age": 75.08,
+            "startDate": "2063-01-01",
+            "endDate": "2063-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 8054832.11,
+              "totalNetWorth": 8077757.45,
+              "grossCashInflow": 143439.03,
+              "netCashAvailable": 121320.26,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 22118.77,
+              "liabilityCashPayment": 0,
+              "actualContributions": 121320.26,
+              "totalOutflows": 143439.03
+            }
+          },
+          {
+            "year": 2064,
+            "age": 76.08,
+            "startDate": "2064-01-01",
+            "endDate": "2064-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 8476018.03,
+              "totalNetWorth": 8499401.87,
+              "grossCashInflow": 148005.46,
+              "netCashAvailable": 124901.94,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 23103.52,
+              "liabilityCashPayment": 0,
+              "actualContributions": 124901.94,
+              "totalOutflows": 148005.46
+            }
+          },
+          {
+            "year": 2065,
+            "age": 77.08,
+            "startDate": "2065-01-01",
+            "endDate": "2065-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 8918673.19,
+              "totalNetWorth": 8942524.71,
+              "grossCashInflow": 150867.56,
+              "netCashAvailable": 127343.12,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 23524.44,
+              "liabilityCashPayment": 0,
+              "actualContributions": 127343.12,
+              "totalOutflows": 150867.56
+            }
+          }
+        ],
+        "nextYear": 2066,
+        "availablePeriodsInRange": 38,
+        "semantics": "Annual flows cover only the reported period; balances are period-end. No missing months are filled. Request nextYear as fromYear to continue."
+      }
+    },
+    {
+      "tool": "saved_projection_series",
+      "request": {
+        "mode": "nominal",
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2066
+      },
+      "response": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-12-04",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-12-04",
+          "endDate": "2026-12-04"
+        },
+        "projectionStartDate": "2026-12-04",
+        "currency": "CAD",
+        "amounts": "nominal_dollars",
+        "warnings": [
+          "no_transactions",
+          "canadian_tax_provisional",
+          "inactive_flat_tax_fields",
+          "oas_recovery_threshold_estimate",
+          "suspicious_employment_income_bases",
+          "cpp_canadian_reference_in_use",
+          "oas_canadian_reference_in_use",
+          "opening_tax_year_context_active",
+          "non_registered_tax_not_modelled",
+          "rrif_statutory_minimums_active"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "mode": "nominal",
+        "completion": "complete",
+        "completedThroughDate": "2083-11-30",
+        "completedThroughAge": 95,
+        "stoppedBeforeMonth": null,
+        "measures": [
+          "financialAssets",
+          "totalNetWorth",
+          "grossCashInflow",
+          "netCashAvailable",
+          "essential",
+          "discretionary",
+          "tax",
+          "liabilityCashPayment",
+          "actualContributions",
+          "totalOutflows"
+        ],
+        "fromYear": 2066,
+        "throughYear": null,
+        "points": [
+          {
+            "year": 2066,
+            "age": 78.08,
+            "startDate": "2066-01-01",
+            "endDate": "2066-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 9383789.86,
+              "totalNetWorth": 9408118.41,
+              "grossCashInflow": 154062.54,
+              "netCashAvailable": 130019.41,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 24043.13,
+              "liabilityCashPayment": 0,
+              "actualContributions": 130019.41,
+              "totalOutflows": 154062.54
+            }
+          },
+          {
+            "year": 2067,
+            "age": 79.08,
+            "startDate": "2067-01-01",
+            "endDate": "2067-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 9872600.09,
+              "totalNetWorth": 9897415.21,
+              "grossCashInflow": 157005.47,
+              "netCashAvailable": 132535.7,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 24469.77,
+              "liabilityCashPayment": 0,
+              "actualContributions": 132535.7,
+              "totalOutflows": 157005.47
+            }
+          },
+          {
+            "year": 2068,
+            "age": 80.08,
+            "startDate": "2068-01-01",
+            "endDate": "2068-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 10386233.82,
+              "totalNetWorth": 10411545.24,
+              "grossCashInflow": 160203.54,
+              "netCashAvailable": 135235.01,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 24968.53,
+              "liabilityCashPayment": 0,
+              "actualContributions": 135235.01,
+              "totalOutflows": 160203.54
+            }
+          },
+          {
+            "year": 2069,
+            "age": 81.08,
+            "startDate": "2069-01-01",
+            "endDate": "2069-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 10925955.11,
+              "totalNetWorth": 10951772.76,
+              "grossCashInflow": 163418.72,
+              "netCashAvailable": 137956.57,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 25462.15,
+              "liabilityCashPayment": 0,
+              "actualContributions": 137956.57,
+              "totalOutflows": 163418.72
+            }
+          },
+          {
+            "year": 2070,
+            "age": 82.08,
+            "startDate": "2070-01-01",
+            "endDate": "2070-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 11493109.1,
+              "totalNetWorth": 11519443.11,
+              "grossCashInflow": 166597.81,
+              "netCashAvailable": 140664.91,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 25932.9,
+              "liabilityCashPayment": 0,
+              "actualContributions": 140664.91,
+              "totalOutflows": 166597.81
+            }
+          },
+          {
+            "year": 2071,
+            "age": 83.08,
+            "startDate": "2071-01-01",
+            "endDate": "2071-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 12089020.56,
+              "totalNetWorth": 12115881.25,
+              "grossCashInflow": 170011.42,
+              "netCashAvailable": 143542.75,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 26468.67,
+              "liabilityCashPayment": 0,
+              "actualContributions": 143542.75,
+              "totalOutflows": 170011.42
+            }
+          },
+          {
+            "year": 2072,
+            "age": 84.08,
+            "startDate": "2072-01-01",
+            "endDate": "2072-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 12715167.79,
+              "totalNetWorth": 12742565.69,
+              "grossCashInflow": 173393.71,
+              "netCashAvailable": 146410.92,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 26982.79,
+              "liabilityCashPayment": 0,
+              "actualContributions": 146410.92,
+              "totalOutflows": 173393.71
+            }
+          },
+          {
+            "year": 2073,
+            "age": 85.08,
+            "startDate": "2073-01-01",
+            "endDate": "2073-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 13373081.94,
+              "totalNetWorth": 13401027.8,
+              "grossCashInflow": 176811.08,
+              "netCashAvailable": 149314.38,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 27496.7,
+              "liabilityCashPayment": 0,
+              "actualContributions": 149314.38,
+              "totalOutflows": 176811.08
+            }
+          },
+          {
+            "year": 2074,
+            "age": 86.08,
+            "startDate": "2074-01-01",
+            "endDate": "2074-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 14064312.47,
+              "totalNetWorth": 14092817.24,
+              "grossCashInflow": 180444.9,
+              "netCashAvailable": 152375.84,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 28069.06,
+              "liabilityCashPayment": 0,
+              "actualContributions": 152375.84,
+              "totalOutflows": 180444.9
+            }
+          },
+          {
+            "year": 2075,
+            "age": 87.08,
+            "startDate": "2075-01-01",
+            "endDate": "2075-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 14790593.17,
+              "totalNetWorth": 14819668.04,
+              "grossCashInflow": 183967.37,
+              "netCashAvailable": 155374.48,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 28592.89,
+              "liabilityCashPayment": 0,
+              "actualContributions": 155374.48,
+              "totalOutflows": 183967.37
+            }
+          },
+          {
+            "year": 2076,
+            "age": 88.08,
+            "startDate": "2076-01-01",
+            "endDate": "2076-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 15553662.62,
+              "totalNetWorth": 15583318.99,
+              "grossCashInflow": 187634.46,
+              "netCashAvailable": 158483.09,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 29151.37,
+              "liabilityCashPayment": 0,
+              "actualContributions": 158483.09,
+              "totalOutflows": 187634.46
+            }
+          },
+          {
+            "year": 2077,
+            "age": 89.08,
+            "startDate": "2077-01-01",
+            "endDate": "2077-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 16355345.57,
+              "totalNetWorth": 16385595.06,
+              "grossCashInflow": 191449.05,
+              "netCashAvailable": 161703.97,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 29745.08,
+              "liabilityCashPayment": 0,
+              "actualContributions": 161703.97,
+              "totalOutflows": 191449.05
+            }
+          },
+          {
+            "year": 2078,
+            "age": 90.08,
+            "startDate": "2078-01-01",
+            "endDate": "2078-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 17197587.99,
+              "totalNetWorth": 17228442.47,
+              "grossCashInflow": 195320.84,
+              "netCashAvailable": 164976.25,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 30344.59,
+              "liabilityCashPayment": 0,
+              "actualContributions": 164976.25,
+              "totalOutflows": 195320.84
+            }
+          },
+          {
+            "year": 2079,
+            "age": 91.08,
+            "startDate": "2079-01-01",
+            "endDate": "2079-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 18082456.69,
+              "totalNetWorth": 18113928.26,
+              "grossCashInflow": 199179.28,
+              "netCashAvailable": 168252.8,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 30926.48,
+              "liabilityCashPayment": 0,
+              "actualContributions": 168252.8,
+              "totalOutflows": 199179.28
+            }
+          },
+          {
+            "year": 2080,
+            "age": 92.08,
+            "startDate": "2080-01-01",
+            "endDate": "2080-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 19011936.11,
+              "totalNetWorth": 19044037.12,
+              "grossCashInflow": 203137.37,
+              "netCashAvailable": 171460.11,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 31677.26,
+              "liabilityCashPayment": 0,
+              "actualContributions": 171460.11,
+              "totalOutflows": 203137.37
+            }
+          },
+          {
+            "year": 2081,
+            "age": 93.08,
+            "startDate": "2081-01-01",
+            "endDate": "2081-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 19988406.05,
+              "totalNetWorth": 20021149.08,
+              "grossCashInflow": 207210.1,
+              "netCashAvailable": 174908.57,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 32301.53,
+              "liabilityCashPayment": 0,
+              "actualContributions": 174908.57,
+              "totalOutflows": 207210.1
+            }
+          },
+          {
+            "year": 2082,
+            "age": 94.08,
+            "startDate": "2082-01-01",
+            "endDate": "2082-12-31",
+            "status": "complete_calendar_year",
+            "values": {
+              "financialAssets": 21014198.05,
+              "totalNetWorth": 21047595.94,
+              "grossCashInflow": 211450.96,
+              "netCashAvailable": 178484.37,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 32966.59,
+              "liabilityCashPayment": 0,
+              "actualContributions": 178484.37,
+              "totalOutflows": 211450.96
+            }
+          },
+          {
+            "year": 2083,
+            "age": 95,
+            "startDate": "2083-01-01",
+            "endDate": "2083-11-30",
+            "status": "partial_period",
+            "values": {
+              "financialAssets": 22030101.63,
+              "totalNetWorth": 22064111.3,
+              "grossCashInflow": 57483.03,
+              "netCashAvailable": 56883.03,
+              "essential": 0,
+              "discretionary": 0,
+              "tax": 600,
+              "liabilityCashPayment": 0,
+              "actualContributions": 56883.03,
+              "totalOutflows": 57483.03
+            }
+          }
+        ],
+        "nextYear": null,
+        "availablePeriodsInRange": 18,
+        "semantics": "Annual flows cover only the reported period; balances are period-end. No missing months are filled. Request nextYear as fromYear to continue."
+      }
+    }
+  ],
+  "fixedTarget": {
+    "retirementAge": 62,
+    "date": "2050-12",
+    "status": "blocked",
+    "extraAssetsAtRetirementToday": null,
+    "failure": {
+      "date": "2028-09",
+      "category": "required_savings",
+      "shortfallToday": 800
+    }
+  },
+  "fire": {
+    "request": {
+      "retirementAge": 62,
+      "stepMonths": 12,
+      "fullCppBenefitMultiplier": 1,
+      "solveCoastIncome": false,
+      "coast": null,
+      "barista": null
+    },
+    "response": {
+      "source": "saved_configuration_and_fresh_lunch_money",
+      "dataThrough": "2026-12-04",
+      "analysisDate": "2026-12-04",
+      "transactionWindow": {
+        "startDate": "2025-12-04",
+        "endDate": "2026-12-04"
+      },
+      "projectionStartDate": "2026-12-04",
+      "currency": "CAD",
+      "amounts": "today_dollars",
+      "warnings": [
+        "no_transactions",
+        "canadian_tax_provisional",
+        "inactive_flat_tax_fields",
+        "oas_recovery_threshold_estimate",
+        "suspicious_employment_income_bases",
+        "cpp_canadian_reference_in_use",
+        "oas_canadian_reference_in_use",
+        "opening_tax_year_context_active",
+        "non_registered_tax_not_modelled",
+        "rrif_statutory_minimums_active"
+      ],
+      "caveats": [
+        "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+      ],
+      "mode": "goal",
+      "assumptions": {
+        "retirementAge": 62,
+        "stepMonths": 12,
+        "fullCppBenefitMultiplier": 1,
+        "solveCoastIncome": false,
+        "coast": null,
+        "barista": null,
+        "notes": [
+          "Illustrative Ontario gross-to-net estimate; no new employer match or workplace withholding. Saved personal saving and spending retained except Coast's no-saving alternative.",
+          "Salary indexed with saved inflation; CPP unchanged unless explicitly selected. Results are conditional tested boundaries, not global optima.",
+          "Coast, Barista and Full are separate alternatives. Missing employment terms leave that alternative unavailable. First passing tested date only; an unavailable earlier check prevents an earliest-date claim."
+        ]
+      },
+      "lastCandidateAge": 62,
+      "stressConfigured": false,
+      "results": [
+        {
+          "kind": "coast",
+          "path": "baseline",
+          "status": "unavailable",
+          "candidate": null,
+          "testedDates": 0
+        },
+        {
+          "kind": "barista",
+          "path": "baseline",
+          "status": "unavailable",
+          "candidate": null,
+          "testedDates": 0
+        },
+        {
+          "kind": "full",
+          "path": "baseline",
+          "status": "future",
+          "candidate": {
+            "age": 39,
+            "date": "2027-12",
+            "passes": true,
+            "terminalFinancialAssetsToday": 1307014.4013060392,
+            "provisionalTax": true,
+            "failure": null,
+            "monthlyFunding": null,
+            "coastIncome": null
+          },
+          "testedDates": 2
+        }
+      ],
+      "fundingAdjustments": [
+        {
+          "path": "baseline",
+          "retirementAge": 62,
+          "date": "2050-12",
+          "status": "blocked",
+          "failure": {
+            "date": "2028-09",
+            "category": "required_savings",
+            "shortfallToday": 800
+          },
+          "extraAssetsAtRetirementToday": null
+        }
+      ]
+    },
+    "tested": [
+      {
+        "kind": "coast",
+        "path": "baseline",
+        "candidates": []
+      },
+      {
+        "kind": "barista",
+        "path": "baseline",
+        "candidates": []
+      },
+      {
+        "kind": "full",
+        "path": "baseline",
+        "candidates": [
+          {
+            "age": 38,
+            "date": "2026-12",
+            "passes": false,
+            "terminalFinancialAssetsToday": 1095717.639060271,
+            "failure": {
+              "date": "2026-12",
+              "category": "reserve",
+              "shortfallToday": 18000
+            }
+          },
+          {
+            "age": 39,
+            "date": "2027-12",
+            "passes": true,
+            "terminalFinancialAssetsToday": 1307014.4013060392,
+            "failure": null
+          }
+        ]
+      }
+    ]
+  }
+}

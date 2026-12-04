@@ -1,3 +1,8 @@
+import { mkdir } from "node:fs/promises";
+import type { CurrentBaseline } from "../src/domain/baseline/types";
+import type { ProjectionResult } from "../src/domain/projection/types";
+import type { calculateRetirementReadiness, FireMilestoneResult } from "../src/domain/projection/fire-milestones";
+import { buildAnnualChartData } from "../src/domain/projection/presentation";
 import { renewalTreatment } from "./fixtures/mortgage-renewals";
 // After npm run build: node --import tsx tests/mcp-http.ts
 import assert from "node:assert/strict";
@@ -15,7 +20,18 @@ async function main() {
 const token = "synthetic-mcp-http-credential", exportToken = "synthetic-export-http-credential";
 const directory = await mkdtemp(join(tmpdir(), "planner-mcp-"));
 const active = join(directory, "active.yaml"), fixturePath = join(directory, "baseline.json"), readsPath = join(directory, "reads");
-const original = await readFile("config/planner.example.yaml", "utf8"), config = parse(original);
+let original = await readFile("config/planner.example.yaml", "utf8");
+const config = parse(original);
+if (process.env.BENCHMARK_EVIDENCE_DIR) {
+  const now = new Date("2026-12-04T00:00:00.000Z");
+  config.tax = { mode: "canadian_annual", province: "ON", referenceYear: 2026,
+    futureIndexingRate: .02, pensionIncomeCreditEligible: false,
+    openingTaxYearBeforeProjectionMonth: { calendarYear: now.getUTCFullYear(),
+      throughMonth: now.getUTCMonth(), income: { employment: 100000 * now.getUTCMonth() / 12,
+        cpp: 0, oas: 0, pension: 0, rrspWithdrawals: 0, rrifWithdrawals: 0, otherTaxableIncome: 0 } } };
+  config.employmentIncomePhases[0].annualNetCashToday = 48000;
+  original = stringify(config);
+}
 const accounts = Object.keys(config.accountMappings).map(key => ({ source: key.split(":")[0], id: key.split(":")[1], name: "synthetic-private-account-marker", display_name: null, to_base: 1000, status: "active", balance_as_of: "2026-07-01T00:00:00Z", balance_last_update: "2026-07-01T00:00:00Z" }));
 await writeFile(active, original); await writeFile(readsPath, "");
 const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accounts, fail }));
@@ -91,7 +107,93 @@ try {
         for (const marker of ["synthetic-private", "manual:", "projectionInputs", "lunchMoneyMappings", token, "sourceDescription"]) assert.ok(!text.includes(marker), `${name} privacy`);
         return response.structuredContent as Record<string, unknown>;
       };
+      // Use the actual saved baseline for both HTTP boundaries. No separately
+      // reconstructed defaults, clock, salary estimate or dollar basis.
+      const baselineResponse = await fetch(`${origin}/api/v1/baseline/current`);
+      assert.equal(baselineResponse.status, 200);
+      const baseline = await baselineResponse.json() as CurrentBaseline;
+      const project = async (extra: Record<string, unknown> = {}) => {
+        const response = await fetch(`${origin}/api/v1/projections`, { method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ inputs: baseline.projectionInputs, ...extra }) });
+        assert.equal(response.status, 200);
+        return response.json();
+      };
+      const projection = await project() as ProjectionResult;
+      assert.equal(b.financialAssetsAtRetirementToday, projection.summary.financialAssetsAtRetirementToday);
+      assert.equal(b.endingFinancialAssetsToday, projection.summary.endingFinancialAssetsToday);
+      assert.equal(b.retirementDate, projection.summary.retirementDate);
+      const parity: unknown[] = [];
+      const measures = ["financialAssets", "totalNetWorth", "grossCashInflow", "netCashAvailable",
+        "essential", "discretionary", "tax", "liabilityCashPayment", "actualContributions", "totalOutflows"] as const;
+      for (const mode of ["real", "nominal"] as const) {
+        const chart = buildAnnualChartData(baseline.projectionInputs, projection, mode);
+        let fromYear: number | undefined;
+        do {
+          const args = { mode, measures, ...(fromYear === undefined ? {} : { fromYear }) };
+          const page = await invoke("saved_projection_series", args);
+          for (const point of page.points as Array<{ year: number; status: string; values: Record<string, number> }>) {
+            const index = projection.annual.findIndex(a => a.calendarYear === point.year);
+            assert.equal(point.status, projection.annual[index].period.status);
+            for (const measure of measures) assert.equal(point.values[measure],
+              measure === "totalOutflows" ? projection.annual[index][mode].outflows.total : chart[index][measure]);
+          }
+          parity.push({ tool: "saved_projection_series", request: args, response: page });
+          fromYear = page.nextYear === null ? undefined : Number(page.nextYear);
+        } while (fromYear !== undefined);
+      }
+      const fireRequest = { retirementAge: baseline.projectionInputs.person.retirementAge,
+        stepMonths: 12, fullCppBenefitMultiplier: 1, solveCoastIncome: false, coast: null, barista: null };
+      const fire = await project({ fireMilestones: fireRequest }) as FireMilestoneResult;
+      const mcpFire = await invoke("fire_milestones", { mode: "goal", retirementAge: fireRequest.retirementAge,
+        stepMonths: 12, fullCppBenefitMultiplier: 1 });
+      const results = mcpFire.results as Array<{ kind: string; path: string; status: string;
+        candidate: { age: number; date: string; passes: boolean; terminalFinancialAssetsToday: number } | null }>;
+      for (const actual of results) {
+        const expected = fire.results.find(x => x.kind === actual.kind && x.path === actual.path)!;
+        assert.equal(actual.status, expected.status);
+        assert.equal(actual.candidate?.age, expected.candidate?.age);
+        assert.equal(actual.candidate?.date, expected.candidate?.date);
+        assert.equal(actual.candidate?.passes, expected.candidate?.passes);
+        assert.equal(actual.candidate?.terminalFinancialAssetsToday, expected.candidate?.terminalFinancialAssetsToday);
+      }
+      const readiness = await project({ retirementReadiness: true }) as ReturnType<typeof calculateRetirementReadiness>;
+      const fixed = (mcpFire.fundingAdjustments as Array<{ retirementAge: number; status: string }>)[0];
+      assert.equal(fixed.retirementAge, fire.fundingAdjustments![0].retirementAge);
+      assert.equal(fixed.status, fire.fundingAdjustments![0].status);
       const assumptions = await invoke("saved_plan_assumptions", { topics: ["mortgages", "spending", "returns", "benefits", "inflation", "targets"] });
+      assert.deepEqual(await project(), projection, "Repeated projection is deterministic");
+      if (process.env.BENCHMARK_EVIDENCE_DIR) {
+        const full = fire.results.find(x => x.kind === "full" && x.path === "baseline")!;
+        assert(full.candidate?.passes, "Synthetic earliest tested Full FIRE candidate passes");
+        assert(full.tested.some(c => c.age < full.candidate!.age && !c.passes), "Earlier tested date fails");
+        assert.notEqual(full.candidate.age, baseline.projectionInputs.person.retirementAge);
+        const evidenceDir = resolve(process.env.BENCHMARK_EVIDENCE_DIR);
+        await mkdir(evidenceDir, { recursive: true });
+        const safeExport = await (await fetch(`${origin}/api/v1/exports/projection`,
+          { headers: { authorization: `Bearer ${exportToken}` } })).json();
+        const evidence = { synthetic: true, scenario: "same saved synthetic plan",
+          projectionRequest: { inputs: safeExport.projection.inputs }, summary: b, assumptions, parity,
+          fixedTarget: { retirementAge: readiness.active.retirementAge, date: readiness.active.date,
+            status: readiness.active.status, extraAssetsAtRetirementToday: readiness.active.extraAssetsAtRetirementToday,
+            failure: readiness.active.failure ? { date: readiness.active.failure.date,
+              category: readiness.active.failure.category, shortfallToday: readiness.active.failure.shortfallToday } : null },
+          fire: { request: fireRequest, response: mcpFire,
+            tested: fire.results.map(x => ({ kind: x.kind, path: x.path,
+              candidates: x.tested.map(c => ({ age: c.age, date: c.date, passes: c.passes,
+                terminalFinancialAssetsToday: c.terminalFinancialAssetsToday,
+                failure: c.failure ? { date: c.failure.date, category: c.failure.category,
+                  shortfallToday: c.failure.shortfallToday } : null })) })) } };
+        const text = JSON.stringify(evidence, null, 2);
+        for (const marker of ["synthetic-private", "manual:", token, "synthetic-lunch-token"]) assert(!text.includes(marker));
+        await writeFile(join(evidenceDir, "mcp-parity.json"), text + "\n");
+        const baselinePath = join(directory, "browser-baseline.json");
+        await writeFile(baselinePath, JSON.stringify(baseline));
+        const browser = spawn(process.execPath, ["--import", "tsx", "tests/employment-income-browser.ts"], {
+          env: { ...process.env, BENCHMARK_BASELINE_PATH: baselinePath }, stdio: "inherit" });
+        assert.equal((await once(browser, "exit"))[0], 0, "Same saved plan in production browser");
+      }
+
       const series = await invoke("saved_projection_series", { measures: ["financialAssets", "totalNetWorth", "grossCashInflow", "actualContributions", "totalOutflows"] });
       assert.ok((series.points as unknown[]).length <= 20);
       await invoke("career_independence", { jobChangeAge: b.currentAge, retirementAge: b.retirementAge });

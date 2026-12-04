@@ -1,5 +1,13 @@
 // Disposable synthetic acceptance only. Never loaded by the application itself.
 import { readFileSync, appendFileSync } from "node:fs";
+// Pin the benchmark's calendar inputs without freezing Date.now(), which is
+// used by the real calculation deadlines. Ordinary MCP acceptance keeps its clock.
+if (process.env.BENCHMARK_EVIDENCE_DIR) {
+  const NativeDate = Date;
+  globalThis.Date = class extends NativeDate {
+    constructor(...args) { super(...(args.length ? args : ["2026-12-04T00:00:00.000Z"])); }
+  };
+}
 const fixturePath = process.env.SYNTHETIC_MCP_FIXTURE;
 if (!fixturePath) throw new Error("Synthetic fixture required");
 globalThis.fetch = async input => {
