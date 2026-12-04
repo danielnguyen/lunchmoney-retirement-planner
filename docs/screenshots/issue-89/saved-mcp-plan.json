@@ -1,0 +1,3035 @@
+{
+  "synthetic": true,
+  "route": "/api/v1/projections",
+  "request": {
+    "inputs": {
+      "startDate": "2026-12-04",
+      "endAge": 95,
+      "annualInflation": 0.02,
+      "monthlyEssentialSpendingToday": 0,
+      "monthlyDiscretionarySpendingToday": 0,
+      "spendingPhases": [
+        {
+          "id": "spending_phase_1",
+          "label": "Spending phase 1",
+          "startAge": 38,
+          "endAge": 62,
+          "essentialMultiplier": 1,
+          "discretionaryMultiplier": 1,
+          "source": "explicit_configuration"
+        },
+        {
+          "id": "spending_phase_2",
+          "label": "Spending phase 2",
+          "startAge": 62,
+          "endAge": 95,
+          "essentialMultiplier": 1,
+          "discretionaryMultiplier": 0.6,
+          "source": "explicit_configuration"
+        }
+      ],
+      "retirementGoalToday": 0,
+      "retirementRequirement": {
+        "minimumEndingFinancialAssetsToday": 0,
+        "baselineSource": "explicit_configuration",
+        "activeValueSource": "explicit_configuration"
+      },
+      "rrifMinimumWithdrawals": {
+        "mode": "statutory",
+        "source": "explicit_configuration",
+        "ageBasis": "owner_age",
+        "settlementTiming": "december_true_up",
+        "supportedRrifClass": "all_other_rrifs"
+      },
+      "nonRegisteredTaxation": {
+        "mode": "not_modelled_compatibility",
+        "source": "explicit_configuration"
+      },
+      "tax": {
+        "mode": "canadian_annual",
+        "source": "explicit_configuration",
+        "province": "ON",
+        "referenceYear": 2026,
+        "futureIndexingRate": 0.02,
+        "effectiveTaxRate": 0.22,
+        "oasRecoveryThresholdToday": 90000,
+        "oasRecoveryRate": 0.15,
+        "openingTaxYearBeforeProjectionMonth": {
+          "calendarYear": 2026,
+          "throughMonth": 11,
+          "income": {
+            "employment": 91666.66666666667,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "source": "explicit_configuration"
+        },
+        "limitations": [
+          "non_registered_investment_income_not_modelled",
+          "full_tax_return_deductions_and_refundable_credits_not_modelled"
+        ]
+      },
+      "person": {
+        "currentAge": 38,
+        "retirementAge": 62,
+        "employmentIncomePhases": [
+          {
+            "id": "employment_phase_1",
+            "label": "Employment phase 1",
+            "startAge": 38,
+            "endAge": 41,
+            "annualNetCashToday": 48000,
+            "annualTaxableEmploymentIncomeToday": 100000,
+            "annualGrowth": 0,
+            "rrspRoomGeneration": {
+              "annualEligibleEarnedIncomeToday": 100000,
+              "annualPensionAdjustmentToday": 0,
+              "annualOtherRoomReductionToday": 0,
+              "annualGrowth": 0
+            }
+          },
+          {
+            "id": "employment_phase_2",
+            "label": "Employment phase 2",
+            "startAge": 41,
+            "endAge": 62,
+            "annualNetCashToday": 72000,
+            "annualTaxableEmploymentIncomeToday": 110000,
+            "annualGrowth": 0.02,
+            "rrspRoomGeneration": {
+              "annualEligibleEarnedIncomeToday": 110000,
+              "annualPensionAdjustmentToday": 0,
+              "annualOtherRoomReductionToday": 0,
+              "annualGrowth": 0.02
+            }
+          }
+        ],
+        "annualPensionToday": 0,
+        "pensionStartAge": 65,
+        "pensionIndexingRate": 0.02,
+        "pensionIncomeCreditEligible": false,
+        "cpp": {
+          "startAge": 65,
+          "monthlyAmountAt65Today": 877.01,
+          "indexingRate": 0.02
+        },
+        "oas": {
+          "startAge": 65,
+          "fullMonthlyAmountAt65Today": 751.97,
+          "eligibility": {
+            "mode": "full",
+            "qualifyingResidenceYearsAfter18": null,
+            "fraction": 1
+          },
+          "indexingRate": 0.02,
+          "age75IncreaseRate": 0.1
+        },
+        "rrifConversionAge": 71
+      },
+      "accounts": [
+        {
+          "id": "cash_1",
+          "label": "Cash account 1",
+          "origin": "lunchmoney",
+          "type": "cash",
+          "openingBalance": 11000,
+          "annualReturn": 0.02,
+          "contributionPhases": [],
+          "withdrawalPriority": 1,
+          "allocation": {
+            "cash": 1,
+            "fixedIncome": 0,
+            "equity": 0
+          }
+        },
+        {
+          "id": "cash_2",
+          "label": "Cash account 2",
+          "origin": "lunchmoney",
+          "type": "cash",
+          "openingBalance": 11000,
+          "annualReturn": 0.02,
+          "contributionPhases": [],
+          "withdrawalPriority": 2,
+          "allocation": {
+            "cash": 1,
+            "fixedIncome": 0,
+            "equity": 0
+          }
+        },
+        {
+          "id": "tfsa_1",
+          "label": "TFSA account 1",
+          "origin": "lunchmoney",
+          "type": "tfsa",
+          "openingBalance": 11000,
+          "annualReturn": 0.05,
+          "contributionPhases": [
+            {
+              "id": "contribution_phase_1",
+              "label": "Contribution phase 1",
+              "startAge": 38,
+              "endAge": 41,
+              "monthlyAmountToday": 1000,
+              "funding": "cash",
+              "indexingRate": 0
+            },
+            {
+              "id": "contribution_phase_2",
+              "label": "Contribution phase 2",
+              "startAge": 41,
+              "endAge": 62,
+              "monthlyAmountToday": 1250,
+              "funding": "cash",
+              "indexingRate": 0.02
+            }
+          ],
+          "withdrawalPriority": 3,
+          "allocation": {
+            "cash": 0,
+            "fixedIncome": 0.2,
+            "equity": 0.8
+          }
+        },
+        {
+          "id": "rrsp_1",
+          "label": "RRSP/RRIF account 1",
+          "origin": "lunchmoney",
+          "type": "rrsp_rrif",
+          "openingBalance": 11000,
+          "annualReturn": 0.05,
+          "contributionPhases": [],
+          "withdrawalPriority": 4,
+          "allocation": {
+            "cash": 0,
+            "fixedIncome": 0.3,
+            "equity": 0.7
+          }
+        },
+        {
+          "id": "rrsp_2",
+          "label": "RRSP/RRIF account 2",
+          "origin": "lunchmoney",
+          "type": "rrsp_rrif",
+          "openingBalance": 11000,
+          "annualReturn": 0.05,
+          "contributionPhases": [
+            {
+              "id": "contribution_phase_3",
+              "label": "Contribution phase 3",
+              "startAge": 38,
+              "endAge": 62,
+              "monthlyAmountToday": 800,
+              "funding": "income_withheld",
+              "indexingRate": 0.02
+            }
+          ],
+          "withdrawalPriority": 5,
+          "allocation": {
+            "cash": 0,
+            "fixedIncome": 0.3,
+            "equity": 0.7
+          }
+        },
+        {
+          "id": "non_registered_1",
+          "label": "Non-registered account 1",
+          "origin": "projection_configuration",
+          "type": "non_registered",
+          "openingBalance": 0,
+          "annualReturn": 0.05,
+          "contributionPhases": [],
+          "withdrawalPriority": 6,
+          "allocation": {
+            "cash": 0.05,
+            "fixedIncome": 0.25,
+            "equity": 0.7
+          }
+        }
+      ],
+      "nonFinancialAssets": [
+        {
+          "id": "non_financial_asset_1",
+          "label": "Non-financial asset 1",
+          "origin": "lunchmoney",
+          "type": "primary_residence",
+          "openingValue": 11000,
+          "valueAsOf": "2026-07-01",
+          "annualAppreciation": 0.02,
+          "availableForWithdrawals": false
+        }
+      ],
+      "liabilities": [
+        {
+          "id": "liability_1",
+          "label": "Liability 1",
+          "origin": "lunchmoney",
+          "openingBalance": 11000,
+          "balanceAsOf": "2026-07-01",
+          "role": "primary_mortgage",
+          "treatment": {
+            "mode": "amortizing",
+            "annualInterestRate": 0.04,
+            "interestRateConvention": "canadian_mortgage",
+            "regularPayment": {
+              "amount": 1200,
+              "frequency": "biweekly",
+              "monthlyEquivalent": 2600
+            },
+            "scheduleStartDate": "2026-01-15",
+            "lumpSumPayments": []
+          },
+          "historicalPaymentHandling": "payee_and_source_account",
+          "historicalMonthlyAverage": 0
+        }
+      ],
+      "registeredAccountRoom": {
+        "tfsa": {
+          "startingAvailableRoom": {
+            "source": "configured_amount",
+            "amount": 12000,
+            "sourceDescription": "Personal TFSA room supplied through private configuration",
+            "effectiveDate": "2026-07-01"
+          },
+          "annualNewRoom": {
+            "source": "canadian_reference",
+            "futureIndexingRate": 0.02,
+            "roundingIncrement": 500
+          },
+          "carryForwardUnusedRoom": true,
+          "withdrawalRoomRecredit": "next_calendar_year"
+        },
+        "rrsp": {
+          "startingAvailableDeductionRoom": {
+            "source": "configured_amount",
+            "amount": 18000,
+            "sourceDescription": "Personal RRSP room supplied through private configuration",
+            "effectiveDate": "2026-07-01"
+          },
+          "carryForwardUnusedRoom": true,
+          "newRoom": {
+            "source": "earned_income",
+            "annualCap": {
+              "source": "canadian_reference",
+              "futureGrowthRate": 0.03,
+              "futureRoundingIncrement": 10
+            },
+            "startYearBeforeProjectionMonth": {
+              "calendarYear": 2026,
+              "eligibleEarnedIncome": 50000,
+              "pensionAdjustment": 4000,
+              "otherRoomReduction": 0
+            }
+          }
+        }
+      },
+      "contributionWaterfall": {
+        "mode": "simple_policy",
+        "routes": [
+          {
+            "sourceAccountId": "rrsp_2",
+            "destinationAccountIds": [
+              "rrsp_2"
+            ]
+          },
+          {
+            "sourceAccountId": "tfsa_1",
+            "destinationAccountIds": [
+              "tfsa_1",
+              "rrsp_1",
+              "non_registered_1"
+            ]
+          }
+        ],
+        "surplusDestinationAccountIds": [
+          "tfsa_1",
+          "rrsp_1",
+          "non_registered_1"
+        ]
+      },
+      "surplusAllocation": {
+        "reserveAccountIds": [
+          "cash_1",
+          "cash_2"
+        ],
+        "reserveRefillAccountId": "cash_2",
+        "targetCashReserveToday": 40000,
+        "reserveIndexingRate": 0.02,
+        "excess": {
+          "mode": "allocate_through_contribution_waterfall"
+        }
+      },
+      "savingsPolicy": {
+        "mode": "simple",
+        "operatingCashAccountId": "cash_1",
+        "reserveAccountIds": [
+          "cash_1",
+          "cash_2"
+        ],
+        "reserveRefillAccountId": "cash_2",
+        "personalTfsaAccountId": "tfsa_1",
+        "personalRrspAccountId": "rrsp_1",
+        "workplaceRrspAccountId": "rrsp_2",
+        "taxableAccountId": "non_registered_1",
+        "taxableAccountOrigin": "projection_configuration",
+        "reserveBuildingPhases": [
+          {
+            "id": "savings_phase_1",
+            "label": "Savings phase 1",
+            "startAge": 38,
+            "endAge": 45,
+            "monthlyAmountToday": 500,
+            "indexingRate": 0
+          }
+        ],
+        "operatingCashTarget": {
+          "targetToday": 10000,
+          "indexingRate": 0.02
+        },
+        "unplannedCash": "sweep_above_targets",
+        "personalOrder": [
+          "personal_tfsa",
+          "personal_rrsp",
+          "taxable"
+        ],
+        "workplaceRoomPriority": "first",
+        "workplaceOverflow": "unallocated",
+        "reserveAfterTarget": "personal_investing"
+      },
+      "events": []
+    }
+  },
+  "response": {
+    "summary": {
+      "retirementYear": 2050,
+      "retirementDate": "2050-11-30",
+      "financialAssetsAtRetirementToday": 2530805.2,
+      "nonFinancialAssetsAtRetirementToday": 11000,
+      "liabilitiesAtRetirementToday": 0,
+      "homeEquityAtRetirementToday": 11000,
+      "totalNetWorthAtRetirementToday": 2541805.2,
+      "retirementGoalToday": 0,
+      "goalGapToday": 2530805.2,
+      "financialAssetsDepletionAge": null,
+      "endingFinancialAssetsToday": 7125358.34,
+      "endingNetWorthToday": 7136358.34,
+      "mortgagePayoffDate": "2027-04-30",
+      "mortgagePayoffAge": 38.42
+    },
+    "annual": [
+      {
+        "calendarYear": 2026,
+        "age": 38.08,
+        "phase": "accumulation",
+        "period": {
+          "startDate": "2026-12-04",
+          "endDate": "2026-12-31",
+          "status": "partial_period"
+        },
+        "nominal": {
+          "income": {
+            "employment": 4000,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "other": 0,
+            "total": 4000
+          },
+          "withdrawals": {
+            "cash": 0,
+            "tfsa": 0,
+            "rrspRrif": 0,
+            "nonRegistered": 0,
+            "total": 0
+          },
+          "outflows": {
+            "essential": 0,
+            "discretionary": 0,
+            "oneTime": 0,
+            "tax": 0,
+            "oasRecoveryTax": 0,
+            "contributions": 1000,
+            "liabilityInterest": 36.36,
+            "liabilityPrincipal": 2563.64,
+            "liabilityLumpSumPrincipal": 0,
+            "liabilityCashPayment": 2600,
+            "unmetRequiredOutflow": 0,
+            "unmetSpending": 0,
+            "total": 3600
+          },
+          "contributions": {
+            "planned": 1801.32,
+            "allowed": 1801.32,
+            "surplusFunded": 0,
+            "sourceAccount": 1801.32,
+            "redirected": 0,
+            "cashFunded": 1000,
+            "incomeWithheld": 801.32,
+            "unallocatedCashFunded": 0,
+            "unallocatedIncomeWithheld": 0,
+            "unallocated": 0,
+            "total": 1801.32
+          },
+          "balances": {
+            "cash": 22436.33,
+            "tfsa": 12044.82,
+            "rrspRrif": 22890.95,
+            "nonRegistered": 0,
+            "financialAssets": 57372.1,
+            "retirementFundingAssets": 57372.1,
+            "residenceValue": 11018.17,
+            "otherNonFinancialAssets": 0,
+            "totalNonFinancialAssets": 11018.17,
+            "totalAssets": 68390.27,
+            "mortgageBalance": 8436.36,
+            "otherLiabilities": 0,
+            "totalLiabilities": 8436.36,
+            "homeEquity": 2581.81,
+            "totalNetWorth": 59953.91
+          },
+          "accountBalances": {
+            "cash_1": 11018.17,
+            "cash_2": 11418.17,
+            "tfsa_1": 12044.82,
+            "rrsp_1": 11044.82,
+            "rrsp_2": 11846.14,
+            "non_registered_1": 0
+          },
+          "nonFinancialAssetValues": {
+            "non_financial_asset_1": 11018.17
+          },
+          "liabilityBalances": {
+            "liability_1": 8436.36
+          },
+          "liabilitySchedules": {
+            "liability_1": {
+              "openingBalance": 11000,
+              "interest": 36.36,
+              "regularPayment": 2600,
+              "principal": 2563.64,
+              "lumpSumPrincipal": 0,
+              "closingBalance": 8436.36
+            }
+          },
+          "accountContributions": {
+            "rrsp_2": 801.32,
+            "tfsa_1": 1000
+          },
+          "accountContributionDetails": {
+            "rrsp_2": {
+              "plannedFromAccount": 801.32,
+              "depositedIntoAccount": 801.32,
+              "sourceAccountDeposit": 801.32,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 0,
+              "cashFunded": 0,
+              "incomeWithheld": 801.32,
+              "unallocatedFromAccount": 0
+            },
+            "tfsa_1": {
+              "plannedFromAccount": 1000,
+              "depositedIntoAccount": 1000,
+              "sourceAccountDeposit": 1000,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 0,
+              "cashFunded": 1000,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            }
+          },
+          "registeredAccountRoom": {
+            "tfsa": {
+              "openingRoom": 12000,
+              "annualNewRoom": 0,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 1000,
+              "allowedContributions": 1000,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 0,
+              "unallocatedContributions": 0,
+              "closingRoom": 11000,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            },
+            "rrsp": {
+              "openingRoom": 18000,
+              "annualNewRoom": 0,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0.18,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 801.3212650415362,
+              "allowedContributions": 801.3212650415362,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 0,
+              "unallocatedContributions": 0,
+              "closingRoom": 17198.678734958463,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            }
+          },
+          "surplusAllocation": {
+            "generated": 400,
+            "reserveRefill": 400,
+            "retainedAsCash": 400,
+            "redirected": 0,
+            "reserveTarget": 40066.06
+          },
+          "savingsPolicy": {
+            "positiveCashAvailable": 1400,
+            "personalPlanned": 1000,
+            "personalAllowed": 1000,
+            "personalUnallocated": 0,
+            "reservePlanned": 500,
+            "reserveFunded": 400,
+            "reserveRetainedAsCash": 400,
+            "reserveRedirected": 0,
+            "reserveUnfunded": 100,
+            "workplacePlanned": 801.32,
+            "workplaceAllowed": 801.32,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10016.52,
+            "operatingCashBalance": 11018.17,
+            "combinedReserveTarget": 40066.06,
+            "combinedReserveBalance": 22436.33,
+            "targetFundingRetained": 400,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 17629.73,
+            "totalInvestmentDeposits": 1801.32
+          },
+          "accountSurplusAllocations": {
+            "cash_2": 400
+          },
+          "accountSweepAllocations": {},
+          "allocation": {
+            "cash": 22436.33,
+            "fixedIncome": 9276.25,
+            "equity": 25659.52
+          }
+        },
+        "real": {
+          "income": {
+            "employment": 3993.4,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "other": 0,
+            "total": 3993.4
+          },
+          "withdrawals": {
+            "cash": 0,
+            "tfsa": 0,
+            "rrspRrif": 0,
+            "nonRegistered": 0,
+            "total": 0
+          },
+          "outflows": {
+            "essential": 0,
+            "discretionary": 0,
+            "oneTime": 0,
+            "tax": 0,
+            "oasRecoveryTax": 0,
+            "contributions": 998.35,
+            "liabilityInterest": 36.3,
+            "liabilityPrincipal": 2559.41,
+            "liabilityLumpSumPrincipal": 0,
+            "liabilityCashPayment": 2595.71,
+            "unmetRequiredOutflow": 0,
+            "unmetSpending": 0,
+            "total": 3594.06
+          },
+          "contributions": {
+            "planned": 1798.35,
+            "allowed": 1798.35,
+            "surplusFunded": 0,
+            "sourceAccount": 1798.35,
+            "redirected": 0,
+            "cashFunded": 998.35,
+            "incomeWithheld": 800,
+            "unallocatedCashFunded": 0,
+            "unallocatedIncomeWithheld": 0,
+            "unallocated": 0,
+            "total": 1798.35
+          },
+          "balances": {
+            "cash": 22399.34,
+            "tfsa": 12024.96,
+            "rrspRrif": 22853.21,
+            "nonRegistered": 0,
+            "financialAssets": 57277.51,
+            "retirementFundingAssets": 57277.51,
+            "residenceValue": 11000,
+            "otherNonFinancialAssets": 0,
+            "totalNonFinancialAssets": 11000,
+            "totalAssets": 68277.51,
+            "mortgageBalance": 8422.45,
+            "otherLiabilities": 0,
+            "totalLiabilities": 8422.45,
+            "homeEquity": 2577.55,
+            "totalNetWorth": 59855.06
+          },
+          "accountBalances": {
+            "cash_1": 11000,
+            "cash_2": 11399.34,
+            "tfsa_1": 12024.96,
+            "rrsp_1": 11026.6,
+            "rrsp_2": 11826.6,
+            "non_registered_1": 0
+          },
+          "nonFinancialAssetValues": {
+            "non_financial_asset_1": 11000
+          },
+          "liabilityBalances": {
+            "liability_1": 8422.45
+          },
+          "liabilitySchedules": {
+            "liability_1": {
+              "openingBalance": 10981.86,
+              "interest": 36.3,
+              "regularPayment": 2595.71,
+              "principal": 2559.41,
+              "lumpSumPrincipal": 0,
+              "closingBalance": 8422.45
+            }
+          },
+          "accountContributions": {
+            "rrsp_2": 800,
+            "tfsa_1": 998.35
+          },
+          "accountContributionDetails": {
+            "rrsp_2": {
+              "plannedFromAccount": 800,
+              "depositedIntoAccount": 800,
+              "sourceAccountDeposit": 800,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 0,
+              "cashFunded": 0,
+              "incomeWithheld": 800,
+              "unallocatedFromAccount": 0
+            },
+            "tfsa_1": {
+              "plannedFromAccount": 998.35,
+              "depositedIntoAccount": 998.35,
+              "sourceAccountDeposit": 998.35,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 0,
+              "cashFunded": 998.35,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            }
+          },
+          "registeredAccountRoom": {
+            "tfsa": {
+              "openingRoom": 12000,
+              "annualNewRoom": 0,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 1000,
+              "allowedContributions": 1000,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 0,
+              "unallocatedContributions": 0,
+              "closingRoom": 11000,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            },
+            "rrsp": {
+              "openingRoom": 18000,
+              "annualNewRoom": 0,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0.18,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 801.3212650415362,
+              "allowedContributions": 801.3212650415362,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 0,
+              "unallocatedContributions": 0,
+              "closingRoom": 17198.678734958463,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            }
+          },
+          "surplusAllocation": {
+            "generated": 399.34,
+            "reserveRefill": 399.34,
+            "retainedAsCash": 399.34,
+            "redirected": 0,
+            "reserveTarget": 40000
+          },
+          "savingsPolicy": {
+            "positiveCashAvailable": 1397.69,
+            "personalPlanned": 998.35,
+            "personalAllowed": 998.35,
+            "personalUnallocated": 0,
+            "reservePlanned": 499.18,
+            "reserveFunded": 399.34,
+            "reserveRetainedAsCash": 399.34,
+            "reserveRedirected": 0,
+            "reserveUnfunded": 99.84,
+            "workplacePlanned": 800,
+            "workplaceAllowed": 800,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 11000,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 22399.34,
+            "targetFundingRetained": 399.34,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 17600.66,
+            "totalInvestmentDeposits": 1798.35
+          },
+          "accountSurplusAllocations": {
+            "cash_2": 399.34
+          },
+          "accountSweepAllocations": {},
+          "allocation": {
+            "cash": 22399.34,
+            "fixedIncome": 9260.95,
+            "equity": 25617.21
+          }
+        },
+        "milestones": [],
+        "employmentPhaseLabels": [
+          "Employment phase 1"
+        ],
+        "contributionPhaseLabels": {
+          "rrsp_2": [
+            "Contribution phase 3"
+          ],
+          "tfsa_1": [
+            "Contribution phase 1"
+          ]
+        },
+        "tax": {
+          "mode": "canadian_annual",
+          "province": "ON",
+          "taxYear": 2026,
+          "periodStatus": "partial_tax_year",
+          "openingIncome": {
+            "employment": 91666.66666666667,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "projectionIncome": {
+            "employment": 8333.333333333334,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "totalIncome": {
+            "employment": 100000,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "embeddedIncome": {
+            "employment": 100000,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "fullAnnualTax": {
+            "mode": "canadian_annual",
+            "province": "ON",
+            "taxYear": 2026,
+            "referenceYear": 2026,
+            "incomeBySource": {
+              "employment": 100000,
+              "cpp": 0,
+              "oas": 0,
+              "pension": 0,
+              "rrspWithdrawals": 0,
+              "rrifWithdrawals": 0,
+              "interest": 0,
+              "eligibleCanadianDividends": 0,
+              "foreignIncome": 0,
+              "capitalGains": 0,
+              "capitalLosses": 0,
+              "otherTaxableIncome": 0
+            },
+            "incomeAdjustments": {
+              "eligibleDividendGrossUp": 0,
+              "taxableEligibleDividends": 0,
+              "currentYearNetCapitalGain": 0,
+              "currentYearExcessCapitalLoss": 0,
+              "capitalGainsInclusionRate": 0.5,
+              "taxableCapitalGain": 0,
+              "allowableCapitalLoss": 0
+            },
+            "actualIncomeTotal": 100000,
+            "totalIncome": 100000,
+            "netIncomeBasis": 100000,
+            "taxableIncomeBasis": 100000,
+            "recoveryIncomeBasis": 100000,
+            "eligiblePensionIncome": 0,
+            "federal": {
+              "bracketTax": 16696.01,
+              "basicPersonalAmount": 16452,
+              "employmentAmount": 1501,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 2513.42,
+              "eligibleDividendTaxCredit": 0,
+              "netTax": 14182.59
+            },
+            "ontario": {
+              "bracketTax": 6940.47,
+              "basicPersonalAmount": 12989,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 655.94,
+              "eligibleDividendTaxCredit": 0,
+              "taxBeforeSurtaxAndReduction": 6284.52,
+              "taxAfterSurtaxAndDividendCredit": 6377.83,
+              "taxReduction": 0,
+              "surtax": 93.3,
+              "healthPremium": 750,
+              "netTax": 6377.82
+            },
+            "oasRecovery": {
+              "incomeBasis": 100000,
+              "threshold": 95323,
+              "excessIncome": 4677,
+              "uncappedRecovery": 701.55,
+              "annualOasReceived": 0,
+              "recoveryTax": 0
+            },
+            "totals": {
+              "federalTax": 14182.59,
+              "ontarioTax": 6377.82,
+              "ontarioHealthPremium": 750,
+              "oasRecoveryTax": 0,
+              "totalTax": 21310.41,
+              "effectiveTaxRate": 0.2131041
+            },
+            "provenance": {
+              "referenceYear": 2026,
+              "requestedYear": 2026,
+              "province": "ON",
+              "jurisdiction": "CA",
+              "effectiveDate": "2026-01-01",
+              "retrievedDate": "2026-07-31",
+              "forecastIndexingRate": 0.02,
+              "sourceKind": "published",
+              "sourceUrls": [
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on-ws.html",
+                "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12000-taxable-amount-dividends-eligible-other-than-eligible-taxable-canadian-corporations.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40425-federal-dividend-tax-credit.html",
+                "https://www.ontario.ca/page/ontario-dividend-tax-credit",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/ontario/5006-c.html",
+                "https://www.ontario.ca/laws/statute/07t11",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-6.html",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses/adjusted-cost-base.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/completing-schedule-3/tax-treatment-mutual-funds.html"
+              ],
+              "limitations": [
+                "The 2026 OAS recovery threshold is an official published estimate until finalized.",
+                "Future indexed values are deterministic forecasts from the 2026 reference set.",
+                "Eligible-dividend and capital-gains percentages remain fixed at the 2026 supported reference values in forecast years.",
+                "Budget 2025 confirmed that the proposed two-thirds capital-gains inclusion rate and individual threshold would not proceed; this reference set retains one 50% inclusion rate.",
+                "The supported non-registered model excludes loss carryovers, security-level tax lots, superficial losses, return of capital, commissions, and foreign tax credits."
+              ],
+              "oasThresholdSourceKind": "published_estimate"
+            },
+            "reconciliation": {
+              "componentsDifference": 0,
+              "reconciled": true
+            },
+            "limitations": [
+              "Current-year capital losses offset current-year capital gains only; carryback and carryforward are not modelled.",
+              "Eligible Canadian dividends use the supported gross-up and non-refundable federal and Ontario credits.",
+              "Foreign tax credits and non-eligible Canadian dividend credits are not modelled.",
+              "Refundable credits and full tax-return deductions are not modelled."
+            ]
+          },
+          "embeddedAnnualTax": {
+            "mode": "canadian_annual",
+            "province": "ON",
+            "taxYear": 2026,
+            "referenceYear": 2026,
+            "incomeBySource": {
+              "employment": 100000,
+              "cpp": 0,
+              "oas": 0,
+              "pension": 0,
+              "rrspWithdrawals": 0,
+              "rrifWithdrawals": 0,
+              "interest": 0,
+              "eligibleCanadianDividends": 0,
+              "foreignIncome": 0,
+              "capitalGains": 0,
+              "capitalLosses": 0,
+              "otherTaxableIncome": 0
+            },
+            "incomeAdjustments": {
+              "eligibleDividendGrossUp": 0,
+              "taxableEligibleDividends": 0,
+              "currentYearNetCapitalGain": 0,
+              "currentYearExcessCapitalLoss": 0,
+              "capitalGainsInclusionRate": 0.5,
+              "taxableCapitalGain": 0,
+              "allowableCapitalLoss": 0
+            },
+            "actualIncomeTotal": 100000,
+            "totalIncome": 100000,
+            "netIncomeBasis": 100000,
+            "taxableIncomeBasis": 100000,
+            "recoveryIncomeBasis": 100000,
+            "eligiblePensionIncome": 0,
+            "federal": {
+              "bracketTax": 16696.01,
+              "basicPersonalAmount": 16452,
+              "employmentAmount": 1501,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 2513.42,
+              "eligibleDividendTaxCredit": 0,
+              "netTax": 14182.59
+            },
+            "ontario": {
+              "bracketTax": 6940.47,
+              "basicPersonalAmount": 12989,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 655.94,
+              "eligibleDividendTaxCredit": 0,
+              "taxBeforeSurtaxAndReduction": 6284.52,
+              "taxAfterSurtaxAndDividendCredit": 6377.83,
+              "taxReduction": 0,
+              "surtax": 93.3,
+              "healthPremium": 750,
+              "netTax": 6377.82
+            },
+            "oasRecovery": {
+              "incomeBasis": 100000,
+              "threshold": 95323,
+              "excessIncome": 4677,
+              "uncappedRecovery": 701.55,
+              "annualOasReceived": 0,
+              "recoveryTax": 0
+            },
+            "totals": {
+              "federalTax": 14182.59,
+              "ontarioTax": 6377.82,
+              "ontarioHealthPremium": 750,
+              "oasRecoveryTax": 0,
+              "totalTax": 21310.41,
+              "effectiveTaxRate": 0.2131041
+            },
+            "provenance": {
+              "referenceYear": 2026,
+              "requestedYear": 2026,
+              "province": "ON",
+              "jurisdiction": "CA",
+              "effectiveDate": "2026-01-01",
+              "retrievedDate": "2026-07-31",
+              "forecastIndexingRate": 0.02,
+              "sourceKind": "published",
+              "sourceUrls": [
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on-ws.html",
+                "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12000-taxable-amount-dividends-eligible-other-than-eligible-taxable-canadian-corporations.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40425-federal-dividend-tax-credit.html",
+                "https://www.ontario.ca/page/ontario-dividend-tax-credit",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/ontario/5006-c.html",
+                "https://www.ontario.ca/laws/statute/07t11",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-6.html",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses/adjusted-cost-base.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/completing-schedule-3/tax-treatment-mutual-funds.html"
+              ],
+              "limitations": [
+                "The 2026 OAS recovery threshold is an official published estimate until finalized.",
+                "Future indexed values are deterministic forecasts from the 2026 reference set.",
+                "Eligible-dividend and capital-gains percentages remain fixed at the 2026 supported reference values in forecast years.",
+                "Budget 2025 confirmed that the proposed two-thirds capital-gains inclusion rate and individual threshold would not proceed; this reference set retains one 50% inclusion rate.",
+                "The supported non-registered model excludes loss carryovers, security-level tax lots, superficial losses, return of capital, commissions, and foreign tax credits."
+              ],
+              "oasThresholdSourceKind": "published_estimate"
+            },
+            "reconciliation": {
+              "componentsDifference": 0,
+              "reconciled": true
+            },
+            "limitations": [
+              "Current-year capital losses offset current-year capital gains only; carryback and carryforward are not modelled.",
+              "Eligible Canadian dividends use the supported gross-up and non-refundable federal and Ontario credits.",
+              "Foreign tax credits and non-eligible Canadian dividend credits are not modelled.",
+              "Refundable credits and full tax-return deductions are not modelled."
+            ]
+          },
+          "projectionFundedTax": 0,
+          "recognizedProjectionFundedTax": 0,
+          "reconciliation": {
+            "fullMinusEmbeddedDifference": 0,
+            "recognizedCashDifference": 0
+          },
+          "reconciled": true,
+          "provisional": true,
+          "limitations": [
+            "non_registered_investment_income_not_modelled",
+            "full_tax_return_deductions_and_refundable_credits_not_modelled"
+          ]
+        },
+        "rrif": {
+          "calendarYear": 2026,
+          "periodStatus": "partial_period",
+          "openingFairMarketValue": 0,
+          "openingFairMarketValueToday": 0,
+          "factorAge": null,
+          "prescribedFactor": null,
+          "minimumRequired": 0,
+          "minimumRequiredToday": 0,
+          "ordinaryWithdrawals": 0,
+          "ordinaryWithdrawalsToday": 0,
+          "forcedDecemberWithdrawal": 0,
+          "forcedDecemberWithdrawalToday": 0,
+          "actualWithdrawals": 0,
+          "actualWithdrawalsToday": 0,
+          "remainingMinimum": 0,
+          "remainingMinimumToday": 0,
+          "satisfied": null,
+          "accountExhaustion": false,
+          "accounts": [
+            {
+              "calendarYear": 2026,
+              "accountId": "rrsp_1",
+              "lifecycleState": "rrsp",
+              "establishmentYear": null,
+              "periodStatus": "partial_period",
+              "openingFairMarketValue": null,
+              "openingFairMarketValueToday": null,
+              "ownerAgeAtBeginningOfYear": null,
+              "prescribedFactor": null,
+              "prescribedFactorClass": null,
+              "rawMinimum": 0,
+              "payableMinimum": 0,
+              "settlementDifference": 0,
+              "ordinaryWithdrawals": 0,
+              "ordinaryWithdrawalsToday": 0,
+              "forcedDecemberWithdrawal": 0,
+              "forcedDecemberWithdrawalToday": 0,
+              "actualWithdrawals": 0,
+              "actualWithdrawalsToday": 0,
+              "remainingMinimum": 0,
+              "remainingMinimumToday": 0,
+              "status": "not_yet_converted"
+            },
+            {
+              "calendarYear": 2026,
+              "accountId": "rrsp_2",
+              "lifecycleState": "rrsp",
+              "establishmentYear": null,
+              "periodStatus": "partial_period",
+              "openingFairMarketValue": null,
+              "openingFairMarketValueToday": null,
+              "ownerAgeAtBeginningOfYear": null,
+              "prescribedFactor": null,
+              "prescribedFactorClass": null,
+              "rawMinimum": 0,
+              "payableMinimum": 0,
+              "settlementDifference": 0,
+              "ordinaryWithdrawals": 0,
+              "ordinaryWithdrawalsToday": 0,
+              "forcedDecemberWithdrawal": 0,
+              "forcedDecemberWithdrawalToday": 0,
+              "actualWithdrawals": 0,
+              "actualWithdrawalsToday": 0,
+              "remainingMinimum": 0,
+              "remainingMinimumToday": 0,
+              "status": "not_yet_converted"
+            }
+          ]
+        },
+        "nonRegisteredTaxation": {
+          "calendarYear": 2026,
+          "periodStatus": "partial_period",
+          "openingMarketValue": 0,
+          "openingMarketValueToday": 0,
+          "openingAdjustedCostBase": 0,
+          "openingAdjustedCostBaseToday": 0,
+          "contributions": 0,
+          "contributionsToday": 0,
+          "interestDistributions": 0,
+          "interestDistributionsToday": 0,
+          "eligibleCanadianDividends": 0,
+          "eligibleCanadianDividendsToday": 0,
+          "foreignIncomeDistributions": 0,
+          "foreignIncomeDistributionsToday": 0,
+          "capitalGainDistributions": 0,
+          "capitalGainDistributionsToday": 0,
+          "totalDistributions": 0,
+          "totalDistributionsToday": 0,
+          "unrealizedChange": 0,
+          "unrealizedChangeToday": 0,
+          "dispositionProceeds": 0,
+          "dispositionProceedsToday": 0,
+          "adjustedCostBaseDisposed": 0,
+          "adjustedCostBaseDisposedToday": 0,
+          "realizedCapitalGains": 0,
+          "realizedCapitalGainsToday": 0,
+          "realizedCapitalLosses": 0,
+          "realizedCapitalLossesToday": 0,
+          "closingMarketValue": 0,
+          "closingMarketValueToday": 0,
+          "closingAdjustedCostBase": 0,
+          "closingAdjustedCostBaseToday": 0,
+          "closingUnrealizedGainOrLoss": 0,
+          "closingUnrealizedGainOrLossToday": 0,
+          "reconciled": true,
+          "accounts": [],
+          "unusedCurrentYearCapitalLoss": 0
+        }
+      },
+      {
+        "calendarYear": 2050,
+        "age": 62.08,
+        "phase": "retirement",
+        "period": {
+          "startDate": "2050-01-01",
+          "endDate": "2050-12-31",
+          "status": "complete_calendar_year"
+        },
+        "nominal": {
+          "income": {
+            "employment": 105285.99,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "other": 0,
+            "total": 105285.99
+          },
+          "withdrawals": {
+            "cash": 0,
+            "tfsa": 0,
+            "rrspRrif": 0,
+            "nonRegistered": 0,
+            "total": 0
+          },
+          "outflows": {
+            "essential": 0,
+            "discretionary": 0,
+            "oneTime": 0,
+            "tax": 0,
+            "oasRecoveryTax": 0,
+            "contributions": 105285.99,
+            "liabilityInterest": 0,
+            "liabilityPrincipal": 0,
+            "liabilityLumpSumPrincipal": 0,
+            "liabilityCashPayment": 0,
+            "unmetRequiredOutflow": 0,
+            "unmetSpending": 0,
+            "total": 105285.99
+          },
+          "contributions": {
+            "planned": 34707.58,
+            "allowed": 25744.76,
+            "surplusFunded": 84616.54,
+            "sourceAccount": 8805.54,
+            "redirected": 16939.22,
+            "cashFunded": 105285.99,
+            "incomeWithheld": 5075.32,
+            "unallocatedCashFunded": 0,
+            "unallocatedIncomeWithheld": 8962.82,
+            "unallocated": 8962.82,
+            "total": 110361.3
+          },
+          "balances": {
+            "cash": 64443.75,
+            "tfsa": 473985.84,
+            "rrspRrif": 1161817.2,
+            "nonRegistered": 2386823,
+            "financialAssets": 4087069.79,
+            "retirementFundingAssets": 4087069.79,
+            "residenceValue": 17722.03,
+            "otherNonFinancialAssets": 0,
+            "totalNonFinancialAssets": 17722.03,
+            "totalAssets": 4104791.82,
+            "mortgageBalance": 0,
+            "otherLiabilities": 0,
+            "totalLiabilities": 0,
+            "homeEquity": 17722.03,
+            "totalNetWorth": 4104791.82
+          },
+          "accountBalances": {
+            "cash_1": 17722.03,
+            "cash_2": 46721.72,
+            "tfsa_1": 473985.84,
+            "rrsp_1": 908384.64,
+            "rrsp_2": 253432.56,
+            "non_registered_1": 2386823
+          },
+          "nonFinancialAssetValues": {
+            "non_financial_asset_1": 17722.03
+          },
+          "liabilityBalances": {
+            "liability_1": 0
+          },
+          "liabilitySchedules": {
+            "liability_1": {
+              "openingBalance": 0,
+              "interest": 0,
+              "regularPayment": 0,
+              "principal": 0,
+              "lumpSumPrincipal": 0,
+              "closingBalance": 0
+            }
+          },
+          "accountContributions": {
+            "rrsp_2": 5075.32,
+            "tfsa_1": 11500,
+            "rrsp_1": 25916.79,
+            "non_registered_1": 67869.19
+          },
+          "accountContributionDetails": {
+            "rrsp_2": {
+              "plannedFromAccount": 14038.13,
+              "depositedIntoAccount": 5075.32,
+              "sourceAccountDeposit": 5075.32,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 0,
+              "cashFunded": 0,
+              "incomeWithheld": 5075.32,
+              "unallocatedFromAccount": 8962.82
+            },
+            "tfsa_1": {
+              "plannedFromAccount": 20669.44,
+              "depositedIntoAccount": 11500,
+              "sourceAccountDeposit": 3730.23,
+              "redirectedOut": 16939.22,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 7769.77,
+              "cashFunded": 11500,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            },
+            "rrsp_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 25916.79,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 3742.56,
+              "surplusFundedDeposit": 22174.23,
+              "cashFunded": 25916.79,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            },
+            "non_registered_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 67869.19,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 13196.66,
+              "surplusFundedDeposit": 54672.53,
+              "cashFunded": 67869.19,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            }
+          },
+          "registeredAccountRoom": {
+            "tfsa": {
+              "openingRoom": 0,
+              "annualNewRoom": 11500,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 20669.44491474835,
+              "allowedContributions": 11500,
+              "redirectedIn": 0,
+              "redirectedOut": 16939.217631843832,
+              "surplusFundedContributions": 7769.772717095481,
+              "unallocatedContributions": 0,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            },
+            "rrsp": {
+              "openingRoom": 0,
+              "annualNewRoom": 30992.108454407913,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 172178.3803022662,
+              "earnedIncomeRate": 0.18,
+              "annualCap": 69850,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 30992.108454407913,
+              "plannedContributions": 14038.13139141777,
+              "allowedContributions": 30992.108454407913,
+              "redirectedIn": 3742.559005187771,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 22174.23387084328,
+              "unallocatedContributions": 8962.81581304091,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            }
+          },
+          "surplusAllocation": {
+            "generated": 84616.54,
+            "reserveRefill": 0,
+            "retainedAsCash": 0,
+            "redirected": 84616.54,
+            "reserveTarget": 64443.75
+          },
+          "savingsPolicy": {
+            "positiveCashAvailable": 105285.99,
+            "personalPlanned": 20669.44,
+            "personalAllowed": 20669.44,
+            "personalUnallocated": 0,
+            "reservePlanned": 0,
+            "reserveFunded": 0,
+            "reserveRetainedAsCash": 0,
+            "reserveRedirected": 0,
+            "reserveUnfunded": 0,
+            "workplacePlanned": 14038.13,
+            "workplaceAllowed": 5075.32,
+            "workplaceUnallocated": 8962.82,
+            "operatingCashTarget": 16110.94,
+            "operatingCashBalance": 17722.03,
+            "combinedReserveTarget": 64443.75,
+            "combinedReserveBalance": 64443.75,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 84616.54,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 110361.3
+          },
+          "accountSurplusAllocations": {
+            "tfsa_1": 7769.77,
+            "rrsp_1": 22174.23,
+            "non_registered_1": 54672.53
+          },
+          "accountSweepAllocations": {
+            "tfsa_1": 7769.77,
+            "rrsp_1": 22174.23,
+            "non_registered_1": 54672.53
+          },
+          "allocation": {
+            "cash": 183784.9,
+            "fixedIncome": 1040048.08,
+            "equity": 2863236.81
+          }
+        },
+        "real": {
+          "income": {
+            "employment": 66000,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "other": 0,
+            "total": 66000
+          },
+          "withdrawals": {
+            "cash": 0,
+            "tfsa": 0,
+            "rrspRrif": 0,
+            "nonRegistered": 0,
+            "total": 0
+          },
+          "outflows": {
+            "essential": 0,
+            "discretionary": 0,
+            "oneTime": 0,
+            "tax": 0,
+            "oasRecoveryTax": 0,
+            "contributions": 66000,
+            "liabilityInterest": 0,
+            "liabilityPrincipal": 0,
+            "liabilityLumpSumPrincipal": 0,
+            "liabilityCashPayment": 0,
+            "unmetRequiredOutflow": 0,
+            "unmetSpending": 0,
+            "total": 66000
+          },
+          "contributions": {
+            "planned": 21756.93,
+            "allowed": 16156.93,
+            "surplusFunded": 53043.07,
+            "sourceAccount": 5555.81,
+            "redirected": 10601.13,
+            "cashFunded": 66000,
+            "incomeWithheld": 3200,
+            "unallocatedCashFunded": 0,
+            "unallocatedIncomeWithheld": 5600,
+            "unallocated": 5600,
+            "total": 69200
+          },
+          "balances": {
+            "cash": 40000,
+            "tfsa": 294201.29,
+            "rrspRrif": 721135.7,
+            "nonRegistered": 1481492.34,
+            "financialAssets": 2536829.33,
+            "retirementFundingAssets": 2536829.33,
+            "residenceValue": 11000,
+            "otherNonFinancialAssets": 0,
+            "totalNonFinancialAssets": 11000,
+            "totalAssets": 2547829.33,
+            "mortgageBalance": 0,
+            "otherLiabilities": 0,
+            "totalLiabilities": 0,
+            "homeEquity": 11000,
+            "totalNetWorth": 2547829.33
+          },
+          "accountBalances": {
+            "cash_1": 11000,
+            "cash_2": 29000,
+            "tfsa_1": 294201.29,
+            "rrsp_1": 563831.04,
+            "rrsp_2": 157304.67,
+            "non_registered_1": 1481492.34
+          },
+          "nonFinancialAssetValues": {
+            "non_financial_asset_1": 11000
+          },
+          "liabilityBalances": {
+            "liability_1": 0
+          },
+          "liabilitySchedules": {
+            "liability_1": {
+              "openingBalance": 0,
+              "interest": 0,
+              "regularPayment": 0,
+              "principal": 0,
+              "lumpSumPrincipal": 0,
+              "closingBalance": 0
+            }
+          },
+          "accountContributions": {
+            "rrsp_2": 3200,
+            "tfsa_1": 7266.67,
+            "rrsp_1": 16325.73,
+            "non_registered_1": 42407.6
+          },
+          "accountContributionDetails": {
+            "rrsp_2": {
+              "plannedFromAccount": 8800,
+              "depositedIntoAccount": 3200,
+              "sourceAccountDeposit": 3200,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 0,
+              "cashFunded": 0,
+              "incomeWithheld": 3200,
+              "unallocatedFromAccount": 5600
+            },
+            "tfsa_1": {
+              "plannedFromAccount": 12956.93,
+              "depositedIntoAccount": 7266.67,
+              "sourceAccountDeposit": 2355.81,
+              "redirectedOut": 10601.13,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 4910.87,
+              "cashFunded": 7266.67,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            },
+            "rrsp_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 16325.73,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 2355.81,
+              "surplusFundedDeposit": 13969.92,
+              "cashFunded": 16325.73,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            },
+            "non_registered_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 42407.6,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 8245.32,
+              "surplusFundedDeposit": 34162.28,
+              "cashFunded": 42407.6,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            }
+          },
+          "registeredAccountRoom": {
+            "tfsa": {
+              "openingRoom": 0,
+              "annualNewRoom": 11500,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 20669.44491474835,
+              "allowedContributions": 11500,
+              "redirectedIn": 0,
+              "redirectedOut": 16939.217631843832,
+              "surplusFundedContributions": 7769.772717095481,
+              "unallocatedContributions": 0,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            },
+            "rrsp": {
+              "openingRoom": 0,
+              "annualNewRoom": 30992.108454407913,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 172178.3803022662,
+              "earnedIncomeRate": 0.18,
+              "annualCap": 69850,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 30992.108454407913,
+              "plannedContributions": 14038.13139141777,
+              "allowedContributions": 30992.108454407913,
+              "redirectedIn": 3742.559005187771,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 22174.23387084328,
+              "unallocatedContributions": 8962.81581304091,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            }
+          },
+          "surplusAllocation": {
+            "generated": 53043.07,
+            "reserveRefill": 0,
+            "retainedAsCash": 0,
+            "redirected": 53043.07,
+            "reserveTarget": 40000
+          },
+          "savingsPolicy": {
+            "positiveCashAvailable": 66000,
+            "personalPlanned": 12956.93,
+            "personalAllowed": 12956.93,
+            "personalUnallocated": 0,
+            "reservePlanned": 0,
+            "reserveFunded": 0,
+            "reserveRetainedAsCash": 0,
+            "reserveRedirected": 0,
+            "reserveUnfunded": 0,
+            "workplacePlanned": 8800,
+            "workplaceAllowed": 3200,
+            "workplaceUnallocated": 5600,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 11000,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 40000,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 53043.07,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 69200
+          },
+          "accountSurplusAllocations": {
+            "tfsa_1": 4910.87,
+            "rrsp_1": 13969.92,
+            "non_registered_1": 34162.28
+          },
+          "accountSweepAllocations": {
+            "tfsa_1": 4910.87,
+            "rrsp_1": 13969.92,
+            "non_registered_1": 34162.28
+          },
+          "allocation": {
+            "cash": 114074.62,
+            "fixedIncome": 645554.05,
+            "equity": 1777200.66
+          }
+        },
+        "milestones": [
+          "Retirement"
+        ],
+        "employmentPhaseLabels": [
+          "Employment phase 2"
+        ],
+        "contributionPhaseLabels": {
+          "rrsp_2": [
+            "Contribution phase 3"
+          ],
+          "tfsa_1": [
+            "Contribution phase 2"
+          ]
+        },
+        "tax": {
+          "mode": "canadian_annual",
+          "province": "ON",
+          "taxYear": 2050,
+          "periodStatus": "complete_tax_year",
+          "openingIncome": {
+            "employment": 0,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "projectionIncome": {
+            "employment": 160853.58885999527,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "totalIncome": {
+            "employment": 160853.58885999527,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "embeddedIncome": {
+            "employment": 160853.58885999527,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "fullAnnualTax": {
+            "mode": "canadian_annual",
+            "province": "ON",
+            "taxYear": 2050,
+            "referenceYear": 2026,
+            "incomeBySource": {
+              "employment": 160853.58885999527,
+              "cpp": 0,
+              "oas": 0,
+              "pension": 0,
+              "rrspWithdrawals": 0,
+              "rrifWithdrawals": 0,
+              "interest": 0,
+              "eligibleCanadianDividends": 0,
+              "foreignIncome": 0,
+              "capitalGains": 0,
+              "capitalLosses": 0,
+              "otherTaxableIncome": 0
+            },
+            "incomeAdjustments": {
+              "eligibleDividendGrossUp": 0,
+              "taxableEligibleDividends": 0,
+              "currentYearNetCapitalGain": 0,
+              "currentYearExcessCapitalLoss": 0,
+              "capitalGainsInclusionRate": 0.5,
+              "taxableCapitalGain": 0,
+              "allowableCapitalLoss": 0
+            },
+            "actualIncomeTotal": 160853.59,
+            "totalIncome": 160853.59,
+            "netIncomeBasis": 160853.59,
+            "taxableIncomeBasis": 160853.59,
+            "recoveryIncomeBasis": 160853.59,
+            "eligiblePensionIncome": 0,
+            "federal": {
+              "bracketTax": 26856.47,
+              "basicPersonalAmount": 26462,
+              "employmentAmount": 2414,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 4042.64,
+              "eligibleDividendTaxCredit": 0,
+              "netTax": 22813.83
+            },
+            "ontario": {
+              "bracketTax": 11164.22,
+              "basicPersonalAmount": 20892,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 1055.05,
+              "eligibleDividendTaxCredit": 0,
+              "taxBeforeSurtaxAndReduction": 10109.18,
+              "taxAfterSurtaxAndDividendCredit": 10259.41,
+              "taxReduction": 0,
+              "surtax": 150.24,
+              "healthPremium": 750,
+              "netTax": 10259.41
+            },
+            "oasRecovery": {
+              "incomeBasis": 160853.59,
+              "threshold": 153321,
+              "excessIncome": 7532.59,
+              "uncappedRecovery": 1129.89,
+              "annualOasReceived": 0,
+              "recoveryTax": 0
+            },
+            "totals": {
+              "federalTax": 22813.83,
+              "ontarioTax": 10259.41,
+              "ontarioHealthPremium": 750,
+              "oasRecoveryTax": 0,
+              "totalTax": 33823.24,
+              "effectiveTaxRate": 0.21027345575384876
+            },
+            "provenance": {
+              "referenceYear": 2026,
+              "requestedYear": 2050,
+              "province": "ON",
+              "jurisdiction": "CA",
+              "effectiveDate": "2050-01-01",
+              "retrievedDate": "2026-07-31",
+              "forecastIndexingRate": 0.02,
+              "sourceKind": "forecast",
+              "sourceUrls": [
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on-ws.html",
+                "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12000-taxable-amount-dividends-eligible-other-than-eligible-taxable-canadian-corporations.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40425-federal-dividend-tax-credit.html",
+                "https://www.ontario.ca/page/ontario-dividend-tax-credit",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/ontario/5006-c.html",
+                "https://www.ontario.ca/laws/statute/07t11",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-6.html",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses/adjusted-cost-base.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/completing-schedule-3/tax-treatment-mutual-funds.html"
+              ],
+              "limitations": [
+                "The 2026 OAS recovery threshold is an official published estimate until finalized.",
+                "Future indexed values are deterministic forecasts from the 2026 reference set.",
+                "Eligible-dividend and capital-gains percentages remain fixed at the 2026 supported reference values in forecast years.",
+                "Budget 2025 confirmed that the proposed two-thirds capital-gains inclusion rate and individual threshold would not proceed; this reference set retains one 50% inclusion rate.",
+                "The supported non-registered model excludes loss carryovers, security-level tax lots, superficial losses, return of capital, commissions, and foreign tax credits."
+              ],
+              "oasThresholdSourceKind": "forecast"
+            },
+            "reconciliation": {
+              "componentsDifference": 0,
+              "reconciled": true
+            },
+            "limitations": [
+              "Current-year capital losses offset current-year capital gains only; carryback and carryforward are not modelled.",
+              "Eligible Canadian dividends use the supported gross-up and non-refundable federal and Ontario credits.",
+              "Foreign tax credits and non-eligible Canadian dividend credits are not modelled.",
+              "Refundable credits and full tax-return deductions are not modelled."
+            ]
+          },
+          "embeddedAnnualTax": {
+            "mode": "canadian_annual",
+            "province": "ON",
+            "taxYear": 2050,
+            "referenceYear": 2026,
+            "incomeBySource": {
+              "employment": 160853.58885999527,
+              "cpp": 0,
+              "oas": 0,
+              "pension": 0,
+              "rrspWithdrawals": 0,
+              "rrifWithdrawals": 0,
+              "interest": 0,
+              "eligibleCanadianDividends": 0,
+              "foreignIncome": 0,
+              "capitalGains": 0,
+              "capitalLosses": 0,
+              "otherTaxableIncome": 0
+            },
+            "incomeAdjustments": {
+              "eligibleDividendGrossUp": 0,
+              "taxableEligibleDividends": 0,
+              "currentYearNetCapitalGain": 0,
+              "currentYearExcessCapitalLoss": 0,
+              "capitalGainsInclusionRate": 0.5,
+              "taxableCapitalGain": 0,
+              "allowableCapitalLoss": 0
+            },
+            "actualIncomeTotal": 160853.59,
+            "totalIncome": 160853.59,
+            "netIncomeBasis": 160853.59,
+            "taxableIncomeBasis": 160853.59,
+            "recoveryIncomeBasis": 160853.59,
+            "eligiblePensionIncome": 0,
+            "federal": {
+              "bracketTax": 26856.47,
+              "basicPersonalAmount": 26462,
+              "employmentAmount": 2414,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 4042.64,
+              "eligibleDividendTaxCredit": 0,
+              "netTax": 22813.83
+            },
+            "ontario": {
+              "bracketTax": 11164.22,
+              "basicPersonalAmount": 20892,
+              "ageAmount": 0,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 1055.05,
+              "eligibleDividendTaxCredit": 0,
+              "taxBeforeSurtaxAndReduction": 10109.18,
+              "taxAfterSurtaxAndDividendCredit": 10259.41,
+              "taxReduction": 0,
+              "surtax": 150.24,
+              "healthPremium": 750,
+              "netTax": 10259.41
+            },
+            "oasRecovery": {
+              "incomeBasis": 160853.59,
+              "threshold": 153321,
+              "excessIncome": 7532.59,
+              "uncappedRecovery": 1129.89,
+              "annualOasReceived": 0,
+              "recoveryTax": 0
+            },
+            "totals": {
+              "federalTax": 22813.83,
+              "ontarioTax": 10259.41,
+              "ontarioHealthPremium": 750,
+              "oasRecoveryTax": 0,
+              "totalTax": 33823.24,
+              "effectiveTaxRate": 0.21027345575384876
+            },
+            "provenance": {
+              "referenceYear": 2026,
+              "requestedYear": 2050,
+              "province": "ON",
+              "jurisdiction": "CA",
+              "effectiveDate": "2050-01-01",
+              "retrievedDate": "2026-07-31",
+              "forecastIndexingRate": 0.02,
+              "sourceKind": "forecast",
+              "sourceUrls": [
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on-ws.html",
+                "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12000-taxable-amount-dividends-eligible-other-than-eligible-taxable-canadian-corporations.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40425-federal-dividend-tax-credit.html",
+                "https://www.ontario.ca/page/ontario-dividend-tax-credit",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/ontario/5006-c.html",
+                "https://www.ontario.ca/laws/statute/07t11",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-6.html",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses/adjusted-cost-base.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/completing-schedule-3/tax-treatment-mutual-funds.html"
+              ],
+              "limitations": [
+                "The 2026 OAS recovery threshold is an official published estimate until finalized.",
+                "Future indexed values are deterministic forecasts from the 2026 reference set.",
+                "Eligible-dividend and capital-gains percentages remain fixed at the 2026 supported reference values in forecast years.",
+                "Budget 2025 confirmed that the proposed two-thirds capital-gains inclusion rate and individual threshold would not proceed; this reference set retains one 50% inclusion rate.",
+                "The supported non-registered model excludes loss carryovers, security-level tax lots, superficial losses, return of capital, commissions, and foreign tax credits."
+              ],
+              "oasThresholdSourceKind": "forecast"
+            },
+            "reconciliation": {
+              "componentsDifference": 0,
+              "reconciled": true
+            },
+            "limitations": [
+              "Current-year capital losses offset current-year capital gains only; carryback and carryforward are not modelled.",
+              "Eligible Canadian dividends use the supported gross-up and non-refundable federal and Ontario credits.",
+              "Foreign tax credits and non-eligible Canadian dividend credits are not modelled.",
+              "Refundable credits and full tax-return deductions are not modelled."
+            ]
+          },
+          "projectionFundedTax": 0,
+          "recognizedProjectionFundedTax": 0,
+          "reconciliation": {
+            "fullMinusEmbeddedDifference": 0,
+            "recognizedCashDifference": 0
+          },
+          "reconciled": true,
+          "provisional": true,
+          "limitations": [
+            "non_registered_investment_income_not_modelled",
+            "full_tax_return_deductions_and_refundable_credits_not_modelled"
+          ]
+        },
+        "rrif": {
+          "calendarYear": 2050,
+          "periodStatus": "complete_calendar_year",
+          "openingFairMarketValue": 0,
+          "openingFairMarketValueToday": 0,
+          "factorAge": null,
+          "prescribedFactor": null,
+          "minimumRequired": 0,
+          "minimumRequiredToday": 0,
+          "ordinaryWithdrawals": 0,
+          "ordinaryWithdrawalsToday": 0,
+          "forcedDecemberWithdrawal": 0,
+          "forcedDecemberWithdrawalToday": 0,
+          "actualWithdrawals": 0,
+          "actualWithdrawalsToday": 0,
+          "remainingMinimum": 0,
+          "remainingMinimumToday": 0,
+          "satisfied": true,
+          "accountExhaustion": false,
+          "accounts": [
+            {
+              "calendarYear": 2050,
+              "accountId": "rrsp_1",
+              "lifecycleState": "rrsp",
+              "establishmentYear": null,
+              "periodStatus": "complete_calendar_year",
+              "openingFairMarketValue": null,
+              "openingFairMarketValueToday": null,
+              "ownerAgeAtBeginningOfYear": null,
+              "prescribedFactor": null,
+              "prescribedFactorClass": null,
+              "rawMinimum": 0,
+              "payableMinimum": 0,
+              "settlementDifference": 0,
+              "ordinaryWithdrawals": 0,
+              "ordinaryWithdrawalsToday": 0,
+              "forcedDecemberWithdrawal": 0,
+              "forcedDecemberWithdrawalToday": 0,
+              "actualWithdrawals": 0,
+              "actualWithdrawalsToday": 0,
+              "remainingMinimum": 0,
+              "remainingMinimumToday": 0,
+              "status": "not_yet_converted"
+            },
+            {
+              "calendarYear": 2050,
+              "accountId": "rrsp_2",
+              "lifecycleState": "rrsp",
+              "establishmentYear": null,
+              "periodStatus": "complete_calendar_year",
+              "openingFairMarketValue": null,
+              "openingFairMarketValueToday": null,
+              "ownerAgeAtBeginningOfYear": null,
+              "prescribedFactor": null,
+              "prescribedFactorClass": null,
+              "rawMinimum": 0,
+              "payableMinimum": 0,
+              "settlementDifference": 0,
+              "ordinaryWithdrawals": 0,
+              "ordinaryWithdrawalsToday": 0,
+              "forcedDecemberWithdrawal": 0,
+              "forcedDecemberWithdrawalToday": 0,
+              "actualWithdrawals": 0,
+              "actualWithdrawalsToday": 0,
+              "remainingMinimum": 0,
+              "remainingMinimumToday": 0,
+              "status": "not_yet_converted"
+            }
+          ]
+        },
+        "nonRegisteredTaxation": {
+          "calendarYear": 2050,
+          "periodStatus": "complete_calendar_year",
+          "openingMarketValue": 0,
+          "openingMarketValueToday": 0,
+          "openingAdjustedCostBase": 0,
+          "openingAdjustedCostBaseToday": 0,
+          "contributions": 0,
+          "contributionsToday": 0,
+          "interestDistributions": 0,
+          "interestDistributionsToday": 0,
+          "eligibleCanadianDividends": 0,
+          "eligibleCanadianDividendsToday": 0,
+          "foreignIncomeDistributions": 0,
+          "foreignIncomeDistributionsToday": 0,
+          "capitalGainDistributions": 0,
+          "capitalGainDistributionsToday": 0,
+          "totalDistributions": 0,
+          "totalDistributionsToday": 0,
+          "unrealizedChange": 0,
+          "unrealizedChangeToday": 0,
+          "dispositionProceeds": 0,
+          "dispositionProceedsToday": 0,
+          "adjustedCostBaseDisposed": 0,
+          "adjustedCostBaseDisposedToday": 0,
+          "realizedCapitalGains": 0,
+          "realizedCapitalGainsToday": 0,
+          "realizedCapitalLosses": 0,
+          "realizedCapitalLossesToday": 0,
+          "closingMarketValue": 0,
+          "closingMarketValueToday": 0,
+          "closingAdjustedCostBase": 0,
+          "closingAdjustedCostBaseToday": 0,
+          "closingUnrealizedGainOrLoss": 0,
+          "closingUnrealizedGainOrLossToday": 0,
+          "reconciled": true,
+          "accounts": [],
+          "unusedCurrentYearCapitalLoss": 0
+        }
+      },
+      {
+        "calendarYear": 2083,
+        "age": 95,
+        "phase": "retirement",
+        "period": {
+          "startDate": "2083-01-01",
+          "endDate": "2083-11-30",
+          "status": "partial_period"
+        },
+        "nominal": {
+          "income": {
+            "employment": 0,
+            "cpp": 29582.14,
+            "oas": 27900.9,
+            "pension": 0,
+            "other": 0,
+            "total": 57483.03
+          },
+          "withdrawals": {
+            "cash": 0,
+            "tfsa": 0,
+            "rrspRrif": 0,
+            "nonRegistered": 0,
+            "total": 0
+          },
+          "outflows": {
+            "essential": 0,
+            "discretionary": 0,
+            "oneTime": 0,
+            "tax": 600,
+            "oasRecoveryTax": 0,
+            "contributions": 56883.03,
+            "liabilityInterest": 0,
+            "liabilityPrincipal": 0,
+            "liabilityLumpSumPrincipal": 0,
+            "liabilityCashPayment": 0,
+            "unmetRequiredOutflow": 0,
+            "unmetSpending": 0,
+            "total": 57483.03
+          },
+          "contributions": {
+            "planned": 0,
+            "allowed": 0,
+            "surplusFunded": 56883.03,
+            "sourceAccount": 0,
+            "redirected": 0,
+            "cashFunded": 56883.03,
+            "incomeWithheld": 0,
+            "unallocatedCashFunded": 0,
+            "unallocatedIncomeWithheld": 0,
+            "unallocated": 0,
+            "total": 56883.03
+          },
+          "balances": {
+            "cash": 123671.54,
+            "tfsa": 3560598.68,
+            "rrspRrif": 850670.23,
+            "nonRegistered": 17495161.18,
+            "financialAssets": 22030101.63,
+            "retirementFundingAssets": 22030101.63,
+            "residenceValue": 34009.67,
+            "otherNonFinancialAssets": 0,
+            "totalNonFinancialAssets": 34009.67,
+            "totalAssets": 22064111.3,
+            "mortgageBalance": 0,
+            "otherLiabilities": 0,
+            "totalLiabilities": 0,
+            "homeEquity": 34009.67,
+            "totalNetWorth": 22064111.3
+          },
+          "accountBalances": {
+            "cash_1": 34009.67,
+            "cash_2": 89661.87,
+            "tfsa_1": 3560598.68,
+            "rrsp_1": 668621.7,
+            "rrsp_2": 182048.52,
+            "non_registered_1": 17495161.18
+          },
+          "nonFinancialAssetValues": {
+            "non_financial_asset_1": 34009.67
+          },
+          "liabilityBalances": {
+            "liability_1": 0
+          },
+          "liabilitySchedules": {
+            "liability_1": {
+              "openingBalance": 0,
+              "interest": 0,
+              "regularPayment": 0,
+              "principal": 0,
+              "lumpSumPrincipal": 0,
+              "closingBalance": 0
+            }
+          },
+          "accountContributions": {
+            "tfsa_1": 21500,
+            "non_registered_1": 35383.03
+          },
+          "accountContributionDetails": {
+            "tfsa_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 21500,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 21500,
+              "cashFunded": 21500,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            },
+            "non_registered_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 35383.03,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 35383.03,
+              "cashFunded": 35383.03,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            }
+          },
+          "registeredAccountRoom": {
+            "tfsa": {
+              "openingRoom": 0,
+              "annualNewRoom": 21500,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 0,
+              "allowedContributions": 21500,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 21500,
+              "unallocatedContributions": 0,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            },
+            "rrsp": {
+              "openingRoom": 0,
+              "annualNewRoom": 0,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0.18,
+              "annualCap": 185250,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 0,
+              "allowedContributions": 0,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 0,
+              "unallocatedContributions": 0,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            }
+          },
+          "surplusAllocation": {
+            "generated": 56883.03,
+            "reserveRefill": 0,
+            "retainedAsCash": 0,
+            "redirected": 56883.03,
+            "reserveTarget": 123671.54
+          },
+          "savingsPolicy": {
+            "positiveCashAvailable": 56883.03,
+            "personalPlanned": 0,
+            "personalAllowed": 0,
+            "personalUnallocated": 0,
+            "reservePlanned": 0,
+            "reserveFunded": 0,
+            "reserveRetainedAsCash": 0,
+            "reserveRedirected": 0,
+            "reserveUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 30917.89,
+            "operatingCashBalance": 34009.67,
+            "combinedReserveTarget": 123671.54,
+            "combinedReserveBalance": 123671.54,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 56883.03,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 56883.03
+          },
+          "accountSurplusAllocations": {
+            "tfsa_1": 21500,
+            "non_registered_1": 35383.03
+          },
+          "accountSweepAllocations": {
+            "tfsa_1": 21500,
+            "non_registered_1": 35383.03
+          },
+          "allocation": {
+            "cash": 998429.6,
+            "fixedIncome": 5341111.1,
+            "equity": 15690560.93
+          }
+        },
+        "real": {
+          "income": {
+            "employment": 0,
+            "cpp": 9647.11,
+            "oas": 9098.84,
+            "pension": 0,
+            "other": 0,
+            "total": 18745.95
+          },
+          "withdrawals": {
+            "cash": 0,
+            "tfsa": 0,
+            "rrspRrif": 0,
+            "nonRegistered": 0,
+            "total": 0
+          },
+          "outflows": {
+            "essential": 0,
+            "discretionary": 0,
+            "oneTime": 0,
+            "tax": 195.39,
+            "oasRecoveryTax": 0,
+            "contributions": 18550.56,
+            "liabilityInterest": 0,
+            "liabilityPrincipal": 0,
+            "liabilityLumpSumPrincipal": 0,
+            "liabilityCashPayment": 0,
+            "unmetRequiredOutflow": 0,
+            "unmetSpending": 0,
+            "total": 18745.95
+          },
+          "contributions": {
+            "planned": 0,
+            "allowed": 0,
+            "surplusFunded": 18550.56,
+            "sourceAccount": 0,
+            "redirected": 0,
+            "cashFunded": 18550.56,
+            "incomeWithheld": 0,
+            "unallocatedCashFunded": 0,
+            "unallocatedIncomeWithheld": 0,
+            "unallocated": 0,
+            "total": 18550.56
+          },
+          "balances": {
+            "cash": 40000,
+            "tfsa": 1151630.71,
+            "rrspRrif": 275138.55,
+            "nonRegistered": 5658589.08,
+            "financialAssets": 7125358.34,
+            "retirementFundingAssets": 7125358.34,
+            "residenceValue": 11000,
+            "otherNonFinancialAssets": 0,
+            "totalNonFinancialAssets": 11000,
+            "totalAssets": 7136358.34,
+            "mortgageBalance": 0,
+            "otherLiabilities": 0,
+            "totalLiabilities": 0,
+            "homeEquity": 11000,
+            "totalNetWorth": 7136358.34
+          },
+          "accountBalances": {
+            "cash_1": 11000,
+            "cash_2": 29000,
+            "tfsa_1": 1151630.71,
+            "rrsp_1": 216257.25,
+            "rrsp_2": 58881.3,
+            "non_registered_1": 5658589.08
+          },
+          "nonFinancialAssetValues": {
+            "non_financial_asset_1": 11000
+          },
+          "liabilityBalances": {
+            "liability_1": 0
+          },
+          "liabilitySchedules": {
+            "liability_1": {
+              "openingBalance": 0,
+              "interest": 0,
+              "regularPayment": 0,
+              "principal": 0,
+              "lumpSumPrincipal": 0,
+              "closingBalance": 0
+            }
+          },
+          "accountContributions": {
+            "tfsa_1": 7051.13,
+            "non_registered_1": 11499.43
+          },
+          "accountContributionDetails": {
+            "tfsa_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 7051.13,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 7051.13,
+              "cashFunded": 7051.13,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            },
+            "non_registered_1": {
+              "plannedFromAccount": 0,
+              "depositedIntoAccount": 11499.43,
+              "sourceAccountDeposit": 0,
+              "redirectedOut": 0,
+              "redirectedIn": 0,
+              "surplusFundedDeposit": 11499.43,
+              "cashFunded": 11499.43,
+              "incomeWithheld": 0,
+              "unallocatedFromAccount": 0
+            }
+          },
+          "registeredAccountRoom": {
+            "tfsa": {
+              "openingRoom": 0,
+              "annualNewRoom": 21500,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0,
+              "annualCap": 0,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 0,
+              "allowedContributions": 21500,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 21500,
+              "unallocatedContributions": 0,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            },
+            "rrsp": {
+              "openingRoom": 0,
+              "annualNewRoom": 0,
+              "withdrawalRoomRestored": 0,
+              "previousYearEligibleEarnedIncome": 0,
+              "earnedIncomeRate": 0.18,
+              "annualCap": 185250,
+              "pensionAdjustment": 0,
+              "otherRoomReduction": 0,
+              "grossGeneratedRoom": 0,
+              "plannedContributions": 0,
+              "allowedContributions": 0,
+              "redirectedIn": 0,
+              "redirectedOut": 0,
+              "surplusFundedContributions": 0,
+              "unallocatedContributions": 0,
+              "closingRoom": 0,
+              "carryForwardUnusedRoom": true,
+              "sourceKind": "starting_room"
+            }
+          },
+          "surplusAllocation": {
+            "generated": 18550.56,
+            "reserveRefill": 0,
+            "retainedAsCash": 0,
+            "redirected": 18550.56,
+            "reserveTarget": 40000
+          },
+          "savingsPolicy": {
+            "positiveCashAvailable": 18550.56,
+            "personalPlanned": 0,
+            "personalAllowed": 0,
+            "personalUnallocated": 0,
+            "reservePlanned": 0,
+            "reserveFunded": 0,
+            "reserveRetainedAsCash": 0,
+            "reserveRedirected": 0,
+            "reserveUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 11000,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 40000,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 18550.56,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 18550.56
+          },
+          "accountSurplusAllocations": {
+            "tfsa_1": 7051.13,
+            "non_registered_1": 11499.43
+          },
+          "accountSweepAllocations": {
+            "tfsa_1": 7051.13,
+            "non_registered_1": 11499.43
+          },
+          "allocation": {
+            "cash": 322929.45,
+            "fixedIncome": 1727514.98,
+            "equity": 5074913.91
+          }
+        },
+        "milestones": [],
+        "employmentPhaseLabels": [],
+        "contributionPhaseLabels": {},
+        "tax": {
+          "mode": "canadian_annual",
+          "province": "ON",
+          "taxYear": 2083,
+          "periodStatus": "partial_tax_year",
+          "openingIncome": {
+            "employment": 0,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "projectionIncome": {
+            "employment": 0,
+            "cpp": 29582.1360075027,
+            "oas": 27900.89815956259,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "totalIncome": {
+            "employment": 0,
+            "cpp": 29582.1360075027,
+            "oas": 27900.89815956259,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "embeddedIncome": {
+            "employment": 0,
+            "cpp": 0,
+            "oas": 0,
+            "pension": 0,
+            "rrspWithdrawals": 0,
+            "rrifWithdrawals": 0,
+            "interest": 0,
+            "eligibleCanadianDividends": 0,
+            "foreignIncome": 0,
+            "capitalGains": 0,
+            "capitalLosses": 0,
+            "otherTaxableIncome": 0
+          },
+          "fullAnnualTax": {
+            "mode": "canadian_annual",
+            "province": "ON",
+            "taxYear": 2083,
+            "referenceYear": 2026,
+            "incomeBySource": {
+              "employment": 0,
+              "cpp": 29582.1360075027,
+              "oas": 27900.89815956259,
+              "pension": 0,
+              "rrspWithdrawals": 0,
+              "rrifWithdrawals": 0,
+              "interest": 0,
+              "eligibleCanadianDividends": 0,
+              "foreignIncome": 0,
+              "capitalGains": 0,
+              "capitalLosses": 0,
+              "otherTaxableIncome": 0
+            },
+            "incomeAdjustments": {
+              "eligibleDividendGrossUp": 0,
+              "taxableEligibleDividends": 0,
+              "currentYearNetCapitalGain": 0,
+              "currentYearExcessCapitalLoss": 0,
+              "capitalGainsInclusionRate": 0.5,
+              "taxableCapitalGain": 0,
+              "allowableCapitalLoss": 0
+            },
+            "actualIncomeTotal": 57483.03,
+            "totalIncome": 57483.03,
+            "netIncomeBasis": 57483.03,
+            "taxableIncomeBasis": 57483.03,
+            "recoveryIncomeBasis": 57483.03,
+            "eligiblePensionIncome": 0,
+            "federal": {
+              "bracketTax": 8047.62,
+              "basicPersonalAmount": 50866,
+              "employmentAmount": 0,
+              "ageAmount": 28469,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 11106.9,
+              "eligibleDividendTaxCredit": 0,
+              "netTax": 0
+            },
+            "ontario": {
+              "bracketTax": 2902.89,
+              "basicPersonalAmount": 40159,
+              "ageAmount": 19608,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 3018.23,
+              "eligibleDividendTaxCredit": 0,
+              "taxBeforeSurtaxAndReduction": 0,
+              "taxAfterSurtaxAndDividendCredit": 0,
+              "taxReduction": 0,
+              "surtax": 0,
+              "healthPremium": 600,
+              "netTax": 0
+            },
+            "oasRecovery": {
+              "incomeBasis": 57483.03,
+              "threshold": 294719,
+              "excessIncome": 0,
+              "uncappedRecovery": 0,
+              "annualOasReceived": 27900.9,
+              "recoveryTax": 0
+            },
+            "totals": {
+              "federalTax": 0,
+              "ontarioTax": 0,
+              "ontarioHealthPremium": 600,
+              "oasRecoveryTax": 0,
+              "totalTax": 600,
+              "effectiveTaxRate": 0.010437862383119783
+            },
+            "provenance": {
+              "referenceYear": 2026,
+              "requestedYear": 2083,
+              "province": "ON",
+              "jurisdiction": "CA",
+              "effectiveDate": "2083-01-01",
+              "retrievedDate": "2026-07-31",
+              "forecastIndexingRate": 0.02,
+              "sourceKind": "forecast",
+              "sourceUrls": [
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on-ws.html",
+                "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12000-taxable-amount-dividends-eligible-other-than-eligible-taxable-canadian-corporations.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40425-federal-dividend-tax-credit.html",
+                "https://www.ontario.ca/page/ontario-dividend-tax-credit",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/ontario/5006-c.html",
+                "https://www.ontario.ca/laws/statute/07t11",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-6.html",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses/adjusted-cost-base.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/completing-schedule-3/tax-treatment-mutual-funds.html"
+              ],
+              "limitations": [
+                "The 2026 OAS recovery threshold is an official published estimate until finalized.",
+                "Future indexed values are deterministic forecasts from the 2026 reference set.",
+                "Eligible-dividend and capital-gains percentages remain fixed at the 2026 supported reference values in forecast years.",
+                "Budget 2025 confirmed that the proposed two-thirds capital-gains inclusion rate and individual threshold would not proceed; this reference set retains one 50% inclusion rate.",
+                "The supported non-registered model excludes loss carryovers, security-level tax lots, superficial losses, return of capital, commissions, and foreign tax credits."
+              ],
+              "oasThresholdSourceKind": "forecast"
+            },
+            "reconciliation": {
+              "componentsDifference": 0,
+              "reconciled": true
+            },
+            "limitations": [
+              "Current-year capital losses offset current-year capital gains only; carryback and carryforward are not modelled.",
+              "Eligible Canadian dividends use the supported gross-up and non-refundable federal and Ontario credits.",
+              "Foreign tax credits and non-eligible Canadian dividend credits are not modelled.",
+              "Refundable credits and full tax-return deductions are not modelled."
+            ]
+          },
+          "embeddedAnnualTax": {
+            "mode": "canadian_annual",
+            "province": "ON",
+            "taxYear": 2083,
+            "referenceYear": 2026,
+            "incomeBySource": {
+              "employment": 0,
+              "cpp": 0,
+              "oas": 0,
+              "pension": 0,
+              "rrspWithdrawals": 0,
+              "rrifWithdrawals": 0,
+              "interest": 0,
+              "eligibleCanadianDividends": 0,
+              "foreignIncome": 0,
+              "capitalGains": 0,
+              "capitalLosses": 0,
+              "otherTaxableIncome": 0
+            },
+            "incomeAdjustments": {
+              "eligibleDividendGrossUp": 0,
+              "taxableEligibleDividends": 0,
+              "currentYearNetCapitalGain": 0,
+              "currentYearExcessCapitalLoss": 0,
+              "capitalGainsInclusionRate": 0.5,
+              "taxableCapitalGain": 0,
+              "allowableCapitalLoss": 0
+            },
+            "actualIncomeTotal": 0,
+            "totalIncome": 0,
+            "netIncomeBasis": 0,
+            "taxableIncomeBasis": 0,
+            "recoveryIncomeBasis": 0,
+            "eligiblePensionIncome": 0,
+            "federal": {
+              "bracketTax": 0,
+              "basicPersonalAmount": 50866,
+              "employmentAmount": 0,
+              "ageAmount": 28469,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 11106.9,
+              "eligibleDividendTaxCredit": 0,
+              "netTax": 0
+            },
+            "ontario": {
+              "bracketTax": 0,
+              "basicPersonalAmount": 40159,
+              "ageAmount": 19608,
+              "pensionIncomeAmount": 0,
+              "nonRefundableCreditValue": 3018.23,
+              "eligibleDividendTaxCredit": 0,
+              "taxBeforeSurtaxAndReduction": 0,
+              "taxAfterSurtaxAndDividendCredit": 0,
+              "taxReduction": 0,
+              "surtax": 0,
+              "healthPremium": 0,
+              "netTax": 0
+            },
+            "oasRecovery": {
+              "incomeBasis": 0,
+              "threshold": 294719,
+              "excessIncome": 0,
+              "uncappedRecovery": 0,
+              "annualOasReceived": 0,
+              "recoveryTax": 0
+            },
+            "totals": {
+              "federalTax": 0,
+              "ontarioTax": 0,
+              "ontarioHealthPremium": 0,
+              "oasRecoveryTax": 0,
+              "totalTax": 0,
+              "effectiveTaxRate": 0
+            },
+            "provenance": {
+              "referenceYear": 2026,
+              "requestedYear": 2083,
+              "province": "ON",
+              "jurisdiction": "CA",
+              "effectiveDate": "2083-01-01",
+              "retrievedDate": "2026-07-31",
+              "forecastIndexingRate": 0.02,
+              "sourceKind": "forecast",
+              "sourceUrls": [
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/td1-personal-tax-credits-returns/td1-forms-pay-received-on-january-1-later/td1on-ws.html",
+                "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12000-taxable-amount-dividends-eligible-other-than-eligible-taxable-canadian-corporations.html",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40425-federal-dividend-tax-credit.html",
+                "https://www.ontario.ca/page/ontario-dividend-tax-credit",
+                "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/ontario/5006-c.html",
+                "https://www.ontario.ca/laws/statute/07t11",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-6.html",
+                "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses/adjusted-cost-base.html",
+                "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/completing-schedule-3/tax-treatment-mutual-funds.html"
+              ],
+              "limitations": [
+                "The 2026 OAS recovery threshold is an official published estimate until finalized.",
+                "Future indexed values are deterministic forecasts from the 2026 reference set.",
+                "Eligible-dividend and capital-gains percentages remain fixed at the 2026 supported reference values in forecast years.",
+                "Budget 2025 confirmed that the proposed two-thirds capital-gains inclusion rate and individual threshold would not proceed; this reference set retains one 50% inclusion rate.",
+                "The supported non-registered model excludes loss carryovers, security-level tax lots, superficial losses, return of capital, commissions, and foreign tax credits."
+              ],
+              "oasThresholdSourceKind": "forecast"
+            },
+            "reconciliation": {
+              "componentsDifference": 0,
+              "reconciled": true
+            },
+            "limitations": [
+              "Current-year capital losses offset current-year capital gains only; carryback and carryforward are not modelled.",
+              "Eligible Canadian dividends use the supported gross-up and non-refundable federal and Ontario credits.",
+              "Foreign tax credits and non-eligible Canadian dividend credits are not modelled.",
+              "Refundable credits and full tax-return deductions are not modelled."
+            ]
+          },
+          "projectionFundedTax": 600,
+          "recognizedProjectionFundedTax": 600,
+          "reconciliation": {
+            "fullMinusEmbeddedDifference": 0,
+            "recognizedCashDifference": 0
+          },
+          "reconciled": true,
+          "provisional": true,
+          "limitations": [
+            "non_registered_investment_income_not_modelled",
+            "full_tax_return_deductions_and_refundable_credits_not_modelled"
+          ]
+        },
+        "rrif": {
+          "calendarYear": 2083,
+          "periodStatus": "partial_period",
+          "openingFairMarketValue": 813462.8215779609,
+          "openingFairMarketValueToday": 267923.87088035716,
+          "factorAge": 94,
+          "prescribedFactor": 0.1879,
+          "minimumRequired": 152849.68,
+          "minimumRequiredToday": 50342.90055074033,
+          "ordinaryWithdrawals": 0,
+          "ordinaryWithdrawalsToday": 0,
+          "forcedDecemberWithdrawal": 0,
+          "forcedDecemberWithdrawalToday": 0,
+          "actualWithdrawals": 0,
+          "actualWithdrawalsToday": 0,
+          "remainingMinimum": 152849.68,
+          "remainingMinimumToday": 50342.90055074033,
+          "satisfied": null,
+          "accountExhaustion": false,
+          "accounts": [
+            {
+              "calendarYear": 2083,
+              "accountId": "rrsp_1",
+              "lifecycleState": "rrif",
+              "establishmentYear": 2059,
+              "openingFairMarketValue": 639376.9064152885,
+              "openingFairMarketValueToday": 210586.5580752598,
+              "ownerAgeAtBeginningOfYear": 94,
+              "prescribedFactor": 0.1879,
+              "prescribedFactorClass": "all_other_rrifs_table",
+              "rawMinimum": 120138.9207154327,
+              "payableMinimum": 120138.93,
+              "settlementDifference": 0.00928456729161553,
+              "ordinaryWithdrawals": 0,
+              "ordinaryWithdrawalsToday": 0,
+              "forcedDecemberWithdrawal": 0,
+              "forcedDecemberWithdrawalToday": 0,
+              "exhausted": false,
+              "periodStatus": "partial_period",
+              "actualWithdrawals": 0,
+              "actualWithdrawalsToday": 0,
+              "remainingMinimum": 120138.93,
+              "remainingMinimumToday": 39569.21732032644,
+              "status": "partial_year_unsettled"
+            },
+            {
+              "calendarYear": 2083,
+              "accountId": "rrsp_2",
+              "lifecycleState": "rrif",
+              "establishmentYear": 2059,
+              "openingFairMarketValue": 174085.91516267238,
+              "openingFairMarketValueToday": 57337.31280509736,
+              "ownerAgeAtBeginningOfYear": 94,
+              "prescribedFactor": 0.1879,
+              "prescribedFactorClass": "all_other_rrifs_table",
+              "rawMinimum": 32710.743459066143,
+              "payableMinimum": 32710.75,
+              "settlementDifference": 0.006540933856740594,
+              "ordinaryWithdrawals": 0,
+              "ordinaryWithdrawalsToday": 0,
+              "forcedDecemberWithdrawal": 0,
+              "forcedDecemberWithdrawalToday": 0,
+              "exhausted": false,
+              "periodStatus": "partial_period",
+              "actualWithdrawals": 0,
+              "actualWithdrawalsToday": 0,
+              "remainingMinimum": 32710.75,
+              "remainingMinimumToday": 10773.68323041389,
+              "status": "partial_year_unsettled"
+            }
+          ]
+        },
+        "nonRegisteredTaxation": {
+          "calendarYear": 2083,
+          "periodStatus": "partial_period",
+          "openingMarketValue": 0,
+          "openingMarketValueToday": 0,
+          "openingAdjustedCostBase": 0,
+          "openingAdjustedCostBaseToday": 0,
+          "contributions": 0,
+          "contributionsToday": 0,
+          "interestDistributions": 0,
+          "interestDistributionsToday": 0,
+          "eligibleCanadianDividends": 0,
+          "eligibleCanadianDividendsToday": 0,
+          "foreignIncomeDistributions": 0,
+          "foreignIncomeDistributionsToday": 0,
+          "capitalGainDistributions": 0,
+          "capitalGainDistributionsToday": 0,
+          "totalDistributions": 0,
+          "totalDistributionsToday": 0,
+          "unrealizedChange": 0,
+          "unrealizedChangeToday": 0,
+          "dispositionProceeds": 0,
+          "dispositionProceedsToday": 0,
+          "adjustedCostBaseDisposed": 0,
+          "adjustedCostBaseDisposedToday": 0,
+          "realizedCapitalGains": 0,
+          "realizedCapitalGainsToday": 0,
+          "realizedCapitalLosses": 0,
+          "realizedCapitalLossesToday": 0,
+          "closingMarketValue": 0,
+          "closingMarketValueToday": 0,
+          "closingAdjustedCostBase": 0,
+          "closingAdjustedCostBaseToday": 0,
+          "closingUnrealizedGainOrLoss": 0,
+          "closingUnrealizedGainOrLossToday": 0,
+          "reconciled": true,
+          "accounts": [],
+          "unusedCurrentYearCapitalLoss": 0
+        }
+      }
+    ]
+  }
+}

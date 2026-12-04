@@ -50,6 +50,226 @@ No source-system record ID crosses the export boundary, including recurring-item
 
 The detailed category/account audit structure is available to the local dashboard but is not copied into exports. JSON includes only the explicitly transformed debt-payment summary needed to prove schedule replacement, with liability aliases and no category, account, institution, or transaction identifiers. Export construction remains a typed allowlist and ignores additive baseline fields unless they receive an explicit share-safe transformation.
 
+## Canadian calculation benchmark and dashboard/MCP parity (#89)
+
+This synthetic audit checks the supported arithmetic, not a personal retirement
+plan or a full tax return. No production calculation change was needed. The
+independent expectations below are literal test oracles; none import the
+planner's reference or calculation helpers. The production browser and live MCP
+checks separately test transport/presentation parity, which cannot independently
+prove a shared formula correct.
+
+### Dated references and scope
+
+Primary sources retrieved on 2026-12-04:
+
+| Reference/version | Rule used |
+|---|---|
+| [CRA 2026 brackets](https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html) | Federal 14% through 58,523, then 20.5%; Ontario 5.05% through 53,891, then 9.15%. |
+| [Federal TD1 2026](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/td1/td1-26e.pdf) and [Ontario TD1ON 2026](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/td1on/td1on-26e.pdf) | Basic amounts 16,452/12,989; maximum age amounts 9,208/6,342; eligible pension amounts 2,000/1,796. Cases below use resident, single-person, otherwise unclaimed credits. |
+| [CRA Ontario payroll tables, January 2026](https://www.canada.ca/content/dam/cra-arc/migration/cra-arc/tx/bsnss/tpcs/pyrll/t4032/2026/t4032-on-1-26e.pdf) | Employment amount 1,501; Ontario reduction, premium and surtax boundaries. These references do not turn this planner into a complete payroll calculator. |
+| [CPP claiming](https://www.canada.ca/en/services/benefits/publicpensions/cpp/when-start.html), page dated 2026-10-02 | 0.6% monthly early reduction and 0.7% monthly delay increase. |
+| [OAS amounts](https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/benefit-amount.html) | 10% increase in the month following the 75th birthday; partial eligibility depends on residence. The fixture uses an explicit synthetic 700 basis, not the current published payment. |
+| [OAS recovery](https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html), 2026 income row | 95,323 threshold and 15% recovery. The corresponding recovery period is July 2027–June 2028; the planner recognizes annual liability, not that withholding calendar. |
+| [RRIF factors](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/chart-prescribed-factors.html) and [minimum payment rule](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/minimum-amount-a-rrif.html) | All-other-RRIF class, opening-year value and age: 71 → .0528; 72 → .0540. First mandatory year follows establishment. |
+| [TFSA withdrawals](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/withdraw.html) | Recredit on January 1 of the following year. |
+| [Registered limits](https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html) and [RRSP room](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/contributing-a-rrsp-prpp/contributions-affect-your-rrsp-prpp-deduction-limit.html), page dated 2026-11-17 | Prior-year eligible earnings × 18%, subject to cap, less pension adjustment/reductions. Published RRSP caps 33,810 in 2026 and 35,390 in 2027. |
+
+Retrieved PDF SHA-256 versions, in the same order as the three tax PDFs above:
+
+- TD1: `261619f28cd17f4fdce2a284c368115949fe26673d6d2143a51af44c091846cc`
+- TD1ON: `98ccd2248e946bc4122885134a781c6c7d60d68f854b2f4c5878082424ac33f1`
+- T4032 Ontario: `c29b582f1a576b9f98129f8879720930a98dabb04d0784fe7e90ec8bf8d49d0a`
+
+The HTML rules are recorded with their retrieval date and used values above;
+they are mutable pages, not archived copies. The payroll HTML URL returned an
+error to the research tool; its dated official PDF was retrieved instead.
+The application retains its existing dated references and provenance. Future tax
+amounts in the two core fixtures deliberately freeze the 2026 schedule at zero
+indexing; they are model forecasts, not verified 2027 tax law. Reference freshness
+and personal CPP entitlement remain separate work.
+
+### Independent arithmetic and actual results
+
+`tests/fixtures/canadian-benchmark.ts` supplies two small cases. All table amounts
+are CAD nominal, equal to start-date dollars with zero inflation/returns, except
+where explicitly marked. Tolerance is one cent; every listed expected/actual pair
+has zero delta after rounding to cents.
+
+| Case / quantity | Independent expected | Actual |
+|---|---:|---:|
+| Accumulation: 2026 federal bracket tax on 60,003 | 8,496.62 | 8,496.62 |
+| Same: Ontario bracket tax | 3,280.74 | 3,280.74 |
+| Same: federal after basic + employment credits | 5,983.20 | 5,983.20 |
+| Same: Ontario after basic credit / health premium | 2,624.80 / 600.00 | 2,624.80 / 600.00 |
+| Same: full annual / embedded annual / incremental tax | 9,208.00 / 9,208.00 / 0.00 | 9,208.00 / 9,208.00 / 0.00 |
+| July–December deposited employment / actual withheld contributions | 24,000.00 / 200.00 | 24,000.00 / 200.00 |
+| December 2026 cash / TFSA / RRSP / taxable | 3,400.00 / 500.00 / 2,000.00 / 12,300.00 | 3,400.00 / 500.00 / 2,000.00 / 12,300.00 |
+| January 2027 generated RRSP room | 9,300.54 | 9,300.54 |
+| December 2027 assets / remaining RRSP room | 30,800.00 / 700.54 | 30,800.00 / 700.54 |
+| Withdrawal: 2026 taxable income / incremental tax | 32,400.00 / 1,502.17 | 32,400.00 / 1,502.17 |
+| Same: establishment-year mandatory minimum | 0.00 | 0.00 |
+| December 2026 cash / RRSP-RRIF balance | 16,897.83 / 100,000.00 | 16,897.83 / 100,000.00 |
+| 2027 age-71 minimum / total taxable income / tax | 5,280.00 / 37,680.00 / 2,639.53 | 5,280.00 / 37,680.00 / 2,639.53 |
+| December 2027 cash / RRIF / financial assets | 27,938.30 / 94,720.00 / 122,658.30 | 27,938.30 / 94,720.00 / 122,658.30 |
+| Targeted age-72 factor × 100,000 | 5,400.00 | 5,400.00 |
+| CPP 1,000 age-65 basis claimed at 60 / 70 | 640.00 / 1,420.00 monthly | 640.00 / 1,420.00 |
+| OAS 700 full / 20-of-40-year basis, June birthday month | 700.00 / 350.00 | 700.00 / 350.00 |
+| Same: first payable increased month, July | 770.00 / 385.00 | 770.00 / 385.00 |
+| OAS recovery on 100,000 income including 10,000 OAS | 701.55 | 701.55 |
+| OAS recovery cap on 201,000 income including 1,000 OAS | 1,000.00 | 1,000.00 |
+| Withdrawal stress: spending 3,000 instead of 2,000 monthly, final assets | 98,658.30 | 98,658.30 |
+
+Accumulation starts July 2026 at age 40, retires July 2027, ends December 2027.
+Starting financial balances are zero. July is a full model month. Opening taxable
+employment of 30,001.50 plus six months at 60,003/12 gives the 60,003 annual tax
+basis. Net cash is separately specified at 48,000/year. The 12,003 gross-to-net
+difference is not assumed to be tax: actual payroll withholding, CPP/EI and other
+deductions are not supplied. The embedded 9,208 is modeled liability on the
+embedded income, not observed withholding. No extra tax is charged to the already
+net paycheck. Contributions do not implement a full RRSP deduction/refund return.
+
+This reuses #83's simple savings fixture: 1,000 monthly personal, 1,500 reserve,
+400 reserve target, TFSA/RRSP opening room 500/2,000. Workplace saving is explicitly
+changed to 100/month. It gets first claim each month; personal and redirected
+reserve saving exhaust the remaining room. Only 200 workplace deposits fit in
+2026; 400 is unallocated, not invented as cash. Cash-funded deposits are 14,600;
+24,000 income − 6,000 spending − 14,600 deposits = 3,400 cash. Assets are
+24,000 + 200 − 6,000 = 18,200. January RRSP room is
+60,003 × .18 − 1,200 − 300 = 9,300.54. In 2027, another 24,000 net pay and 600
+withheld deposits, less 12,000 spending, give 30,800 assets. Six retirement months
+withdraw 6,000 cash, leaving the 400 reserve. Monthly external-flow bridges are
+asserted independently; internal contributions/withdrawals do not add wealth.
+
+Withdrawal starts January 2026 at age 70 with 10,000 cash and 100,000 RRSP, converts
+at 70.5, and ends at 72. Annual CPP 12,000 + OAS 8,400 + eligible pension 12,000 =
+32,400. Spending is 24,000/year. No tax is embedded in these benefits. The first
+mandatory RRIF year is 2027; all 5,280 is settled in December, with no ordinary
+RRIF withdrawals earlier. The age-72 check is a separate factor probe, not this
+age-71 annual row. Monthly financial assets follow opening + 2,700 income − 2,000
+spending − incremental tax. The minimum transfers assets into cash without
+creating wealth. A separate 2% inflation probe checks each closing real balance
+against nominal / 1.02^elapsedYears; annual real flows sum monthly deflated flows.
+
+Executed independent Python Decimal calculation (no planner imports):
+
+```python
+from decimal import Decimal as D, ROUND_HALF_UP
+q = lambda x: x.quantize(D('.01'), rounding=ROUND_HALF_UP)
+f = D(58523)*D('.14') + D(1480)*D('.205')
+o = D(53891)*D('.0505') + D(6112)*D('.0915')
+print(q(f), q(o))  # 8496.62, 3280.74
+print(q(f-D(17953)*D('.14')) + q(o-D(12989)*D('.0505')) + 600)  # 9208
+cash = D(10000)
+for income, minimum in [(32400, 0), (37680, 5280)]:
+    federal = q(D(income)*D('.14') - D(27660)*D('.14'))
+    base = D(income)*D('.0505') - D(21127)*D('.0505')
+    ontario = q(base - max(D(0), D(600)-base))
+    premium = D(300) + max(D(0), D(income-36000))*D('.06')
+    tax = federal + ontario + premium
+    cash += D(32400+minimum-24000) - tax
+    print(q(tax), q(cash), q(cash+100000-minimum))
+# 1502.17 16897.83 116897.83
+# 2639.53 27938.30 122658.30
+```
+
+The Ontario reduction uses unrounded intermediates before final component
+rounding. Rounding its intermediate credit early changes the low-income result
+by a cent; that is a rounding convention, not a demonstrated tax-policy defect.
+The stress changes only essential spending by 1,000/month: taxes and total RRIF
+withdrawals remain unchanged in this case, so final assets fall by exactly
+24,000. Cash reserve use begins in the first year (5,102.17); it is not an unmet
+spending result. The 10,000/month spending probe instead exhausts assets and
+reports 16,725.61 unmet spending in 2026 (observed output, not an independently
+solved withdrawal-tax oracle). None of these deterministic comparisons is a probability.
+
+### Reused debt, room and export evidence
+
+The full suite reruns the existing #83 monthly account and surplus bridges,
+`registered-room.test.ts` next-January 600 TFSA withdrawal restoration (zero in
+the withdrawal year), nominal regulatory room, and RRSP withdrawal non-restoration.
+No duplicate room engine or debt fixture was added. Existing #85 renewal tests
+retain 172,510.05 first-term close, 725.50 renewal interest, 164,840.22 second-term
+close and 164,139.17 first assumed-month close. #87's carried 3,000 debt has 30
+first-month interest, 270 principal, 2,730 closing debt, 176.95 annual interest
+and 5,623.05 final cash/net worth. Baseline tests retain the paid-off primary
+mortgage's zero payments and full home equity.
+
+PR #88 merged on 2026-12-04 at `d7c895a8c6d62e28630195ace17c11c0503caad3`.
+Its final head `ef81bac903a1be84164e15792d216754e7eed4ea` had independent approval
+and successful hosted validate/Docker checks. This audit starts after that merge;
+it does not repeat or close private debt/income or #48 deployment acceptance.
+
+### Production browser and live MCP evidence
+
+Run after building:
+
+```sh
+npm test -- tests/canadian-benchmark.test.ts tests/registered-room.test.ts tests/mortgage-renewals.test.ts tests/baseline.test.ts
+BENCHMARK_EVIDENCE_DIR=docs/screenshots/issue-89 node --import tsx tests/mcp-http.ts
+node --import tsx tests/export-http.ts
+```
+
+The existing MCP HTTP fixture starts the production server with synthetic upstream
+responses. Benchmark mode uses the example plan, annual Ontario tax, explicit
+48,000 initial annual take-home, the example's 100,000 taxable/eligible basis and
+its later employment terms. Benchmark mode pins calendar construction to
+2026-12-04 and supplies November opening tax context; `Date.now()` and calculation
+deadlines remain real. Ordinary MCP acceptance keeps its live clock. The empty transaction fixture deliberately resolves lifestyle
+spending to zero; mortgages, savings and configured events remain. Each mapped
+source balance is 11,000 after the existing fresh-read probe. This is a transport
+and policy-boundary case, not an independently realistic household budget.
+
+The harness fetches one resolved baseline, posts its exact inputs to the production
+projection endpoint, compares all ten exposed series measures in both dollar
+bases across every paginated year, compares summary and goal-FIRE fields, then
+passes that same baseline to the existing production Chromium harness. The browser
+request equals the baseline, and its annual results and summary equal the domain
+result. Screenshots additionally check displayed first-year assets and empty
+browser storage. Both core arithmetic cases run through this browser harness too.
+
+Retained [HTTP/MCP evidence](screenshots/issue-89/mcp-parity.json) and
+[browser evidence](screenshots/issue-89/saved-mcp-plan.json) record requests and
+public-safe outputs. Request inputs use the existing export allowlist; aliases
+make these evidence documents non-replayable as raw projection requests. The
+harness recreates and submits the original synthetic inputs. Browser evidence
+retains first, preferred-retirement and last annual rows for the long case;
+MCP evidence contains every comparable annual point. [Accumulation](screenshots/issue-89/accumulation.json)
+and [withdrawal](screenshots/issue-89/withdrawal.json) retain every annual row.
+
+Observed on 2026-12-04:
+
+| Comparable outcome | Production API/dashboard | Live MCP |
+|---|---|---|
+| Scenario / tax basis | Saved synthetic plan / annual Ontario | Same |
+| First partial-year nominal assets / real assets | 57,372.10 / 57,277.51 | Same |
+| First partial-year nominal net cash available / debt payment | 4,000.00 / 2,600.00 | Same |
+| Preferred age / ordinary retirement asset snapshot | 62 / 2,530,805.20 today dollars | Same |
+| Ordinary terminal assets | 7,125,358.34 today dollars | Same |
+| Fixed-target funding disposition | Blocked: required saving shortfall 800 today dollars in September 2028 | Same goal-FIRE adjustment |
+| Earlier annual-grid Full FIRE candidate | Age 38, December 2026 fails: opening reserve shortfall 18,000 | Same search result; detailed failed trial is API-only |
+| First passing annual-grid Full FIRE candidate | Age 39, December 2027; terminal assets 1,307,014.40 today dollars | Same |
+| Coast / Barista without employment terms | Unavailable | Unavailable, not zero |
+
+The ordinary preferred-age asset snapshot is November 30, 2050 (last working
+month close); the retirement search boundary is December 2050 (first retirement
+month). This date distinction is intentional. The fixed-target blocked status
+also is not inconsistent with the earlier passing retirement: continuing work
+retains mandatory workplace saving that exceeds available RRSP room in 2028;
+earlier Full FIRE stops those employment contributions. A large ordinary terminal
+balance alone does not certify policy feasibility. The first passing date is on
+the explicitly requested 12-month grid, not a globally earliest month.
+
+Evidence gaps remain explicit: MCP series does not expose individual tax-credit,
+room-routing, withholding or RRIF-settlement ledgers; those reconcile through the
+core tests and browser/API/export evidence. Goal-FIRE MCP does not expose every
+failed candidate or the ordinary per-account cash positions; null monthly funding
+for Full FIRE is not zero. Actual payroll withholding is unavailable, and configured
+CPP cannot be independently validated without a personal estimate. Existing
+annual recovery timing, future-indexing forecasts, incomplete tax-return support,
+RRIF opening-context rejection and monthly age semantics are documented limits,
+not failed calculations. No probability or private financial acceptance is claimed.
+
 ## Income and first-year surplus audit (#83)
 
 Synthetic source audit at main `b9c1aad5435ab0fbc4138b1d0f11555e9dd0d774`
