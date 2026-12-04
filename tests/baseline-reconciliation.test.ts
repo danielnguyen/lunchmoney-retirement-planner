@@ -94,3 +94,25 @@ describe("saved baseline reconciliation", () => {
     expect(reconciliationInput.safeParse({ topic: "accounts", config: {} }).success).toBe(false);
   });
 });
+
+it("filters projected events by year while retaining undated phases and window summary", () => {
+  const b = fixture();
+  b.projectionInputs.events = [2027, 2028].map(calendarYear => ({ id: `event-${calendarYear}`, label: "Synthetic", calendarYear, month: 2, amountToday: 123, direction: "inflow" }));
+  const page = savedBaselineReconciliation(b, { topic: "income_path", fromYear: 2027, throughYear: 2027 });
+  expect(page.rows.filter(row => row.section === "Projected inflow events").map(row => row.calendarYear)).toEqual([2027]);
+  expect(page.rows.filter(row => row.section === "Resolved employment phases")).toHaveLength(b.projectionInputs.person.employmentIncomePhases.length);
+  const summary = savedBaselineReconciliation(b, { topic: "income_history", fromYear: 2027, throughYear: 2027 });
+  expect(summary.rows[0].signedNetCash).toBe(b.cashFlowAudit.income.trailingTotal);
+});
+
+it("fingerprints displayed effective dates but not arbitrary provenance descriptions", () => {
+  const b = fixture(), key = `person.employmentIncomePhases.${b.projectionInputs.person.employmentIncomePhases[0].id}.annualNetCashToday`;
+  b.provenance[key] = { value: 60000, sourceType: "local_configuration", effectiveDate: "2026-01-01", sourceDescription: "private-marker" };
+  const first = savedBaselineReconciliation(b, { topic: "income_path" });
+  b.provenance[key].effectiveDate = "2026-02-01";
+  const second = savedBaselineReconciliation(b, { topic: "income_path" });
+  expect(second.evidenceFingerprint).not.toBe(first.evidenceFingerprint);
+  b.provenance[key].sourceDescription = "other-private-marker";
+  expect(savedBaselineReconciliation(b, { topic: "income_path" }).evidenceFingerprint).toBe(second.evidenceFingerprint);
+  expect(JSON.stringify(second)).not.toContain("private-marker");
+});

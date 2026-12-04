@@ -166,11 +166,11 @@ export function savedBaselineReconciliation(b: CurrentBaseline, raw: unknown) {
   const inputs = structuredClone(b.projectionInputs), result = calculateProjection(inputs, {}, calculationBudget(b));
   const sections = baselineReconciliationSections(b, inputs, result, mode, a.topic);
   const rows = sections.flatMap(section => section.rows.map((row): Record<string, string | number> => ({ section: section.title, ...row }))).filter(row => {
-    const year = typeof row.year === "number" ? row.year : typeof row.month === "string" ? Number(row.month.slice(0, 4)) : undefined;
+    const year = typeof row.year === "number" ? row.year : typeof row.calendarYear === "number" ? row.calendarYear : typeof row.month === "string" ? Number(row.month.slice(0, 4)) : undefined;
     return year === undefined || ((a.fromYear === undefined || year >= a.fromYear) && (a.throughYear === undefined || year <= a.throughYear));
   });
   return { ...context(b), topic: a.topic, mode, amounts: a.topic === "income_history" ? "observed_nominal_CAD" : a.topic === "income_path" ? "today_dollars" : mode === "real" ? "today_dollars" : "nominal_dollars",
-    evidenceFingerprint: createHash("sha256").update(JSON.stringify({ inputs: b.projectionInputs, window: b.transactionWindow, income: b.cashFlowAudit.income })).digest("hex"),
+    evidenceFingerprint: createHash("sha256").update(JSON.stringify({ inputs: b.projectionInputs, window: b.transactionWindow, income: b.cashFlowAudit.income, incomePath: baselineReconciliationSections(b, inputs, result, mode, "income_path").map(section => section.rows) })).digest("hex"),
     provenance: "resolved_baseline_and_projection", identity: "saved_plan_with_fresh_source_reads_no_temporary_overrides",
     completion: result.projectionCompletion.status, completedThroughDate: date(result.projectionCompletion.completedThroughDate),
     notes: sections.map(section => ({ section: section.title, description: section.description })),

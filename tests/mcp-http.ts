@@ -160,7 +160,7 @@ try {
         const fromYear = projection.annual[0].calendarYear, throughYear = fromYear + 1;
         const expected = baselineReconciliationSections(baseline, baseline.projectionInputs, projection, mode, topic)
           .flatMap(s => s.rows.map((row): Record<string, string | number> => ({ section: s.title, ...row })))
-          .filter(row => { const year = typeof row.year === "number" ? row.year : typeof row.month === "string" ? Number(row.month.slice(0, 4)) : undefined;
+          .filter(row => { const year = typeof row.year === "number" ? row.year : typeof row.calendarYear === "number" ? row.calendarYear : typeof row.month === "string" ? Number(row.month.slice(0, 4)) : undefined;
             return year === undefined || (year >= fromYear && year <= throughYear); });
         const actual: unknown[] = []; let offset = 0;
         do {
@@ -240,6 +240,22 @@ try {
       assert.equal(await freshReadCount(), beforeInvalid, "New invalid tools fail before data access");
       assert.deepEqual(await summarize(), b, "Comparison leaves following summary unchanged");
       assert.equal(await readFile(active, "utf8"), original, "Saved configuration unchanged");
+      const eventConfig = structuredClone(config);
+      eventConfig.futureEvents = [2027, 2028].map(calendarYear => ({ id: `synthetic-event-${calendarYear}`, label: "synthetic-private-event", calendarYear, month: 2, amountToday: 123, direction: "inflow" }));
+      await writeFile(active, stringify(eventConfig));
+      const eventPage = await invoke("saved_baseline_reconciliation", { topic: "income_path", fromYear: 2027, throughYear: 2027 });
+      const eventRows = eventPage.rows as Array<Record<string, unknown>>;
+      assert.deepEqual(eventRows.filter(row => row.section === "Projected inflow events").map(row => row.calendarYear), [2027], "Explicit event-range oracle");
+      assert.equal(eventRows.filter(row => row.section === "Resolved employment phases").length, baseline.projectionInputs.person.employmentIncomePhases.length);
+      const configuredIncome = structuredClone(eventConfig);
+      configuredIncome.employmentIncomePhases[0].annualNetCashToday = baseline.projectionInputs.person.employmentIncomePhases[0].annualNetCashToday;
+      await writeFile(active, stringify(configuredIncome));
+      const explicitPage = await invoke("saved_baseline_reconciliation", { topic: "income_path", fromYear: 2027, throughYear: 2027 });
+      if (eventConfig.employmentIncomePhases[0].annualNetCashToday === "live_baseline") {
+        assert.notEqual(explicitPage.evidenceFingerprint, eventPage.evidenceFingerprint, "Source-only configuration change invalidates continuation");
+        assert.equal((explicitPage.rows as Array<Record<string, unknown>>)[0].source, "local_configuration");
+      }
+      await writeFile(active, original);
       const renewed = structuredClone(config);
       const mortgage = renewed.accountMappings["manual:synthetic-primary-mortgage"];
       mortgage.liability = { ...mortgage.liability, ...renewalTreatment() };

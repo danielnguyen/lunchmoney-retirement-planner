@@ -2726,3 +2726,38 @@ describe("dated income reconciliation", () => {
     expect(JSON.stringify([page, path])).not.toContain("private-");
   });
 });
+
+describe("review income evidence regressions", () => {
+  it("preserves fractional converted groups and explains display rounding", () => {
+    const config = structuredClone(configFixture);
+    config.transactionTrailingMonths = 1;
+    config.contributionWaterfall!.routes = [];
+    config.employmentIncomePhases = [{ id: "synthetic-employment", label: "Synthetic", startAge: 40, endAge: 65, annualNetCashToday: "live_baseline", annualGrowth: 0 }];
+    const data = lunchMoneyData(); data.recurringItems = [];
+    data.transactions = Array.from({ length: 6 }, (_, i) => {
+      config.categoryMappings[String(100 + i)] = "income";
+      data.categories.push(category(100 + i, `Synthetic income ${i}`));
+      return transaction(100 + i, -100.004, 100 + i, undefined, { date: "2026-11-10", currency: "usd" });
+    });
+    const b = deriveCurrentBaseline(config, data, { startDate: "2026-11-01", endDate: "2026-11-30", trailingMonths: 1 }, "2026-11-30T00:00:00Z");
+    const page = savedBaselineReconciliation(b, { topic: "income_history" });
+    expect(page.rows[0]).toMatchObject({ signedNetCash: 600.02, monthlyAverage: 600.02, annualizedNetCash: 7200.24 });
+    expect(page.rows.find(row => row.section === "Observed monthly income")).toMatchObject({ signedNetCash: 600.02, groupRoundingAdjustment: .02, transactionCount: 6 });
+    expect(page.rows.filter(row => row.section === "Observed mapped groups").map(row => row.signedNetCash)).toEqual([100, 100, 100, 100, 100, 100]);
+    const explicit = structuredClone(config);
+    explicit.employmentIncomePhases![0].annualNetCashToday = b.projectionInputs.person.employmentIncomePhases[0].annualNetCashToday;
+    const configured = deriveCurrentBaseline(explicit, data, b.transactionWindow, "2026-11-30T00:00:00Z");
+    expect(configured.projectionInputs).toEqual(b.projectionInputs);
+    const before = savedBaselineReconciliation(b, { topic: "income_path" });
+    const after = savedBaselineReconciliation(configured, { topic: "income_path" });
+    expect(before.rows[0].source).toBe("lunchmoney_derived");
+    expect(after.rows[0].source).toBe("local_configuration");
+    expect(after.evidenceFingerprint).not.toBe(before.evidenceFingerprint);
+    data.transactions = data.transactions.slice(0, 2);
+    data.transactions[1].date = "2026-12-10";
+    const twoMonths = deriveCurrentBaseline(config, data, { startDate: "2026-11-01", endDate: "2026-12-31", trailingMonths: 2 }, "2026-12-31T00:00:00Z");
+    const history = savedBaselineReconciliation(twoMonths, { topic: "income_history" });
+    expect(history.rows[0]).toMatchObject({ signedNetCash: 200.01, monthlyRoundingAdjustment: .01 });
+    expect(history.rows.filter(row => row.section === "Observed monthly income").map(row => row.signedNetCash)).toEqual([100, 100]);
+  });
+});

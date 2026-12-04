@@ -28,6 +28,7 @@ export function baselineReconciliationSections(b: CurrentBaseline, inputs: Proje
           endDate: last > window.endDate ? window.endDate : last,
           coverage: first < window.startDate || last > window.endDate ? "partial_month" : "whole_month_window",
           signedNetCash: round(rows.reduce((sum, row) => sum + row.signedNetCash, 0)),
+          groupRoundingAdjustment: round(round(rows.reduce((sum, row) => sum + row.signedNetCash, 0)) - rows.reduce((sum, row) => sum + round(row.signedNetCash), 0)),
           transactionCount: rows.reduce((sum, row) => sum + row.transactionCount, 0) });
         month = new Date(Date.UTC(year, number, 1)).toISOString().slice(0, 7);
       }
@@ -35,10 +36,11 @@ export function baselineReconciliationSections(b: CurrentBaseline, inputs: Proje
     return [section("Income annualization", "Observed signed base-currency cash; rounded monthly average × 12 feeds live-baseline phases. Partial months do not change the configured denominator.", [{
       startDate: safeDate(window.startDate), endDate: safeDate(window.endDate), trailingMonths: window.trailingMonths,
       signedNetCash: audit.trailingTotal, transactionCount: audit.transactionCount, monthlyAverage: audit.monthlyAverage,
-      annualizedNetCash: round(audit.monthlyAverage * 12), skippedRecords: audit.skippedRecords ?? "Unavailable",
+      annualizedNetCash: round(audit.monthlyAverage * 12),
+      monthlyRoundingAdjustment: audit.history ? round(audit.trailingTotal - monthly.reduce((sum, row) => sum + Number(row.signedNetCash), 0)) : "Unavailable", skippedRecords: audit.skippedRecords ?? "Unavailable",
       datedHistory: audit.history ? "available" : "unavailable", recurrence: "unknown", taxability: "unknown",
-    }]), section("Observed monthly income", "Zero means no included posted income in this window, not proof of a complete source feed. History is observed nominal CAD, independent of projection dollar mode.", monthly),
-    section("Observed mapped groups", "Generic group numbers identify account/category placement within this response only. Transfers and exclusions do not feed income. Pending, duplicate, group-parent and deletion-pending records are skipped before grouping. Recurrence, payroll versus one-off, and taxability remain unknown even within an income group.", (audit.history ?? []).map(row => ({ month: row.month, group: row.group, treatment: row.treatment, transactionCount: row.transactionCount, signedNetCash: row.signedNetCash, recurrence: "unknown", taxability: "unknown" })))];
+    }]), section("Observed monthly income", "Zero means no included posted income in this window, not proof of a complete source feed. History is observed nominal CAD, independent of projection dollar mode. Group rounding adjustment plus displayed included groups equals the monthly total; monthly rounding adjustment plus displayed months equals the full-window total.", monthly),
+    section("Observed mapped groups", "Generic group numbers identify account/category placement within this response only. Transfers and exclusions do not feed income. Pending, duplicate, group-parent and deletion-pending records are skipped before grouping. Recurrence, payroll versus one-off, and taxability remain unknown even within an income group.", (audit.history ?? []).map(row => ({ month: row.month, group: row.group, treatment: row.treatment, transactionCount: row.transactionCount, signedNetCash: round(row.signedNetCash), recurrence: "unknown", taxability: "unknown" })))];
   }
   if (topic === "income_path") return [section("Resolved employment phases", "Projected today-dollar net cash, separate from observed history. Starts inclusive, ends exclusive. No historical deposit is classified as recurring or taxable.", inputs.person.employmentIncomePhases.map((phase, index) => {
     const provenance = b.provenance[`person.employmentIncomePhases.${phase.id}.annualNetCashToday`];

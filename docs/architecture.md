@@ -67,12 +67,17 @@ the saved plan. Use `"mode":"real"` for today's dollars. Each response contains
 at most 12 rows; repeat the identical query with `offset: nextOffset` until
 `nextOffset` is null. A changed `evidenceFingerprint` means the fresh source or
 resolved inputs changed: restart the comparison. The fingerprint is an opaque
-digest, not a source identifier. Account and group numbers are response-local;
+digest, not a source identifier. It includes displayed employment source and
+effective-date evidence, so a source-only change invalidates continuation. Year
+ranges filter projected inflow events as well as dated history and annual rows;
+undated phases and the full-window annualization summary remain visible. Account and group numbers are response-local;
 never join them to another plan's identifiers.
 
 - History reports the actual source window, configured month denominator,
   monthly signed base-currency cash and counts, including partial boundary
-  months. Group totals follow the baseline's existing posted-record selection,
+  months. Converted group totals retain precision until presentation. Explicit
+  group/month rounding adjustments reconcile displayed components to the
+  unchanged full-window baseline total. Group totals follow the baseline's existing posted-record selection,
   mapping and `to_base` conversion. Reversals reduce income. Transfers,
   excluded accounts/categories and other mapped inflows remain outside income;
   ordinary mapped spending is omitted. Skipped records are counted separately.

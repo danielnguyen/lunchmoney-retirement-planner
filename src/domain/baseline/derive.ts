@@ -3215,7 +3215,8 @@ export function deriveCurrentBaseline(
     },
     cashFlowAudit: {
       income: {
-        history: [...incomeHistory.values()].sort((a, b) => a.month.localeCompare(b.month) || a.group - b.group).map(row => ({ ...row, signedNetCash: round(row.signedNetCash) })),
+        // Keep converted aggregate precision until evidence presentation.
+        history: [...incomeHistory.values()].sort((a, b) => a.month.localeCompare(b.month) || a.group - b.group),
         skippedRecords: skippedTransactions,
         trailingTotal: round(incomeTotal),
         monthlyAverage: monthlyIncome,

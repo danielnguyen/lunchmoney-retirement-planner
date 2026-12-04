@@ -42,6 +42,35 @@ Public tracking must remain generic and must not contain private financial value
   Docker/CI and independent review remain automation-owned publication checks.
   Owner controls readiness, merge, deployment and private #82/#48 acceptance.
 
+### PR #93 review corrections
+
+- Recovered clean requested head `eed294565177620bb17b46eabf55c985fcb16521`
+  on `openhands/issue-92`. Read current review, both inline threads, owner range
+  correction, discussion and checks. Exact-head hosted CI and Docker passed;
+  no failed hosted check required a fix. Shared policy remains at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; #93 is the only open PR.
+- Reproduced fractional converted-group loss, unchanged provenance fingerprint
+  and out-of-range projected events with failing synthetic regressions. Preserve
+  unrounded aggregates until presentation and report group/month display rounding
+  adjustments. Hash the shared safe income-path rows, including source/effective
+  date, and filter numeric event calendar years. Undated phases and the original
+  full-window summary remain visible. No projection formula, policy or access change.
+- New regression oracles cover six fractional groups, a two-month rounding
+  remainder, identical numeric inputs with different source provenance, a changed
+  effective date, and a 2027-only event query containing 2027/2028 source events.
+  The production MCP harness exercises source-only configuration changes and an
+  explicit event-year expectation, beyond shared-builder parity.
+- Validation: 135 focused tests and then all 1,066 tests across 58 files passed
+  (full suite 61.83 seconds), along with typecheck, lint and production build.
+  Real HTTP MCP passed including explicit event-range and source-only fingerprint
+  probes; all eight export HTTP checks and production Chromium Explain tables
+  passed. An earlier full-suite run overlapping the build hit two existing
+  five-second dashboard timeouts; the uncontended rerun passed without changing
+  assertions or timeouts. Local Docker remains denied at its socket; Compose
+  passed. New-head hosted
+  checks and independent review remain with automation; owner controls deployment
+  and private acceptance.
+
 ## Canadian calculation benchmark and dashboard/MCP parity (#89)
 
 - Intake: verified issue SHA-256 `5163dc6fd4cb50567f1bf22cf6dc8942dbdbd4c9ef18d62bafe48b975bd02a89`,
