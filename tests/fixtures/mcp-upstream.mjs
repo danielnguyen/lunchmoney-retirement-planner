@@ -17,5 +17,5 @@ globalThis.fetch = async input => {
   appendFileSync(process.env.SYNTHETIC_MCP_READS, "read\n");
   if (fixture.fail) throw new Error("synthetic-private-upstream-failure");
   const resource = url.pathname.split("/").at(-1);
-  return Response.json({ [resource]: resource === "manual_accounts" || resource === "plaid_accounts" ? fixture.accounts.filter(a => a.source === (resource === "manual_accounts" ? "manual" : "plaid")) : [], has_more: false });
+  return Response.json({ [resource]: resource === "manual_accounts" || resource === "plaid_accounts" ? fixture.accounts.filter(a => a.source === (resource === "manual_accounts" ? "manual" : "plaid")) : (fixture[resource] ?? []), has_more: false });
 };

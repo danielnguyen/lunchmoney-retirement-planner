@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { baselineReconciliationSections, reconciliationTopics } from "../domain/explanations/baseline-reconciliation";
 import { resolveLiabilityTerm } from "../domain/projection/liability-interest";
 import { z } from "zod";
 import type { CurrentBaseline } from "@/src/domain/baseline/types";
@@ -32,7 +34,7 @@ const riskFields = {
 const riskSchema = z.strictObject(riskFields);
 const riskDefaults = (r: z.infer<typeof riskSchema>) => ({ ...r, postEmployment: r.postEmployment ?? { mode: "configured_path" as const }, spendingReduction: r.spendingReduction ?? 0, durations: r.durations ?? [r.unemploymentMonths], shocks: r.shocks ?? [r.shock] });
 export const assumptionsInput = z.strictObject({ topics: z.array(z.enum(["mortgages", "spending", "returns", "benefits", "inflation", "targets"])).min(1).max(6).refine(unique), asOfMonth: month.optional() });
-const measures = ["financialAssets", "totalNetWorth", "grossCashInflow", "netCashAvailable", "essential", "discretionary", "tax", "liabilityCashPayment", "actualContributions", "totalOutflows"] as const;
+const measures = ["financialAssets", "totalNetWorth", "grossCashInflow", "netCashAvailable", "essential", "discretionary", "tax", "liabilityCashPayment", "actualContributions", "surplusFundedContributions", "totalOutflows"] as const;
 export const seriesInput = z.strictObject({ measures: z.array(z.enum(measures)).min(1).max(measures.length).refine(unique), mode: z.enum(["real", "nominal"]).optional(), fromYear: z.number().int().min(1900).max(2300).optional(), throughYear: z.number().int().min(1900).max(2300).optional() }).refine(a => a.fromYear === undefined || a.throughYear === undefined || a.fromYear <= a.throughYear);
 export const incomeInput = z.strictObject({ jobChangeAge: age, retirementAge: age, strategy: z.enum(["accumulation", "barista"]).optional(), maxAnnualGrossToday: money.positive().optional(), resolutionAnnualGrossToday: z.union([z.literal(1), z.literal(10), z.literal(100), z.literal(1000)]).optional() }).refine(a => (a.maxAnnualGrossToday ?? 500000) % (a.resolutionAnnualGrossToday ?? 100) === 0);
 export const spendingInput = z.strictObject({ periods: z.array(z.number().int().min(1).max(100)).min(1).max(12).refine(unique) });
@@ -152,4 +154,27 @@ export function fireMilestones(b: CurrentBaseline, raw: unknown) {
   const retirement = (x: CareerFireSearch<CareerFireRetirement>) => ({ status: x.status, testedDates: x.tested.length, candidate: x.candidate ? { retirementAge: x.candidate.retirementAge, date: x.candidate.date, yearsWorked: x.candidate.yearsWorked, status: x.candidate.status, annualTakeHomeToday: x.candidate.annualTakeHome, terminalFinancialAssetsToday: x.candidate.terminalFinancialAssetsToday, risks: x.candidate.risks.map(y => ({ kind: y.kind, status: y.outcome.status, goalMet: y.outcome.goalMet, terminalMarginToday: y.outcome.terminalMarginToday, policyFailure: event(y.outcome.policyFailure), reserveBreach: event(y.outcome.shockReserveBreach) })) } : null });
   const partial = (x: CareerFireSearch<CareerFireAlternative> | null) => x ? { status: x.status, testedDates: x.tested.length, candidate: x.candidate ? { ...candidate(x.candidate), retirementAge: x.candidate.retirementAge, retirementDate: x.candidate.retirementDate } : null } : null;
   return { ...context(b), mode: a.mode, assumptions, jobChangeAge: a.jobChangeAge, risks: a.risks ?? [], risk, lastRetirementAge: r.lastRetirementAge, work: r.work, rows: r.rows.map(x => ({ annualGrossSalaryToday: x.salary, preferred: { retirementAge: x.preferred.retirementAge, status: x.preferred.status, annualTakeHomeToday: x.preferred.annualTakeHome, monthlyInvestedToday: x.preferred.monthlyInvested, monthlyCashSavedToday: x.preferred.monthlyCashSaved, terminalFinancialAssetsToday: x.preferred.terminalFinancialAssetsToday }, full: retirement(x.expected), resilient: retirement(x.resilient), coast: { preferred: partial(x.coast.preferred), later: partial(x.coast.later) }, barista: { preferred: partial(x.barista.preferred), later: partial(x.barista.later) } })) };
+}
+
+export const reconciliationInput = z.strictObject({
+  topic: z.enum(reconciliationTopics), mode: z.enum(["real", "nominal"]).optional(),
+  fromYear: z.number().int().min(1900).max(2300).optional(), throughYear: z.number().int().min(1900).max(2300).optional(),
+  offset: z.number().int().min(0).max(100000).optional(),
+}).refine(a => a.fromYear === undefined || a.throughYear === undefined || a.fromYear <= a.throughYear);
+export function savedBaselineReconciliation(b: CurrentBaseline, raw: unknown) {
+  const a = reconciliationInput.parse(raw), mode = a.mode ?? "real", offset = a.offset ?? 0;
+  const inputs = structuredClone(b.projectionInputs), result = calculateProjection(inputs, {}, calculationBudget(b));
+  const sections = baselineReconciliationSections(b, inputs, result, mode, a.topic);
+  const rows = sections.flatMap(section => section.rows.map((row): Record<string, string | number> => ({ section: section.title, ...row }))).filter(row => {
+    const year = typeof row.year === "number" ? row.year : typeof row.month === "string" ? Number(row.month.slice(0, 4)) : undefined;
+    return year === undefined || ((a.fromYear === undefined || year >= a.fromYear) && (a.throughYear === undefined || year <= a.throughYear));
+  });
+  return { ...context(b), topic: a.topic, mode, amounts: a.topic === "income_history" ? "observed_nominal_CAD" : a.topic === "income_path" ? "today_dollars" : mode === "real" ? "today_dollars" : "nominal_dollars",
+    evidenceFingerprint: createHash("sha256").update(JSON.stringify({ inputs: b.projectionInputs, window: b.transactionWindow, income: b.cashFlowAudit.income })).digest("hex"),
+    provenance: "resolved_baseline_and_projection", identity: "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+    completion: result.projectionCompletion.status, completedThroughDate: date(result.projectionCompletion.completedThroughDate),
+    notes: sections.map(section => ({ section: section.title, description: section.description })),
+    rows: rows.slice(offset, offset + 12), offset, nextOffset: offset + 12 < rows.length ? offset + 12 : null, totalRows: rows.length,
+    continuation: "Repeat the same topic, basis and year range with nextOffset. Fresh reads may change between requests; restart if evidenceFingerprint changes. Generic groups/accounts are response-local.",
+  };
 }

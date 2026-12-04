@@ -1,3 +1,4 @@
+import { baselineReconciliationSections } from "../src/domain/explanations/baseline-reconciliation";
 import { readFile } from "node:fs/promises";
 import { accumulationBenchmark, withdrawalBenchmark } from "./fixtures/canadian-benchmark";
 import { createProjectionSnapshot } from "../src/domain/projection/export";
@@ -305,6 +306,10 @@ async function main() {
       input.savingsPolicy.operatingCashTarget = { targetToday: 100, indexingRate: 0 };
       input.savingsPolicy.unplannedCash = "sweep_above_targets";
       baseline.projectionInputs = input;
+      baseline.transactionWindow = { startDate: "2025-12-15", endDate: "2026-01-15", trailingMonths: 1, transactionCount: 2 };
+      baseline.cashFlowAudit.income = { trailingTotal: 5000, monthlyAverage: 5000, transactionCount: 2, breakdown: [], skippedRecords: 0,
+        history: [{ month: "2025-12", group: 1, treatment: "included_income", signedNetCash: 4000, transactionCount: 1 },
+          { month: "2026-01", group: 1, treatment: "included_income", signedNetCash: 1000, transactionCount: 1 }] };
       await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
       await openPage("overview", "#accounts");
       await evaluate(`(() => {
@@ -340,13 +345,36 @@ async function main() {
         header.scrollIntoView({ block: 'nearest', inline: 'center' });
       })()`);
       await capture("surplus-explanation", "[role=dialog]");
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+      await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+      await evaluate(`[...document.querySelector('#surplus-allocation-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      const assertSections = async (topics: Array<"income_history" | "income_path" | "funding" | "accounts">) => {
+        const projection = calculateProjection(input);
+        for (const topic of topics) for (const section of baselineReconciliationSections(baseline, input, projection, "real", topic)) {
+          if (!section.rows.length) continue;
+          const cells = await evaluate(`(() => {
+            const details = [...document.querySelectorAll('[role=dialog] details')].find(d => d.querySelector('summary')?.textContent === ${JSON.stringify(section.title)});
+            details.open = true;
+            return [...details.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent));
+          })()`);
+          const formatter = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 2 });
+          assert.deepEqual(cells, section.rows.map(row => section.columns.map(c => typeof row[c.key] === "number" ? formatter.format(row[c.key] as number) : row[c.key])), section.title);
+        }
+      };
+      await assertSections(["funding", "accounts"]);
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+      await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+      await evaluate(`(() => { const dt = [...document.querySelectorAll('#assumptions dt')].find(d => d.textContent.includes('Monthly employment income')); [...dt.querySelectorAll('button')].find(b => b.textContent === 'Explain').click(); })()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      await assertSections(["income_history", "income_path"]);
       assert.deepEqual(exceptions, []);
       await writeFile(join(evidenceDir!, "evidence.json"), JSON.stringify({
         fixture: "Synthetic simpleSavingsFixture with operating target 100 and sweeping enabled",
         productionProjectionRoute: true, projectionResponses, ledger,
         reserveRedirected: 1100, unplannedCashSwept: 2500, surplusFunded: 3600, financialAssets: 6800, evidence,
       }, null, 2));
-      console.log("PASS: production ledger and Explain both label the synthetic 3,600 combined surplus correctly; assets remain 6,800.");
+      console.log("PASS: production ledger, income history/path and annual funding/account Explain rows match resolved evidence; surplus 3,600 and assets 6,800 unchanged.");
       return;
     }
     for (const width of [1440]) {

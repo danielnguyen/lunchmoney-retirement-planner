@@ -1,3 +1,5 @@
+import { savedBaselineReconciliation } from "../src/mcp/analysis";
+import { buildExplanation } from "../src/domain/explanations/build";
 import { renewalTreatment } from "./fixtures/mortgage-renewals";
 import type {
   Category,
@@ -2681,5 +2683,46 @@ describe("synthetic income annualization audit", () => {
       ...window, startDate: "2025-07-15", trailingMonths: 12,
     }, "2026-07-15T00:00:00Z");
     expect(sparse.derived.monthlyIncome.monthlyAverage).toBeCloseTo(total / 12, 2);
+  });
+});
+
+
+describe("dated income reconciliation", () => {
+  it("keeps payroll, indistinguishable one-off credit, reversal and excluded transfer separate from projected events", () => {
+    const config = structuredClone(configFixture);
+    config.transactionTrailingMonths = 2;
+    config.contributionWaterfall!.routes = [];
+    const data = lunchMoneyData(); data.recurringItems = [];
+    data.transactions = [
+      transaction(100, -4000, 12, undefined, { date: "2026-01-20", payee: "private-payroll-marker" }),
+      transaction(101, -4000, 12, undefined, { date: "2026-02-20", payee: "private-payroll-marker" }),
+      transaction(102, -1200, 12, undefined, { date: "2026-02-21", payee: "private-credit-marker" }),
+      transaction(103, 200, 12, undefined, { date: "2026-02-22" }),
+      transaction(104, -5000, 13, undefined, { date: "2026-02-23" }),
+      transaction(105, -9000, 12, { manual: 3 }, { date: "2026-02-24" }),
+      transaction(106, -9000, 12, undefined, { date: "2026-02-25", is_pending: true }),
+    ];
+    const b = deriveCurrentBaseline(config, data, { startDate: "2026-01-15", endDate: "2026-03-15", trailingMonths: 2 }, "2026-03-15T00:00:00Z");
+    b.projectionInputs.events.push({ id: "private-event-marker", label: "private-event-marker", direction: "inflow", calendarYear: 2027, month: 2, amountToday: 777 });
+    expect(b.cashFlowAudit.income).toMatchObject({ trailingTotal: 9000, monthlyAverage: 4500, transactionCount: 4, skippedRecords: 1 });
+    expect(b.projectionInputs.person.employmentIncomePhases[0].annualNetCashToday).toBe(54000);
+    const page = savedBaselineReconciliation(b, { topic: "income_history" });
+    expect(page.rows.filter(row => row.section === "Observed monthly income")).toMatchObject([
+      { month: "2026-01", signedNetCash: 4000, transactionCount: 1, coverage: "partial_month" },
+      { month: "2026-02", signedNetCash: 5000, transactionCount: 3, coverage: "whole_month_window" },
+      { month: "2026-03", signedNetCash: 0, transactionCount: 0, coverage: "partial_month" },
+    ]);
+    expect(page.rows.filter(row => row.section === "Observed mapped groups" && row.treatment === "included_income")).toMatchObject([
+      { signedNetCash: 4000, recurrence: "unknown", taxability: "unknown" },
+      { signedNetCash: 5000, transactionCount: 3, recurrence: "unknown", taxability: "unknown" },
+    ]);
+    expect(page.rows.some(row => row.treatment === "transfer" && row.signedNetCash === 5000)).toBe(true);
+    expect(page.rows.some(row => row.treatment === "excluded_account" && row.signedNetCash === 9000)).toBe(true);
+    const r = calculateProjection(b.projectionInputs);
+    const explanation = buildExplanation("baseline-income", { baseline: b, inputs: b.projectionInputs, projection: r, displayMode: "real", overrides: {}, selectedAllocationYear: 2026 });
+    expect(page.rows).toEqual(explanation.dataSections.slice(0, 3).flatMap(s => s.rows.map(row => ({ section: s.title, ...row }))));
+    const path = savedBaselineReconciliation(b, { topic: "income_path" });
+    expect(path.rows.some(row => row.amountToday === 777 && row.evidence === "projected")).toBe(true);
+    expect(JSON.stringify([page, path])).not.toContain("private-");
   });
 });

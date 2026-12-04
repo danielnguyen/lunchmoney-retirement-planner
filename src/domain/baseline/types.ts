@@ -122,8 +122,16 @@ export type ContributionAccountAudit = {
   source: "lunchmoney_derived" | "local_configuration";
 };
 
+export type IncomeHistoryRow = {
+  month: string;
+  group: number;
+  treatment: "included_income" | "excluded_account" | "excluded_category" | "transfer" | "unclassified" | "other_mapping" | "liability_payment";
+  transactionCount: number;
+  signedNetCash: number;
+};
+
 export type CashFlowAudit = {
-  income: TransactionMetricAudit;
+  income: TransactionMetricAudit & { history?: IncomeHistoryRow[]; skippedRecords?: number };
   essentialSpending: TransactionMetricAudit;
   discretionarySpending: TransactionMetricAudit;
   investmentContributions: DerivedMetric & {

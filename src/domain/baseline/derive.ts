@@ -44,6 +44,7 @@ import type {
   AccountBaseline,
   BaselineWarning,
   CurrentBaseline,
+  IncomeHistoryRow,
   RecurringExpense,
   TransactionAuditBreakdown,
   UnmappedAccount,
@@ -637,10 +638,25 @@ export function deriveCurrentBaseline(
     matcherByLiabilityId.set(account.canonicalId, matcher);
   }
 
+  const incomeHistory = new Map<string, IncomeHistoryRow>();
+  const incomeGroups = new Map<string, number>();
+  const recordIncomeHistory = (transaction: Transaction, treatment: IncomeHistoryRow["treatment"]) => {
+    if (treatment === "other_mapping" && transaction.to_base >= 0) return;
+    // Grouping establishes mapping placement only, never payroll recurrence or taxability.
+    const key = `${transactionAccountId(transaction)}:${transaction.category_id}`;
+    if (!incomeGroups.has(key)) incomeGroups.set(key, incomeGroups.size + 1);
+    const group = incomeGroups.get(key)!;
+    const month = transaction.date.slice(0, 7);
+    const rowKey = `${month}:${group}:${treatment}`;
+    const row = incomeHistory.get(rowKey) ?? { month, group, treatment, transactionCount: 0, signedNetCash: 0 };
+    row.transactionCount += 1;
+    row.signedNetCash -= transaction.to_base;
+    incomeHistory.set(rowKey, row);
+  };
   for (const transaction of transactions) {
     const sourceAccount = transactionAccountId(transaction);
     const accountMapping = resolvedMapping.get(sourceAccount);
-    if (!accountMapping || !accountMapping.include) continue;
+    if (!accountMapping || !accountMapping.include) { recordIncomeHistory(transaction, "excluded_account"); continue; }
 
     const categoryId = transaction.category_id === null ? "uncategorized" : String(transaction.category_id);
     const category = transaction.category_id === null ? undefined : categories.get(transaction.category_id);
@@ -658,6 +674,7 @@ export function deriveCurrentBaseline(
           )
         : undefined;
     if (matcher) {
+      recordIncomeHistory(transaction, "liability_payment");
       debtPaymentTotal += amount;
       debtPaymentCount += 1;
       debtPaymentTotals.set(
@@ -667,14 +684,18 @@ export function deriveCurrentBaseline(
       addAuditValue(debtPaymentAudit, auditDetails, amount);
       continue;
     }
-    if (category?.exclude_from_totals) continue;
+    if (category?.exclude_from_totals) { recordIncomeHistory(transaction, "excluded_category"); continue; }
     const configuredCategory = config.categoryMappings[categoryId];
     if (!configuredCategory) {
+      recordIncomeHistory(transaction, "unclassified");
       noteUnmappedCategory(categoryId);
       continue;
     }
 
     const details = mappingDetails(configuredCategory);
+    recordIncomeHistory(transaction, details.classification === "income" ? "included_income"
+      : details.classification === "transfer" ? "transfer"
+      : details.classification === "exclude" ? "excluded_category" : "other_mapping");
     if (details.classification === "essential") {
       essentialTotal += amount;
       essentialCount += 1;
@@ -3194,6 +3215,8 @@ export function deriveCurrentBaseline(
     },
     cashFlowAudit: {
       income: {
+        history: [...incomeHistory.values()].sort((a, b) => a.month.localeCompare(b.month) || a.group - b.group).map(row => ({ ...row, signedNetCash: round(row.signedNetCash) })),
+        skippedRecords: skippedTransactions,
         trailingTotal: round(incomeTotal),
         monthlyAverage: monthlyIncome,
         transactionCount: incomeCount,
