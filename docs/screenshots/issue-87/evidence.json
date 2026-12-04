@@ -1,0 +1,178 @@
+{
+  "synthetic": true,
+  "productionProjectionRoute": true,
+  "projectionResponses": [
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    }
+  ],
+  "annual": {
+    "income": {
+      "employment": 0,
+      "cpp": 0,
+      "oas": 0,
+      "pension": 0,
+      "other": 0,
+      "total": 0
+    },
+    "withdrawals": {
+      "cash": 4376.95,
+      "tfsa": 0,
+      "rrspRrif": 0,
+      "nonRegistered": 0,
+      "total": 4376.95
+    },
+    "outflows": {
+      "essential": 1200,
+      "discretionary": 0,
+      "liabilityInterest": 176.95,
+      "liabilityPrincipal": 3000,
+      "liabilityLumpSumPrincipal": 0,
+      "liabilityCashPayment": 3176.95,
+      "oneTime": 0,
+      "tax": 0,
+      "oasRecoveryTax": 0,
+      "contributions": 0,
+      "unmetRequiredOutflow": 0,
+      "unmetSpending": 0,
+      "total": 4376.95
+    },
+    "contributions": {
+      "planned": 0,
+      "allowed": 0,
+      "surplusFunded": 0,
+      "sourceAccount": 0,
+      "redirected": 0,
+      "cashFunded": 0,
+      "incomeWithheld": 0,
+      "unallocatedCashFunded": 0,
+      "unallocatedIncomeWithheld": 0,
+      "unallocated": 0,
+      "total": 0
+    },
+    "balances": {
+      "cash": 5623.05,
+      "tfsa": 0,
+      "rrspRrif": 0,
+      "nonRegistered": 0,
+      "residenceValue": 0,
+      "otherNonFinancialAssets": 0,
+      "mortgageBalance": 0,
+      "otherLiabilities": 0,
+      "financialAssets": 5623.05,
+      "retirementFundingAssets": 5623.05,
+      "totalNonFinancialAssets": 0,
+      "totalAssets": 5623.05,
+      "totalLiabilities": 0,
+      "homeEquity": 0,
+      "totalNetWorth": 5623.05
+    },
+    "accountBalances": {
+      "synthetic-cash": 5623.05
+    },
+    "nonFinancialAssetValues": {},
+    "liabilityBalances": {
+      "synthetic-credit": 0
+    },
+    "liabilitySchedules": {
+      "synthetic-credit": {
+        "openingBalance": 3000,
+        "interest": 176.95,
+        "regularPayment": 3176.95,
+        "principal": 3000,
+        "lumpSumPrincipal": 0,
+        "closingBalance": 0
+      }
+    },
+    "accountContributions": {},
+    "accountContributionDetails": {},
+    "registeredAccountRoom": {
+      "tfsa": {
+        "openingRoom": 0,
+        "annualNewRoom": 0,
+        "withdrawalRoomRestored": 0,
+        "previousYearEligibleEarnedIncome": 0,
+        "earnedIncomeRate": 0,
+        "annualCap": 0,
+        "pensionAdjustment": 0,
+        "otherRoomReduction": 0,
+        "grossGeneratedRoom": 0,
+        "plannedContributions": 0,
+        "allowedContributions": 0,
+        "redirectedIn": 0,
+        "redirectedOut": 0,
+        "surplusFundedContributions": 0,
+        "unallocatedContributions": 0,
+        "closingRoom": 0,
+        "carryForwardUnusedRoom": true,
+        "sourceKind": "starting_room"
+      },
+      "rrsp": {
+        "openingRoom": 0,
+        "annualNewRoom": 0,
+        "withdrawalRoomRestored": 0,
+        "previousYearEligibleEarnedIncome": 0,
+        "earnedIncomeRate": 0,
+        "annualCap": 0,
+        "pensionAdjustment": 0,
+        "otherRoomReduction": 0,
+        "grossGeneratedRoom": 0,
+        "plannedContributions": 0,
+        "allowedContributions": 0,
+        "redirectedIn": 0,
+        "redirectedOut": 0,
+        "surplusFundedContributions": 0,
+        "unallocatedContributions": 0,
+        "closingRoom": 0,
+        "carryForwardUnusedRoom": true,
+        "sourceKind": "starting_room"
+      }
+    },
+    "surplusAllocation": {
+      "generated": 0,
+      "reserveRefill": 0,
+      "retainedAsCash": 0,
+      "redirected": 0,
+      "reserveTarget": 0
+    },
+    "savingsPolicy": {
+      "positiveCashAvailable": 0,
+      "personalPlanned": 0,
+      "personalAllowed": 0,
+      "personalUnallocated": 0,
+      "reservePlanned": 0,
+      "reserveFunded": 0,
+      "reserveRetainedAsCash": 0,
+      "reserveRedirected": 0,
+      "reserveUnfunded": 0,
+      "workplacePlanned": 0,
+      "workplaceAllowed": 0,
+      "workplaceUnallocated": 0,
+      "operatingCashTarget": 0,
+      "operatingCashBalance": 0,
+      "combinedReserveTarget": 0,
+      "combinedReserveBalance": 0,
+      "targetFundingRetained": 0,
+      "unplannedCashRetained": 0,
+      "unplannedCashSwept": 0,
+      "operatingTargetUnfunded": 0,
+      "reserveTargetUnfunded": 0,
+      "totalInvestmentDeposits": 0
+    },
+    "accountSurplusAllocations": {},
+    "accountSweepAllocations": {},
+    "allocation": {
+      "cash": 5623.05,
+      "fixedIncome": 0,
+      "equity": 0
+    }
+  },
+  "evidence": [
+    {
+      "capture": "revolving-payment",
+      "projectionRequests": 1,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$0\n2026-01-01 to 2028-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic revolving balance\nEffective 2026-01-01\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2026-01-01\n$3,000.00\nLunch Money\nAnnual interest rate\n12.7%\nLocal configuration\nInterest-rate convention\nEffective annual rate\nLocal configuration\nEntered regular payment\n$300.00 monthly\nLocal configuration\nMonthly equivalent\n$300.00\nProjection\nTerms at projection start\nEffective 2026-01-01\n2026-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2026-01-01\nLegacy single schedule (no contract end configured)\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nMatched through a dedicated debt-payment category\nLocal configuration\nHistorical monthly average\n$300.00\nLunch Money\nProjected payoff date\n2026-11-30\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2026\tSynthetic revolving balance\t3,000\t176.95\t3,176.95\t3,000\t0\t0\n2027\tSynthetic revolving balance\t0\t0\t0\t0\t0\t0\n2028\tSynthetic revolving balance\t0\t0\t0\t0\t0\t0\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    }
+  ]
+}

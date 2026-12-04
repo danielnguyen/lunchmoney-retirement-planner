@@ -157,6 +157,121 @@ surplus remains unvalidated for decisions until the coordinator resolves the
 income input; disabling sweep alone would retain it as cash. This audit does not
 validate the owner's surplus, retirement date or separate #48 financial acceptance.
 
+## Revolving balance and payment audit (#87)
+
+The audit started at `4494bd4dff0e3ab064dcc658791e5dd193b2a37e`, after
+#86 merged the dated mortgage renewal work. All cases below are synthetic CAD.
+The [Lunch Money v2 sign contract](https://developers.lunchmoney.app/amounts-and-balances#account-balances)
+and installed v2 SDK 2.9.0 were read on 2026-12-04. Account `to_base` supplies
+signed primary-currency value; `balance` and `currency` retain original units.
+Positive liability balances are amounts owed, while a negative credit balance
+is owed to the holder. The app's debit-display preference does not change API signs.
+
+`read-service.ts` reads manual and synced accounts separately. `rawAccounts` in
+`baseline/derive.ts` carries source-scoped identity, type, signed balance, state
+and dates into explicit mappings. Manual dates use `balance_as_of`; synced dates
+use `balance_last_update`, then `last_fetch`, then the requested end date. The
+last fallback is an existing timestamp assumption, not proof of a fresh balance.
+Liability provenance now retains the signed source fields in `importedBalance`.
+The typed export allowlist omits that raw evidence and emits a generic warning.
+
+| Imported record mapped as debt | Resolved result |
+| --- | --- |
+| Manual/synced credit or loan, +3,000 | 3,000 opening liability; explicit repayment treatment required |
+| Zero balance, limit 25,000 | Zero debt and payments; limit never enters assets or net worth |
+| Credit/loan/other liability, -120 | Zero debt; `liability_credit_balance` warning; provider credit omitted from assets |
+| Manual cash or synced depository, -120 | 120 overdraft liability under explicit debt mapping |
+| Unsupported/missing source type, negative | Configuration-required error; no guessed sign convention |
+| Explicitly excluded account | No balance or transaction contribution; inventory mapping remains visible |
+
+Before the correction, both manual and synced overpayment regressions returned
+120 debt instead of zero. `Math.abs` existed since the MVP (`f67b4a7`), but the
+mortgage history/tests (`d8f7dc4`, current baseline tests and #85) establish positive
+imported mortgage principal, not a negative mortgage convention. Positive legacy
+mortgages retain identical treatment. Negative deposit overdrafts retain their
+supported sign conversion. Zero balances now resolve to `zero_balance` even if a
+regular-payment configuration remains; explicit lump sums against zero are still
+rejected rather than discarded.
+
+Inventory identity stays explicit. Matching labels do not join a mortgage and a
+credit facility. A synthetic stale synced account in `relink` state retains its
+balance date and state; inclusion follows the mapping, not an invented freshness
+threshold. Missing mappings block, absent configured accounts produce
+`unused_account_mapping`, and ambiguous source/matcher references remain blocked.
+The reader requests the trailing window; derivation removes repeated transaction
+IDs, pending/deletion-pending records and group parents. It does not infer that
+different transaction IDs or different account IDs represent the same product.
+
+### Payment reconciliation
+
+`baseline.test.ts` traces a 100 card purchase to lifestyle spending on `manual:3`,
+a 300 payment from `manual:1` to liability `manual:3`, its mirrored -300 credit,
+two transfer sides, a separately posted 30 interest charge, a repeated payment
+record, pending purchase and excluded source. The repayment category targets only
+the liability; the separate interest category is explicitly excluded because the
+same carried-debt interest is already in its schedule. Both reviewed recurring
+items stay out of recurring lifestyle expense. A separate case routes mortgage
+and revolving payments independently despite matching account names.
+
+This is an explicit mapping contract, not automatic recognition of interest or
+payments. Mapping the separate scheduled-interest charge as essential would add
+it to lifestyle spending as well. Only exclude interest demonstrably represented
+by that schedule; mixed categories require private reconciliation. Purchases are
+projected as ongoing cash spending, not as new revolving draws. Opening debt is
+a balance snapshot; historical purchases/payments are not replayed against it.
+Future borrowing, minimum-payment formulas and provider-credit assets remain
+outside this audit.
+
+At exactly 1% monthly interest (`effective_annual = 1.01^12 - 1`), the independent
+recurrence is `interest = opening * .01`, `payment = min(300, opening + interest)`,
+`closing = opening + interest - payment`. With 10,000 starting cash, no income,
+returns or inflation, and 100 monthly lifestyle spending:
+
+| Result | Month 1 | Calendar year 1 |
+| --- | ---: | ---: |
+| Interest consumption | 30.00 | 176.95 |
+| Debt cash payments | 300.00 | 3,176.95 |
+| Principal reduction | 270.00 | 3,000.00 |
+| Closing debt | 2,730.00 | 0.00 |
+| Lifestyle spending | 100.00 | 1,200.00 |
+| Closing cash | 9,600.00 | 5,623.05 |
+| Closing net worth | 6,870.00 | 5,623.05 |
+
+Python Decimal at precision 50 gives total interest 176.9546400364530120273,
+with payoff in month 11. The normal baseline/projection test checks every month
+and annual totals within one cent. No payment-engine arithmetic change was needed.
+The existing #85 renewal references and exact-source replacement tests remain
+part of the suite. Production HTTP/browser parity and the loan explanation are
+exercised with `REVOLVING_EVIDENCE_DIR=docs/screenshots/issue-87 node --import tsx tests/employment-income-browser.ts`;
+[synthetic evidence](screenshots/issue-87/evidence.json) retains the annual result.
+
+### Private revolving reconciliation checklist
+
+Keep this worksheet private; do not paste balances, identifiers, statements or
+exports into issues, worker inputs or public evidence.
+
+1. List each facility by source-scoped ID, source type, signed original amount,
+   currency, signed `to_base`, source date and connection state. Record inclusion
+   or exclusion and why. Separate limits/available credit from drawn balances.
+2. Compare that inventory to current mappings and liability provenance. Resolve
+   missing/unmapped/unused records, relink states, stale dates and uncertain
+   duplicates with source evidence. Never join accounts by matching names. Check
+   synced timestamp fallbacks and the transaction window independently.
+3. For each carried balance, record the explicit repayment terms and exactly one
+   historical-payment handling route. Identify both sides of each transfer and
+   the account/category owning the outgoing payment. Keep the mortgage separate.
+4. Reconcile purchases/refunds to lifestyle categories. Identify separately posted
+   interest already covered by the schedule and explicitly exclude only that
+   overlap. Verify recurring items and future events do not add another payment.
+   An already-excluded assertion is a configuration claim, not automatic proof.
+5. Check opening debt + interest - payments = closing debt, cash inflows minus
+   payments and other spending = cash change, and assets minus debt = net worth.
+   Use matching dates/currency and monthly then annual totals within one cent.
+   Review omitted provider credits before treating net worth as complete.
+6. Compare the refreshed saved plan privately with its predecessor. A synthetic
+   pass does not settle private income reconciliation, actual contractual terms,
+   deployment or #48 owner financial acceptance.
+
 ## Baseline derivation
 
 Account mappings are explicit and source-scoped. Category mappings classify only transactions and reviewed recurring items associated with included accounts. Transfers, excluded mappings, Lunch Money categories excluded from totals, pending transactions, deletion-pending transactions, split parents, and group parents are not counted.

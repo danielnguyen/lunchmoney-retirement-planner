@@ -26,6 +26,7 @@ const scenarioWarningPlacement: Record<
   invalid_manual_contribution: "action_required",
   withdrawal_priority_required: "action_required",
   negative_asset_balance: "action_required",
+  liability_credit_balance: "action_required",
   long_live_baseline_income: "action_required",
   cpp_canadian_reference_in_use: "action_required",
   oas_canadian_reference_in_use: "action_required",

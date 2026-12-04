@@ -4,6 +4,54 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Revolving balance and payment audit (#87)
+
+- Started from clean main `4494bd4dff0e3ab064dcc658791e5dd193b2a37e` on
+  `openhands/issue-87`; no open PR competed at intake. Issue SHA-256 matched
+  `6cfa0f39af381b085a57499651f952b990325c55788138fad2ca6bbb1293b149`.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and ChatGPT/OpenHands guides
+  at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; target AGENTS, relevant
+  roadmap/index/architecture, #87/comments, #82 current debt/private acceptance
+  handoff, #86 merge/check/review disposition, baseline/reader/config/projection,
+  warning/export seams and associated tests. Read the v2 balance-sign reference,
+  installed SDK types and MVP/debt history (`f67b4a7`, `d8f7dc4`).
+- #86 merged at the intake main after CI/Docker and independent approval of
+  `b5c2eafb5428accc6819cbefc3c80b4e3ce0b8c8`. Deployment and private-term
+  verification remain separate. #87 permits this independent synthetic audit;
+  private income reconciliation and #48 owner acceptance remain unresolved.
+- Scope: source-aware liability sign normalization, local signed provenance,
+  immediately affected warning/export allowlists, focused baseline tests,
+  existing production browser harness and docs/evidence. No new debt product,
+  credit capacity, account matching heuristic, private configuration, dependency,
+  workflow, credential, merge or deployment changes.
+- Reproduced manual and synced -120 credit balances as erroneous 120 debt before
+  the correction. After: zero debt, explicit omitted-credit warning, original
+  signed evidence retained locally. Positive mortgage principal and negative
+  cash/depository overdrafts remain supported. Unsupported negative source types
+  block. Zero balances resolve to zero treatment; unconsumable lump sums block.
+- Synthetic matrix covers manual/synced credit/loan/other liability signs,
+  non-base currency, unused limit, overdraft, exclusions, stale/relink evidence,
+  separate mortgage ownership, repeated/pending/mirrored records, purchases,
+  separate scheduled interest, recurring items, source mapping and safe export.
+  No payment-engine defect was demonstrated under the existing explicit mapping
+  contract. The architecture section supplies a private reconciliation checklist.
+- Independent Decimal reference: 3,000 opening, exactly 1% monthly, payment 300
+  gives 30 interest, 270 principal and 2,730 closing. Full-year interest 176.95,
+  payments 3,176.95 and closing cash/net worth 5,623.05 after 1,200 lifestyle
+  spending reconcile within one cent. Monthly baseline-to-projection assertions
+  and production HTTP/browser outputs agree; #85 renewal tests remain green.
+- Validation: `npm test` passed 1,049 tests in 56 files (63.09 seconds), typecheck,
+  lint and production build passed. The focused suite was rerun after correcting
+  the synthetic depository record to use the synced source. Fixture setup errors
+  (contribution routes and required residence) were corrected without relaxing
+  production validation. Eight production HTTP export checks passed. Production
+  Chromium/HTTP exercised the revolving schedule and explanation with empty
+  browser storage; the retained synthetic capture was visually inspected.
+- Compose passed. Local Docker build was attempted and denied at its socket;
+  no bypass. Exact-head hosted CI/Docker and independent review remain required
+  publication checks. Automation owns review requests and labels; owner controls
+  ready, merge, deployment and private acceptance.
+
 ## Dated mortgage renewal terms (#85)
 
 - Intake main `7fcad431181a945261b4cf2128ec3d1c2507f477`, clean checkout on

@@ -85,7 +85,7 @@ async function main() {
       if (r.exceptionDetails) throw new Error("Browser script failed");
       return (r.result as { value: unknown }).value;
     };
-    const evidenceDir = process.env.MORTGAGE_EVIDENCE_DIR ?? process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
+    const evidenceDir = process.env.REVOLVING_EVIDENCE_DIR ?? process.env.MORTGAGE_EVIDENCE_DIR ?? process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
     const evidence: Array<Record<string, unknown>> = [];
     if (evidenceDir) await mkdir(evidenceDir, { recursive: true });
     const capture = async (name: string, selector: string) => {
@@ -175,6 +175,41 @@ async function main() {
         return response;
       };
     ` });
+    if (process.env.REVOLVING_EVIDENCE_DIR) {
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+      const input = mortgageRenewalInputs();
+      input.startDate = "2026-01-01";
+      input.accounts[0].openingBalance = 10000;
+      input.nonFinancialAssets = [];
+      input.monthlyEssentialSpendingToday = 100;
+      delete input.registeredAccountRoom;
+      input.liabilities = [{ id: "synthetic-credit", label: "Synthetic revolving balance", origin: "lunchmoney",
+        openingBalance: 3000, balanceAsOf: "2026-01-01", role: null, historicalPaymentHandling: "category_mapped",
+        historicalMonthlyAverage: 300, treatment: { mode: "amortizing", annualInterestRate: 1.01 ** 12 - 1,
+          interestRateConvention: "effective_annual", regularPayment: { amount: 300, frequency: "monthly", monthlyEquivalent: 300 },
+          scheduleStartDate: "2026-01-01", lumpSumPayments: [] } }];
+      baseline.projectionInputs = input;
+      const domain = calculateProjection(input);
+      await openPage("overview", "#accounts");
+      const http = await evaluate('window.syntheticRequests[0].result') as typeof domain;
+      assert.deepEqual(http.annual, domain.annual);
+      const year = http.annual[0].nominal;
+      assert(Math.abs(year.liabilitySchedules["synthetic-credit"].interest - 176.954640036453) < .01);
+      assert(Math.abs(year.outflows.liabilityCashPayment - 3176.954640036453) < .01);
+      assert.equal(year.outflows.essential, 1200);
+      assert(Math.abs(year.balances.totalNetWorth - 5623.045359963547) < .01);
+      await evaluate(`[...document.querySelector('#liability-schedule-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      await evaluate(`document.querySelectorAll('[role=dialog] details').forEach(d => d.open = true)`);
+      await capture("revolving-payment", "[role=dialog]");
+      assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);
+      assert.deepEqual(exceptions, []);
+      assert(projectionResponses.every(r => r.status === 200));
+      await writeFile(join(evidenceDir!, "evidence.json"), JSON.stringify({ synthetic: true, productionProjectionRoute: true,
+        projectionResponses, annual: year, evidence }, null, 2) + "\n");
+      console.log("PASS: production revolving payment HTTP/domain parity, independent annual reference, explanation and empty browser storage.");
+      return;
+    }
     if (process.env.MORTGAGE_EVIDENCE_DIR) {
       await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
       for (const [name, date, expectedPayment, expectedStatus] of [
