@@ -1,3 +1,4 @@
+import { renewalTreatment } from "./fixtures/mortgage-renewals";
 // After npm run build: node --import tsx tests/mcp-http.ts
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -6,7 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
@@ -108,12 +109,29 @@ try {
       assert.equal(await freshReadCount(), beforeInvalid, "New invalid tools fail before data access");
       assert.deepEqual(await summarize(), b, "Comparison leaves following summary unchanged");
       assert.equal(await readFile(active, "utf8"), original, "Saved configuration unchanged");
+      const renewed = structuredClone(config);
+      const mortgage = renewed.accountMappings["manual:synthetic-primary-mortgage"];
+      mortgage.liability = { ...mortgage.liability, ...renewalTreatment() };
+      await writeFile(active, stringify(renewed));
+      for (const [asOfMonth, rate, payment, kind] of [["2026-12", .036, 1150, "contractual"], ["2027-01", .051, 1350, "contractual"], ["2028-01", .044, 1300, "assumed"]] as const) {
+        const response = await invoke("saved_plan_assumptions", { topics: ["mortgages"], asOfMonth });
+        const terms = (response.topics as { mortgages: Array<{ rate: { value: number }; payment: { value: number }; termKind: string; selectedMonth: string }> }).mortgages[0];
+        assert.equal(terms.rate.value, rate); assert.equal(terms.payment.value, payment);
+        assert.equal(terms.termKind, kind); assert.equal(terms.selectedMonth, asOfMonth);
+      }
+      const renewedExport = await (await fetch(`${origin}/api/v1/exports/projection`, { headers: { authorization: `Bearer ${exportToken}` } })).json();
+      assert.equal(renewedExport.schemaVersion, "13.0");
+      const exportText = JSON.stringify(renewedExport);
+      assert(exportText.includes('"renewalTerms"'));
+      for (const marker of ["synthetic-private", "manual:", token, "synthetic-lunch-token"]) assert(!exportText.includes(marker));
+      await writeFile(active, original);
+      assert.deepEqual(await summarize(), b, "Restored legacy terms retain summary parity");
       await fixture(true);
       const failed = await client.callTool({ name: "saved_plan_summary", arguments: {} });
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all eight tools and both FIRE modes, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all eight tools and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

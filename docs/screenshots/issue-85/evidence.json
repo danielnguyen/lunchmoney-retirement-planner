@@ -1,0 +1,435 @@
+{
+  "synthetic": true,
+  "productionProjectionRoute": true,
+  "projectionResponses": [
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    },
+    {
+      "status": 200,
+      "mimeType": "application/json"
+    }
+  ],
+  "evidence": [
+    {
+      "capture": "mortgage-current",
+      "projectionRequests": 1,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$156,257\n2026-01-15 to 2028-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic mortgage\nEffective 2026-01-15\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2026-01-15\n$180,000.00\nLunch Money\nAnnual interest rate\n3.6%\nLocal configuration\nInterest-rate convention\nCanadian mortgage rate (nominal annual, compounded semi-annually)\nLocal configuration\nEntered regular payment\n$1,150.00 monthly\nLocal configuration\nMonthly equivalent\n$1,150.00\nProjection\nTerms at projection start\nEffective 2026-01-01\n2026-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2026-01-01\nConfigured contractual terms\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nAlready excluded or represented as a transfer\nLocal configuration\nHistorical monthly average\n$1,150.00\nLunch Money\nProjected payoff date\nNot paid off within the projection\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nDated mortgage terms (nominal payments)\n\nConfigured agreement terms and explicit assumptions. End dates are exclusive; renewals carry the prior closing balance. Temporary rate/payment controls edit only the labelled initial term.\n\nLiability\tEffective date\tEnd date (exclusive)\tAgreement status\tAnnual rate\tConvention\tEntered payment\tMonthly equivalent\nSynthetic mortgage\t2026-01-01\t2027-01-01\tConfigured agreement\t3.6%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,150.00 monthly\t1,150\nSynthetic mortgage\t2027-01-01\t2028-01-01\tConfigured agreement\t5.1%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,350.00 monthly\t1,350\nSynthetic mortgage\t2028-01-01\tOpen-ended\tPost-term assumption\t4.4%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,300.00 monthly\t1,300\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2026 · partial period\tSynthetic mortgage\t180,000\t6,310.05\t13,800\t7,489.95\t0\t172,510.05\n2027\tSynthetic mortgage\t172,510.05\t8,530.17\t16,200\t7,669.83\t0\t164,840.22\n2028\tSynthetic mortgage\t164,840.22\t7,017.19\t15,600\t8,582.81\t0\t156,257.41\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    },
+    {
+      "capture": "mortgage-current-terms",
+      "projectionRequests": 1,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$156,257\n2026-01-15 to 2028-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic mortgage\nEffective 2026-01-15\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2026-01-15\n$180,000.00\nLunch Money\nAnnual interest rate\n3.6%\nLocal configuration\nInterest-rate convention\nCanadian mortgage rate (nominal annual, compounded semi-annually)\nLocal configuration\nEntered regular payment\n$1,150.00 monthly\nLocal configuration\nMonthly equivalent\n$1,150.00\nProjection\nTerms at projection start\nEffective 2026-01-01\n2026-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2026-01-01\nConfigured contractual terms\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nAlready excluded or represented as a transfer\nLocal configuration\nHistorical monthly average\n$1,150.00\nLunch Money\nProjected payoff date\nNot paid off within the projection\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nDated mortgage terms (nominal payments)\n\nConfigured agreement terms and explicit assumptions. End dates are exclusive; renewals carry the prior closing balance. Temporary rate/payment controls edit only the labelled initial term.\n\nLiability\tEffective date\tEnd date (exclusive)\tAgreement status\tAnnual rate\tConvention\tEntered payment\tMonthly equivalent\nSynthetic mortgage\t2026-01-01\t2027-01-01\tConfigured agreement\t3.6%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,150.00 monthly\t1,150\nSynthetic mortgage\t2027-01-01\t2028-01-01\tConfigured agreement\t5.1%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,350.00 monthly\t1,350\nSynthetic mortgage\t2028-01-01\tOpen-ended\tPost-term assumption\t4.4%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,300.00 monthly\t1,300\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2026 · partial period\tSynthetic mortgage\t180,000\t6,310.05\t13,800\t7,489.95\t0\t172,510.05\n2027\tSynthetic mortgage\t172,510.05\t8,530.17\t16,200\t7,669.83\t0\t164,840.22\n2028\tSynthetic mortgage\t164,840.22\t7,017.19\t15,600\t8,582.81\t0\t156,257.41\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    },
+    {
+      "name": "current",
+      "startDate": "2026-01-15",
+      "expectedPayment": 1150,
+      "mcp": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-07-14",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-07-14",
+          "endDate": "2026-07-14"
+        },
+        "projectionStartDate": "2026-01-15",
+        "currency": "CAD",
+        "amounts": "today_dollars",
+        "warnings": [
+          "no_transactions"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "topics": {
+          "mortgages": [
+            {
+              "item": 1,
+              "role": "primary_mortgage",
+              "treatment": "amortizing",
+              "rate": {
+                "value": 0.036,
+                "unit": "annual_fraction",
+                "source": "unavailable",
+                "effectiveDate": "2026-01-01"
+              },
+              "convention": {
+                "value": "canadian_mortgage",
+                "unit": "convention",
+                "source": "unavailable",
+                "effectiveDate": "2026-01-01"
+              },
+              "payment": {
+                "value": 1150,
+                "unit": "CAD_nominal",
+                "source": "unavailable",
+                "effectiveDate": "2026-01-01"
+              },
+              "frequency": "monthly",
+              "monthlyEquivalent": {
+                "value": 1150,
+                "unit": "CAD_nominal_per_month",
+                "source": "unavailable",
+                "effectiveDate": "2026-01-01"
+              },
+              "scheduleStartDate": "2026-01-01",
+              "selectedMonth": "2026-01",
+              "termKind": "contractual",
+              "termEndDate": "2027-01-01",
+              "projectionBoundary": "whole_calendar_month_before_interest_and_payment"
+            }
+          ]
+        }
+      },
+      "annualSchedules": [
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 180000,
+            "interest": 6310.05,
+            "regularPayment": 13800,
+            "principal": 7489.95,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 172510.05
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 172510.05,
+            "interest": 8530.17,
+            "regularPayment": 16200,
+            "principal": 7669.83,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 164840.22
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 164840.22,
+            "interest": 7017.19,
+            "regularPayment": 15600,
+            "principal": 8582.81,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 156257.41
+          }
+        }
+      ]
+    },
+    {
+      "capture": "mortgage-renewal",
+      "projectionRequests": 2,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$155,886\n2027-01-15 to 2029-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic mortgage\nEffective 2027-01-15\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2027-01-15\n$180,000.00\nLunch Money\nAnnual interest rate\n5.1%\nLocal configuration\nInterest-rate convention\nCanadian mortgage rate (nominal annual, compounded semi-annually)\nLocal configuration\nEntered regular payment\n$1,350.00 monthly\nLocal configuration\nMonthly equivalent\n$1,350.00\nProjection\nTerms at projection start\nEffective 2027-01-01\n2027-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2027-01-01\nConfigured contractual terms\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nAlready excluded or represented as a transfer\nLocal configuration\nHistorical monthly average\n$1,150.00\nLunch Money\nProjected payoff date\nNot paid off within the projection\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nDated mortgage terms (nominal payments)\n\nConfigured agreement terms and explicit assumptions. End dates are exclusive; renewals carry the prior closing balance. Temporary rate/payment controls edit only the labelled initial term.\n\nLiability\tEffective date\tEnd date (exclusive)\tAgreement status\tAnnual rate\tConvention\tEntered payment\tMonthly equivalent\nSynthetic mortgage\t2026-01-01\t2027-01-01\tConfigured agreement\t3.6%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,150.00 monthly\t1,150\nSynthetic mortgage\t2027-01-01\t2028-01-01\tConfigured agreement\t5.1%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,350.00 monthly\t1,350\nSynthetic mortgage\t2028-01-01\tOpen-ended\tPost-term assumption\t4.4%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,300.00 monthly\t1,300\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2027 · partial period\tSynthetic mortgage\t180,000\t8,917.03\t16,200\t7,282.97\t0\t172,717.03\n2028\tSynthetic mortgage\t172,717.03\t7,367.58\t15,600\t8,232.42\t0\t164,484.61\n2029\tSynthetic mortgage\t164,484.61\t7,001.37\t15,600\t8,598.63\t0\t155,885.98\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    },
+    {
+      "capture": "mortgage-renewal-terms",
+      "projectionRequests": 2,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$155,886\n2027-01-15 to 2029-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic mortgage\nEffective 2027-01-15\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2027-01-15\n$180,000.00\nLunch Money\nAnnual interest rate\n5.1%\nLocal configuration\nInterest-rate convention\nCanadian mortgage rate (nominal annual, compounded semi-annually)\nLocal configuration\nEntered regular payment\n$1,350.00 monthly\nLocal configuration\nMonthly equivalent\n$1,350.00\nProjection\nTerms at projection start\nEffective 2027-01-01\n2027-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2027-01-01\nConfigured contractual terms\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nAlready excluded or represented as a transfer\nLocal configuration\nHistorical monthly average\n$1,150.00\nLunch Money\nProjected payoff date\nNot paid off within the projection\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nDated mortgage terms (nominal payments)\n\nConfigured agreement terms and explicit assumptions. End dates are exclusive; renewals carry the prior closing balance. Temporary rate/payment controls edit only the labelled initial term.\n\nLiability\tEffective date\tEnd date (exclusive)\tAgreement status\tAnnual rate\tConvention\tEntered payment\tMonthly equivalent\nSynthetic mortgage\t2026-01-01\t2027-01-01\tConfigured agreement\t3.6%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,150.00 monthly\t1,150\nSynthetic mortgage\t2027-01-01\t2028-01-01\tConfigured agreement\t5.1%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,350.00 monthly\t1,350\nSynthetic mortgage\t2028-01-01\tOpen-ended\tPost-term assumption\t4.4%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,300.00 monthly\t1,300\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2027 · partial period\tSynthetic mortgage\t180,000\t8,917.03\t16,200\t7,282.97\t0\t172,717.03\n2028\tSynthetic mortgage\t172,717.03\t7,367.58\t15,600\t8,232.42\t0\t164,484.61\n2029\tSynthetic mortgage\t164,484.61\t7,001.37\t15,600\t8,598.63\t0\t155,885.98\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    },
+    {
+      "name": "renewal",
+      "startDate": "2027-01-15",
+      "expectedPayment": 1350,
+      "mcp": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-07-14",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-07-14",
+          "endDate": "2026-07-14"
+        },
+        "projectionStartDate": "2027-01-15",
+        "currency": "CAD",
+        "amounts": "today_dollars",
+        "warnings": [
+          "no_transactions"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "topics": {
+          "mortgages": [
+            {
+              "item": 1,
+              "role": "primary_mortgage",
+              "treatment": "amortizing",
+              "rate": {
+                "value": 0.051,
+                "unit": "annual_fraction",
+                "source": "unavailable",
+                "effectiveDate": "2027-01-01"
+              },
+              "convention": {
+                "value": "canadian_mortgage",
+                "unit": "convention",
+                "source": "unavailable",
+                "effectiveDate": "2027-01-01"
+              },
+              "payment": {
+                "value": 1350,
+                "unit": "CAD_nominal",
+                "source": "unavailable",
+                "effectiveDate": "2027-01-01"
+              },
+              "frequency": "monthly",
+              "monthlyEquivalent": {
+                "value": 1350,
+                "unit": "CAD_nominal_per_month",
+                "source": "unavailable",
+                "effectiveDate": "2027-01-01"
+              },
+              "scheduleStartDate": "2027-01-01",
+              "selectedMonth": "2027-01",
+              "termKind": "contractual",
+              "termEndDate": "2028-01-01",
+              "projectionBoundary": "whole_calendar_month_before_interest_and_payment"
+            }
+          ]
+        }
+      },
+      "annualSchedules": [
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 180000,
+            "interest": 8917.03,
+            "regularPayment": 16200,
+            "principal": 7282.97,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 172717.03
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 172717.03,
+            "interest": 7367.58,
+            "regularPayment": 15600,
+            "principal": 8232.42,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 164484.61
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 164484.61,
+            "interest": 7001.37,
+            "regularPayment": 15600,
+            "principal": 8598.63,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 155885.98
+          }
+        }
+      ]
+    },
+    {
+      "capture": "mortgage-assumed",
+      "projectionRequests": 3,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$155,204\n2028-01-15 to 2030-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic mortgage\nEffective 2028-01-15\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2028-01-15\n$180,000.00\nLunch Money\nAnnual interest rate\n4.4%\nLocal configuration\nInterest-rate convention\nCanadian mortgage rate (nominal annual, compounded semi-annually)\nLocal configuration\nEntered regular payment\n$1,300.00 monthly\nLocal configuration\nMonthly equivalent\n$1,300.00\nProjection\nTerms at projection start\nEffective 2028-01-01\n2028-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2028-01-01\nExplicit post-term assumption\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nAlready excluded or represented as a transfer\nLocal configuration\nHistorical monthly average\n$1,150.00\nLunch Money\nProjected payoff date\nNot paid off within the projection\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nDated mortgage terms (nominal payments)\n\nConfigured agreement terms and explicit assumptions. End dates are exclusive; renewals carry the prior closing balance. Temporary rate/payment controls edit only the labelled initial term.\n\nLiability\tEffective date\tEnd date (exclusive)\tAgreement status\tAnnual rate\tConvention\tEntered payment\tMonthly equivalent\nSynthetic mortgage\t2026-01-01\t2027-01-01\tConfigured agreement\t3.6%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,150.00 monthly\t1,150\nSynthetic mortgage\t2027-01-01\t2028-01-01\tConfigured agreement\t5.1%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,350.00 monthly\t1,350\nSynthetic mortgage\t2028-01-01\tOpen-ended\tPost-term assumption\t4.4%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,300.00 monthly\t1,300\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2028 · partial period\tSynthetic mortgage\t180,000\t7,691.56\t15,600\t7,908.44\t0\t172,091.56\n2029\tSynthetic mortgage\t172,091.56\t7,339.76\t15,600\t8,260.24\t0\t163,831.32\n2030\tSynthetic mortgage\t163,831.32\t6,972.31\t15,600\t8,627.69\t0\t155,203.63\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    },
+    {
+      "capture": "mortgage-assumed-terms",
+      "projectionRequests": 3,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$155,204\n2028-01-15 to 2030-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic mortgage\nEffective 2028-01-15\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2028-01-15\n$180,000.00\nLunch Money\nAnnual interest rate\n4.4%\nLocal configuration\nInterest-rate convention\nCanadian mortgage rate (nominal annual, compounded semi-annually)\nLocal configuration\nEntered regular payment\n$1,300.00 monthly\nLocal configuration\nMonthly equivalent\n$1,300.00\nProjection\nTerms at projection start\nEffective 2028-01-01\n2028-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2028-01-01\nExplicit post-term assumption\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nAlready excluded or represented as a transfer\nLocal configuration\nHistorical monthly average\n$1,150.00\nLunch Money\nProjected payoff date\nNot paid off within the projection\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nDated mortgage terms (nominal payments)\n\nConfigured agreement terms and explicit assumptions. End dates are exclusive; renewals carry the prior closing balance. Temporary rate/payment controls edit only the labelled initial term.\n\nLiability\tEffective date\tEnd date (exclusive)\tAgreement status\tAnnual rate\tConvention\tEntered payment\tMonthly equivalent\nSynthetic mortgage\t2026-01-01\t2027-01-01\tConfigured agreement\t3.6%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,150.00 monthly\t1,150\nSynthetic mortgage\t2027-01-01\t2028-01-01\tConfigured agreement\t5.1%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,350.00 monthly\t1,350\nSynthetic mortgage\t2028-01-01\tOpen-ended\tPost-term assumption\t4.4%\tCanadian mortgage rate (nominal annual, compounded semi-annually)\t$1,300.00 monthly\t1,300\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2028 · partial period\tSynthetic mortgage\t180,000\t7,691.56\t15,600\t7,908.44\t0\t172,091.56\n2029\tSynthetic mortgage\t172,091.56\t7,339.76\t15,600\t8,260.24\t0\t163,831.32\n2030\tSynthetic mortgage\t163,831.32\t6,972.31\t15,600\t8,627.69\t0\t155,203.63\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    },
+    {
+      "name": "assumed",
+      "startDate": "2028-01-15",
+      "expectedPayment": 1300,
+      "mcp": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-07-14",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-07-14",
+          "endDate": "2026-07-14"
+        },
+        "projectionStartDate": "2028-01-15",
+        "currency": "CAD",
+        "amounts": "today_dollars",
+        "warnings": [
+          "no_transactions"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "topics": {
+          "mortgages": [
+            {
+              "item": 1,
+              "role": "primary_mortgage",
+              "treatment": "amortizing",
+              "rate": {
+                "value": 0.044,
+                "unit": "annual_fraction",
+                "source": "unavailable",
+                "effectiveDate": "2028-01-01"
+              },
+              "convention": {
+                "value": "canadian_mortgage",
+                "unit": "convention",
+                "source": "unavailable",
+                "effectiveDate": "2028-01-01"
+              },
+              "payment": {
+                "value": 1300,
+                "unit": "CAD_nominal",
+                "source": "unavailable",
+                "effectiveDate": "2028-01-01"
+              },
+              "frequency": "monthly",
+              "monthlyEquivalent": {
+                "value": 1300,
+                "unit": "CAD_nominal_per_month",
+                "source": "unavailable",
+                "effectiveDate": "2028-01-01"
+              },
+              "scheduleStartDate": "2028-01-01",
+              "selectedMonth": "2028-01",
+              "termKind": "assumed",
+              "termEndDate": null,
+              "projectionBoundary": "whole_calendar_month_before_interest_and_payment"
+            }
+          ]
+        }
+      },
+      "annualSchedules": [
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 180000,
+            "interest": 7691.56,
+            "regularPayment": 15600,
+            "principal": 7908.44,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 172091.56
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 172091.56,
+            "interest": 7339.76,
+            "regularPayment": 15600,
+            "principal": 8260.24,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 163831.32
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 163831.32,
+            "interest": 6972.31,
+            "regularPayment": 15600,
+            "principal": 8627.69,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 155203.63
+          }
+        }
+      ]
+    },
+    {
+      "capture": "mortgage-legacy",
+      "projectionRequests": 4,
+      "text": "Calculation explanation\nMortgage and debt schedule\n×\n\nEach required liability payment is funded before ordinary spending or cash-funded saving, then split between interest and principal. Principal reduces both cash and the liability; payments stop automatically when the balance reaches zero.\n\nTERMINAL LIABILITIES\n$156,704\n2026-01-15 to 2028-12-31\nAdjusted for inflation\nCalculation\n\nOpening principal + interest − funded regular payment − funded lump-sum principal = closing principal\n\n•\nRequired liability payment funding\nAll required liability payments in the projection were fully funded\nProjection\n•\nSynthetic mortgage\nEffective 2026-01-15\nAmortizing payment schedule\nLunch Money\nOpening principal\nEffective 2026-01-15\n$180,000.00\nLunch Money\nAnnual interest rate\n3.6%\nLocal configuration\nInterest-rate convention\nCanadian mortgage rate (nominal annual, compounded semi-annually)\nLocal configuration\nEntered regular payment\n$1,150.00 monthly\nLocal configuration\nMonthly equivalent\n$1,150.00\nProjection\nTerms at projection start\nEffective 2026-01-01\n2026-01-01\nLocal configuration\nAgreement status at projection start\nEffective 2026-01-01\nLegacy single schedule (no contract end configured)\nLocal configuration\nMonthly boundary\nTerms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.\nProjection\nHistorical payment handling\nAlready excluded or represented as a transfer\nLocal configuration\nHistorical monthly average\n$1,150.00\nLunch Money\nProjected payoff date\nNot paid off within the projection\nProjection\n\n✓ Reconciles to displayed value\n\nEvidence and data\nAnnual liability schedule\nPeriod\tLiability\tOpening principal\tInterest\tFunded regular payment\tRegular principal\tFunded lump sums\tClosing balance\n2026 · partial period\tSynthetic mortgage\t180,000\t6,310.05\t13,800\t7,489.95\t0\t172,510.05\n2027\tSynthetic mortgage\t172,510.05\t6,037.99\t13,800\t7,762.01\t0\t164,748.04\n2028\tSynthetic mortgage\t164,748.04\t5,756.04\t13,800\t8,043.96\t0\t156,704.08\nHistorical payment replacement evidence\n\nMatched historical debt payments are aggregate audit evidence only; the configured schedule replaces them in the projection.\n\nMetric\tValue\nHistorical monthly average\t0\nHistorical transactions\t0\nLiabilities with schedule replacement\t0\nImportant caveats\nHistorical payment activity does not infer the future interest rate, payment, or amortization terms.\nThe final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.\nThe schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.\nA configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.\nRenewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.\nHome equity is not used to fund retirement withdrawals."
+    },
+    {
+      "name": "legacy",
+      "startDate": "2026-01-15",
+      "expectedPayment": 1150,
+      "mcp": {
+        "source": "saved_configuration_and_fresh_lunch_money",
+        "dataThrough": "2026-07-14",
+        "analysisDate": "2026-12-04",
+        "transactionWindow": {
+          "startDate": "2025-07-14",
+          "endDate": "2026-07-14"
+        },
+        "projectionStartDate": "2026-01-15",
+        "currency": "CAD",
+        "amounts": "today_dollars",
+        "warnings": [
+          "no_transactions"
+        ],
+        "caveats": [
+          "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+        ],
+        "topics": {
+          "mortgages": [
+            {
+              "item": 1,
+              "role": "primary_mortgage",
+              "treatment": "amortizing",
+              "rate": {
+                "value": 0.036,
+                "unit": "annual_fraction",
+                "source": "unavailable",
+                "effectiveDate": null
+              },
+              "convention": {
+                "value": "canadian_mortgage",
+                "unit": "convention",
+                "source": "unavailable",
+                "effectiveDate": null
+              },
+              "payment": {
+                "value": 1150,
+                "unit": "CAD_nominal",
+                "source": "unavailable",
+                "effectiveDate": null
+              },
+              "frequency": "monthly",
+              "monthlyEquivalent": {
+                "value": 1150,
+                "unit": "CAD_nominal_per_month",
+                "source": "unavailable",
+                "effectiveDate": null
+              },
+              "scheduleStartDate": "2026-01-01",
+              "selectedMonth": "2026-01",
+              "termKind": "legacy",
+              "termEndDate": null,
+              "projectionBoundary": "whole_calendar_month_before_interest_and_payment"
+            }
+          ]
+        }
+      },
+      "annualSchedules": [
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 180000,
+            "interest": 6310.05,
+            "regularPayment": 13800,
+            "principal": 7489.95,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 172510.05
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 172510.05,
+            "interest": 6037.99,
+            "regularPayment": 13800,
+            "principal": 7762.01,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 164748.04
+          }
+        },
+        {
+          "synthetic-mortgage": {
+            "openingBalance": 164748.04,
+            "interest": 5756.04,
+            "regularPayment": 13800,
+            "principal": 8043.96,
+            "lumpSumPrincipal": 0,
+            "closingBalance": 156704.08
+          }
+        }
+      ]
+    }
+  ]
+}

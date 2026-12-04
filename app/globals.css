@@ -318,6 +318,12 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
 .calculation-step-details dt strong { color: var(--text); font-size: 0.875rem; }
 .calculation-step-details dt small { color: var(--muted); font-size: 0.875rem; line-height: 1.35; }
 .calculation-step-details dd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; white-space: normal; }
+/* Dated loan terms include prose and conventions that need to wrap in the drawer. */
+.explanation-drawer[aria-labelledby="liability-schedule-dialog-title"] .calculation-step { grid-template-columns: 22px minmax(0, 1fr); }
+.explanation-drawer[aria-labelledby="liability-schedule-dialog-title"] .calculation-value { grid-column: 2; white-space: normal; overflow-wrap: anywhere; }
+.explanation-drawer[aria-labelledby="liability-schedule-dialog-title"] .source-badge { grid-column: 2; }
+.explanation-drawer[aria-labelledby="liability-schedule-dialog-title"] .calculation-step-details div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.explanation-drawer[aria-labelledby="liability-schedule-dialog-title"] .calculation-step-details dd { min-width: 0; overflow-wrap: anywhere; }
 .source-badge { display: inline-flex; width: fit-content; border: 1px solid var(--border); border-radius: 999px; padding: 4px 7px; font-size: 0.875rem; font-weight: 800; white-space: nowrap; }
 .source-badge.lunchmoney { color: #8edcf1; border-color: rgba(78, 181, 210, 0.48); }
 .source-badge.configuration { color: #e7ca79; border-color: rgba(216, 189, 101, 0.48); }

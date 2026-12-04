@@ -1,3 +1,4 @@
+import { resolveLiabilityTerm } from "../domain/projection/liability-interest";
 import { z } from "zod";
 import type { CurrentBaseline } from "@/src/domain/baseline/types";
 import type { ProjectionInputs, FundingFailure } from "@/src/domain/projection/types";
@@ -49,12 +50,20 @@ export function savedAssumptions(b: CurrentBaseline, raw: unknown) {
   const selected: Record<string, unknown> = {};
   for (const topic of topics) {
     if (topic === "mortgages") selected.mortgages = p.liabilities.filter(l => l.role === "primary_mortgage").map((l, i) => {
-      const t = l.treatment, prefix = `liabilities.${l.id}.treatment.`;
-      return { item: i + 1, role: l.role ?? "other_liability", treatment: t.mode, ...(t.mode === "amortizing" ? {
-        rate: value(prefix + "annualInterestRate", t.annualInterestRate, "annual_fraction"), convention: value(prefix + "interestRateConvention", t.interestRateConvention, "convention"),
-        payment: value(prefix + "regularPaymentAmount", t.regularPayment.amount, "CAD_nominal"), frequency: t.regularPayment.frequency,
-        monthlyEquivalent: value(prefix + "monthlyEquivalent", t.regularPayment.monthlyEquivalent, "CAD_nominal_per_month"), scheduleStartDate: date(t.scheduleStartDate),
-      } : {}) };
+      const treatment = l.treatment;
+      const term = treatment.mode === "amortizing" ? resolveLiabilityTerm(treatment, selectedMonth) : undefined;
+      const t = term ? { ...treatment, ...term } : treatment, prefix = `liabilities.${l.id}.treatment.`;
+      const termValue = (key: string, resolved: number | string, unit: string) => ({
+        ...value(prefix + key, resolved, unit),
+        ...(term && term.kind !== "legacy" ? { effectiveDate: date(term.effectiveDate) } : {}),
+      });
+      return { item: i + 1, role: l.role ?? "other_liability", treatment: t.mode, ...(t.mode === "amortizing" && term ? {
+        rate: termValue("annualInterestRate", t.annualInterestRate, "annual_fraction"), convention: termValue("interestRateConvention", t.interestRateConvention, "convention"),
+        payment: termValue("regularPaymentAmount", t.regularPayment.amount, "CAD_nominal"), frequency: t.regularPayment.frequency,
+        monthlyEquivalent: termValue("monthlyEquivalent", t.regularPayment.monthlyEquivalent, "CAD_nominal_per_month"), scheduleStartDate: date(term.effectiveDate),
+        selectedMonth, termKind: term.kind, termEndDate: term.endDate ? date(term.endDate) : null,
+        projectionBoundary: "whole_calendar_month_before_interest_and_payment",
+      } : { selectedMonth, termStatus: "no_coverage" }) };
     });
     if (topic === "spending") selected.spending = { essential: value("monthlyEssentialSpendingToday", p.monthlyEssentialSpendingToday, "CAD_today_per_month"), discretionary: value("monthlyDiscretionarySpendingToday", p.monthlyDiscretionarySpendingToday, "CAD_today_per_month"), periods: p.spendingPhases.map((s, i) => ({ period: i + 1, startAge: s.startAge, endAge: s.endAge, source: s.source, essentialMultiplier: value(`spendingPhases.${s.id}.essentialMultiplier`, s.essentialMultiplier, "multiplier"), discretionaryMultiplier: value(`spendingPhases.${s.id}.discretionaryMultiplier`, s.discretionaryMultiplier, "multiplier") })) };
     if (topic === "returns") selected.returns = p.accounts.map((a, i) => {

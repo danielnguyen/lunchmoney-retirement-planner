@@ -228,6 +228,19 @@ export const liabilityPaymentFrequencies = [
 export type LiabilityPaymentFrequency =
   (typeof liabilityPaymentFrequencies)[number];
 
+export type LiabilityRenewalTerm = {
+  effectiveDate: string;
+  /** Exclusive monthly boundary. Required for contractual terms. */
+  endDate?: string;
+  kind: "contractual" | "assumed";
+  annualInterestRate: number;
+  interestRateConvention: LiabilityInterestRateConvention;
+  regularPayment: {
+    amount: number;
+    frequency: LiabilityPaymentFrequency;
+  };
+};
+
 export type LiabilityTreatmentConfig =
   | {
       mode: "amortizing";
@@ -238,6 +251,9 @@ export type LiabilityTreatmentConfig =
         frequency: LiabilityPaymentFrequency;
       };
       scheduleStartDate: string;
+      /** Exclusive end of the initial contract; absent preserves legacy behavior. */
+      termEndDate?: string;
+      renewalTerms?: LiabilityRenewalTerm[];
       lumpSumPayments: Array<{
         date: string;
         amount: number;

@@ -37,7 +37,7 @@ import {
   type AccountType,
   type ProjectionInputs,
 } from "@/src/domain/projection/types";
-import { monthlyLiabilityInterestRate } from "@/src/domain/projection/liability-interest";
+import { monthlyLiabilityInterestRate, resolveLiabilityTerm } from "@/src/domain/projection/liability-interest";
 import type { LunchMoneyData } from "@/src/integrations/lunchmoney/read-service";
 import { PlannerRuntimeError } from "@/src/runtime/errors";
 import type {
@@ -978,16 +978,24 @@ export function deriveCurrentBaseline(
                   ),
                 },
                 scheduleStartDate: treatment.scheduleStartDate,
+                ...(treatment.termEndDate ? { termEndDate: treatment.termEndDate } : {}),
+                ...(treatment.renewalTerms ? { renewalTerms: treatment.renewalTerms.map(term => ({
+                  ...term, regularPayment: { ...term.regularPayment,
+                    monthlyEquivalent: monthlyPaymentEquivalent(term.regularPayment.amount, term.regularPayment.frequency),
+                  },
+                })) } : {}),
                 lumpSumPayments: treatment.lumpSumPayments,
               }
             : { mode: "payoff_at_projection_start" };
+      const activeTerm = resolvedTreatment.mode === "amortizing"
+        ? resolveLiabilityTerm(resolvedTreatment, dataThrough.slice(0, 7)) : undefined;
       if (
-        resolvedTreatment.mode === "amortizing" &&
-        resolvedTreatment.regularPayment.monthlyEquivalent <=
+        activeTerm &&
+        activeTerm.regularPayment.monthlyEquivalent <=
           balance *
             monthlyLiabilityInterestRate(
-              resolvedTreatment.annualInterestRate,
-              resolvedTreatment.interestRateConvention,
+              activeTerm.annualInterestRate,
+              activeTerm.interestRateConvention,
             )
       ) {
         throw new PlannerRuntimeError(
@@ -997,11 +1005,11 @@ export function deriveCurrentBaseline(
         );
       }
       if (
-        resolvedTreatment.mode === "amortizing" &&
+        activeTerm &&
         historicalMonthlyAverage > 0
       ) {
         const difference = Math.abs(
-          resolvedTreatment.regularPayment.monthlyEquivalent -
+          activeTerm.regularPayment.monthlyEquivalent -
             historicalMonthlyAverage,
         );
         if (
@@ -1095,6 +1103,8 @@ export function deriveCurrentBaseline(
             resolvedTreatment.regularPayment.monthlyEquivalent,
           scheduleStartDate: resolvedTreatment.scheduleStartDate,
           lumpSumPayments: resolvedTreatment.lumpSumPayments,
+          ...(resolvedTreatment.termEndDate ? { termEndDate: resolvedTreatment.termEndDate } : {}),
+          ...(resolvedTreatment.renewalTerms ? { renewalTerms: resolvedTreatment.renewalTerms } : {}),
         })) {
           provenance[`${prefix}.treatment.${field}`] = localValue(
             value,

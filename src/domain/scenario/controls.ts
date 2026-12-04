@@ -1348,7 +1348,7 @@ export function buildControls(baseline: ProjectionInputs): ControlDefinition[] {
       {
         key: `liability.${liability.id}.annualInterestRate`,
         sourceKey: `liabilities.${liability.id}.treatment.annualInterestRate`,
-        label: `${liability.label} annual interest rate`,
+        label: `${liability.label}${baselineTreatment.termEndDate ? ` initial term (${baselineTreatment.scheduleStartDate} to ${baselineTreatment.termEndDate}, exclusive)` : ""} annual interest rate`,
         kind: "percentage",
         min: fixed(0),
         max: fixed(0.5),
@@ -1387,7 +1387,7 @@ export function buildControls(baseline: ProjectionInputs): ControlDefinition[] {
       {
         key: `liability.${liability.id}.regularPayment.amount`,
         sourceKey: `liabilities.${liability.id}.treatment.regularPaymentAmount`,
-        label: `${liability.label} regular payment`,
+        label: `${liability.label}${baselineTreatment.termEndDate ? ` initial term (${baselineTreatment.scheduleStartDate} to ${baselineTreatment.termEndDate}, exclusive)` : ""} regular payment`,
         kind: "currency",
         min: fixed(0.01),
         max: fixed(

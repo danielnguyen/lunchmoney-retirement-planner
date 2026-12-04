@@ -310,6 +310,19 @@ The preferred residence source is an included Lunch Money manual asset mapped as
 
 Amortizing schedules retain the entered payment amount and frequency, convert it to a monthly equivalent, split each payment between interest and principal, apply dated lump sums, reduce the last payment to the exact amount due, and stop at payoff. Enter the annual rate printed by the lender and select the convention stated in the agreement: standard Canadian mortgages normally use a nominal annual rate compounded semi-annually, while `effective_annual` is available for agreements that explicitly quote an effective annual rate. The schedule effective date must be on or before projection start; the imported opening balance remains authoritative and historical principal is not replayed.
 
+To model renewal, add an exclusive `termEndDate` to the initial schedule and
+ordered `renewalTerms` with `effectiveDate`, `kind: contractual` or `assumed`,
+`annualInterestRate`, `interestRateConvention` and `regularPayment`. Each
+contractual renewal also needs an exclusive `endDate`. Use first-of-month
+boundaries: new terms apply to the whole month before interest and payment.
+A final assumed term can be open-ended; a positive balance cannot continue
+past a contract end without explicit terms. The example configuration shows
+synthetic renewals. Existing schedules without these fields keep their behavior.
+The loan explanation and MCP assumptions distinguish agreements from estimates.
+Rate/payment controls edit only the labelled initial term; edit dated renewals
+in configuration. See [monthly boundaries and synthetic evidence](docs/architecture.md#dated-mortgage-terms).
+
+
 Required liability payments are funded from current-month cash and then the established withdrawal order before ordinary spending and cash-funded saving. The liability schedule is committed only after its full required payment is funded. The full funded payment leaves financial assets. Interest is consumption; principal reduces financial assets and the liability together, so principal has no direct net-worth effect. Impossible or post-payoff lump sums fail instead of disappearing silently. Rate renewals, refinancing, future debt origination, and property sales are not modelled.
 
 The primary example removes debt return, allocation, and withdrawal-priority fields because liabilities are not investments. Legacy zero return, all-zero allocation, and debt priority values are accepted only as ignored migration compatibility; non-zero debt return/allocation and every untreated positive debt are rejected.

@@ -90,6 +90,18 @@ Resolved typed inputs and projection results are the durable source of truth for
 - Historical mortgage payments are replaced exactly once. Dedicated categories, an explicit already-excluded assertion, or exact normalized payee-plus-source matching are mutually exclusive handling choices. Exact matching occurs before ordinary category and reviewed-recurring classification so unrelated mixed-category spending remains intact.
 - Financial-assets, liability-schedule, balance-sheet, and total-net-worth results reconcile within one cent and feed the same dashboard, explanations, annual rows, JSON, and CSV.
 
+### Dated mortgage renewals (#85)
+
+Extend the amortizing schedule with explicit monthly contractual renewals and
+post-term assumptions. Carry imported and prior closing principal without new
+borrowing or inferred prepayments. Preserve legacy schedules, historical payment
+replacement, funding order, residence equity and typed export privacy. Explain
+term provenance and monthly boundaries; MCP uses the same as-of-month resolver.
+Initial-term controls retain their explicit binding; later terms remain in
+configuration. Public acceptance uses synthetic references across two boundaries,
+negative coverage/payment cases and production browser/HTTP checks. Private
+income reconciliation and owner financial acceptance under #82/#48 remain separate.
+
 ## Completed capability: Employment-income today-dollar semantics correction
 
 ### Goal

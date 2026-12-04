@@ -271,7 +271,7 @@ accountMappings:
       # Then choose the compounding convention stated in the agreement.
       # Standard Canadian mortgages normally use canadian_mortgage; use
       # effective_annual only when the agreement explicitly quotes an
-      # effective annual rate. Renewal and rate changes are not modelled.
+      # effective annual rate. Optional dated renewals are illustrated below.
       annualInterestRate: 0.04
       interestRateConvention: canadian_mortgage
       # Enter the amount and frequency shown in the payment agreement. The
@@ -285,6 +285,22 @@ accountMappings:
       # is not modelled. Optional lump sums need an explicit date and amount;
       # find both in your lender records and use [] when none are planned.
       scheduleStartDate: "2026-01-15"
+      # Optional synthetic dated extension (initial contract ends exclusively):
+      # termEndDate: "2027-01-01"
+      # renewalTerms:
+      #   - effectiveDate: "2027-01-01"
+      #     endDate: "2028-01-01"
+      #     kind: contractual
+      #     annualInterestRate: 0.051
+      #     interestRateConvention: canadian_mortgage
+      #     regularPayment: { amount: 1350, frequency: monthly }
+      #   - effectiveDate: "2028-01-01"
+      #     kind: assumed
+      #     annualInterestRate: 0.044
+      #     interestRateConvention: canadian_mortgage
+      #     regularPayment: { amount: 1300, frequency: monthly }
+      # No borrowing or balance reset occurs at renewal. The initial-term
+      # controls edit only the initial term; renewals are configuration-only.
       lumpSumPayments: []
       # Use this matcher when mortgage payments share a category with other
       # spending. Enter the exact Lunch Money account that pays the mortgage

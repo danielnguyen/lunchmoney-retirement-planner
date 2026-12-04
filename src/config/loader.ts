@@ -16,6 +16,7 @@ import {
 } from "@/src/domain/projection/types";
 import {
   liabilityInterestRateConventions,
+  validateLiabilityTerms,
 } from "@/src/domain/projection/liability-interest";
 import { PlannerRuntimeError } from "@/src/runtime/errors";
 import {
@@ -747,6 +748,54 @@ function primaryResidence(value: unknown): PrimaryResidenceConfig {
   };
 }
 
+function liabilityPaymentTerms(item: Record<string, unknown>, field: string): Pick<
+  Extract<LiabilityTreatmentConfig, { mode: "amortizing" }>,
+  "annualInterestRate" | "interestRateConvention" | "regularPayment"
+> {
+  const payment = record(item.regularPayment, `${field}.regularPayment`);
+  if (
+    payment.frequency !== "monthly" &&
+    payment.frequency !== "semimonthly" &&
+    payment.frequency !== "biweekly" &&
+    payment.frequency !== "weekly"
+  ) {
+    throw new PlannerRuntimeError(
+      "invalid_planner_config",
+      `${field}.regularPayment.frequency must be monthly, semimonthly, biweekly, or weekly.`,
+      422,
+    );
+  }
+  if (
+    typeof item.interestRateConvention !== "string" ||
+    !liabilityInterestRateConventions.includes(
+      item.interestRateConvention as
+        (typeof liabilityInterestRateConventions)[number],
+    )
+  ) {
+    throw new PlannerRuntimeError(
+      "invalid_planner_config",
+      `${field}.interestRateConvention must be canadian_mortgage or effective_annual. Existing configurations must choose the convention stated in the lending agreement.`,
+      422,
+    );
+  }
+  return {
+    annualInterestRate: number(
+      item.annualInterestRate,
+      `${field}.annualInterestRate`,
+      { min: 0, max: 1 },
+    ),
+    interestRateConvention:
+      item.interestRateConvention as
+        (typeof liabilityInterestRateConventions)[number],
+    regularPayment: {
+      amount: number(payment.amount, `${field}.regularPayment.amount`, {
+        min: Number.MIN_VALUE,
+      }),
+      frequency: payment.frequency,
+    },
+  };
+}
+
 function liabilityTreatment(
   value: unknown,
   field: string,
@@ -819,6 +868,8 @@ function liabilityTreatment(
       "regularPayment",
       "scheduleStartDate",
       "lumpSumPayments",
+      "termEndDate",
+      "renewalTerms",
     ]);
     if (historicalPayment?.mode === "payee_and_source_account") {
       throw new PlannerRuntimeError(
@@ -842,32 +893,6 @@ function liabilityTreatment(
       422,
     );
   }
-  const payment = record(item.regularPayment, `${field}.regularPayment`);
-  if (
-    payment.frequency !== "monthly" &&
-    payment.frequency !== "semimonthly" &&
-    payment.frequency !== "biweekly" &&
-    payment.frequency !== "weekly"
-  ) {
-    throw new PlannerRuntimeError(
-      "invalid_planner_config",
-      `${field}.regularPayment.frequency must be monthly, semimonthly, biweekly, or weekly.`,
-      422,
-    );
-  }
-  if (
-    typeof item.interestRateConvention !== "string" ||
-    !liabilityInterestRateConventions.includes(
-      item.interestRateConvention as
-        (typeof liabilityInterestRateConventions)[number],
-    )
-  ) {
-    throw new PlannerRuntimeError(
-      "invalid_planner_config",
-      `${field}.interestRateConvention must be canadian_mortgage or effective_annual. Existing configurations must choose the convention stated in the lending agreement.`,
-      422,
-    );
-  }
   if (!Array.isArray(item.lumpSumPayments)) {
     throw new PlannerRuntimeError(
       "invalid_planner_config",
@@ -875,26 +900,34 @@ function liabilityTreatment(
       422,
     );
   }
-  return {
+  if (item.renewalTerms !== undefined && !Array.isArray(item.renewalTerms)) {
+    throw new PlannerRuntimeError("invalid_planner_config", `${field}.renewalTerms must be an array.`, 422);
+  }
+  const result: Extract<LiabilityTreatmentConfig, { mode: "amortizing" }> = {
     mode: "amortizing",
-    annualInterestRate: number(
-      item.annualInterestRate,
-      `${field}.annualInterestRate`,
-      { min: 0, max: 1 },
-    ),
-    interestRateConvention:
-      item.interestRateConvention as
-        (typeof liabilityInterestRateConventions)[number],
-    regularPayment: {
-      amount: number(payment.amount, `${field}.regularPayment.amount`, {
-        min: Number.MIN_VALUE,
-      }),
-      frequency: payment.frequency,
-    },
+    ...liabilityPaymentTerms(item, field),
     scheduleStartDate: isoCalendarDate(
       item.scheduleStartDate,
       `${field}.scheduleStartDate`,
     ),
+    ...(item.termEndDate === undefined ? {} : {
+      termEndDate: isoCalendarDate(item.termEndDate, `${field}.termEndDate`),
+    }),
+    ...(item.renewalTerms === undefined ? {} : {
+      renewalTerms: item.renewalTerms.map((raw, index) => {
+        const termField = `${field}.renewalTerms[${index}]`;
+        const term = record(raw, termField);
+        if (term.kind !== "contractual" && term.kind !== "assumed") {
+          throw new PlannerRuntimeError("invalid_planner_config", `${termField}.kind must be contractual or assumed.`, 422);
+        }
+        return {
+          effectiveDate: isoCalendarDate(term.effectiveDate, `${termField}.effectiveDate`),
+          ...(term.endDate === undefined ? {} : { endDate: isoCalendarDate(term.endDate, `${termField}.endDate`) }),
+          kind: term.kind,
+          ...liabilityPaymentTerms(term, termField),
+        };
+      }),
+    }),
     lumpSumPayments: item.lumpSumPayments.map((raw, index) => {
       const lump = record(raw, `${field}.lumpSumPayments[${index}]`);
       return {
@@ -914,6 +947,10 @@ function liabilityTreatment(
       ? { historicalPaymentHandling }
       : {}),
   };
+  try { validateLiabilityTerms(result); } catch (error) {
+    throw new PlannerRuntimeError("invalid_planner_config", `${field}: ${(error as Error).message}`, 422);
+  }
+  return result;
 }
 
 function savingsPolicy(value: unknown): SavingsPolicyConfig {
