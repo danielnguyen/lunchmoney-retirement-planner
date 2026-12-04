@@ -114,7 +114,7 @@ has zero delta after rounding to cents.
 | December 2027 cash / RRIF / financial assets | 27,938.30 / 94,720.00 / 122,658.30 | 27,938.30 / 94,720.00 / 122,658.30 |
 | Targeted age-72 factor × 100,000 | 5,400.00 | 5,400.00 |
 | CPP 1,000 age-65 basis claimed at 60 / 70 | 640.00 / 1,420.00 monthly | 640.00 / 1,420.00 |
-| OAS 700 full / 20-of-40-year basis, June birthday month | 700.00 / 350.00 | 700.00 / 350.00 |
+| OAS 700 full / 20-of-40-year basis, June model age-75 boundary | 700.00 / 350.00 | 700.00 / 350.00 |
 | Same: first payable increased month, July | 770.00 / 385.00 | 770.00 / 385.00 |
 | OAS recovery on 100,000 income including 10,000 OAS | 701.55 | 701.55 |
 | OAS recovery cap on 201,000 income including 1,000 OAS | 1,000.00 | 1,000.00 |
@@ -172,6 +172,11 @@ for income, minimum in [(32400, 0), (37680, 5280)]:
 # 1502.17 16897.83 116897.83
 # 2639.53 27938.30 122658.30
 ```
+
+The OAS probe reaches age 75 at the model's June month close and pays the
+increased amount in July. This confirms the existing following-month convention.
+The age-only input has no date of birth, so it cannot independently establish the
+birthday calendar month or a Service Canada payment date for a real person.
 
 The Ontario reduction uses unrounded intermediates before final component
 rounding. Rounding its intermediate credit early changes the low-income result
