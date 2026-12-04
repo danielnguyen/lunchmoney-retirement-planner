@@ -1,6 +1,7 @@
 import { parseSpendingCapacityRequest, scaleRetirementSpending, solveSpendingCapacity, type SpendingEvaluation } from "./spending-capacity";
 import type {
   AccountType,
+  AccountBalanceMovement,
   FundingFailure,
   AnnualTaxResult,
   AnnualProjection,
@@ -1598,6 +1599,15 @@ function simulateProjection(
     startingSheet.totalNonFinancialAssets,
     startingSheet.totalLiabilities,
   );
+  const roundedMovement = (raw: AccountBalanceMovement): AccountBalanceMovement => {
+    const value = Object.fromEntries(Object.entries(raw).map(([key, amount]) => [key, round(amount) + 0])) as AccountBalanceMovement;
+    // Report only presentation rounding, not an unexplained balance residual.
+    const rounding = (key: keyof AccountBalanceMovement) => value[key] - raw[key];
+    value.roundingAdjustment = round(rounding("closing") - rounding("opening") - rounding("deposits")
+      - rounding("returns") + rounding("withdrawals") - rounding("inflationAdjustment")) + 0;
+    return value;
+  };
+  let annualAccountBridge: NonNullable<AnnualProjection["accountBalanceBridge"]> = { nominal: {}, real: {} };
   let annualNominalFlow = emptyView();
   let annualRealFlow = emptyView();
   let annualEmploymentPhaseLabels = new Set<string>();
@@ -1888,6 +1898,10 @@ function simulateProjection(
       },
       nominal,
       real,
+      accountBalanceBridge: Object.fromEntries(Object.entries(annualAccountBridge).map(([mode, accounts]) => [mode,
+        Object.fromEntries(Object.entries(accounts).map(([id, movement]) => [id,
+          roundedMovement(movement)])),
+      ])) as NonNullable<AnnualProjection["accountBalanceBridge"]>,
       milestones: milestoneLabels(inputs, previousMonth, month),
       employmentPhaseLabels: [...annualEmploymentPhaseLabels],
       contributionPhaseLabels: Object.fromEntries(
@@ -1905,6 +1919,7 @@ function simulateProjection(
       }),
       nonRegisteredTaxation: annualNonRegisteredTaxation,
     });
+    annualAccountBridge = { nominal: {}, real: {} };
     annualNominalFlow = emptyView();
     annualRealFlow = emptyView();
     annualEmploymentPhaseLabels = new Set<string>();
@@ -1956,9 +1971,14 @@ function simulateProjection(
         inputs.tax.futureIndexingRate,
       );
     }
+    const movements = new Map<string, AccountBalanceMovement>();
+    if (buildReport) for (const account of inputs.accounts) movements.set(account.id, {
+      roundingAdjustment: 0, opening: balances.get(account.id) ?? 0, deposits: 0, withdrawals: 0, returns: 0, inflationAdjustment: 0, closing: 0,
+    });
     const monthlyFlow = emptyView();
     const depositIntoAccount = (accountId: string, amount: number) => {
       if (amount <= 0) return;
+      if (buildReport) movements.get(accountId)!.deposits += amount;
       balances.set(accountId, (balances.get(accountId) ?? 0) + amount);
       depositNonRegistered({
         state: nonRegisteredState,
@@ -2151,6 +2171,10 @@ function simulateProjection(
       } else {
         balances.set(account.id, Math.max(0, current + totalReturnAmount));
       }
+    }
+    if (buildReport) for (const account of inputs.accounts) {
+      const movement = movements.get(account.id)!;
+      movement.returns = (balances.get(account.id) ?? 0) - movement.opening;
     }
     const balancesAfterReturn = balanceSheet(
       inputs.accounts,
@@ -2775,6 +2799,7 @@ function simulateProjection(
             );
           }
         }
+        if (buildReport) movements.get(account.id)!.withdrawals += grossWithdrawal;
         balances.set(
           account.id,
           committedNonRegisteredDisposition
@@ -3195,6 +3220,7 @@ function simulateProjection(
             "Forced RRIF withdrawal failed to reconcile gross, tax, and net cash",
           );
         }
+        if (buildReport) movements.get(account.id)!.withdrawals += grossWithdrawal;
         balances.set(account.id, Math.max(0, balance - grossWithdrawal));
         addWithdrawal(
           monthlyFlow.withdrawals,
@@ -3628,6 +3654,23 @@ function simulateProjection(
       };
     }
     if (buildReport) {
+      for (const [id, movement] of movements) {
+        movement.closing = balances.get(id) ?? 0;
+        for (const mode of ["nominal", "real"] as const) {
+          const divisor = mode === "real" ? factor : 1;
+          const opening = movement.opening / (mode === "real" ? previousFactor : 1);
+          const previous = annualAccountBridge[mode][id];
+          annualAccountBridge[mode][id] = {
+            roundingAdjustment: 0,
+            opening: previous?.opening ?? opening,
+            deposits: (previous?.deposits ?? 0) + movement.deposits / divisor,
+            withdrawals: (previous?.withdrawals ?? 0) + movement.withdrawals / divisor,
+            returns: (previous?.returns ?? 0) + movement.returns / divisor,
+            inflationAdjustment: (previous?.inflationAdjustment ?? 0) + movement.opening / divisor - opening,
+            closing: movement.closing / divisor,
+          };
+        }
+      }
       addMonthlyFlow(annualNominalFlow, monthlyFlow, 1);
       addMonthlyFlow(annualRealFlow, monthlyFlow, factor);
     }

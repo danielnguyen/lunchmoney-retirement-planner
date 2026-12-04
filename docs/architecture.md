@@ -50,6 +50,86 @@ No source-system record ID crosses the export boundary, including recurring-item
 
 The detailed category/account audit structure is available to the local dashboard but is not copied into exports. JSON includes only the explicitly transformed debt-payment summary needed to prove schedule replacement, with liability aliases and no category, account, institution, or transaction identifiers. Export construction remains a typed allowlist and ignores additive baseline fields unless they receive an explicit share-safe transformation.
 
+## Saved baseline income and funding evidence (#92)
+
+`POST /mcp` exposes the read-only `saved_baseline_reconciliation` tool through
+existing MCP authentication, origin, admission, deadline and result-size limits.
+It reads the saved configuration and fresh Lunch Money data; it does not read a
+browser draft or save changes. The same safe tables appear under **Monthly
+employment income → Explain** and **Annual explicit savings and retained cash →
+Explain** (advanced mode: **Annual surplus allocation → Explain**).
+
+Start with `{"topic":"income_history"}`, then `{"topic":"income_path"}`.
+For the first partial/full projection years, request
+`{"topic":"funding","mode":"nominal","fromYear":2026,"throughYear":2027}`
+and repeat with `"topic":"accounts"`. Replace the example years with those of
+the saved plan. Use `"mode":"real"` for today's dollars. Each response contains
+at most 12 rows; repeat the identical query with `offset: nextOffset` until
+`nextOffset` is null. A changed `evidenceFingerprint` means the fresh source or
+resolved inputs changed: restart the comparison. The fingerprint is an opaque
+digest, not a source identifier. It includes displayed employment source and
+effective-date evidence, so a source-only change invalidates continuation. Year
+ranges filter projected inflow events as well as dated history and annual rows;
+undated phases and the full-window annualization summary remain visible. Account and group numbers are response-local;
+never join them to another plan's identifiers.
+
+- History reports the actual source window, configured month denominator,
+  monthly signed base-currency cash and counts, including partial boundary
+  months. Converted group totals retain precision until presentation. Explicit
+  group/month rounding adjustments reconcile displayed components to the
+  unchanged full-window baseline total. Group totals follow the baseline's existing posted-record selection,
+  mapping and `to_base` conversion. Reversals reduce income. Transfers,
+  excluded accounts/categories and other mapped inflows remain outside income;
+  ordinary mapped spending is omitted. Skipped records are counted separately.
+  Missing history is unavailable, while an empty included month is zero observed
+  income, not proof that the upstream feed is complete. Unmapped categories
+  still block baseline resolution under the existing validation rules.
+- History remains observed nominal CAD regardless of projection mode. The
+  rounded monthly average times 12 is the live-baseline annualization. Resolved
+  employment phases have source/effective-date evidence and today-dollar net
+  cash; separately listed inflow events are projected assumptions. Neither
+  category placement nor payee text establishes recurrence, payroll versus a
+  one-off, or taxability: those historical classifications remain unknown.
+- Funding reads the resolved annual output. Actual contributions includes
+  Surplus funded; adding them double counts. Simple-policy rows separate
+  personal/workplace plans and deposits, reserve retention/redirection, automatic
+  sweeps and retained unplanned cash. Advanced-policy splits that do not exist
+  are unavailable rather than zero. Cash-funded deposits are internal transfers.
+- Account bridges record existing resolved deposits, withdrawals and returns
+  without changing their calculation. Opening and closing balances reconcile
+  with those movements, explicit real-dollar revaluation and cent-rounding
+  adjustments. Contribution and funding columns are subsets of deposits; other
+  deposits include cash receipts and targeted events. Withdrawal totals include
+  internal cash funding. A rounding adjustment contains only component rounding,
+  never an unexplained residual. Completion and actual period dates are retained;
+  no missing projection months are filled.
+
+`saved_projection_series` also accepts `surplusFundedContributions`, the existing
+**Surplus funded** dashboard/CSV measure, alongside `actualContributions` in
+both dollar bases. Existing measures and export definitions are unchanged.
+New baseline history and account instrumentation do not bypass the typed export
+allowlist. MCP output omits raw transactions, payees, source IDs, configuration,
+labels and arbitrary provenance text.
+
+Synthetic checks cover partial-window payroll and an indistinguishable credit,
+a reversal, excluded transfer/account, skipped pending record and projected
+event; first-full-year deposits, returns/withdrawals, inflation, no transfer
+double counting, missing versus zero, shared Explain/MCP rows and CSV series.
+Run `npx vitest run tests/baseline-reconciliation.test.ts tests/baseline.test.ts
+ tests/mcp-analysis.test.ts tests/mcp.test.ts` (on one line). After a production
+build, `RECONCILIATION_EVIDENCE=1 node --import tsx tests/mcp-http.ts` exercises
+fresh synthetic source records, real HTTP MCP and projection API parity;
+`SURPLUS_EVIDENCE_DIR=/tmp/planner-evidence node --import tsx
+ tests/employment-income-browser.ts` checks rendered Explain tables and the
+ledger. The ordinary export HTTP harness checks authorization/privacy.
+
+This implements HTTP MCP access. After owner-controlled deployment, reconnect
+or refresh the client's tool discovery to find the new tool and expanded series
+schema; availability in an already connected client has not been established.
+Private payroll/one-off classification, intended contributions and before/after
+saved-plan corroboration remain with the owner/coordinator under #82. No private
+acceptance, deployment, tax-policy change or closure of #48 is claimed.
+
 ## Canadian calculation benchmark and dashboard/MCP parity (#89)
 
 This synthetic audit checks the supported arithmetic, not a personal retirement

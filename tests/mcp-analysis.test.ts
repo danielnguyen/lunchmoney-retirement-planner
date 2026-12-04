@@ -56,7 +56,7 @@ describe("targeted MCP analyses", () => {
   it.each(["real", "nominal"] as const)("matches every requested dashboard aggregate in %s, including partial years and ranges", mode => {
     const b = baseline(); b.projectionInputs.startDate = "2026-07-01"; b.projectionInputs.annualInflation = .025;
     const p = b.projectionInputs, original = structuredClone(b);
-    const measures = ["financialAssets", "totalNetWorth", "grossCashInflow", "netCashAvailable", "essential", "discretionary", "tax", "liabilityCashPayment", "actualContributions", "totalOutflows"] as const;
+    const measures = ["financialAssets", "totalNetWorth", "grossCashInflow", "netCashAvailable", "essential", "discretionary", "tax", "liabilityCashPayment", "actualContributions", "surplusFundedContributions", "totalOutflows"] as const;
     const domain = calculateProjection(structuredClone(p));
     const chart = buildAnnualChartData(p, domain, mode);
     const r = savedSeries(b, { measures, mode });

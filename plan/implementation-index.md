@@ -4,6 +4,73 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Income and surplus reconciliation evidence (#92)
+
+- Intake: issue SHA-256 matched
+  `ffe6680fc6d87bbc79055625ef581ffbb27b339af21de3853fcd1f4db2b627aa`;
+  clean main `d3f42aba84eb7cc0acbfb7f471af5cae7da76ff6`, no competing PR.
+  Dedicated checkout and `openhands/issue-92`; automation bundle untouched.
+  Read current shared AGENTS/workflow/authority/engineering/OpenHands integration
+  at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS/roadmap/index,
+  architecture, linked #82 findings, merged #91 disposition and affected source/tests.
+- Scope: existing baseline audit, shared Explain evidence and read-only MCP;
+  additive account movement tracking at existing resolved balance updates,
+  focused synthetic tests, production harnesses and existing docs/index. Tracking
+  adds no financial formula or policy. No private inputs, dependency/workflow,
+  deployment, merge, unrelated P1 work or configuration changes.
+- Income evidence preserves signed monthly history and baseline annualization;
+  recurrence/taxability remain unknown. Annual funding separates simple-policy
+  deposits, reserve redirection, sweeps and retention. Account balances trace
+  deposits/withdrawals/returns, real revaluation and explicit cent rounding.
+  Missing evidence is distinct from zero. Surplus funded reuses the dashboard
+  and CSV series definition. Shared safe tables provide Explain/MCP parity.
+- Retrieval and private corroboration limits are documented in
+  [architecture](../docs/architecture.md#saved-baseline-income-and-funding-evidence-92).
+  MCP pages are bounded and have a source/input fingerprint; changed fingerprints
+  require restarting pagination. Client discovery refresh follows deployment.
+- Validation: all 1,063 tests across 58 files passed (71.76 seconds); typecheck,
+  lint and production build passed. After normalizing negative zero, 109 focused
+  tests passed again. Production Chromium checked rendered income/path/funding/
+  account tables and the unchanged ledger; real HTTP MCP exercised all nine tools,
+  both bases, source reads, pagination/parity, authorization and privacy. All eight
+  production HTTP export checks passed. Initial assertions exposed independent
+  component rounding and JSON negative-zero representation; explicit rounding
+  evidence and normalized zero correct those presentation differences without
+  changing financial values. One export harness startup overlapped a rebuild;
+  rerunning against the completed build passed.
+  Local Docker build was denied at its socket; Compose passed. Hosted exact-head
+  Docker/CI and independent review remain automation-owned publication checks.
+  Owner controls readiness, merge, deployment and private #82/#48 acceptance.
+
+### PR #93 review corrections
+
+- Recovered clean requested head `eed294565177620bb17b46eabf55c985fcb16521`
+  on `openhands/issue-92`. Read current review, both inline threads, owner range
+  correction, discussion and checks. Exact-head hosted CI and Docker passed;
+  no failed hosted check required a fix. Shared policy remains at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; #93 is the only open PR.
+- Reproduced fractional converted-group loss, unchanged provenance fingerprint
+  and out-of-range projected events with failing synthetic regressions. Preserve
+  unrounded aggregates until presentation and report group/month display rounding
+  adjustments. Hash the shared safe income-path rows, including source/effective
+  date, and filter numeric event calendar years. Undated phases and the original
+  full-window summary remain visible. No projection formula, policy or access change.
+- New regression oracles cover six fractional groups, a two-month rounding
+  remainder, identical numeric inputs with different source provenance, a changed
+  effective date, and a 2027-only event query containing 2027/2028 source events.
+  The production MCP harness exercises source-only configuration changes and an
+  explicit event-year expectation, beyond shared-builder parity.
+- Validation: 135 focused tests and then all 1,066 tests across 58 files passed
+  (full suite 61.83 seconds), along with typecheck, lint and production build.
+  Real HTTP MCP passed including explicit event-range and source-only fingerprint
+  probes; all eight export HTTP checks and production Chromium Explain tables
+  passed. An earlier full-suite run overlapping the build hit two existing
+  five-second dashboard timeouts; the uncontended rerun passed without changing
+  assertions or timeouts. Local Docker remains denied at its socket; Compose
+  passed. New-head hosted
+  checks and independent review remain with automation; owner controls deployment
+  and private acceptance.
+
 ## Canadian calculation benchmark and dashboard/MCP parity (#89)
 
 - Intake: verified issue SHA-256 `5163dc6fd4cb50567f1bf22cf6dc8942dbdbd4c9ef18d62bafe48b975bd02a89`,

@@ -1,3 +1,4 @@
+import { baselineReconciliationSections } from "../src/domain/explanations/baseline-reconciliation";
 import { mkdir } from "node:fs/promises";
 import type { CurrentBaseline } from "../src/domain/baseline/types";
 import type { ProjectionResult } from "../src/domain/projection/types";
@@ -34,7 +35,15 @@ if (process.env.BENCHMARK_EVIDENCE_DIR) {
 }
 const accounts = Object.keys(config.accountMappings).map(key => ({ source: key.split(":")[0], id: key.split(":")[1], name: "synthetic-private-account-marker", display_name: null, to_base: 1000, status: "active", balance_as_of: "2026-07-01T00:00:00Z", balance_last_update: "2026-07-01T00:00:00Z" }));
 await writeFile(active, original); await writeFile(readsPath, "");
-const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accounts, fail }));
+const transactions = process.env.RECONCILIATION_EVIDENCE ? [
+  { id: 1, date: "2026-11-10", to_base: -4000 },
+  { id: 2, date: "2026-11-20", to_base: -1200 },
+  { id: 3, date: "2026-11-21", to_base: 200 },
+  { id: 4, date: "2026-11-22", to_base: -5000, category_id: "synthetic-transfer-category" },
+].map(t => ({ category_id: "synthetic-income-category", manual_account_id: "synthetic-operating-cash", plaid_account_id: null,
+  is_group_parent: false, is_pending: false, status: "reviewed", payee: "synthetic-private-payee", ...t })) : [];
+const categories = ["synthetic-income-category", "synthetic-transfer-category"].map(id => ({ id, name: "synthetic-private-category", is_group: false, exclude_from_totals: false }));
+const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accounts, fail, transactions, categories }));
 await fixture();
 const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, params });
 const call = rpc("tools/call", { name: "saved_plan_summary", arguments: {} });
@@ -77,7 +86,7 @@ try {
     const client = new Client({ name: "synthetic-acceptance", version: "1.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
     try {
-      const list = await client.listTools(); assert.equal(list.tools.length, 8);
+      const list = await client.listTools(); assert.equal(list.tools.length, 9);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
@@ -120,12 +129,17 @@ try {
         return response.json();
       };
       const projection = await project() as ProjectionResult;
+      if (process.env.RECONCILIATION_EVIDENCE) {
+        const history = await invoke("saved_baseline_reconciliation", { topic: "income_history", fromYear: 2026, throughYear: 2026 });
+        assert.equal((history.rows as Array<Record<string, unknown>>)[0].signedNetCash, 5000);
+        assert.equal((history.rows as Array<Record<string, unknown>>)[0].recurrence, "unknown");
+      }
       assert.equal(b.financialAssetsAtRetirementToday, projection.summary.financialAssetsAtRetirementToday);
       assert.equal(b.endingFinancialAssetsToday, projection.summary.endingFinancialAssetsToday);
       assert.equal(b.retirementDate, projection.summary.retirementDate);
       const parity: unknown[] = [];
       const measures = ["financialAssets", "totalNetWorth", "grossCashInflow", "netCashAvailable",
-        "essential", "discretionary", "tax", "liabilityCashPayment", "actualContributions", "totalOutflows"] as const;
+        "essential", "discretionary", "tax", "liabilityCashPayment", "actualContributions", "surplusFundedContributions", "totalOutflows"] as const;
       for (const mode of ["real", "nominal"] as const) {
         const chart = buildAnnualChartData(baseline.projectionInputs, projection, mode);
         let fromYear: number | undefined;
@@ -141,6 +155,21 @@ try {
           parity.push({ tool: "saved_projection_series", request: args, response: page });
           fromYear = page.nextYear === null ? undefined : Number(page.nextYear);
         } while (fromYear !== undefined);
+      }
+      for (const mode of ["real", "nominal"] as const) for (const topic of ["income_history", "income_path", "funding", "accounts"] as const) {
+        const fromYear = projection.annual[0].calendarYear, throughYear = fromYear + 1;
+        const expected = baselineReconciliationSections(baseline, baseline.projectionInputs, projection, mode, topic)
+          .flatMap(s => s.rows.map((row): Record<string, string | number> => ({ section: s.title, ...row })))
+          .filter(row => { const year = typeof row.year === "number" ? row.year : typeof row.calendarYear === "number" ? row.calendarYear : typeof row.month === "string" ? Number(row.month.slice(0, 4)) : undefined;
+            return year === undefined || (year >= fromYear && year <= throughYear); });
+        const actual: unknown[] = []; let offset = 0;
+        do {
+          const page = await invoke("saved_baseline_reconciliation", { topic, mode, fromYear, throughYear, offset });
+          actual.push(...page.rows as unknown[]);
+          if (page.nextOffset === null) break;
+          offset = Number(page.nextOffset);
+        } while (offset < 100000);
+        assert.deepEqual(actual, expected, `Explain/API/MCP ${topic} ${mode}`);
       }
       const fireRequest = { retirementAge: baseline.projectionInputs.person.retirementAge,
         stepMonths: 12, fullCppBenefitMultiplier: 1, solveCoastIncome: false, coast: null, barista: null };
@@ -194,7 +223,7 @@ try {
         assert.equal((await once(browser, "exit"))[0], 0, "Same saved plan in production browser");
       }
 
-      const series = await invoke("saved_projection_series", { measures: ["financialAssets", "totalNetWorth", "grossCashInflow", "actualContributions", "totalOutflows"] });
+      const series = await invoke("saved_projection_series", { measures: ["financialAssets", "totalNetWorth", "grossCashInflow", "actualContributions", "surplusFundedContributions", "totalOutflows"] });
       assert.ok((series.points as unknown[]).length <= 20);
       await invoke("career_independence", { jobChangeAge: b.currentAge, retirementAge: b.retirementAge });
       await invoke("fire_milestones", { mode: "goal" });
@@ -211,6 +240,22 @@ try {
       assert.equal(await freshReadCount(), beforeInvalid, "New invalid tools fail before data access");
       assert.deepEqual(await summarize(), b, "Comparison leaves following summary unchanged");
       assert.equal(await readFile(active, "utf8"), original, "Saved configuration unchanged");
+      const eventConfig = structuredClone(config);
+      eventConfig.futureEvents = [2027, 2028].map(calendarYear => ({ id: `synthetic-event-${calendarYear}`, label: "synthetic-private-event", calendarYear, month: 2, amountToday: 123, direction: "inflow" }));
+      await writeFile(active, stringify(eventConfig));
+      const eventPage = await invoke("saved_baseline_reconciliation", { topic: "income_path", fromYear: 2027, throughYear: 2027 });
+      const eventRows = eventPage.rows as Array<Record<string, unknown>>;
+      assert.deepEqual(eventRows.filter(row => row.section === "Projected inflow events").map(row => row.calendarYear), [2027], "Explicit event-range oracle");
+      assert.equal(eventRows.filter(row => row.section === "Resolved employment phases").length, baseline.projectionInputs.person.employmentIncomePhases.length);
+      const configuredIncome = structuredClone(eventConfig);
+      configuredIncome.employmentIncomePhases[0].annualNetCashToday = baseline.projectionInputs.person.employmentIncomePhases[0].annualNetCashToday;
+      await writeFile(active, stringify(configuredIncome));
+      const explicitPage = await invoke("saved_baseline_reconciliation", { topic: "income_path", fromYear: 2027, throughYear: 2027 });
+      if (eventConfig.employmentIncomePhases[0].annualNetCashToday === "live_baseline") {
+        assert.notEqual(explicitPage.evidenceFingerprint, eventPage.evidenceFingerprint, "Source-only configuration change invalidates continuation");
+        assert.equal((explicitPage.rows as Array<Record<string, unknown>>)[0].source, "local_configuration");
+      }
+      await writeFile(active, original);
       const renewed = structuredClone(config);
       const mortgage = renewed.accountMappings["manual:synthetic-primary-mortgage"];
       mortgage.liability = { ...mortgage.liability, ...renewalTreatment() };
@@ -233,7 +278,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all eight tools and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all nine tools including paginated income/funding/account evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

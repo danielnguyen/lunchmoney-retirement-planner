@@ -642,7 +642,18 @@ export type ProjectionView = {
   allocation: AssetAllocation;
 };
 
+export type AccountBalanceMovement = {
+  roundingAdjustment: number;
+  opening: number;
+  deposits: number;
+  withdrawals: number;
+  returns: number;
+  inflationAdjustment: number;
+  closing: number;
+};
+
 export type AnnualProjection = {
+  accountBalanceBridge?: { nominal: Record<string, AccountBalanceMovement>; real: Record<string, AccountBalanceMovement> };
   calendarYear: number;
   age: number;
   phase: "accumulation" | "retirement";

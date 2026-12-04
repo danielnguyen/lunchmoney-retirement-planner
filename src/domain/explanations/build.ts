@@ -1,3 +1,4 @@
+import { baselineReconciliationSections } from "./baseline-reconciliation";
 import { resolveLiabilityTerm } from "@/src/domain/projection/liability-interest";
 import type { BaselineValue } from "@/src/domain/defaults/types";
 import { resolveActiveScenarioWarnings } from "@/src/domain/baseline/scenario-warnings";
@@ -1657,6 +1658,7 @@ function baselineMetricDocument(
         : []),
     ],
     dataSections: [
+      ...(target === "baseline-income" ? ["income_history", "income_path"].flatMap(topic => baselineReconciliationSections(context.baseline, context.inputs, context.projection, context.displayMode, topic as "income_history" | "income_path")) : []),
       {
         title: "Category and account audit",
         description: `${definition.audit.transactionCount} mapped transactions in the configured window.`,
@@ -2758,6 +2760,8 @@ function surplusAllocationDocument(
       },
     ],
     dataSections: [
+      ...baselineReconciliationSections(context.baseline, context.inputs, context.projection, context.displayMode, "funding"),
+      ...baselineReconciliationSections(context.baseline, context.inputs, context.projection, context.displayMode, "accounts"),
       ...(simple
         ? [
             {

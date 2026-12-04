@@ -5,13 +5,14 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import { z } from "zod";
 import { comparisonInput, summaryInput, savedBaseline, savedPlanSummary, compareCareers, McpPlannerError } from "./planner";
 
-import { assumptionsInput, seriesInput, incomeInput, spendingInput, fireInput, riskInput, savedAssumptions, savedSeries, careerIndependence, spendingCapacity, fireMilestones, riskResilience } from "./analysis";
+import { reconciliationInput, savedBaselineReconciliation, assumptionsInput, seriesInput, incomeInput, spendingInput, fireInput, riskInput, savedAssumptions, savedSeries, careerIndependence, spendingCapacity, fireMilestones, riskResilience } from "./analysis";
 
 const MAX_BODY = 8192, MAX_RESULT = 16384;
 let active = false;
 const headers = { "Cache-Control": "no-store" };
 const refuse = (status: number, error: string) => Response.json({ error }, { status, headers: { ...headers, ...(status === 405 ? { Allow: "POST" } : {}) } });
 const definitions = [
+  { name: "saved_baseline_reconciliation", description: "Read-only saved income history/path, annual funding or account bridge shared with Explain. Generic response-local groups; recurrence/taxability unknown. Twelve rows per page using offset/nextOffset and optional year range. History is observed nominal CAD; income path is projected today CAD; funding/accounts honor mode (default real).", schema: reconciliationInput, run: savedBaselineReconciliation },
   { name: "saved_plan_summary", description: "Fresh concise saved-plan projection in today's CAD. No raw inputs or export.", schema: summaryInput, run: savedPlanSummary },
   { name: "compare_career_scenarios", description: "Temporary comparison of 1–5 gross annual salaries from a job-change age. Preferred retirement defaults to the saved age; searches the first passing full-retirement date through age 65 or plan end using illustrative Ontario payroll and saved personal saving. Does not save changes.", schema: comparisonInput, run: compareCareers },
   { name: "saved_plan_assumptions", description: "Selected resolved saved assumptions with units and safe source/date provenance. Spending returns neutral period numbers for spending_capacity. Empty item lists mean no configured items.", schema: assumptionsInput, run: savedAssumptions },
