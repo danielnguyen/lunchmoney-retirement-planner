@@ -4,6 +4,55 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Dated mortgage renewal terms (#85)
+
+- Intake main `7fcad431181a945261b4cf2128ec3d1c2507f477`, clean checkout on
+  `openhands/issue-85`, no competing PR. Live issue SHA-256 matched
+  `f1cbc699018b84dba5955a6deb322874d9075a67bc52a4427867e4dfbcaa9a4f`.
+- Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and ChatGPT/OpenHands guides
+  at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; target AGENTS, relevant roadmap,
+  index, architecture, #85/comments, #82 mortgage/dependency handoffs, #84 merge
+  disposition, existing configuration/baseline/projection/explanation/control,
+  MCP/export seams and associated tests. Consulted the linked FCAC methodology.
+- #83 was delivered by PR #84, merged on 2026-12-04 at the intake main revision
+  above. Its synthetic audit and display correction are merged; private income
+  reconciliation and #48 deployed acceptance remain separate. The accepted #85
+  brief permits this independent synthetic mortgage capability to proceed.
+- Scope: optional initial contract end and dated renewal terms in existing
+  amortizing configuration; shared monthly resolution and validation, affected
+  explanation/control labels, MCP assumptions, safe export, synthetic fixtures,
+  browser evidence and existing documentation. No private inputs/configuration,
+  borrowing, daily payment calendar, revolving inventory, dependencies, workflows,
+  credentials, merge or deployment changes.
+- New terms carry prior closing principal, apply interest and the regular payment
+  once, then explicit prepayment. Legacy schedules retain their existing result.
+  Assumptions and exclusive monthly boundaries are explicit. Initial controls
+  edit the labelled initial term only. A narrowly scoped loan-drawer wrapping
+  correction keeps agreement descriptions readable.
+- Independent Python Decimal (precision 50) agrees with the planner on both
+  renewal boundaries: 172,510.05 first close, 725.50 renewal interest, 164,840.22
+  second close, 598.95 assumed interest, 164,139.17 next close. See the architecture
+  section and mortgage-renewal tests for calculations and monthly reconciliation.
+  Renewed exact-source historical payment replacement is independently checked.
+- Final full suite passed 1,041 tests in 56 files (61.21 seconds). Focused cases cover
+  config parsing, baseline conversion, both conventions, legacy identity, later
+  projection start, coverage/date/payment errors, prepayment, payoff, funding,
+  Explain/MCP parity and export privacy. Typecheck, lint and production build
+  passed; Compose passed. Eight production export HTTP checks passed. Built MCP
+  client acceptance passed for all eight tools and both FIRE modes, including
+  dated terms loaded through real configuration, as-of-month assumptions,
+  safe exports and restoration of the legacy summary.
+- Production Chromium exercised current, renewed, assumed and legacy schedules
+  against the actual projection HTTP route and domain/MCP outputs. Captures and
+  synthetic evidence are in `docs/screenshots/issue-85/`; run with
+  `MORTGAGE_EVIDENCE_DIR=docs/screenshots/issue-85 node --import tsx tests/employment-income-browser.ts`.
+  A first harness attempt selected the tooltip instead of Explain; the corrected
+  explicit Explain selector passes. Retained captures are visually inspected.
+- Local Docker build was attempted and denied at the socket; no bypass or waiver.
+  Exact-head hosted CI/Docker and independent review remain publication gates.
+  Automation owns review requests and workflow labels; owner controls ready,
+  merge and deployment. No personal financial acceptance is claimed.
+
 ## Income and first-year surplus audit (#83)
 
 - Intake main `b9c1aad5435ab0fbc4138b1d0f11555e9dd0d774`, clean dedicated

@@ -1,3 +1,4 @@
+import { resolveLiabilityTerm } from "@/src/domain/projection/liability-interest";
 import type { BaselineValue } from "@/src/domain/defaults/types";
 import { resolveActiveScenarioWarnings } from "@/src/domain/baseline/scenario-warnings";
 import {
@@ -4490,6 +4491,7 @@ function liabilityScheduleDocument(
         ],
       };
     }
+    const term = resolveLiabilityTerm(treatment, context.inputs.startDate.slice(0, 7))!;
     return {
       label: liability.label,
       value: "Amortizing payment schedule",
@@ -4505,41 +4507,52 @@ function liabilityScheduleDocument(
         },
         {
           label: "Annual interest rate",
-          value: percent.format(treatment.annualInterestRate),
+          value: percent.format(term.annualInterestRate),
           sourceType: (context.overrides[
             `liability.${liability.id}.annualInterestRate`
-          ] !== undefined
+          ] !== undefined && term.effectiveDate === treatment.scheduleStartDate
             ? "override"
             : "configuration") as ExplanationSourceType,
         },
         {
           label: "Interest-rate convention",
           value: liabilityInterestRateConventionLabel(
-            treatment.interestRateConvention,
+            term.interestRateConvention,
           ),
           sourceType: "configuration" as const,
         },
         {
           label: "Entered regular payment",
-          value: `${exactCurrency.format(treatment.regularPayment.amount)} ${treatment.regularPayment.frequency}`,
+          value: `${exactCurrency.format(term.regularPayment.amount)} ${term.regularPayment.frequency}`,
           sourceType: (context.overrides[
             `liability.${liability.id}.regularPayment.amount`
-          ] !== undefined
+          ] !== undefined && term.effectiveDate === treatment.scheduleStartDate
             ? "override"
             : "configuration") as ExplanationSourceType,
         },
         {
           label: "Monthly equivalent",
           value: exactCurrency.format(
-            treatment.regularPayment.monthlyEquivalent,
+            term.regularPayment.monthlyEquivalent,
           ),
           sourceType: "projection" as const,
         },
         {
-          label: "Current schedule effective date",
-          value: treatment.scheduleStartDate,
+          label: "Terms at projection start",
+          value: term.effectiveDate,
           sourceType: "configuration" as const,
-          effectiveDate: treatment.scheduleStartDate,
+          effectiveDate: term.effectiveDate,
+        },
+        {
+          label: "Agreement status at projection start",
+          value: term.kind === "legacy" ? "Legacy single schedule (no contract end configured)" : term.kind === "assumed" ? "Explicit post-term assumption" : "Configured contractual terms",
+          sourceType: "configuration" as const,
+          effectiveDate: term.effectiveDate,
+        },
+        {
+          label: "Monthly boundary",
+          value: "Terms apply for the whole effective calendar month, before interest and payment; end dates are exclusive.",
+          sourceType: "projection" as const,
         },
         {
           label: "Historical payment handling",
@@ -4599,6 +4612,28 @@ function liabilityScheduleDocument(
       ...liabilitySteps,
     ],
     dataSections: [
+      ...(liabilities.some(l => l.treatment.mode === "amortizing" && l.treatment.termEndDate) ? [{
+        title: "Dated mortgage terms (nominal payments)",
+        description: "Configured agreement terms and explicit assumptions. End dates are exclusive; renewals carry the prior closing balance. Temporary rate/payment controls edit only the labelled initial term.",
+        columns: [
+          { key: "liability", label: "Liability" }, { key: "effectiveDate", label: "Effective date" },
+          { key: "endDate", label: "End date (exclusive)" }, { key: "kind", label: "Agreement status" },
+          { key: "rate", label: "Annual rate" }, { key: "convention", label: "Convention" },
+          { key: "payment", label: "Entered payment" }, { key: "monthlyEquivalent", label: "Monthly equivalent" },
+        ],
+        rows: liabilities.flatMap(l => {
+          if (l.treatment.mode !== "amortizing") return [];
+          const initial = { effectiveDate: l.treatment.scheduleStartDate, endDate: l.treatment.termEndDate,
+            kind: l.treatment.termEndDate ? "contractual" : "legacy", ...l.treatment };
+          return [initial, ...(l.treatment.renewalTerms ?? [])].map(t => ({
+            liability: l.label, effectiveDate: t.effectiveDate, endDate: t.endDate ?? "Open-ended",
+            kind: t.kind === "assumed" ? "Post-term assumption" : t.kind === "contractual" ? "Configured agreement" : "Legacy schedule",
+            rate: percent.format(t.annualInterestRate), convention: liabilityInterestRateConventionLabel(t.interestRateConvention),
+            payment: `${exactCurrency.format(t.regularPayment.amount)} ${t.regularPayment.frequency}`,
+            monthlyEquivalent: t.regularPayment.monthlyEquivalent,
+          }));
+        }),
+      }] : []),
       {
         title: "Annual liability schedule",
         columns: [
@@ -4647,7 +4682,7 @@ function liabilityScheduleDocument(
       "The final regular payment is reduced to the exact principal plus interest; no payment occurs after payoff.",
       "The schedule effective date must be on or before projection start. The imported opening balance remains authoritative; historical amortization is not replayed.",
       "A configured lump sum that exceeds the remaining balance or falls after projected payoff is rejected instead of being silently ignored.",
-      "Rate renewals, refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.",
+      "Renewals use explicitly configured terms; refinancing, variable-rate trigger payments, HELOC draws, and home sale or conversion are not modelled.",
       "Home equity is not used to fund retirement withdrawals.",
     ],
     reconciliation: {

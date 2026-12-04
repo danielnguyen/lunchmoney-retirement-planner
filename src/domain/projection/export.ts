@@ -954,6 +954,15 @@ function safeLiabilityInput(
               liability.treatment.interestRateConvention,
             regularPayment: { ...liability.treatment.regularPayment },
             scheduleStartDate: liability.treatment.scheduleStartDate,
+            ...(liability.treatment.termEndDate ? { termEndDate: liability.treatment.termEndDate } : {}),
+            ...(liability.treatment.renewalTerms ? { renewalTerms: liability.treatment.renewalTerms.map(term => ({
+              effectiveDate: term.effectiveDate,
+              ...(term.endDate ? { endDate: term.endDate } : {}),
+              kind: term.kind,
+              annualInterestRate: term.annualInterestRate,
+              interestRateConvention: term.interestRateConvention,
+              regularPayment: { amount: term.regularPayment.amount, frequency: term.regularPayment.frequency, monthlyEquivalent: term.regularPayment.monthlyEquivalent },
+            })) } : {}),
             lumpSumPayments: liability.treatment.lumpSumPayments.map(
               (payment) => ({ ...payment }),
             ),

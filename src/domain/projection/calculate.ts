@@ -56,7 +56,7 @@ import {
   centDifference,
   monetaryValue,
 } from "./monetary-reconciliation";
-import { monthlyLiabilityInterestRate } from "./liability-interest";
+import { monthlyLiabilityInterestRate, resolveLiabilityTerm } from "./liability-interest";
 import {
   addCanadianTaxIncome,
   annualCanadianTaxResult,
@@ -223,14 +223,19 @@ function buildLiabilityPaymentDemand(
       );
     }
     if (openingBalance > 0) {
+      const term = resolveLiabilityTerm(liability.treatment, calendarMonthKey);
+      if (!term) throw new Error(`Missing liability term coverage for ${liability.id} in ${calendarMonthKey}`);
       interest =
         openingBalance *
         monthlyLiabilityInterestRate(
-          liability.treatment.annualInterestRate,
-          liability.treatment.interestRateConvention,
+          term.annualInterestRate,
+          term.interestRateConvention,
         );
+      if (term.regularPayment.monthlyEquivalent <= interest) {
+        throw new Error(`Regular payment for liability ${liability.id} must exceed monthly interest in ${calendarMonthKey}`);
+      }
       regularPayment = Math.min(
-        liability.treatment.regularPayment.monthlyEquivalent,
+        term.regularPayment.monthlyEquivalent,
         openingBalance + interest,
       );
       principal = Math.max(0, regularPayment - interest);

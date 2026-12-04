@@ -191,7 +191,67 @@ At projection start, owner-supplied room is used without adding the current year
 
 Simple-mode monthly processing gives the workplace RRSP plan first claim on global RRSP room; its overflow is unallocated and never enters cash. The explicit personal plan then uses available cash through personal TFSA → personal RRSP → taxable. The reserve plan compares all reserve members after returns with the indexed target, retains only the funded shortfall in the refill account, and sends any same-month crossing amount through the personal order. If cash is insufficient, the unfunded amount is reported without creating a withdrawal. The explicit unplanned-cash policy either preserves the historical retain-in-operating-cash behaviour or funds the indexed operating and combined reserve targets before sweeping true excess through the personal order. Overlapping operating/reserve roles are counted from actual balances rather than added as separate targets. No account-order lookup selects any policy account.
 
-Required liability payment demand is calculated provisionally, funded first from current-month cash and then through the established account-withdrawal order, and committed only after it is fully funded. Ordinary spending follows the required-liability boundary, and simple cash-funded savings use only genuinely remaining positive cash. An amortizing liability applies interest, reduces the final regular payment to the exact amount due, then applies dated lump sums without allowing a negative balance. Every configured lump sum is either consumed once or rejected when it exceeds remaining principal, occurs after projected payoff, or falls outside the projection. The current schedule effective date must be on or before projection start; the imported opening balance is authoritative and historical amortization is not replayed. The full funded payment leaves financial assets; interest is consumption; principal lowers financial assets and the liability together. Payoff-at-start treatment clears the opening liability in month one. Payments cease automatically at payoff, and home equity is never offered to withdrawal logic.
+Required liability payment demand is calculated provisionally, funded first from current-month cash and then through the established account-withdrawal order, and committed only after it is fully funded. Ordinary spending follows the required-liability boundary, and simple cash-funded savings use only genuinely remaining positive cash. An amortizing liability applies interest, reduces the final regular payment to the exact amount due, then applies dated lump sums without allowing a negative balance. Every configured lump sum is either consumed once or rejected when it exceeds remaining principal, occurs after projected payoff, or falls outside the projection. The initial schedule effective date must be on or before projection start; the imported opening balance is authoritative and historical amortization is not replayed. Optional dated renewal terms select the rate, convention and payment for each calendar month. The full funded payment leaves financial assets; interest is consumption; principal lowers financial assets and the liability together. Payoff-at-start treatment clears the opening liability in month one. Payments cease automatically at payoff, and home equity is never offered to withdrawal logic.
+
+### Dated mortgage terms
+
+An amortizing treatment can add `termEndDate` (the exclusive end of the initial
+contract) and ordered `renewalTerms`. Each renewal supplies `effectiveDate`,
+`kind: contractual | assumed`, rate, rate convention and regular payment.
+Contractual renewals require an exclusive `endDate`; the final assumed term may
+be open-ended. Omitting the extension preserves the legacy single schedule.
+The loader rejects duplicate, unordered, overlapping or ambiguous boundaries,
+invalid conventions/rates/payments and contracts without an end. Coverage is
+checked against positive outstanding debt during projection: a gap or expired
+contract requires explicit terms, unless the debt has already been paid off.
+
+Renewal and end boundaries must be the first day of a calendar month. The new
+terms apply before that month's interest and regular payment, including the
+whole first projection month when the imported balance date is mid-month.
+There is no daily prorating or payment-calendar simulation. Canadian nominal
+semiannual rates use `(1 + annualRate / 2)^(1/6) - 1`; effective annual rates use
+`(1 + annualRate)^(1/12) - 1`. Existing monthly-equivalent frequency rules apply.
+At renewal, the previous closing balance becomes the opening balance. Starting
+after a renewal uses the imported balance and the active terms, without replay.
+No proceeds, borrowing or inferred prepayment occur. Explicit prepayments still
+follow regular payments and use the same required cash-funding boundary.
+
+The loan explanation lists configured agreement and assumed terms, dates,
+conventions and payments; its opening-term summary uses the shared resolver.
+MCP mortgage assumptions use the same resolver for `asOfMonth`, report the term
+kind and exclusive end, and return `no_coverage` rather than stale terms in a
+gap. The existing rate/payment controls explicitly edit the initial term only;
+renewal terms are configuration-only. Persisted edits retain that same binding.
+JSON retains schema version 13 and adds only the optional typed terms; CSV
+financial columns remain unchanged. Raw matcher data and arbitrary added term
+fields are excluded by the export allowlist.
+
+The [FCAC calculator](https://itools-ioutils.fcac-acfc.gc.ca/MC-CH/MC-CH-eng.aspx?lang=eng)
+distinguishes term from amortization and applies prepayments to principal before
+the next month's interest. It is a methodology reference, not an executed
+cross-check or a quote for an individual mortgage. Our independent reference
+used Python Decimal with precision 50 and the recurrence
+`interest = opening * monthlyRate; closing = opening + interest - payment`,
+without rounding intermediate balances. Synthetic CAD 180,000, twelve payments
+of 1,150 at 3.60%, twelve of 1,350 at 5.10%, then 1,300 at assumed 4.40%, all
+Canadian nominal semiannual rates, produced the following cent-rounded values.
+The actual planner output matches each within one cent:
+
+| Monthly result | Independent Decimal | Planner |
+| --- | ---: | ---: |
+| Month 12 closing principal | 172,510.05 | 172,510.05 |
+| Month 13 interest | 725.50 | 725.50 |
+| Month 24 closing principal | 164,840.22 | 164,840.22 |
+| Month 25 interest | 598.95 | 598.95 |
+| Month 25 closing principal | 164,139.17 | 164,139.17 |
+
+`tests/mortgage-renewals.test.ts` retains these reference constants and checks
+monthly principal, cash, interest and home-equity reconciliation. The renewed
+baseline matcher test independently reconciles imported principal 999 and
+payments of 200 at 5.10%; historical matched payments of 2,000 remain audit
+only and unrelated mixed-category spending remains 1,375. These are synthetic
+fixtures, not owner financial evidence.
+
 
 The engine captures `retirementSnapshot` at the end of the final working month, immediately before the first fully retired month. It also accumulates nominal and real financial-assets and total-net-worth bridges to that boundary. The financial bridge subtracts the full liability cash payment. The net-worth bridge subtracts liability interest but cancels principal repayment through equal decreases in financial assets and liabilities. Cent-stable reconciliation covers every annual balance sheet, every liability schedule, both bridges, savings flows, room ledgers and account deposits.
 

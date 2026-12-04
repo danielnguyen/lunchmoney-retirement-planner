@@ -1,3 +1,4 @@
+import { renewalTreatment } from "./fixtures/mortgage-renewals";
 import type {
   Category,
   ChildCategory,
@@ -970,7 +971,7 @@ describe("live baseline derivation", () => {
     });
   });
 
-  it("imports the residence and matches mortgage payments before a shared spending category", () => {
+  it.each([false, true])("imports the residence and replaces exact-source payments once (renewed=%s)", (renewed) => {
     const config = structuredClone(configFixture);
     config.accountMappings["manual:3"] = {
       include: true,
@@ -1042,6 +1043,14 @@ describe("live baseline derivation", () => {
       overrides: { category_id: 10 },
     } as RecurringItem);
 
+    if (renewed) {
+      const existing = config.accountMappings["manual:3"].liability!;
+      const dated = renewalTreatment();
+      dated.termEndDate = "2026-07-01";
+      dated.renewalTerms = [{ effectiveDate: "2026-07-01", kind: "assumed", annualInterestRate: .051,
+        interestRateConvention: "canadian_mortgage", regularPayment: { amount: 200, frequency: "monthly", monthlyEquivalent: 200 } }];
+      config.accountMappings["manual:3"].liability = { ...dated, historicalPayment: existing.historicalPayment };
+    }
     const baseline = deriveCurrentBaseline(
       config,
       data,
@@ -1110,6 +1119,18 @@ describe("live baseline derivation", () => {
       projection.annual[0]!.nominal.liabilitySchedules["manual:3"]!
         .regularPayment,
     ).toBeGreaterThan(0);
+    if (renewed) {
+      const schedule = projection.annual[0].nominal.liabilitySchedules["manual:3"]!;
+      expect(baseline.projectionInputs.liabilities[0].openingBalance).toBe(999);
+      // Independent five-payment calculation; historical 2,000 is audit only.
+      let debt = 999, cashPaid = 0;
+      const monthlyRate = (1 + .051 / 2) ** (1 / 6) - 1;
+      while (debt > .005) { const payment = Math.min(200, debt * (1 + monthlyRate)); cashPaid += payment; debt = debt * (1 + monthlyRate) - payment; }
+      expect(schedule.closingBalance).toBe(0);
+      expect(schedule.regularPayment).toBeCloseTo(cashPaid, 2);
+      expect(projection.annual[0].nominal.outflows.liabilityCashPayment).toBeCloseTo(cashPaid, 2);
+      expect(baseline.provenance["liabilities.manual:3.treatment.renewalTerms"]).toMatchObject({ sourceType: "local_configuration" });
+    }
     for (const mode of ["nominal", "real"] as const) {
       expect(
         buildBalanceSheetReconciliation(projection, mode).matched,

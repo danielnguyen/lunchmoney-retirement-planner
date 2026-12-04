@@ -1,6 +1,8 @@
 import {
   liabilityInterestRateConventions,
   monthlyLiabilityInterestRate,
+  resolveLiabilityTerm,
+  validateLiabilityTerms,
   type LiabilityInterestRateConvention,
 } from "./liability-interest";
 import type { AnnualCanadianTaxResult } from "./canadian-tax";
@@ -138,6 +140,20 @@ export type LiabilityPaymentFrequency =
   | "biweekly"
   | "weekly";
 
+export type LiabilityRenewalTerm = {
+  effectiveDate: string;
+  /** Exclusive monthly boundary. Required for contractual terms. */
+  endDate?: string;
+  kind: "contractual" | "assumed";
+  annualInterestRate: number;
+  interestRateConvention: LiabilityInterestRateConvention;
+  regularPayment: {
+    amount: number;
+    frequency: LiabilityPaymentFrequency;
+    monthlyEquivalent: number;
+  };
+};
+
 export type LiabilityTreatmentInput =
   | {
       mode: "amortizing";
@@ -149,6 +165,9 @@ export type LiabilityTreatmentInput =
         monthlyEquivalent: number;
       };
       scheduleStartDate: string;
+      /** Exclusive end of the initial contract; absent preserves legacy behavior. */
+      termEndDate?: string;
+      renewalTerms?: LiabilityRenewalTerm[];
       lumpSumPayments: Array<{
         date: string;
         amount: number;
@@ -1967,17 +1986,6 @@ export function validateProjectionInputs(value: unknown): ProjectionInputs {
         `regular payment monthly equivalent for liability ${liability.id} is inconsistent`,
       );
     }
-    const firstMonthInterest =
-      liability.openingBalance *
-      monthlyLiabilityInterestRate(
-        treatment.annualInterestRate,
-        treatment.interestRateConvention,
-      );
-    if (treatment.regularPayment.monthlyEquivalent <= firstMonthInterest) {
-      throw new Error(
-        `Regular payment for liability ${liability.id} must exceed monthly interest`,
-      );
-    }
     if (!isIsoCalendarDate(treatment.scheduleStartDate)) {
       throw new Error(
         `scheduleStartDate for liability ${liability.id} must be a valid ISO calendar date`,
@@ -1987,6 +1995,18 @@ export function validateProjectionInputs(value: unknown): ProjectionInputs {
       throw new Error(
         `scheduleStartDate for liability ${liability.id} must be on or before projection startDate; future debt origination is not modelled`,
       );
+    }
+    validateLiabilityTerms(treatment);
+    for (const term of treatment.renewalTerms ?? []) {
+      if (!isFiniteNumber(term.regularPayment.monthlyEquivalent)) throw new Error("Renewal monthly equivalent is required");
+    }
+    const firstTerm = resolveLiabilityTerm(treatment, input.startDate.slice(0, 7));
+    if (!firstTerm) throw new Error(`Missing liability term coverage for ${liability.id} at projection start`);
+    const firstMonthInterest = liability.openingBalance * monthlyLiabilityInterestRate(
+      firstTerm.annualInterestRate, firstTerm.interestRateConvention,
+    );
+    if (firstTerm.regularPayment.monthlyEquivalent <= firstMonthInterest) {
+      throw new Error(`Regular payment for liability ${liability.id} must exceed monthly interest`);
     }
     if (!Array.isArray(treatment.lumpSumPayments)) {
       throw new Error(

@@ -2017,7 +2017,7 @@ describe("calculation explanations", () => {
         ]),
       );
       expect(liability.caveats.join(" ")).toContain(
-        "Rate renewals",
+        "Renewals use explicitly configured terms",
       );
       expect(liability.caveats.join(" ")).toContain(
         "after projected payoff is rejected",
@@ -2222,7 +2222,9 @@ describe("calculation explanations", () => {
       "Interest-rate convention",
       "Entered regular payment",
       "Monthly equivalent",
-      "Current schedule effective date",
+      "Terms at projection start",
+      "Agreement status at projection start",
+      "Monthly boundary",
       "Historical payment handling",
       "Historical monthly average",
       "Projected payoff date",

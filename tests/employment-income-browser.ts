@@ -1,3 +1,6 @@
+import { mortgageRenewalInputs } from "./fixtures/mortgage-renewals";
+import { calculateProjection } from "../src/domain/projection/calculate";
+import { savedAssumptions } from "../src/mcp/analysis";
 // Synthetic production-browser acceptance. Run after npm run build with Chromium installed:
 // node --import tsx tests/employment-income-browser.ts
 // For the focused ledger/Explain regression and captures, set SURPLUS_EVIDENCE_DIR.
@@ -82,7 +85,7 @@ async function main() {
       if (r.exceptionDetails) throw new Error("Browser script failed");
       return (r.result as { value: unknown }).value;
     };
-    const evidenceDir = process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
+    const evidenceDir = process.env.MORTGAGE_EVIDENCE_DIR ?? process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
     const evidence: Array<Record<string, unknown>> = [];
     if (evidenceDir) await mkdir(evidenceDir, { recursive: true });
     const capture = async (name: string, selector: string) => {
@@ -172,6 +175,53 @@ async function main() {
         return response;
       };
     ` });
+    if (process.env.MORTGAGE_EVIDENCE_DIR) {
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+      for (const [name, date, expectedPayment, expectedStatus] of [
+        ["current", "2026-01-15", 1150, "Configured contractual terms"],
+        ["renewal", "2027-01-15", 1350, "Configured contractual terms"],
+        ["assumed", "2028-01-15", 1300, "Explicit post-term assumption"],
+        ["legacy", "2026-01-15", 1150, "Legacy single schedule"],
+      ] as const) {
+        const input = mortgageRenewalInputs(); input.startDate = date; input.liabilities[0].balanceAsOf = date; delete input.registeredAccountRoom;
+        const treatment = input.liabilities[0].treatment;
+        if (treatment.mode !== "amortizing") throw new Error("fixture");
+        if (name === "legacy") { delete treatment.termEndDate; delete treatment.renewalTerms; }
+        baseline.projectionInputs = input;
+        const domain = calculateProjection(input);
+        const mcp = savedAssumptions(baseline, { topics: ["mortgages"], asOfMonth: date.slice(0, 7) });
+        assert.equal((mcp.topics.mortgages as Array<{ payment: { value: number } }>)[0].payment.value, expectedPayment);
+        await openPage("overview", "#accounts");
+        const http = await evaluate('window.syntheticRequests[0].result') as typeof domain;
+        assert.deepEqual(http.annual.map(a => a.nominal.liabilitySchedules), domain.annual.map(a => a.nominal.liabilitySchedules));
+        await evaluate(`[...document.querySelector('#liability-schedule-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
+        await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+        await evaluate(`document.querySelectorAll('[role=dialog] details').forEach(d => d.open = true)`);
+        const text = await evaluate('document.querySelector("[role=dialog]").innerText') as string;
+        assert(text.includes(expectedStatus), `${name}: missing agreement status`);
+        assert(text.includes(expectedPayment.toLocaleString("en-CA")), `${name}: missing payment`);
+        assert(text.includes("whole effective calendar month"));
+        if (name !== "legacy") {
+          assert(text.includes("Post-term assumption"));
+          assert(text.includes("2028-01-01"));
+        }
+        await capture(`mortgage-${name}`, "[role=dialog]");
+        if (name !== "legacy") {
+          await evaluate(`(() => {
+            const section = [...document.querySelectorAll('[role=dialog] details')].find(d => d.querySelector('summary')?.textContent === 'Dated mortgage terms (nominal payments)');
+            section.scrollIntoView({ block: 'start' });
+          })()`);
+          await capture(`mortgage-${name}-terms`, "[role=dialog]");
+        }
+        evidence.push({ name, startDate: date, expectedPayment, mcp, annualSchedules: http.annual.map(a => a.nominal.liabilitySchedules) });
+        assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);
+      }
+      assert.deepEqual(exceptions, []);
+      assert(projectionResponses.every(r => r.status === 200));
+      await writeFile(join(evidenceDir!, "evidence.json"), JSON.stringify({ synthetic: true, productionProjectionRoute: true, projectionResponses, evidence }, null, 2) + "\n");
+      console.log("PASS: production mortgage explanation, HTTP/domain/MCP parity for current, renewed, assumed and legacy schedules; browser storage remains empty.");
+      return;
+    }
     if (process.env.SURPLUS_EVIDENCE_DIR) {
       const input = simpleSavingsFixture();
       if (input.savingsPolicy.mode !== "simple") throw new Error("fixture");
