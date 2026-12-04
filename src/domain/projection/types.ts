@@ -2050,10 +2050,11 @@ export function validateProjectionInputs(value: unknown): ProjectionInputs {
   }
   if (
     primaryMortgage &&
-    primaryMortgage.treatment.mode !== "amortizing"
+    primaryMortgage.treatment.mode !== "amortizing" &&
+    primaryMortgage.treatment.mode !== "zero_balance"
   ) {
     throw new Error(
-      "The primary_mortgage role requires amortizing liability treatment",
+      "The primary_mortgage role requires amortizing or zero_balance liability treatment",
     );
   }
 

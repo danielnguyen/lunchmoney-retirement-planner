@@ -189,9 +189,10 @@ Before the correction, both manual and synced overpayment regressions returned
 mortgage history/tests (`d8f7dc4`, current baseline tests and #85) establish positive
 imported mortgage principal, not a negative mortgage convention. Positive legacy
 mortgages retain identical treatment. Negative deposit overdrafts retain their
-supported sign conversion. Zero balances now resolve to `zero_balance` even if a
-regular-payment configuration remains; explicit lump sums against zero are still
-rejected rather than discarded.
+supported sign conversion. A zero-balance revolving facility or paid-off primary
+mortgage resolves to `zero_balance` even if a regular-payment configuration
+remains. The paid-off mortgage stays linked to its residence and projects no
+payments. Explicit lump sums against zero are rejected.
 
 Inventory identity stays explicit. Matching labels do not join a mortgage and a
 credit facility. A synthetic stale synced account in `relink` state retains its

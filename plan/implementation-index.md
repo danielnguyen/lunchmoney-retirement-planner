@@ -28,7 +28,11 @@ Public tracking must remain generic and must not contain private financial value
   the correction. After: zero debt, explicit omitted-credit warning, original
   signed evidence retained locally. Positive mortgage principal and negative
   cash/depository overdrafts remain supported. Unsupported negative source types
-  block. Zero balances resolve to zero treatment; unconsumable lump sums block.
+  block. Zero-balance revolving facilities and paid-off primary mortgages resolve
+  to zero treatment; unconsumable lump sums block. A paid-off primary mortgage
+  stays linked to its residence without future payments. The focused regression
+  reproduced baseline validation failure on the original PR head and checks
+  both zero payments and full home equity after the correction.
 - Synthetic matrix covers manual/synced credit/loan/other liability signs,
   non-base currency, unused limit, overdraft, exclusions, stale/relink evidence,
   separate mortgage ownership, repeated/pending/mirrored records, purchases,

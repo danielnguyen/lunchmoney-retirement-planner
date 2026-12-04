@@ -370,6 +370,38 @@ describe("live baseline derivation", () => {
     expect(excluded.provenance["liabilities.plaid:2.importedBalance"]).toBeUndefined();
   });
 
+  it("projects a paid-off primary mortgage with no payments and full home equity", () => {
+    const config = structuredClone(configFixture);
+    const data = lunchMoneyData();
+    config.primaryResidence = { currentValue: 10000, asOf: "2026-07-01", annualAppreciation: 0 };
+    config.accountMappings["manual:3"] = {
+      include: true,
+      type: "debt",
+      roles: ["primary_mortgage"],
+      liability: {
+        mode: "amortizing",
+        annualInterestRate: 0.04,
+        interestRateConvention: "canadian_mortgage",
+        regularPayment: { amount: 300, frequency: "monthly" },
+        scheduleStartDate: "2026-01-01",
+        lumpSumPayments: [],
+        historicalPayment: { mode: "already_excluded_or_transfer" },
+      },
+    };
+    data.manualAccounts[1] = { ...data.manualAccounts[1], type: "loan", balance: "0", to_base: 0 };
+
+    const baseline = deriveCurrentBaseline(config, data, window, window.endDate);
+
+    expect(baseline.projectionInputs.liabilities[0]).toMatchObject({
+      role: "primary_mortgage",
+      openingBalance: 0,
+      treatment: { mode: "zero_balance" },
+    });
+    const result = calculateProjection(baseline.projectionInputs);
+    expect(result.annual[0].nominal.outflows.liabilityCashPayment).toBe(0);
+    expect(result.annual[0].nominal.balances.homeEquity).toBe(10000);
+  });
+
   it("resolves an undrawn configured facility to zero without silently dropping prepayments", () => {
     const config = structuredClone(configFixture), data = lunchMoneyData();
     config.accountMappings["manual:3"] = { include: true, type: "debt", liability: {
