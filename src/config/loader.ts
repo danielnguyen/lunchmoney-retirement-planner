@@ -1,3 +1,4 @@
+import { validateFixedExpenseEvent } from "@/src/domain/projection/expense-schedule";
 import { parseComparisonScenarios, validateComparisonReferences } from "./scenario-comparison";
 import { access, readFile } from "node:fs/promises";
 import { constants } from "node:fs";
@@ -2684,6 +2685,18 @@ function events(value: unknown): ProjectionEventInput[] {
         `futureEvents[${index}].direction must be inflow or outflow.`,
         422,
       );
+    }
+    if (item.schedule !== undefined || item.amountNominal !== undefined) {
+      try {
+        validateFixedExpenseEvent(item);
+      } catch (error) {
+        throw new PlannerRuntimeError("invalid_planner_config", String(error), 422);
+      }
+      return {
+        id: item.id, label: item.label, direction: item.direction,
+        amountNominal: item.amountNominal,
+        schedule: { cadence: item.schedule.cadence, firstDate: item.schedule.firstDate, endDate: item.schedule.endDate },
+      };
     }
     return {
       id: item.id,

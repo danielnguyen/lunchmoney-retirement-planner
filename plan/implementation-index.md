@@ -4,6 +4,35 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Fixed recurring expenses (#98)
+
+- Live issue hash matched the accepted brief; #95 merged and no competing PR
+  was open. Read shared AGENTS/workflow/authority/engineering/OpenHands rules at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, planner rules, roadmap/index,
+  architecture, linked #82 findings and existing event calculation/export code.
+- Scope: existing future-event configuration and resolved types, monthly dated
+  outflow calculation, shared Explain and chart caption, export allowlists,
+  synthetic tests and existing documentation. No private inputs, imports, debt
+  formulas, contribution policy, dependencies or deployment changes.
+- One fixed nominal rule supports inclusive first/end dates with monthly or
+  14-day cadence. Projection output supplies per-due-date nominal/today-dollar
+  evidence. Existing today-dollar events, schema 13.0 and CSV columns remain.
+- Validation: full suite passed 1,088 tests in 59 files (82.59 seconds).
+  The final schedule/export/FIRE regression run passed 86 tests. Typecheck, lint,
+  production build and Compose passed. Production HTTP passed eight export
+  privacy checks and three forecast-start cases through the normal projection
+  endpoint and shared Explain builder. Local Docker build was attempted and
+  denied at the socket; no bypass or waiver. Hosted Docker remains pending.
+- Initial focused failures were fixture setup issues (shortened employment
+  horizon and stale export account references) and an expected config rejection
+  occurring earlier than the new validator. Corrected fixtures and asserted the
+  actual rejection without weakening checks. Existing export/FIRE tests received
+  type-only narrowing for the new event union; their behavior is unchanged.
+- Boundary semantics and synthetic configuration are documented in
+  [architecture](../docs/architecture.md#fixed-nominal-expense-schedules-98).
+- Owner controls merge/deployment; automation owns exact-head hosted checks and
+  independent review. Existing private acceptance and external-account holds remain.
+
 ## Registered room and routing over read-only MCP (#94)
 
 - Intake issue SHA-256 matched `a9b9ca3e4c3a0a8cd3488c4ecfa35f669f38f0db3ca25eb5264e6e00f47a930c`.

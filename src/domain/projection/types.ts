@@ -1,3 +1,4 @@
+import { validateFixedExpenseEvent } from "./expense-schedule";
 import {
   liabilityInterestRateConventions,
   monthlyLiabilityInterestRate,
@@ -289,7 +290,7 @@ export type SavingsPolicyInput =
       reserveAfterTarget: "personal_investing";
     };
 
-export type ProjectionEventInput = {
+export type DatedProjectionEventInput = {
   id: string;
   label: string;
   calendarYear: number;
@@ -297,6 +298,31 @@ export type ProjectionEventInput = {
   amountToday: number;
   direction: "inflow" | "outflow";
   targetAccountId?: string;
+};
+
+export type FixedExpenseEventInput = {
+  id: string;
+  label: string;
+  direction: "outflow";
+  amountNominal: number;
+  schedule: {
+    cadence: "biweekly" | "monthly";
+    firstDate: string;
+    endDate: string;
+  };
+  targetAccountId?: never;
+  calendarYear?: never;
+  month?: never;
+  amountToday?: never;
+};
+
+export type ProjectionEventInput = DatedProjectionEventInput | FixedExpenseEventInput;
+
+export type ScheduledExpensePayment = {
+  eventId: string;
+  dueDate: string;
+  amountNominal: number;
+  amountToday: number;
 };
 
 export type CanadianTaxIncomeLedger = {
@@ -1179,6 +1205,7 @@ export type ProjectionResult = {
     planned: { terminalAssetsToday: number | null; terminalLiquidationAssetsToday: number | null; lifetimeTaxesToday: number; lifetimeOasRecoveryToday: number; shortfallToday: number; terminalFloorMet: boolean };
     description: string;
   };
+  scheduledExpensePayments?: ScheduledExpensePayment[];
   schemaVersion: "13.0";
   inputs: ProjectionInputs;
   summary: ProjectionSummary;
@@ -2630,6 +2657,10 @@ export function validateProjectionInputs(value: unknown): ProjectionInputs {
 
   for (const event of input.events) {
     if (!event.id || !event.label) throw new Error("Events require an id and label");
+    if ("schedule" in event || "amountNominal" in event) {
+      validateFixedExpenseEvent(event);
+      continue;
+    }
     if (event.month < 1 || event.month > 12 || !Number.isInteger(event.month)) {
       throw new Error(`Event month must be between 1 and 12 for ${event.id}`);
     }

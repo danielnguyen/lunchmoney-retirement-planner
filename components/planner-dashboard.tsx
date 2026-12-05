@@ -2260,7 +2260,7 @@ export function PlannerDashboard() {
                       <Legend />
                       <Bar dataKey="essential" name="Essential" stackId="outflow" fill={chartColors.blue} />
                       <Bar dataKey="discretionary" name="Discretionary" stackId="outflow" fill={chartColors.violet} />
-                      <Bar dataKey="oneTime" name="One-time events" stackId="outflow" fill={chartColors.coral} />
+                      <Bar dataKey="oneTime" name="Dated events" stackId="outflow" fill={chartColors.coral} />
                       <Bar dataKey="liabilityCashPayment" name="Liability payments" stackId="outflow" fill={chartColors.slate} />
                       <Bar dataKey="tax" name="Simplified retirement tax" stackId="outflow" fill={chartColors.red} />
                       <Bar dataKey="contributions" name="Cash-funded contributions" stackId="outflow" fill={chartColors.mint} />

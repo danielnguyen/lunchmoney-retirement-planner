@@ -2761,3 +2761,20 @@ describe("review income evidence regressions", () => {
     expect(history.rows.filter(row => row.section === "Observed monthly income").map(row => row.signedNetCash)).toEqual([100, 100]);
   });
 });
+
+
+it("carries a fixed expense rule through baseline resolution without changing imported spending, debt or contributions", () => {
+  const config = structuredClone(configFixture);
+  const data = lunchMoneyData();
+  const before = deriveCurrentBaseline(config, data, window, window.endDate);
+  config.futureEvents = [{ id: "synthetic-fixed-expense", label: "Synthetic fixed expense", direction: "outflow", amountNominal: 125,
+    schedule: { cadence: "biweekly", firstDate: "2026-07-15", endDate: "2027-04-30" } }];
+  const after = deriveCurrentBaseline(config, data, window, window.endDate);
+  expect(after.projectionInputs.events).toEqual(config.futureEvents);
+  expect(after.provenance.events.value).toEqual(config.futureEvents);
+  expect(after.projectionInputs.monthlyEssentialSpendingToday).toBe(before.projectionInputs.monthlyEssentialSpendingToday);
+  expect(after.projectionInputs.monthlyDiscretionarySpendingToday).toBe(before.projectionInputs.monthlyDiscretionarySpendingToday);
+  expect(after.projectionInputs.liabilities).toEqual(before.projectionInputs.liabilities);
+  expect(after.projectionInputs.accounts).toEqual(before.projectionInputs.accounts);
+  expect(after.derived).toEqual(before.derived);
+});

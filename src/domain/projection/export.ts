@@ -982,13 +982,19 @@ function safeEventInput(
   return {
     id: alias.key,
     label: alias.label,
-    calendarYear: event.calendarYear,
-    month: event.month,
-    amountToday: event.amountToday,
-    direction: event.direction,
-    ...(event.targetAccountId
-      ? { targetAccountId: requiredAccountAlias(event.targetAccountId, context).key }
-      : {}),
+    ...("schedule" in event ? {
+      direction: "outflow" as const,
+      amountNominal: event.amountNominal,
+      schedule: { cadence: event.schedule.cadence, firstDate: event.schedule.firstDate, endDate: event.schedule.endDate },
+    } : {
+      calendarYear: event.calendarYear,
+      month: event.month,
+      amountToday: event.amountToday,
+      direction: event.direction,
+      ...(event.targetAccountId
+        ? { targetAccountId: requiredAccountAlias(event.targetAccountId, context).key }
+        : {}),
+    }),
   };
 }
 
@@ -1496,6 +1502,12 @@ function safeProjectionResult(
 ): ProjectionResult {
   return {
     schemaVersion: "13.0",
+    ...(projection.scheduledExpensePayments ? { scheduledExpensePayments: projection.scheduledExpensePayments.map(payment => ({
+      eventId: requiredRecordAlias(payment.eventId, context.eventsByRawId, "event").key,
+      dueDate: payment.dueDate,
+      amountNominal: payment.amountNominal,
+      amountToday: payment.amountToday,
+    })) } : {}),
     inputs: safeProjectionInputs(projection.inputs, context),
     summary: {
       retirementYear: projection.summary.retirementYear,

@@ -400,7 +400,7 @@ describe("concrete FIRE funding adjustments", () => {
     funded.events = adjustment.requirement!.composition.map((a, i) => ({ id: `external-${i}`, label: "Synthetic retirement assets", calendarYear: 2028, month: 1,
       amountToday: a.requiredBalanceToday! - a.projectedBalanceToday, direction: "inflow" as const, targetAccountId: a.accountId }));
     expect(evaluateCareerFunding(funded, 42, 42, "full").passes).toBe(true);
-    funded.events[0].amountToday -= .01;
+    funded.events[0].amountToday! -= .01;
     expect(evaluateCareerFunding(funded, 42, 42, "full").passes).toBe(false);
     const spending = adjustment.spending!;
     expect(spending.status).toBe("available");
@@ -505,7 +505,7 @@ it.each(["tfsa", "rrsp_rrif"] as const)("verifies the Coast asset addition and a
   const plan = materializeFireCandidate(p, request, "coast", first.age);
   plan.events.push(...first.assetProgress!.deposits.map((d, i) => ({ id: `test-coast-${i}`, label: "Synthetic invested balance", calendarYear: 2026, month: 1, amountToday: d.amountToday, targetAccountId: d.accountId, direction: "inflow" as const })));
   expect(evaluateCareerFunding(plan, first.age, request.retirementAge, "coast", request.coast!.phases).passes).toBe(true);
-  plan.events[0].amountToday -= .01;
+  plan.events[0].amountToday! -= .01;
   expect(evaluateCareerFunding(plan, first.age, request.retirementAge, "coast", request.coast!.phases).passes).toBe(false);
 });
 
@@ -611,7 +611,7 @@ it.each([145000, 200000])("reconciles future Coast investments and taxable routi
     const plan = materializeFireCandidate(p, request, "coast", 41);
     plan.events.push(...progress.deposits.map((d, i) => ({ id: `test-addition-${i}`, label: "Synthetic investment addition", calendarYear: 2027, month: 1, direction: "inflow" as const, amountToday: d.amountToday, targetAccountId: d.accountId })));
     expect(evaluateCareerFunding(plan, 41, 42, "coast", request.coast!.phases).passes).toBe(true);
-    plan.events[0].amountToday -= .01;
+    plan.events[0].amountToday! -= .01;
     expect(evaluateCareerFunding(plan, 41, 42, "coast", request.coast!.phases).passes).toBe(false);
     expect(progress.adjacentLowerFails).toBe(true);
   }
