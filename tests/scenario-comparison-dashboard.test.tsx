@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { ScenarioComparison } from "@/components/scenario-comparison";
@@ -19,6 +19,9 @@ vi.mock("recharts", () => ({
   Bar: () => null, CartesianGrid: () => null, Legend: () => null, Tooltip: () => null, XAxis: () => null, YAxis: () => null,
 }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); series.lines = []; series.bars = []; });
+import { careerPreset } from "@/src/domain/scenario/career";
+import { calculateComparison, materializeComparisonInputs } from "@/src/domain/scenario/comparison";
+
 const definition: ComparisonScenarioConfig = { id: "synthetic-a", label: "Synthetic comparison A", spending: [], personalContributions: [], contributionPolicy: "cash_constrained" };
 
 describe("comparison dashboard and API", () => {
@@ -40,6 +43,29 @@ describe("comparison dashboard and API", () => {
     fireEvent.change(screen.getAllByLabelText("Scenario name")[0], { target: { value: "Synthetic temporary name" } });
     await waitFor(() => expect(requestBodies).toHaveLength(2));
     expect(definitions[0].label).toBe("Synthetic comparison 0");
+  });
+  it("applies only current available career results and ignores late responses", async () => {
+    const career = careerPreset(projectionFixture, "reduced_income");
+    const unavailable = { ...structuredClone(career), id: "unavailable", label: "Unavailable career",
+      spending: [{ phaseId: "missing", adjustment: { mode: "multipliers" as const, essentialMultiplier: 1, discretionaryMultiplier: 1 } }] };
+    const definitions = [career, unavailable];
+    const pending: Array<(response: Response) => void> = [];
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => pending.push(resolve))));
+    const select = vi.fn();
+    const view = render(<ScenarioComparison inputs={projectionFixture} definitions={definitions} onUseScenario={select} />);
+    expect(screen.queryByRole("button", { name: /across planner views/ })).not.toBeInTheDocument();
+    const changed = { ...structuredClone(projectionFixture), monthlyDiscretionarySpendingToday: 913.27 };
+    view.rerender(<ScenarioComparison inputs={changed} definitions={definitions} onUseScenario={select} />);
+    await act(async () => pending[1](Response.json(calculateComparison(changed, definitions))));
+    expect(screen.getByRole("button", { name: "Use Unavailable career across planner views" })).toBeDisabled();
+    await act(async () => pending[0](Response.json(calculateComparison(projectionFixture, definitions))));
+    fireEvent.click(screen.getByRole("button", { name: `Use ${career.label} across planner views` }));
+    expect(select).toHaveBeenCalledWith(materializeComparisonInputs(changed, career), career.label, "Scenario Comparison · YAML configuration");
+    fireEvent.change(screen.getAllByLabelText("Scenario name")[0], { target: { value: "Edited career" } });
+    expect(screen.queryByRole("button", { name: /across planner views/ })).not.toBeInTheDocument();
+    await act(async () => pending[2](Response.json(calculateComparison(changed, [{ ...career, label: "Edited career" }, unavailable]))));
+    fireEvent.click(screen.getByRole("button", { name: "Use Edited career across planner views" }));
+    expect(select.mock.calls[1][2]).toBe("Scenario Comparison · Temporary browser edits");
   });
   it("surfaces server failures", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ message: "Synthetic projection failure" }, { status: 400 })));

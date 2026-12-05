@@ -8,6 +8,15 @@ import { estimateOntarioEmployment } from "./payroll";
 export function applyCareerTransition(inputs: ProjectionInputs, raw: CareerTransitionConfig): void {
   const career = parseCareerTransition(raw);
   const oldRetirementAge = inputs.person.retirementAge;
+  if (inputs.comparisonPolicy) {
+    inputs.comparisonPolicy.retainSurplusIntervals = [
+      ...inputs.comparisonPolicy.retainSurplusIntervals
+        .filter(interval => interval.startAge < career.transitionAge)
+        .map(interval => ({ ...interval, endAge: Math.min(interval.endAge, career.transitionAge) })),
+      ...career.phases.filter(phase => phase.surplusInvesting === "retain_as_cash")
+        .map(({ startAge, endAge }) => ({ startAge, endAge })),
+    ];
+  }
   if (career.transitionAge < inputs.person.currentAge || career.transitionAge > oldRetirementAge || career.retirementAge > inputs.endAge) {
     throw new Error("Transition must be within the baseline working life; full retirement must be within the projection horizon.");
   }

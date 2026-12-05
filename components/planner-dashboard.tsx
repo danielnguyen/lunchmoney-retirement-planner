@@ -1392,12 +1392,12 @@ export function PlannerDashboard() {
     () => (baseline ? buildControls(baseline.projectionInputs) : []),
     [baseline],
   );
-  const [jobScenario, setJobScenario] = useState<{ baseKey: string; inputs: ProjectionInputs; label: string } | null>(null);
+  const [jobScenario, setJobScenario] = useState<{ baseKey: string; inputs: ProjectionInputs; label: string; source: string } | null>(null);
   const baseInputs = useMemo(
     () => (baseline ? materializeInputs(baseline.projectionInputs, controls, overrides) : null),
     [baseline, controls, overrides],
   );
-  const baseKey = JSON.stringify(baseInputs);
+  const baseKey = JSON.stringify({ inputs: baseInputs, refreshGeneration });
   if (jobScenario && jobScenario.baseKey !== baseKey) setJobScenario(null);
   const activeJobScenario = jobScenario?.baseKey === baseKey ? jobScenario : null;
   const inputs = activeJobScenario?.inputs ?? baseInputs;
@@ -1447,6 +1447,7 @@ export function PlannerDashboard() {
     }
 
     setOverrides({});
+    setJobScenario(null);
     setProjectionResult(null);
     setExportStatus("");
     setActiveExplanation(null);
@@ -1865,7 +1866,7 @@ export function PlannerDashboard() {
             </button>
           </div>
           <span className="status" aria-live="polite">
-            {projectionError || exportStatus || (projecting ? "Recalculating…" : "Live baseline active")}
+            {projectionError || exportStatus || (projecting ? "Recalculating…" : (activeJobScenario ? `Temporary plan: ${activeJobScenario.label}` : "Live baseline active"))}
           </span>
         </div>
       </section>
@@ -1894,11 +1895,11 @@ export function PlannerDashboard() {
         </section>
       ) : null}
 
-      {activeJobScenario && <section className="report-card" aria-label="Temporary plan"><p>Temporary job scenario: {activeJobScenario.label}. All four pages and report exports use this scenario. Your saved configuration is unchanged.</p><button type="button" onClick={() => setJobScenario(null)}>Return to saved plan and controls</button></section>}
-      <AnalysisPages onUseScenario={(scenario, label) => setJobScenario({ baseKey, inputs: scenario, label })} key={baseline.connection.checkedAt} page={analysisPage} cashFlowAudit={baseline.cashFlowAudit} inputs={inputs} definitions={baseline.scenarioComparison ?? []} onResult={acceptFireResult} />
+      {activeJobScenario && <section className="report-card" aria-label="Temporary plan"><p>Temporary plan: {activeJobScenario.label}. Source: {activeJobScenario.source}. Overview, analysis views and report exports use this scenario. Your saved configuration is unchanged.</p><button type="button" onClick={() => setJobScenario(null)}>Return to saved plan and controls</button></section>}
+      <AnalysisPages onUseScenario={(scenario, label) => setJobScenario({ baseKey, inputs: scenario, label, source: "Career Independence" })} key={baseline.connection.checkedAt} page={analysisPage} cashFlowAudit={baseline.cashFlowAudit} inputs={inputs} definitions={baseline.scenarioComparison ?? []} onResult={acceptFireResult} />
       <div hidden={analysisPage !== "overview"}>
       <RetirementReadiness inputs={inputs} />
-      {baseline.scenarioComparison?.length ? <ScenarioComparison key={baseline.connection.checkedAt} inputs={inputs} definitions={baseline.scenarioComparison} /> : null}
+      {baseline.scenarioComparison?.length ? <ScenarioComparison key={baseline.connection.checkedAt} inputs={baseInputs!} definitions={baseline.scenarioComparison} onUseScenario={(scenario, label, source) => setJobScenario({ baseKey, inputs: scenario, label, source })} /> : null}
 
       {projection ? (
         <>
@@ -3113,17 +3114,17 @@ export function PlannerDashboard() {
           onClose={closePlannerDrawer}
         >
           {plannerDrawer.view === "controls" ? (
-            <ScenarioControlsPanel
+            <><p>These controls edit the comparison base. Changing a control or resetting clears the selected temporary plan.</p><ScenarioControlsPanel
               baseline={baseline}
-              inputs={inputs}
+              inputs={baseInputs!}
               controls={controls}
               overrides={overrides}
-              setOverrides={setOverrides}
+              setOverrides={(update) => { setJobScenario(null); setOverrides(update); }}
               applyingScenario={scenarioApplyBusy}
               onApplyScenario={() => {
                 void previewScenarioToConfig(plannerDrawer.opener);
               }}
-            />
+            /></>
           ) : (
             plannerConfigEditor
           )}

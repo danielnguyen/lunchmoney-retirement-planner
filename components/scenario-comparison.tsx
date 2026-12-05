@@ -6,14 +6,18 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ComparisonScenarioConfig } from "@/src/config/types";
 import type { ProjectionInputs } from "@/src/domain/projection/types";
-import type { ComparisonResult } from "@/src/domain/scenario/comparison";
+import { materializeComparisonInputs, type ComparisonResult } from "@/src/domain/scenario/comparison";
 
 const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
 const exactMoney = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const tooltipMoney = (value: unknown) => typeof value === "number" ? exactMoney.format(value) : String(value ?? "");
 const colors = ["#176b87", "#9b4618", "#674ea7", "#26734d", "#a12c64"];
 
-export function ScenarioComparison({ inputs, definitions }: { inputs: ProjectionInputs; definitions: ComparisonScenarioConfig[] }) {
+export function ScenarioComparison({ inputs, definitions, onUseScenario }: {
+  inputs: ProjectionInputs;
+  definitions: ComparisonScenarioConfig[];
+  onUseScenario?: (inputs: ProjectionInputs, label: string, source: string) => void;
+}) {
   const [scenarios, setScenarios] = useState(() => structuredClone(definitions));
   const [response, setResponse] = useState<{ key: string; results?: ComparisonResult[]; error?: string } | null>(null);
   const key = JSON.stringify({ inputs, scenarioComparison: scenarios });
@@ -23,10 +27,10 @@ export function ScenarioComparison({ inputs, definitions }: { inputs: Projection
       .then(async (response) => {
         const body = await response.json();
         if (!response.ok) throw new Error(body.message ?? "Comparison failed");
-        setResponse({ key, results: body });
+        if (!controller.signal.aborted) setResponse({ key, results: body });
       }).catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
-        setResponse({ key, error: error instanceof Error ? error.message : "Comparison failed" });
+        if (!controller.signal.aborted) setResponse({ key, error: error instanceof Error ? error.message : "Comparison failed" });
       });
     return () => controller.abort();
   }, [key]);
@@ -48,7 +52,7 @@ export function ScenarioComparison({ inputs, definitions }: { inputs: Projection
   }
   return <section className="comparison-panel" aria-labelledby="comparison-heading">
     <h2 id="comparison-heading">Scenario Comparison</h2>
-    <p>Deterministic scenarios share the refreshed baseline and active temporary controls. These edits are temporary. Permanent definitions belong in private Git-managed YAML; use the existing explicit sync, or Save config where enabled. All chart amounts are in today’s dollars.</p>
+    <p>Deterministic scenarios share the refreshed baseline and active temporary controls, before any selected career scenario. These edits are temporary. Permanent definitions belong in private Git-managed YAML; use the existing explicit sync, or Save config where enabled. All chart amounts are in today’s dollars.</p>
     <p>Start an editable career scenario: {(["reduced_income", "coast", "barista", "coast_to_barista"] as const).map(kind => <button type="button" key={kind} onClick={() => setScenarios(previous => {
       const preset = careerPreset(inputs, kind);
       return [...previous, { ...preset, id: `${preset.id}-${previous.length}` }];
@@ -102,7 +106,16 @@ export function ScenarioComparison({ inputs, definitions }: { inputs: Projection
         </tbody>
       </table></div>
       <div className="comparison-cards">{results.map((result) => <article key={result.id} aria-label={`${result.label} calculation details`}>
-        <h3>{result.label}</h3>{result.warnings.map((warning) => <p key={warning}>{warning}</p>)}
+        <h3>{result.label}</h3>
+        {onUseScenario && result.definition.careerTransition && <button type="button"
+          disabled={result.status === "unavailable" || !result.summary}
+          onClick={() => {
+            if (!current?.results || result.status === "unavailable" || !result.summary) return;
+            onUseScenario(materializeComparisonInputs(inputs, result.definition), result.label,
+              JSON.stringify(result.definition) === JSON.stringify(definitions.find(entry => entry.id === result.id))
+                ? "Scenario Comparison · YAML configuration" : "Scenario Comparison · Temporary browser edits");
+          }}>Use {result.label} across planner views</button>}
+        {result.warnings.map((warning) => <p key={warning}>{warning}</p>)}
         {result.activeInputs && <details><summary>Resolved inputs and sources</summary>
           <p>Baseline effective date: {result.activeInputs.effectiveDate}. Scenario definition: {JSON.stringify(result.definition) === JSON.stringify(definitions.find((entry) => entry.id === result.id)) ? "YAML configuration" : "Temporary browser edits"}.</p>
           {result.activeInputs.career && <><p>{result.activeInputs.career.sourceDescription}. CPP multiplier: {result.activeInputs.career.cppBenefitMultiplier}.</p><ul>{result.activeInputs.career.employment.map(p => <li key={p.id}>{p.label}, ages {p.startAge}–{p.endAge}: annual net cash {exactMoney.format(p.annualNetCashToday)}, taxable employment {exactMoney.format(p.annualTaxableEmploymentIncomeToday ?? 0)}, room-eligible earnings {exactMoney.format(p.rrspRoomGeneration?.annualEligibleEarnedIncomeToday ?? 0)} today; phase-local annual growth {p.annualGrowth}.</li>)}</ul><ul>{result.activeInputs.career.payrollEstimates.map(({ phaseId, estimate }) => <li key={phaseId}>Estimated annual payroll ({phaseId}, {estimate.provenance.effectiveDate}): income tax {exactMoney.format(estimate.tax)}, CPP {exactMoney.format(estimate.cpp)}, CPP2 {exactMoney.format(estimate.cpp2)}, EI {exactMoney.format(estimate.ei)}; net before employee savings {exactMoney.format(estimate.annualNetCashToday)}.</li>)}</ul></>}

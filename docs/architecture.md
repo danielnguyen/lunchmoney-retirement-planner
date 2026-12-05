@@ -851,6 +851,40 @@ are also available through the read-only MCP tool described below. No storage, n
 financial defaults are introduced. #35's spending-capacity metric remains explicitly
 not calculated; #36's withdrawal-strategy scope is unchanged.
 
+### Selected career comparison across views (#106)
+
+Scenario Comparison offers each available calculated career row as a temporary
+plan, including calculated infeasible rows whose warnings remain visible. An
+unavailable row cannot be selected. The dashboard reuses its Career Independence
+selection state and displays the scenario name and YAML/browser-edit source above
+all views. It passes the same resolved inputs to ordinary projections, readiness,
+Career Independence, FIRE, Spending Capacity, Risk & Resilience, Explain and
+report exports. Analyses retain their explicit candidate constraints and budgets.
+
+Comparisons always use the baseline plus numeric controls before selection.
+Selecting B after A therefore does not multiply CPP assumptions again or layer
+career, spending and saving edits. Editing controls, Reset all and baseline refresh
+clear selection; returning to the saved plan and controls removes only selection.
+Responses are keyed to full inputs and comparison definitions. Aborted and late
+responses cannot restore stale selectable rows.
+
+`materializeComparisonInputs` carries the existing cash-constrained saving rule
+and dated surplus-retention intervals in optional resolved `comparisonPolicy`.
+The monthly engine uses these as defaults, retaining explicit analysis options.
+Career candidate materialization replaces retention rules after its transition
+and preserves earlier rules; FIRE forward checks preserve active-plan retention
+outside the candidate interval. This connects existing behavior to ordinary
+requests without adding financial formulas or saved YAML fields. Share-safe
+exports allowlist only the boolean and numeric intervals alongside aliased resolved
+inputs; scenario names, definitions and arbitrary metadata remain excluded.
+Saved MCP schemas and data remain unchanged.
+
+Synthetic coverage in `selected-comparison.test.ts`, the comparison dashboard
+regression and the production comparison HTTP harness checks normal API cash
+flows and balances, partial periods, retained cash, an explicit zero-income gap,
+independent A/B selection, browser edits, unavailable and stale rows, downstream
+request inputs, reset/refresh, export privacy and unchanged saved YAML/MCP evidence.
+
 ## Host-side configuration sync and saved-plan retrieval
 
 `scripts/sync-planner-config.ts` runs only on the deployment host, using the
