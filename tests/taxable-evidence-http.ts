@@ -1,3 +1,6 @@
+import { readReserve, verifyReserve } from "./reserve-evidence-http";
+import { buildAnnualChartData } from "../src/domain/projection/presentation";
+import { surplusExplainRows } from "../src/domain/projection/surplus-evidence";
 import { readRrif, verifyRrif } from "./rrif-evidence-http";
 import { rrifAmounts, rrifClosingValue, rrifExplainRows } from "../src/domain/projection/rrif-evidence";
 import { annualTaxAmounts, annualTaxExplainRows } from "../src/domain/projection/annual-tax-evidence";
@@ -107,6 +110,36 @@ async function browser(origin: string, api: ProjectionResult) {
       })()`);
       assert.deepEqual(rrifExplain, rrifExplainRows(api).map(r => Object.values(r).map(v => typeof v === "number" ? number.format(v) : v)), "RRIF Explain remains nominal in both bases");
       await evaluate(`document.querySelector('[aria-label="Close explanation"]').click()`);
+      await evaluate(`document.querySelector('[aria-labelledby="surplus-allocation-title"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      const point = await evaluate(`(() => {
+        const chart = document.querySelector('[aria-labelledby="surplus-allocation-title"]');
+        const tick = chart.querySelector('.recharts-xAxis .recharts-cartesian-axis-tick');
+        const box = tick.getBoundingClientRect(), plot = chart.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: plot.y + plot.height / 2 };
+      })()`) as { x: number; y: number };
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
+      const tooltip = await until(() => evaluate(`(() => {
+        const t = document.querySelector('[aria-labelledby="surplus-allocation-title"] .recharts-tooltip-wrapper');
+        return t && getComputedStyle(t).visibility === 'visible' ? { label: t.querySelector('.recharts-tooltip-label').textContent,
+          values: [...t.querySelectorAll('.recharts-tooltip-item')].map(e => [e.querySelector('.recharts-tooltip-item-name').textContent, e.querySelector('.recharts-tooltip-item-value').textContent]) } : null;
+      })()`), Boolean) as { label: string; values: string[][] };
+      const chartRow = buildAnnualChartData(api.inputs, api, mode).find(r => r.periodLabel === tooltip.label)!;
+      assert.ok(chartRow);
+      assert.deepEqual(Object.fromEntries(tooltip.values), {
+        "Reserve plan retained": money.format(chartRow.reserveCashRetained), "Reserve plan invested": money.format(chartRow.reservePlanRedirected),
+        "Unplanned cash retained": money.format(chartRow.unplannedCashRetained), "Unplanned cash swept": money.format(chartRow.unplannedCashSwept),
+        "Operating cash target": money.format(chartRow.operatingCashTarget), "Active reserve target": money.format(chartRow.surplusReserveTarget),
+      }, "Production reserve tooltip matches API and MCP annual evidence");
+      await evaluate(`[...document.querySelector('#surplus-allocation-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      const reserveExplain = await evaluate(`(() => {
+        const section = [...document.querySelectorAll('.explanation-data-section')].find(e => e.querySelector('summary').textContent === 'Annual explicit savings and retained cash');
+        if (!section.open) section.querySelector('summary').click();
+        return [...section.querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent));
+      })()`);
+      assert.deepEqual(reserveExplain, surplusExplainRows(buildAnnualChartData(api.inputs, api, mode)).map(r => Object.values(r).map(v => typeof v === "number" ? number.format(v) : v)), "Every annual reserve Explain cell matches API/MCP in both bases");
+      await evaluate(`document.querySelector('[aria-label="Close explanation"]').click()`);
+
     }
 
     const assumptionText = await evaluate('document.body.textContent') as string;
@@ -238,11 +271,13 @@ export async function verifyTaxableEvidence(origin: string, active: string, fixt
     assert.equal((await read({ view: "accounts", account: 999 })).status, "no_matching_evidence");
     const first = await read({ view: "accounts" }), saved = await readFile(active, "utf8");
     const rrifFirst = await verifyRrif(client, api);
+    const reserveFirst = await verifyReserve(client, api);
     await browser(origin, api);
     assert.equal(await readFile(active, "utf8"), saved);
     assert.deepEqual(await read({ view: "accounts" }), first, "Temporary browser override leaves saved MCP unchanged");
     assert.deepEqual(await readTax({ view: "annual" }), taxFirst, "Temporary browser tax override leaves saved tax MCP unchanged");
     assert.deepEqual(await readRrif(client, { view: "accounts" }), rrifFirst, "Temporary browser changes preserve saved RRIF evidence");
+    assert.deepEqual(await readReserve(client, { view: "annual" }), reserveFirst, "Temporary browser edits preserve saved reserve evidence");
     config.assumptions.nonRegisteredReturn += .001;
     await writeFile(active, stringify(config));
     const stale = await client.callTool({ name: "saved_taxable_evidence", arguments: { view: "accounts", offset: 8, evidenceFingerprint: first.evidenceFingerprint } });
@@ -253,6 +288,8 @@ export async function verifyTaxableEvidence(origin: string, active: string, fixt
     assert.ok(JSON.stringify(staleTax).includes("selection changed"));
     const staleRrif = await client.callTool({ name: "saved_rrif_evidence", arguments: { view: "accounts", offset: 4, evidenceFingerprint: rrifFirst.evidenceFingerprint } });
     assert.equal(staleRrif.isError, true);
+    const staleReserve = await client.callTool({ name: "saved_reserve_evidence", arguments: { view: "annual", offset: 4, evidenceFingerprint: reserveFirst.evidenceFingerprint } });
+    assert.equal(staleReserve.isError, true);
     delete config.rrifMinimumWithdrawals;
     await writeFile(active, stringify(config));
     assert.equal((await readRrif(client, { view: "summary" })).status, "unavailable_compatibility");

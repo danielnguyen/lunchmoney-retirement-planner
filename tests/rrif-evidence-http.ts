@@ -1,3 +1,4 @@
+import { verifyReserve } from "./reserve-evidence-http";
 import assert from "node:assert/strict";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import type { ProjectionResult } from "../src/domain/projection/types";
@@ -97,6 +98,7 @@ export async function verifyRrifBoundaryCases(origin: string, active: string, fi
     config.accountMappings["manual:synthetic-primary-mortgage"] = { include: false, type: "exclude" };
     fixture.accounts.forEach((a: { id: string; to_base: number }) => { a.to_base = a.id === "synthetic-personal-rrsp" ? 100000 : a.id === "synthetic-operating-cash" ? 50 : 0; });
     const api = await project();
+    await verifyReserve(client, api);
     const partial = api.rrif.annual.find(r => r.ordinaryWithdrawals > 0 && r.ordinaryWithdrawals < r.minimumRequired && r.forcedDecemberWithdrawal > 0);
     assert.ok(partial, "Ordinary withdrawals partially satisfy the minimum before December true-up");
     const page = await readRrif(client, { view: "annual", mode: "nominal", fromYear: partial.calendarYear, throughYear: partial.calendarYear });
@@ -114,6 +116,7 @@ export async function verifyRrifBoundaryCases(origin: string, active: string, fi
     config.accountMappings["manual:synthetic-primary-mortgage"] = debt;
     config.spendingPhases[0].essentialMultiplier = 0;
     const stopped = await project();
+    await verifyReserve(client, stopped);
     assert.notEqual(stopped.projectionCompletion.status, "complete");
     const stoppedPage = await readRrif(client, { view: "summary" });
     assert.equal(stoppedPage.rows[0].periodStatus, "stopped_incomplete");
