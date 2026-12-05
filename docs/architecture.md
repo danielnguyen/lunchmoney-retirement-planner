@@ -532,7 +532,7 @@ The typed export allowlist omits that raw evidence and emits a generic warning.
 | Credit/loan/other liability, -120 | Zero debt; `liability_credit_balance` warning; provider credit omitted from assets |
 | Manual cash or synced depository, -120 | 120 overdraft liability under explicit debt mapping |
 | Unsupported/missing source type, negative | Configuration-required error; no guessed sign convention |
-| Explicitly excluded account | No balance or transaction contribution; inventory mapping remains visible |
+| Explicitly excluded account | No balance contribution; historical expenses count only with `includeHistoricalSpending: true`; inventory mapping remains visible |
 
 Before the correction, both manual and synced overpayment regressions returned
 120 debt instead of zero. `Math.abs` existed since the MVP (`f67b4a7`), but the
@@ -625,7 +625,51 @@ exports into issues, worker inputs or public evidence.
 
 ## Baseline derivation
 
-Account mappings are explicit and source-scoped. Category mappings classify only transactions and reviewed recurring items associated with included accounts. Transfers, excluded mappings, Lunch Money categories excluded from totals, pending transactions, deletion-pending transactions, split parents, and group parents are not counted.
+Account mappings are explicit and source-scoped. Category mappings classify transactions and reviewed recurring items associated with included accounts. Excluded accounts can separately opt in to historical expense transactions as described below. Transfers, categories mapped as excluded, Lunch Money categories excluded from totals, pending transactions, deletion-pending transactions, split parents, and group parents are not counted.
+
+### Historical spending from excluded accounts (#96)
+
+Set `includeHistoricalSpending: true` on an explicit excluded account mapping to
+count its essential and discretionary transactions without importing its balance:
+
+```yaml
+accountMappings:
+  "manual:synthetic-card":
+    include: false
+    type: exclude
+    includeHistoricalSpending: true
+```
+
+The optional field must be a boolean; `true` is rejected on included accounts.
+Omission and `false` preserve existing excluded-account behavior. Included
+accounts retain their existing behavior. Canonical manual/Plaid keys and existing
+unambiguous numeric mapping keys use the same resolver. No private configuration
+migration is required; activation is an explicit saved-config edit after rollout.
+
+Only mapped essential/discretionary posted transactions enter the existing signed
+expense totals. Refunds reduce spending. Transfers, card repayments mapped as
+transfers or debt payments, income, investment contributions, excluded categories,
+and categories excluded from Lunch Money totals do not enter those totals.
+Unmapped categories still require classification; the planner does not infer
+merchant or repayment semantics. The opt-in does not import recurring-item
+estimates, income, contributions, assets, or liabilities.
+
+The same trailing-window request and ID deduplication apply to all accounts.
+Derivation continues to trust the reader's dated response. Explain's category and
+account audit identifies these rows as **Historical spending only** and retains
+signed totals/counts. Local opt-in provenance uses the source window end date;
+projection start and balance dates keep their existing meanings. Export allowlists
+remain unchanged, and MCP exposes no new raw source or configuration fields.
+
+Synthetic acceptance in `tests/historical-spending.test.ts` passes saved YAML
+through the baseline and projection API handlers and shared Explain. An included
+240 purchase remains unchanged. Opting in adds 1,200 − 240 = 960 essential and
+600 − 120 = 480 discretionary spending over twelve months, changing monthly
+amounts from 20/0 to 100/40. The excluded 987,654 balance contributes nothing.
+A separate Plaid account with the same numeric ID remains excluded. Duplicate,
+pending, deleted, group-parent, outside-window, repayment and excluded-category
+records do not inflate the totals. Synthetic export and MCP checks reject source
+identifiers, labels, payees and the excluded balance.
 
 The transaction endpoint is requested with group children included, then group parents are discarded. Split parents remain excluded by the API default, so child transactions are counted once.
 

@@ -1358,6 +1358,7 @@ function durationDocument(context: ExplanationContext): ExplanationDocument {
 const auditColumns = [
   { key: "categoryName", label: "Category" },
   { key: "accountName", label: "Account" },
+  { key: "accountTreatment", label: "Account treatment" },
   { key: "transactionCount", label: "Transactions" },
   { key: "trailingTotal", label: "Trailing total" },
   { key: "monthlyAverage", label: "Monthly average" },
@@ -1626,7 +1627,7 @@ function baselineMetricDocument(
       provenanceKey: "monthlyDiscretionarySpendingToday",
       plainLanguage:
         "Optional spending from categories mapped as discretionary, averaged across the trailing Lunch Money window.",
-      caveat: "Transfers, excluded categories, and excluded accounts are not counted.",
+      caveat: "Transfers and excluded categories are not counted. Excluded accounts contribute spending only when explicitly opted in.",
     },
   } as const;
   const definition = definitions[target];
@@ -1716,6 +1717,9 @@ function baselineMetricDocument(
     assumptions: [],
     caveats: [
       definition.caveat,
+      ...(target === "baseline-essential" || target === "baseline-discretionary"
+        ? ["Historical spending only sources contribute signed expenses, including refunds, but no starting assets or liabilities."]
+        : []),
       "The final audit row may absorb a one-cent rounding remainder so row averages reconcile to the model’s monthly value.",
       ...(target === "baseline-income" ? longIncomeWarnings(context) : []),
     ],

@@ -656,19 +656,36 @@ export function deriveCurrentBaseline(
   for (const transaction of transactions) {
     const sourceAccount = transactionAccountId(transaction);
     const accountMapping = resolvedMapping.get(sourceAccount);
-    if (!accountMapping || !accountMapping.include) { recordIncomeHistory(transaction, "excluded_account"); continue; }
+    const historicalSpendingOnly = accountMapping?.include === false &&
+      accountMapping.type === "exclude" && accountMapping.includeHistoricalSpending === true;
+    if (!accountMapping?.include) {
+      recordIncomeHistory(transaction, "excluded_account");
+      if (!historicalSpendingOnly) continue;
+    }
 
     const categoryId = transaction.category_id === null ? "uncategorized" : String(transaction.category_id);
     const category = transaction.category_id === null ? undefined : categories.get(transaction.category_id);
+    // This opt-in admits expenses only, never income, saving or debt repayments.
+    // Category exclusions and signed expense handling below remain shared.
+    if (historicalSpendingOnly) {
+      const mapping = config.categoryMappings[categoryId];
+      if (!mapping) {
+        if (!category?.exclude_from_totals) noteUnmappedCategory(categoryId);
+        continue;
+      }
+      const classification = mappingDetails(mapping).classification;
+      if (classification !== "essential" && classification !== "discretionary") continue;
+    }
     const amount = transaction.to_base;
     const auditDetails = {
       categoryId,
       categoryName: category?.name ?? "Uncategorized",
       accountId: sourceAccount,
       accountName: accountById.get(sourceAccount)?.name ?? "Cash transactions",
+      accountTreatment: historicalSpendingOnly ? "Historical spending only" : "Balance included",
     };
     const matcher =
-      amount > 0
+      !historicalSpendingOnly && amount > 0
         ? liabilityMatchers.get(
             `${sourceAccount}\u0000${normalizedExactPayee(transaction.payee)}`,
           )
@@ -684,7 +701,10 @@ export function deriveCurrentBaseline(
       addAuditValue(debtPaymentAudit, auditDetails, amount);
       continue;
     }
-    if (category?.exclude_from_totals) { recordIncomeHistory(transaction, "excluded_category"); continue; }
+    if (category?.exclude_from_totals) {
+      if (!historicalSpendingOnly) recordIncomeHistory(transaction, "excluded_category");
+      continue;
+    }
     const configuredCategory = config.categoryMappings[categoryId];
     if (!configuredCategory) {
       recordIncomeHistory(transaction, "unclassified");
@@ -693,7 +713,7 @@ export function deriveCurrentBaseline(
     }
 
     const details = mappingDetails(configuredCategory);
-    recordIncomeHistory(transaction, details.classification === "income" ? "included_income"
+    if (!historicalSpendingOnly) recordIncomeHistory(transaction, details.classification === "income" ? "included_income"
       : details.classification === "transfer" ? "transfer"
       : details.classification === "exclude" ? "excluded_category" : "other_mapping");
     if (details.classification === "essential") {
@@ -842,6 +862,15 @@ export function deriveCurrentBaseline(
       (latest, transaction) => (transaction.date > latest ? transaction.date : latest),
       "",
     ) || window.endDate;
+  for (const [id, mapping] of resolvedMapping) {
+    if (!mapping.include && mapping.includeHistoricalSpending === true) {
+      provenance[`accountMappings.${id}.includeHistoricalSpending`] = localValue(
+        true,
+        "Explicit historical spending opt-in; account balance remains excluded",
+        window.endDate,
+      );
+    }
+  }
   const monthlyIncome = round(incomeTotal / window.trailingMonths);
   const annualEmploymentNetCashToday = round(monthlyIncome * 12);
   for (const account of includedAccountRecords) {

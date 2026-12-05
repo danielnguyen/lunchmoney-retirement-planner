@@ -278,6 +278,26 @@ function lunchMoneyData(): LunchMoneyData {
 const window = { startDate: "2025-07-14", endDate: "2026-07-14", trailingMonths: 12 };
 
 describe("live baseline derivation", () => {
+  it.each(["manual:3", "3"])("supports historical spending with advanced canonical and legacy mapping %s", (key) => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    delete config.accountMappings["manual:3"];
+    config.accountMappings[key] = { include: false, type: "exclude", includeHistoricalSpending: true };
+    const baseline = deriveCurrentBaseline(config, data, window, window.endDate);
+    expect(baseline.derived.essentialSpending.trailingTotal).toBe(1999);
+    expect(baseline.projectionInputs.accounts.map(a => a.id)).toEqual(["manual:1", "plaid:2"]);
+    expect(baseline.projectionInputs.liabilities).toEqual([]);
+    expect(baseline.derived.recurringExpenses.count).toBe(1);
+    data.transactions.push(transaction(20, 10, 999, { manual: 3 }));
+    expect(() => deriveCurrentBaseline(config, data, window, window.endDate)).toThrow("additional mappings");
+  });
+
+  it("uses the same signed-total guard for opted-in historical expenses", () => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    config.accountMappings["manual:3"].includeHistoricalSpending = true;
+    data.transactions = [transaction(1, -100, 10, { manual: 3 })];
+    expect(() => deriveCurrentBaseline(config, data, window, window.endDate)).toThrow("additional mappings");
+  });
+
   it.each(["manual", "plaid"] as const)("honours v2 credit/loan signs for %s balances", (source) => {
     for (const sourceType of ["credit", "loan", "other liability"] as const) {
       for (const signed of [-120, 0, 3000]) {

@@ -1493,6 +1493,23 @@ function accountMapping(value: unknown, field: string): AccountMapping {
       422,
     );
   }
+  if (
+    item.includeHistoricalSpending !== undefined &&
+    typeof item.includeHistoricalSpending !== "boolean"
+  ) {
+    throw new PlannerRuntimeError(
+      "invalid_planner_config",
+      `${field}.includeHistoricalSpending must be a boolean.`,
+      422,
+    );
+  }
+  if (item.includeHistoricalSpending === true && item.include) {
+    throw new PlannerRuntimeError(
+      "invalid_planner_config",
+      `${field}.includeHistoricalSpending is only supported for excluded accounts.`,
+      422,
+    );
+  }
   let roles: AccountRole[] | undefined;
   if (item.roles !== undefined) {
     if (!Array.isArray(item.roles)) {
@@ -1664,6 +1681,9 @@ function accountMapping(value: unknown, field: string): AccountMapping {
   }
   return {
     include: item.include,
+    ...(item.includeHistoricalSpending === undefined
+      ? {}
+      : { includeHistoricalSpending: item.includeHistoricalSpending as boolean }),
     type: item.type as AccountMapping["type"],
     ...(roles === undefined ? {} : { roles }),
     ...(item.monthlyContribution === undefined
