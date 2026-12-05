@@ -480,6 +480,11 @@ export type SpendableCashLedger = {
 };
 
 export type ProjectionInputs = {
+  /** Resolved temporary comparison rules; never a saved configuration field. */
+  comparisonPolicy?: {
+    cashConstrainedPersonalContributions: boolean;
+    retainSurplusIntervals: Array<{ startAge: number; endAge: number }>;
+  };
   retirementDrawdown?: RetirementDrawdown;
   startDate: string;
   endAge: number;
@@ -2686,6 +2691,21 @@ export function validateProjectionInputs(value: unknown): ProjectionInputs {
     }
   }
 
+  if (input.comparisonPolicy !== undefined) {
+    const policy = input.comparisonPolicy;
+    if (!policy || typeof policy.cashConstrainedPersonalContributions !== "boolean" ||
+        !Array.isArray(policy.retainSurplusIntervals) || policy.retainSurplusIntervals.length > 100) {
+      throw new Error("Invalid resolved comparison policy");
+    }
+    for (const interval of policy.retainSurplusIntervals) {
+      if (!interval || !isFiniteNumber(interval.startAge) || !isFiniteNumber(interval.endAge) ||
+          interval.startAge < input.person.currentAge || interval.endAge > input.endAge || interval.endAge <= interval.startAge) {
+        throw new Error("Invalid comparison surplus interval");
+      }
+      assertMonthAligned("comparison surplus start", interval.startAge, input.person.currentAge);
+      assertMonthAligned("comparison surplus end", interval.endAge, input.person.currentAge);
+    }
+  }
   return input;
 }
 

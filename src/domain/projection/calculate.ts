@@ -1506,6 +1506,16 @@ function simulateProjection(
   const inputs = validateReturnPathProjectionInputs(
     validateProjectionInputs(rawInputs),
   );
+  // Explicit analysis options retain their established semantics. Ordinary
+  // projections and analysis baselines inherit the selected comparison rules.
+  if (inputs.comparisonPolicy) options = {
+    cashConstrainedPersonalContributions: inputs.comparisonPolicy.cashConstrainedPersonalContributions,
+    ...(inputs.comparisonPolicy.retainSurplusIntervals.length ? {
+      retainSurplusAtAge: (age: number) => inputs.comparisonPolicy!.retainSurplusIntervals
+        .some(interval => age >= interval.startAge - 1e-8 && age < interval.endAge - 1e-8),
+    } : {}),
+    ...options,
+  };
   const taxCoverage = resolveTaxCoverage(inputs);
   const evaluationOnly = options.candidateBalancesToday !== undefined;
   const buildReport = !evaluationOnly && !options.fundingCheckOnly;

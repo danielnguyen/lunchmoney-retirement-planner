@@ -4,6 +4,47 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Shared selected career comparison (#106)
+
+- Repository: `danielnguyen/lunchmoney-retirement-planner`; branch
+  `openhands/issue-106`; clean main base
+  `cb5cf4866ae1ba9a8d46b2a9c5625bc0262e8bab`. Accepted issue SHA-256:
+  `aaa9c35a94bb9fdaf1c1e47a543f2e2b1bf98222996e0e46394650e94b9b2276`.
+  Shared policy read at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, plus target
+  AGENTS, roadmap/index, architecture, #82 and merged #104. No competing open PR.
+- Scope: existing dashboard/comparison selection, resolved projection policy and
+  career/FIRE composition, typed export allowlist, synthetic tests and these docs.
+  Reuses existing calculators. No financial formulas, saved YAML fields/writes,
+  MCP schemas, dependencies, workflows, private data, integration or deployment.
+- Career comparisons now drive the shared temporary plan. Name and source appear
+  across pages; alternatives retain the unselected base. Unavailable/stale rows
+  cannot apply. Reset, controls and refresh clear selection. Existing Career
+  Independence selection retains its source and ordinary-ledger verification.
+- Validation: all 1,127 tests across 64 files passed. The final focused comparison,
+  active-plan monthly-flow parity and config-dashboard suite passed 17 tests.
+  Typecheck, lint, production build and Compose passed. Production export HTTP
+  passed eight privacy checks, three TFSA-only cases, three fixed-expense cases
+  and two historical-spending API/Explain cases.
+- Production Chromium/API/MCP checks cover saved and browser-edited career
+  selection, an explicit zero-income gap, partial periods, normal ledger values,
+  independent A/B selection, downstream analysis inputs, unavailable and stale
+  rows, reset/refresh, existing Career Independence selection, share-safe export
+  scope and unchanged saved YAML/MCP evidence. All ten MCP tools retain their
+  authorization, pagination, response-budget and privacy checks.
+- Initial validation exposed no-op materialization compatibility and late-response
+  handling; corrected both without weakening assertions. An early HTTP attempt
+  preceded build completion; rerunning after build resolved startup. Chromium's
+  temporary-profile cleanup raced a child exit; bounded filesystem cleanup retries
+  preserve the test outcome. The legacy browser fixture initially exhausted RRSP
+  room for mandatory workplace deposits before its job change; increased only the
+  synthetic opening room to exercise the successful sharing path, retaining the
+  separate shortfall/unavailable cases. No calculation budget or assertion was
+  relaxed.
+- Local Docker build was attempted and denied at the socket. No access workaround
+  or waiver. Hosted exact-head CI/Docker and automation-owned independent review
+  remain required. Owner retains merge, rollout and private acceptance (#48).
+  Generated next-env output is restored; dependency/build output remains ignored.
+
 ## Saved scenario comparison evidence (#104)
 
 - Verified the accepted issue body hash and shared policy at

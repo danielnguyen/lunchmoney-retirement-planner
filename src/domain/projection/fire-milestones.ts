@@ -143,7 +143,9 @@ export function evaluateCareerFunding(inputs: ProjectionInputs, age: number, ret
   const inCareer = (at: number) => at >= age - 1e-8 && at < retirementAge - 1e-8;
   const result = evaluateMilestoneFunding(inputs, {
     cashConstrainedPersonalContributionsAtAge: at => kind !== "active_plan" && at >= age - 1e-8,
-    retainSurplusAtAge: at => kind !== "full" && inCareer(at) && phaseAt(at)?.surplusInvesting === "retain_as_cash",
+    retainSurplusAtAge: at => kind !== "active_plan" && inCareer(at)
+      ? kind !== "full" && phaseAt(at)?.surplusInvesting === "retain_as_cash"
+      : inputs.comparisonPolicy?.retainSurplusIntervals.some(interval => at >= interval.startAge - 1e-8 && at < interval.endAge - 1e-8) ?? false,
     // Coast must survive without adding uncommitted cash to retirement savings.
     consumeUncommittedSurplusAtAge: at => kind === "coast" && inCareer(at),
     onMonth: (month) => {
