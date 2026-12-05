@@ -101,6 +101,7 @@ export type DerivedMetric = {
 };
 
 export type TransactionAuditBreakdown = {
+  accountTreatment?: string;
   categoryId: string;
   categoryName: string;
   accountId: string;

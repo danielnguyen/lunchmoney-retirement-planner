@@ -4,6 +4,43 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Historical spending from excluded account balances (#96)
+
+- Verified the issue body hash against the accepted brief; clean main
+  `f2e38f6f617b8ae3c633a8cdff6c34c32ea61b11`, merged #99 and no competing PR.
+  Work is isolated on `openhands/issue-96`. Read shared AGENTS, authority,
+  workflow, engineering and OpenHands integration at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target rules, roadmap/index,
+  architecture, #82 dependency status and affected baseline/config/audit code.
+- Scope: optional account-mapping boolean, existing expense derivation and
+  audit presentation, synthetic fixtures/tests, production HTTP harness and
+  current documentation. No private inputs, deployment, dependencies, workflow,
+  new financial assumptions or separate MCP capability.
+- `includeHistoricalSpending: true` admits only essential/discretionary historical
+  transactions from an excluded source. Balances, income, saving, debt payments
+  and recurring estimates remain excluded. Existing window requests, signed
+  amounts, category exclusions and deduplication apply. Explain identifies the
+  source treatment; local provenance records the explicit opt-in and window date.
+  Omitted/false mappings and included-account behavior remain compatible.
+- Synthetic saved-YAML/baseline/projection API and Explain checks reconcile the
+  same fixture before/after opt-in: monthly essential/discretionary 20/0 becomes
+  100/40, with identical opening assets and liabilities. Canonical/legacy numeric
+  mapping, separate manual/Plaid sources, dated window boundaries, repayments,
+  refunds, unmapped categories, negative-total rejection and privacy are covered.
+  See [architecture](../docs/architecture.md#historical-spending-from-excluded-accounts-96).
+- Validation: all 1,094 tests across 60 files passed (70.82 seconds), plus
+  typecheck, lint, production build and Compose config. Production HTTP passed
+  eight export checks, three existing scheduled-expense cases and two new
+  historical-spending projection/API-to-Explain cases. Production MCP passed
+  all nine tools, authorization, pagination, parity and privacy checks.
+- Initial synthetic fixture validation exposed incompatible debt-payment handling;
+  the fixture now uses the supported category route. Initial test-only typecheck
+  errors were corrected. No validation, financial rule or time limit was weakened.
+  Generated next-env output was restored; dependency/build outputs are ignored.
+- Local Docker build was attempted and denied at its socket; no bypass or waiver.
+  Hosted Docker/CI and independent exact-head review remain automation-owned
+  publication gates. Owner controls merge, deployment and private activation.
+
 ## Fixed recurring expenses (#98)
 
 - Live issue hash matched the accepted brief; #95 merged and no competing PR

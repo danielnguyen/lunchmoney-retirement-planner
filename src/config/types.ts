@@ -205,6 +205,8 @@ export type ContributionPhaseConfig = {
 
 export type AccountMapping = {
   include: boolean;
+  /** Opt in to categorized historical expenses while keeping the balance excluded. */
+  includeHistoricalSpending?: boolean;
   type: PlannerAccountType;
   roles?: AccountRole[];
   monthlyContribution?: number;

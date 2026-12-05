@@ -1,3 +1,6 @@
+import { historicalSpendingFixture } from "./fixtures/historical-spending";
+import { validatePlannerConfig } from "../src/config/loader";
+import { deriveCurrentBaseline } from "../src/domain/baseline/derive";
 import { mortgageRenewalInputs } from "./fixtures/mortgage-renewals";
 import { currentBaselineFixture } from "./fixtures/projection";
 import { buildExplanation } from "../src/domain/explanations/build";
@@ -78,6 +81,32 @@ async function main() {
     // missing-token failure. Body refusals above must never reach that path.
     await check(port, auth, 502);
     await check(port, { ...auth, "content-length": "0" }, 502);
+    const historical = await historicalSpendingFixture();
+    const window = { startDate: "2025-07-01", endDate: "2026-07-01", trailingMonths: 12 };
+    historical.data.transactions = historical.data.transactions.filter(t => t.date >= window.startDate && t.date <= window.endDate);
+    let openingAccounts: unknown;
+    for (const enabled of [false, true]) {
+      historical.config.accountMappings["manual:96"].includeHistoricalSpending = enabled;
+      const baseline = deriveCurrentBaseline(validatePlannerConfig(historical.config), historical.data, window, window.endDate);
+      const response = await fetch(`http://127.0.0.1:${port}/api/v1/projections`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ inputs: baseline.projectionInputs }),
+      });
+      assert.equal(response.status, 200);
+      const projection = await response.json() as ProjectionResult;
+      assert.equal(baseline.projectionInputs.monthlyEssentialSpendingToday, enabled ? 100 : 20);
+      assert.equal(baseline.projectionInputs.monthlyDiscretionarySpendingToday, enabled ? 40 : 0);
+      if (!enabled) openingAccounts = baseline.projectionInputs.accounts;
+      else assert.deepEqual(baseline.projectionInputs.accounts, openingAccounts);
+      assert.ok(!baseline.projectionInputs.liabilities.some(a => a.id === "manual:96"));
+      for (const target of ["baseline-essential", "baseline-discretionary"] as const) {
+        const explanation = buildExplanation(target, { baseline, inputs: baseline.projectionInputs,
+          projection, overrides: {}, displayMode: "nominal", selectedAllocationYear: 2026 });
+        const rows = explanation.dataSections!.find(s => s.title === "Category and account audit")!.rows;
+        assert.equal(rows.reduce((sum, row) => sum + Number(row.trailingTotal), 0),
+          target === "baseline-essential" ? (enabled ? 1200 : 240) : (enabled ? 480 : 0));
+      }
+    }
     const inputs = mortgageRenewalInputs();
     inputs.events = [{ id: "synthetic-bill", label: "Synthetic bill", direction: "outflow", amountNominal: 100,
       schedule: { cadence: "biweekly", firstDate: "2026-01-02", endDate: "2026-03-13" } }];
@@ -97,7 +126,7 @@ async function main() {
     }
 
   });
-  console.log("PASS: eight production HTTP export checks and three fixed-expense projection/API-to-Explain cases.");
+  console.log("PASS: eight production HTTP export checks and three fixed-expense plus two historical-spending projection/API-to-Explain cases.");
 }
 
 void main().catch((error) => {
