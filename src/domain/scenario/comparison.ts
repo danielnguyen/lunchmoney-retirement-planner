@@ -89,7 +89,14 @@ export function materializeComparisonInputs(baseline: ProjectionInputs, scenario
   return validateProjectionInputs(inputs);
 }
 
-export function calculateComparison(baseline: ProjectionInputs, scenarios: ComparisonScenarioConfig[]): ComparisonResult[] {
+export function calculateComparison(baseline: ProjectionInputs, scenarios: ComparisonScenarioConfig[], beforeSimulation: () => void = () => {}): ComparisonResult[] {
+  // Execution limits are request failures, not financial scenario outcomes.
+  // Track callback failures separately so neither domain catch can absorb them.
+  let executionStopped = false;
+  const checkExecution = () => {
+    try { beforeSimulation(); }
+    catch (error) { executionStopped = true; throw error; }
+  };
   const fullHorizon = scenarios.some(s => s.careerTransition !== undefined);
   return scenarios.map((definition) => {
     const result: ComparisonResult = {
@@ -208,7 +215,7 @@ export function calculateComparison(baseline: ProjectionInputs, scenarios: Compa
           annual.unallocatedPersonal += unallocated / factor;
           annual.reconciliationDifference += difference / factor;
         },
-      });
+      }, checkExecution);
       result.summary = projection.summary;
       result.retirementRequirement = projection.retirementRequirement;
       result.lifetimeViable = result.status !== "infeasible" && projection.projectionCompletion.status === "complete" &&
@@ -228,11 +235,12 @@ export function calculateComparison(baseline: ProjectionInputs, scenarios: Compa
               if (flow.outflows.unmetSpending > .005 || flow.outflows.unmetRequiredOutflow > .005 ||
                 (working && (reserveShortfall > .005 || requiredUnallocated || (flow.withdrawals.total > .005 && phase?.kind !== "barista")))) verificationFailed = true;
             },
-          });
+          }, checkExecution);
           result.coastFundingWithoutSurplusToday = verification.retirementRequirement.fundingMarginToday;
           result.coastVerified = !verificationFailed && verification.projectionCompletion.status === "complete" &&
             verification.retirementRequirement.status === "available" && (result.coastFundingWithoutSurplusToday ?? -1) >= -.005;
-        } catch {
+        } catch (error) {
+          if (executionStopped) throw error;
           result.coastVerified = false;
         }
         if (!result.coastVerified) result.status = "infeasible";
@@ -251,6 +259,7 @@ export function calculateComparison(baseline: ProjectionInputs, scenarios: Compa
       result.warnings.push("Personal investing funded by current cash allocates inflows to required outflows first. Any remaining deposits funded by asset withdrawals are separate; fixed-plan balances are not evidence of affordability.");
       result.warnings.push("Tax in this ledger is additional projection-funded tax; payroll deductions are already in net pay. Amounts use today's dollars. When a career scenario is selected all allocation ledgers include the full horizon; otherwise they include working months only; withheld workplace contributions are separate from take-home cash.");
     } catch (error) {
+      if (executionStopped) throw error;
       result.status = "unavailable";
       result.workingLifeFeasible = false;
       result.lifetimeViable = false;

@@ -846,8 +846,8 @@ rows sum deflated monthly values; retirement and terminal milestones and traject
 points come directly from the shared projection result. React renders these domain
 values and does not perform financial calculations.
 
-The comparison is local dashboard data, outside the existing typed export
-allowlist. No storage, new export route, separate solver, background job or
+The comparison remains outside the existing typed export allowlist. Saved results
+are also available through the read-only MCP tool described below. No storage, new export route, separate solver, background job or
 financial defaults are introduced. #35's spending-capacity metric remains explicitly
 not calculated; #36's withdrawal-strategy scope is unchanged.
 
@@ -1068,7 +1068,7 @@ chart markers; career comparison rows describe separate paths in their own table
 
 `app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
 exact Origin validation, bounded request reading and a stateless SDK Streamable
-HTTP transport. Eight typed read-only tools are registered. `src/mcp/planner.ts`
+HTTP transport. Ten typed read-only tools are registered. `src/mcp/planner.ts`
 loads one fresh server baseline per call. The adapters in `src/mcp/analysis.ts`
 clone resolved inputs before invoking existing projection and analysis engines. The output is a separate
 small allowlist, never the full export, inputs, domain error text or source labels.
@@ -1088,6 +1088,57 @@ without it the dashboard curve is unchanged. No financial solver is duplicated.
 Series and risk detail retain partial/incomplete periods and continuation markers,
 with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
+
+
+### Saved configured scenario comparison (#104)
+
+`saved_scenario_comparison` in `src/mcp/scenario-comparison.ts` reads only the
+saved YAML definitions carried by the freshly loaded baseline. It calls the same
+`calculateComparison` as the projection API and browser with the complete saved
+set, so a configured career scenario gives every allocation ledger its existing
+full-horizon semantics. Without a career definition, ledgers contain working
+months only. Browser overrides remain temporary and are never accepted by this tool.
+
+Start with `{ "view": "scorecard" }`. The result explicitly identifies the saved
+source and today's CAD basis. It returns four scenarios per page with numbered
+aliases, calculated/infeasible/unavailable status, feasibility and viability,
+Coast verification, retirement requirement and assets, terminal assets and event
+ages. Missing values stay null; feasibility/viability are null when the browser
+has no summary. Null Coast verification means not selected. Event ages are not
+inferred, and maximum sustainable spending stays not calculated.
+
+Use `{ "view": "cash_flow", "scenario": 1 }` or
+`{ "view": "trajectory", "scenario": 1 }` for twelve actual rows per page.
+Cash flow keeps every existing ledger field, year and month count. Trajectory
+keeps the engine's reported annual ages and financial assets, including its actual
+endpoints. Neither view fills missing periods or manufactures terminal balances.
+Numbers retain domain precision; browser ledgers display cents and scorecard and
+trajectory amounts display whole dollars. Trajectory tooltips display cents.
+
+Repeat the same view and selector with `nextOffset` until it is null. Supplying
+`evidenceFingerprint` rejects a continuation if resolved inputs, saved definitions
+(including order), source date or source window changed. The digest is returned
+on every page; aliases are meaningful only within that fingerprint. Empty saved
+lists produce an explicit empty scorecard; out-of-range scenarios produce a fixed
+error. Offsets beyond the available rows return an empty terminal page.
+
+The adapter explicitly selects scalars and never forwards raw labels, IDs,
+definitions, employment details, active inputs or arbitrary warning/error text.
+Existing allowlisted baseline warning codes remain available. At most twenty saved
+definitions are evaluated per call, with the shared 30-second/two-million-month
+simulation budget threaded through comparison projections and Coast verification.
+Budget callback failures escape both scenario catches and become a sanitized MCP
+request error with no successful page, rather than financial infeasibility or an
+empty end-of-stream result. Genuine domain failures retain their existing states.
+Larger saved sets return a sanitized limit error rather than silently truncating.
+Existing request, result, authorization and origin limits remain unchanged.
+
+`tests/mcp-scenario-comparison.test.ts` checks API parity, full/working horizons,
+continuation identity, bounds and missing rows. `tests/mcp-http.ts` invokes
+`tests/scenario-comparison-http.ts` against production HTTP and Chromium, using
+only disposable synthetic saved YAML. It compares rendered scorecards and ledger/
+trajectory cells with API and MCP values, and verifies temporary browser edits
+change browser results without changing the saved file or subsequent MCP result.
 
 
 ## Fixed nominal expense schedules (#98)

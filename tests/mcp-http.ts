@@ -1,3 +1,4 @@
+import { verifySavedComparison } from "./scenario-comparison-http";
 import { baselineReconciliationSections } from "../src/domain/explanations/baseline-reconciliation";
 import { mkdir } from "node:fs/promises";
 import type { CurrentBaseline } from "../src/domain/baseline/types";
@@ -9,7 +10,7 @@ import { renewalTreatment } from "./fixtures/mortgage-renewals";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -18,6 +19,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 async function main() {
+// Next discovers standalone static files at startup, before any browser visit.
+await cp(resolve(".next/static"), resolve(".next/standalone/.next/static"), { recursive: true });
 const token = "synthetic-mcp-http-credential", exportToken = "synthetic-export-http-credential";
 const directory = await mkdtemp(join(tmpdir(), "planner-mcp-"));
 const active = join(directory, "active.yaml"), fixturePath = join(directory, "baseline.json"), readsPath = join(directory, "reads");
@@ -100,7 +103,7 @@ try {
     const client = new Client({ name: "synthetic-acceptance", version: "1.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
     try {
-      const list = await client.listTools(); assert.equal(list.tools.length, 9);
+      const list = await client.listTools(); assert.equal(list.tools.length, 10);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
@@ -309,12 +312,13 @@ try {
       for (const marker of ["synthetic-private", "manual:", token, "synthetic-lunch-token"]) assert(!exportText.includes(marker));
       await writeFile(active, original);
       assert.deepEqual(await summarize(), b, "Restored legacy terms retain summary parity");
+      await verifySavedComparison(origin, active, client);
       await fixture(true);
       const failed = await client.callTool({ name: "saved_plan_summary", arguments: {} });
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all nine tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all ten tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

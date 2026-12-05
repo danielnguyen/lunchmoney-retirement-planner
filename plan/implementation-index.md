@@ -4,6 +4,75 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved scenario comparison evidence (#104)
+
+- Verified the accepted issue body hash and shared policy at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82 and the linked P1 plan. No competing open PR. Started from
+  clean main `3fb1f80b58ef3e2f772b972721e20242a4f7413b` on
+  `openhands/issue-104` in a checkout separate from the automation bundle.
+- Scope: existing comparison calculation budget hook, MCP scalar adapter/catalog,
+  synthetic unit/API/browser/HTTP acceptance, architecture and this index.
+  No financial formulas, private configuration, exports, existing tool contracts,
+  dependencies, workflows, credentials, integration, deployment or merge changes.
+- `saved_scenario_comparison` reads saved definitions with one refreshed baseline
+  through `calculateComparison`. Four scorecard scenarios or twelve selected
+  cash-flow/trajectory rows per page retain statuses, nulls, real-dollar values,
+  working/full horizons and partial-month counts. Numbered aliases and a digest of
+  resolved inputs, definitions/order and source window support safe continuation;
+  a supplied stale digest is rejected. No domain labels, definitions, employment
+  details or arbitrary warnings/errors cross the allowlist.
+- At most twenty saved definitions use the shared calculation budget. Missing
+  comparisons are explicitly empty; invalid selectors and oversized sets fail
+  safely. Browser edits remain separate and never change the saved MCP inputs.
+- Validation: all 1,120 tests across 63 files passed; typecheck, lint, production
+  build and Compose config passed. Production HTTP/Chromium verified six saved
+  scenarios in both allocation horizons, calculated/infeasible/unavailable states,
+  all rendered scorecard/ledger/trajectory cells, partial periods, trajectory
+  endpoints, deterministic pages, stale-definition/baseline rejection and temporary
+  browser edits without saved-file or MCP-result changes. All ten MCP tools passed
+  authorization, response-budget and privacy checks. Eight production HTTP export
+  checks plus TFSA, fixed-expense and historical-spending API regressions passed.
+- Initial acceptance failures identified an unfunded-liability fixture instead of
+  the intended spending shortfall, invalid excluded-account fixture syntax,
+  Chromium directory setup, selector escaping and a wait that matched Recharts'
+  empty accessibility statuses. Corrected the synthetic harness without changing
+  financial behavior, safeguards or time limits; the complete rerun passed.
+- Restored generated next-env output; build and dependency output remain ignored.
+  Local Docker build was attempted and denied access to `/var/run/docker.sock`;
+  no bypass or waiver. Hosted exact-head Docker/CI and independent review remain
+  required before readiness.
+  Automation owns review requests and labels; owner retains merge/deployment and
+  private financial acceptance.
+
+### PR #105 review corrections
+
+- Recovered the clean requested head `73e2eb324407080ba70b4c4006aa31f9f3da7018`
+  on `openhands/issue-104`. Read current review, both inline findings, discussion
+  and checks directly from GitHub. Hosted CI and Docker passed on that head;
+  no failing hosted check required diagnosis. Shared policy remains at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; #105 is the only open PR.
+- Reproduced the budget findings with failing deterministic HTTP-handler tests:
+  expiry after a successful trajectory page returned a false empty continuation,
+  and expiry at Coast verification turned a passing result into infeasibility.
+  Budget callback failures now escape both comparison catches and reach the
+  existing sanitized MCP request-error boundary without returning any page.
+  Genuine scenario failures and all existing execution limits remain unchanged.
+- Moved standalone static staging before server launch in the production MCP
+  harness. Removed staging from the later browser helper so a warm rerun cannot
+  mask missing startup assets. Scope is the existing comparison execution hook,
+  affected synthetic tests/harness and architecture/index; no financial formulas,
+  private configuration, workflow, dependency or deployment changes.
+- Validation: 118 focused tests and the full 1,122-test suite (63 files) passed.
+  Typecheck, lint, a clean production build and Compose validation passed. Confirmed
+  standalone static assets were absent before the first MCP harness invocation;
+  that first invocation passed all ten tools and production Chromium/API/MCP
+  comparison parity, pagination, privacy and temporary-edit isolation. Eight HTTP
+  export checks plus TFSA, fixed-expense and historical-spending regressions passed.
+- Local Docker build remains denied at the socket; no privilege bypass or waiver.
+  Restored generated next-env output. Revised-head hosted checks and independent
+  re-review remain separate from these implementer corrections.
+
 ## Saved spending audit evidence (#102)
 
 - Verified the accepted issue hash, shared policy at
