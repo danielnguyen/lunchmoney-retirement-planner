@@ -4,6 +4,41 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Registered room and routing over read-only MCP (#94)
+
+- Intake issue SHA-256 matched `a9b9ca3e4c3a0a8cd3488c4ecfa35f669f38f0db3ca25eb5264e6e00f47a930c`.
+  Clean main `9e4bc5b5c6c7bb3f090ce0fec8401f226f6b3750`, no competing PR;
+  isolated checkout on `openhands/issue-94`. Shared AGENTS/workflow/authority/
+  engineering/OpenHands rules read at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`;
+  target rules, roadmap/index, architecture, linked #82 findings and merged #93
+  reviewed. Existing property/external-account holds remain unchanged.
+- Scope: shared registered-room Explain builder, existing bounded reconciliation
+  query and account bridge, synthetic tests/harnesses, architecture and index.
+  Added `registered_room` topic, safe as-of/period evidence, nominal regulatory
+  room and selected-basis contributions. Account routing joins reuse the existing
+  account bridge with planned/unallocated amounts and reconciliation differences.
+  Fixed the stale blanket RRIF-minimum caveat. No formulas, policy, dependencies,
+  private inputs, configuration, workflow, deployment or merge changes.
+- Validation: full suite passed 1,070 tests in 58 files (67.13 seconds); a later
+  pagination regression passed with all 12 focused reconciliation tests.
+  Typecheck, lint and production build passed. Production MCP HTTP checked both
+  bases, shared room rows, continuation, changed-source fingerprints, bounds,
+  authorization and privacy. Production Chromium checked the rendered room
+  tables in both bases across a partial first year, alongside existing income,
+  funding/account and ledger assertions. All eight export HTTP privacy checks
+  passed. Fixtures also cover next-January TFSA restoration, RRSP cap/reductions,
+  unallocated contributions, unavailable/zero room and cent-reconciled routing.
+- Initial synthetic failures were fixture/harness errors: an invalid opening
+  date, simple waterfall left in an advanced scenario, and an invalid-range
+  expectation that needed to assert HTTP rejection. Corrected without changing
+  validation or financial behavior. Local Docker build was denied at the socket;
+  Compose passed. No access workaround attempted.
+- Dependency/rollout compatibility and query joins are documented in
+  [architecture](../docs/architecture.md#registered-room-and-routing-evidence-94).
+  Existing nine tools remain; connected clients refresh discovery after rollout.
+  Automation owns hosted exact-head CI/Docker and separate independent review.
+  Owner controls readiness, merge, deployment and private #82/#48 acceptance.
+
 ## Income and surplus reconciliation evidence (#92)
 
 - Intake: issue SHA-256 matched

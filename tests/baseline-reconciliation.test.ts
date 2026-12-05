@@ -116,3 +116,102 @@ it("fingerprints displayed effective dates but not arbitrary provenance descript
   expect(savedBaselineReconciliation(b, { topic: "income_path" }).evidenceFingerprint).toBe(second.evidenceFingerprint);
   expect(JSON.stringify(second)).not.toContain("private-marker");
 });
+
+
+describe("registered room evidence", () => {
+  it.each(["nominal", "real"] as const)("shares annual Explain rows, dates and account joins in %s", mode => {
+    const b = fixture(), p = b.projectionInputs;
+    p.person.employmentIncomePhases[0].rrspRoomGeneration = {
+      annualEligibleEarnedIncomeToday: 300000, annualPensionAdjustmentToday: 1000,
+      annualOtherRoomReductionToday: 500, annualGrowth: 0,
+    };
+    const result = calculateProjection(p);
+    const sections = baselineReconciliationSections(b, p, result, mode, "registered_room");
+    const explanation = buildExplanation("registered-account-room", { baseline: b, inputs: p, projection: result, displayMode: mode, overrides: {}, selectedAllocationYear: 2027 });
+    expect(explanation.dataSections).toEqual(expect.arrayContaining(sections));
+    const page = savedBaselineReconciliation(b, { topic: "registered_room", mode, fromYear: 2027, throughYear: 2027 });
+    const row = page.rows.find(row => row.year === 2027)!;
+    const annual = result.annual.find(point => point.calendarYear === 2027)!;
+    expect(page.rows.filter(row => row.year !== undefined)).toHaveLength(1);
+    expect(row).toMatchObject({ startDate: annual.period.startDate, endDate: annual.period.endDate,
+      rrspCap: annual.nominal.registeredAccountRoom.rrsp.annualCap,
+      rrspPensionAdjustment: annual.nominal.registeredAccountRoom.rrsp.pensionAdjustment,
+      rrspPriorIncome: annual.nominal.registeredAccountRoom.rrsp.previousYearEligibleEarnedIncome,
+      tfsaAllowed: annual.nominal.registeredAccountRoom.tfsa.allowedContributions,
+      planned: annual[mode].contributions.planned });
+    expect(Number(row.rrspPensionAdjustment)).toBeGreaterThan(0);
+    expect(Math.abs(Number(row.tfsaRoomDifference))).toBeLessThanOrEqual(.01);
+    expect(Math.abs(Number(row.rrspRoomDifference))).toBeLessThanOrEqual(.01);
+    const accounts = savedBaselineReconciliation(b, { topic: "accounts", mode, fromYear: 2027, throughYear: 2027 });
+    expect(accounts.evidenceFingerprint).toBe(page.evidenceFingerprint);
+    for (const account of accounts.rows) {
+      expect(Math.abs(Number(account.difference))).toBeLessThanOrEqual(.01);
+      expect(Math.abs(Number(account.sourceDifference))).toBeLessThanOrEqual(.01);
+      expect(Math.abs(Number(account.destinationDifference))).toBeLessThanOrEqual(.01);
+    }
+    const first = sections[1].rows[0];
+    expect(first.status).toBe("partial_period");
+    expect(Number(first.unallocated)).toBeGreaterThan(0);
+    expect(savedBaselineReconciliation(b, { topic: "registered_room", fromYear: 2200 }).rows.every(row => row.year === undefined)).toBe(true);
+    expect(savedBaselineReconciliation(b, { topic: "registered_room", offset: 100000 }).rows).toEqual([]);
+  });
+  it("distinguishes unavailable room from zero and excludes hostile source text", () => {
+    const b = fixture();
+    const room = b.projectionInputs.registeredAccountRoom!;
+    room.tfsa.startingAvailableRoom.amount = 0;
+    room.tfsa.startingAvailableRoom.sourceDescription = "hostile-secret-marker";
+
+    b.projectionInputs.accounts.forEach(account => { account.label = "hostile-secret-marker"; });
+    const page = savedBaselineReconciliation(b, { topic: "registered_room" });
+    expect(page.rows[0]).toMatchObject({ openingRoom: 0, asOfDate: room.tfsa.startingAvailableRoom.effectiveDate });
+    expect(JSON.stringify(page)).not.toContain("hostile-secret-marker");
+    const r = calculateProjection(b.projectionInputs);
+    delete b.projectionInputs.registeredAccountRoom;
+    const sections = baselineReconciliationSections(b, b.projectionInputs, r, "real", "registered_room");
+    expect(sections).toHaveLength(1);
+    expect(sections[0].rows[0].openingRoom).toBe("Unavailable");
+  });
+});
+
+
+it("exposes next-January TFSA restoration as nominal room in either basis", () => {
+  const b = fixture(), p = b.projectionInputs;
+  p.savingsPolicy = { mode: "advanced" };
+  p.person.employmentIncomePhases[0].annualNetCashToday = 0;
+  p.accounts.forEach(a => { a.contributionPhases = []; a.openingBalance = a.type === "tfsa" ? 600 : 0; });
+  p.contributionWaterfall.mode = "canonical";
+  p.contributionWaterfall.routes = [];
+  p.monthlyEssentialSpendingToday = 100;
+  p.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = 0;
+  for (const mode of ["real", "nominal"] as const) {
+    const page = savedBaselineReconciliation(b, { topic: "registered_room", mode });
+    const annual = page.rows.filter(row => typeof row.year === "number");
+    expect(annual[0].tfsaRestored).toBe(0);
+    expect(annual[1].tfsaRestored).toBe(600);
+    expect(annual[1]).not.toHaveProperty("personalAllowed");
+    const funding = savedBaselineReconciliation(b, { topic: "funding", mode });
+    expect(funding.rows[0].reserveRedirected).toBe("Unavailable");
+  }
+});
+
+
+it("bounds all registered-room pages and invalidates continuation on changed inputs", () => {
+  const b = fixture(); b.projectionInputs = simpleSavingsFixture(240);
+  b.projectionInputs.annualInflation = .025;
+  let offset = 0, fingerprint: string | undefined;
+  const years: number[] = [];
+  do {
+    const page = savedBaselineReconciliation(b, { topic: "registered_room", offset });
+    expect(Buffer.byteLength(JSON.stringify(page))).toBeLessThan(16384);
+    expect(page.rows.length).toBeLessThanOrEqual(12);
+    if (fingerprint) expect(page.evidenceFingerprint).toBe(fingerprint);
+    fingerprint = page.evidenceFingerprint;
+    years.push(...page.rows.flatMap(row => typeof row.year === "number" ? [row.year] : []));
+    if (page.nextOffset === null) break;
+    offset = page.nextOffset;
+  } while (offset < 1000);
+  expect(years.length).toBeGreaterThan(12);
+  expect(new Set(years).size).toBe(years.length);
+  b.projectionInputs.registeredAccountRoom!.tfsa.startingAvailableRoom.amount += 1;
+  expect(savedBaselineReconciliation(b, { topic: "registered_room" }).evidenceFingerprint).not.toBe(fingerprint);
+});

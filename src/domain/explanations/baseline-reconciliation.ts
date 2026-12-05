@@ -1,9 +1,9 @@
 import type { CurrentBaseline } from "../baseline/types";
 import type { ProjectionInputs, ProjectionResult } from "../projection/types";
-import type { DisplayMode } from "../projection/presentation";
+import { buildAnnualChartData, type DisplayMode } from "../projection/presentation";
 import type { ExplanationDataSection } from "./types";
 
-export const reconciliationTopics = ["income_history", "income_path", "funding", "accounts"] as const;
+export const reconciliationTopics = ["income_history", "income_path", "funding", "accounts", "registered_room"] as const;
 export type ReconciliationTopic = typeof reconciliationTopics[number];
 const round = (value: number) => (Math.round((value + Number.EPSILON) * 100) + 0) / 100;
 const safeDate = (value: string | undefined) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "Unavailable";
@@ -15,6 +15,7 @@ const section = (title: string, description: string, rows: ExplanationDataSectio
 // One safe representation shared by Explain and MCP. Never copy labels, IDs,
 // arbitrary provenance text, configuration, or raw transactions across this seam.
 export function baselineReconciliationSections(b: CurrentBaseline, inputs: ProjectionInputs, result: ProjectionResult, mode: DisplayMode, topic: ReconciliationTopic): ExplanationDataSection[] {
+  if (topic === "registered_room") return registeredRoomSections(inputs, result, mode);
   if (topic === "income_history") {
     const audit = b.cashFlowAudit.income, window = b.transactionWindow;
     const monthly: ExplanationDataSection["rows"] = [];
@@ -79,10 +80,155 @@ export function baselineReconciliationSections(b: CurrentBaseline, inputs: Proje
       deposits: bridge?.deposits ?? "Unavailable", withdrawals: bridge?.withdrawals ?? "Unavailable", returns: bridge?.returns ?? "Unavailable",
       inflationAdjustment: bridge?.inflationAdjustment ?? "Unavailable", roundingAdjustment: bridge?.roundingAdjustment ?? "Unavailable", difference: difference ?? "Unavailable",
       reconciled: difference === null ? "unavailable" : Math.abs(difference) <= .01 ? "yes" : "no",
+      planned: detail?.plannedFromAccount ?? 0, unallocated: detail?.unallocatedFromAccount ?? 0,
+      sourceDifference: detail ? round(detail.plannedFromAccount - detail.sourceAccountDeposit - detail.redirectedOut - detail.unallocatedFromAccount) : 0,
+      destinationDifference: detail ? round(detail.depositedIntoAccount - detail.sourceAccountDeposit - detail.redirectedIn - detail.surplusFundedDeposit) : 0,
       contributionDeposits: detail?.depositedIntoAccount ?? 0, cashFunded: detail?.cashFunded ?? 0, incomeWithheld: detail?.incomeWithheld ?? 0,
       plannedSourceDeposits: detail?.sourceAccountDeposit ?? 0, redirectedIn: detail?.redirectedIn ?? 0, redirectedOut: detail?.redirectedOut ?? 0,
       surplusFundedDeposits: detail?.surplusFundedDeposit ?? 0, automaticSweep: inputs.savingsPolicy.mode === "simple" ? view.accountSweepAllocations[account.id] ?? 0 : "Unavailable",
       reserveRedirected: inputs.savingsPolicy.mode === "simple" ? round((detail?.surplusFundedDeposit ?? 0) - (view.accountSweepAllocations[account.id] ?? 0)) : "Unavailable",
     };
   })))];
+}
+
+// Shared annual Explain table: regulatory room and its drivers remain nominal CAD.
+export function registeredRoomSections(inputs: ProjectionInputs, result: ProjectionResult, mode: DisplayMode): ExplanationDataSection[] {
+  const room = inputs.registeredAccountRoom;
+  const opening = section("Registered room at projection start", "Opening room is the resolved as-of amount, not account market value or certified CRA room. Dates describe the supplied opening evidence. Regulatory amounts remain nominal CAD in either display basis.", [
+    { pool: "tfsa", asOfDate: room ? safeDate(room.tfsa.startingAvailableRoom.effectiveDate) : "Unavailable", projectionStart: safeDate(inputs.startDate), openingRoom: room?.tfsa.startingAvailableRoom.amount ?? "Unavailable" },
+    { pool: "rrsp", asOfDate: room ? safeDate(room.rrsp.startingAvailableDeductionRoom.effectiveDate) : "Unavailable", projectionStart: safeDate(inputs.startDate), openingRoom: room?.rrsp.startingAvailableDeductionRoom.amount ?? "Unavailable" },
+  ]);
+  if (!room) return [opening];
+  const simple = inputs.savingsPolicy.mode === "simple";
+  const rows = buildAnnualChartData(inputs, result, mode);
+  const displayedViews = result.annual.map(point => point[mode]);
+  return [opening, {
+        title: "Annual registered room and routing",
+        description:
+          "Regulatory room, room-consuming deposits (TFSA/RRSP allowed) and RRSP generation drivers are nominal CAD; the earned-income rate is a fraction. Other contribution flows use the selected dollar basis. Simple-only fields are omitted in advanced mode; funding/accounts report those unavailable splits explicitly. Join accounts and funding by year on identical resolved inputs, basis and evidence fingerprint.",
+        columns: [
+          { key: "period", label: "Period" },
+          { key: "year", label: "Year" },
+          { key: "startDate", label: "Start date" },
+          { key: "endDate", label: "End date" },
+          { key: "status", label: "Status" },
+          { key: "planned", label: "Planned" },
+          { key: "allowed", label: "Allowed from planned routes" },
+          {
+            key: "surplusFunded",
+            label: "Surplus funded",
+          },
+          { key: "actual", label: "Total actual" },
+          { key: "cashFunded", label: "Cash funded" },
+          { key: "incomeWithheld", label: "Income withheld" },
+          { key: "accountDeposits", label: "Account deposits" },
+          { key: "redirected", label: "Redirected" },
+          { key: "unallocated", label: "Unallocated" },
+          { key: "tfsaOpening", label: "TFSA opening" },
+          { key: "tfsaNew", label: "TFSA new" },
+          { key: "tfsaRestored", label: "TFSA withdrawal restored" },
+          { key: "tfsaClosing", label: "TFSA closing" },
+          { key: "tfsaAllowed", label: "TFSA allowed" },
+          { key: "rrspOpening", label: "RRSP opening" },
+          { key: "rrspPriorIncome", label: "RRSP prior eligible income" },
+          { key: "rrspRate", label: "RRSP earned-income rate" },
+          { key: "rrspCap", label: "RRSP annual cap" },
+          { key: "rrspPensionAdjustment", label: "Pension adjustment" },
+          { key: "rrspOtherReduction", label: "Other reduction" },
+          { key: "rrspGross", label: "Gross generated" },
+          { key: "rrspNew", label: "RRSP new" },
+          { key: "rrspAllowed", label: "RRSP allowed" },
+          { key: "rrspClosing", label: "RRSP closing" },
+          { key: "tfsaRoomDifference", label: "TFSA room difference" },
+          { key: "rrspRoomDifference", label: "RRSP room difference" },
+          ...(simple
+            ? [
+                { key: "positiveCashAvailable", label: "Positive cash available" },
+                { key: "personalPlanned", label: "Personal planned" },
+                { key: "personalAllowed", label: "Personal invested" },
+                { key: "personalUnallocated", label: "Personal unallocated" },
+                { key: "reservePlanned", label: "Reserve planned" },
+                { key: "reserveFunded", label: "Reserve funded" },
+                { key: "reserveRetained", label: "Reserve cash retained" },
+                { key: "reserveRedirected", label: "Reserve invested" },
+                { key: "reserveUnfunded", label: "Reserve unfunded" },
+                { key: "workplacePlanned", label: "Workplace planned" },
+                { key: "workplaceAllowed", label: "Workplace invested" },
+                { key: "workplaceUnallocated", label: "Workplace unallocated" },
+                { key: "unplannedCashRetained", label: "Unplanned cash retained" },
+                { key: "totalInvestmentDeposits", label: "Investment deposits" },
+              ]
+            : []),
+        ],
+        rows: rows.map((row, index) => {
+          const view = displayedViews[index]!;
+          const tfsa = view.registeredAccountRoom.tfsa;
+          const rrsp = view.registeredAccountRoom.rrsp;
+          return {
+            period: row.periodLabel,
+            year: result.annual[index].calendarYear,
+            startDate: result.annual[index].period.startDate,
+            endDate: result.annual[index].period.endDate,
+            status: result.annual[index].period.status,
+            planned: row.plannedContributions,
+            allowed: row.allowedContributions,
+            surplusFunded: row.surplusFundedContributions,
+            actual: row.actualContributions,
+            cashFunded: row.cashFundedContributions,
+            incomeWithheld: row.incomeWithheldContributions,
+            accountDeposits: Object.values(
+              view.accountContributionDetails,
+            ).reduce(
+              (total, detail) => total + detail.depositedIntoAccount,
+              0,
+            ),
+            redirected: row.redirectedContributions,
+            unallocated: row.unallocatedContributions,
+            tfsaOpening: row.tfsaRoomOpening,
+            tfsaNew: row.tfsaRoomNew,
+            tfsaRestored: row.tfsaRoomWithdrawalRestored,
+            tfsaClosing: row.tfsaRoomClosing,
+            tfsaAllowed: row.tfsaAllowedContributions,
+            rrspOpening: row.rrspRoomOpening,
+            rrspPriorIncome: row.rrspPreviousYearEligibleEarnedIncome,
+            rrspRate: row.rrspEarnedIncomeRate,
+            rrspCap: row.rrspAnnualCap,
+            rrspPensionAdjustment: row.rrspPensionAdjustment,
+            rrspOtherReduction: row.rrspOtherRoomReduction,
+            rrspGross: row.rrspGrossGeneratedRoom,
+            rrspNew: row.rrspRoomNew,
+            rrspAllowed: row.rrspAllowedContributions,
+            rrspClosing: row.rrspRoomClosing,
+            tfsaRoomDifference:
+              tfsa.openingRoom +
+              tfsa.annualNewRoom +
+              tfsa.withdrawalRoomRestored -
+              tfsa.allowedContributions -
+              tfsa.closingRoom,
+            rrspRoomDifference:
+              rrsp.openingRoom +
+              rrsp.annualNewRoom -
+              rrsp.allowedContributions -
+              rrsp.closingRoom,
+            ...(simple
+              ? {
+                  positiveCashAvailable: row.positiveCashAvailable,
+                  personalPlanned: row.personalPlanAmount,
+                  personalAllowed: row.personalPlanAllowed,
+                  personalUnallocated: row.personalPlanUnallocated,
+                  reservePlanned: row.reserveBuildingPlanAmount,
+                  reserveFunded: row.reserveBuildingFunded,
+                  reserveRetained: row.reserveCashRetained,
+                  reserveRedirected: row.reservePlanRedirected,
+                  reserveUnfunded: row.reservePlanUnfunded,
+                  workplacePlanned: row.workplacePlanned,
+                  workplaceAllowed: row.workplaceAllowed,
+                  workplaceUnallocated: row.workplaceUnallocated,
+                  unplannedCashRetained: row.unplannedCashRetained,
+                  totalInvestmentDeposits: row.totalInvestmentDeposits,
+                }
+              : {}),
+          };
+        }),
+      }];
 }

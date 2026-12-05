@@ -130,6 +130,51 @@ Private payroll/one-off classification, intended contributions and before/after
 saved-plan corroboration remain with the owner/coordinator under #82. No private
 acceptance, deployment, tax-policy change or closure of #48 is claimed.
 
+## Registered room and routing evidence (#94)
+
+Use `saved_baseline_reconciliation` with `topic: "registered_room"`, optional
+`fromYear`/`throughYear`, and `mode: "nominal"` or `"real"`. The annual table is
+shared with **Registered-account room → Explain**, using the same resolved
+projection. The opening rows retain supplied TFSA/RRSP as-of dates and the
+projection start. These rows remain visible outside the selected annual range;
+missing room is `Unavailable`, distinct from an explicit zero.
+
+Room opening/closing, allowance, TFSA restoration, room-consuming deposits
+(`tfsaAllowed`/`rrspAllowed`), RRSP prior eligible income, cap and reductions
+remain nominal CAD in both modes. The earned-income rate is a fraction. Other
+contribution flows use the selected basis. Period start/end and status identify
+partial years. Room differences are the existing Explain reconciliation, not a
+new financial calculation. The RRIF caveat now acknowledges the active model.
+
+Join `registered_room` to `funding` by year and to `accounts` by year/account
+selector, using the same mode and identical `evidenceFingerprint`. Account
+selectors follow the resolved saved-plan account order. The existing account
+balance bridge includes planned source amounts, unallocated amounts, source and
+destination routing differences, cash-funded/withheld deposits, redirection and
+surplus-funded deposits. Reserve redirection and automatic sweep remain separate;
+advanced-mode simple-only splits remain unavailable (omitted in the annual room
+table, explicitly unavailable in funding/accounts). Contributions are subsets of
+account deposits, not additional inflows. These joins explain changes in a
+registered balance without treating regulatory room as a market balance.
+
+The existing twelve-row pagination, saved-plan identity, fresh-source fingerprint,
+authentication and result limits apply. Repeat identical topic, year bounds and
+basis with `nextOffset`; restart all joined queries if the fingerprint changes.
+Raw IDs, names, source descriptions, configuration and transactions are excluded.
+No new endpoint, dependency, financial formula or export field is introduced.
+This is additive to the nine existing tools on MCP SDK 1.32.2, Next 16.2.10 and
+Node >=22. After owner-controlled rollout, connected clients must refresh tool
+discovery or reconnect to discover the added topic. Deployment and private
+financial acceptance remain separate; synthetic parity does not certify CRA room.
+
+The focused reconciliation tests cover nominal/real shared rows, partial periods,
+RRSP cap/reductions, TFSA restoration, missing/zero room, privacy and account
+reconciliation. Existing production MCP and surplus browser harnesses also check
+the shared room rows; the HTTP harness covers page continuation, changed source,
+invalid/ranged requests and authorization. Run the #92 commands above with the
+normal validation and export-privacy suite. Independent exact-head review and
+hosted CI remain publication gates owned by the automation.
+
 ## Canadian calculation benchmark and dashboard/MCP parity (#89)
 
 This synthetic audit checks the supported arithmetic, not a personal retirement

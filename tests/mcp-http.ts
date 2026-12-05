@@ -156,7 +156,7 @@ try {
           fromYear = page.nextYear === null ? undefined : Number(page.nextYear);
         } while (fromYear !== undefined);
       }
-      for (const mode of ["real", "nominal"] as const) for (const topic of ["income_history", "income_path", "funding", "accounts"] as const) {
+      for (const mode of ["real", "nominal"] as const) for (const topic of ["income_history", "income_path", "funding", "accounts", "registered_room"] as const) {
         const fromYear = projection.annual[0].calendarYear, throughYear = fromYear + 1;
         const expected = baselineReconciliationSections(baseline, baseline.projectionInputs, projection, mode, topic)
           .flatMap(s => s.rows.map((row): Record<string, string | number> => ({ section: s.title, ...row })))
@@ -171,6 +171,19 @@ try {
         } while (offset < 100000);
         assert.deepEqual(actual, expected, `Explain/API/MCP ${topic} ${mode}`);
       }
+      const roomFirst = await invoke("saved_baseline_reconciliation", { topic: "registered_room" });
+      assert.equal(roomFirst.identity, "saved_plan_with_fresh_source_reads_no_temporary_overrides");
+      const roomNext = await invoke("saved_baseline_reconciliation", { topic: "registered_room", offset: roomFirst.nextOffset ?? 0 });
+      assert.equal(roomFirst.evidenceFingerprint, roomNext.evidenceFingerprint);
+      const emptyRoom = await invoke("saved_baseline_reconciliation", { topic: "registered_room", offset: 100000 });
+      assert.deepEqual(emptyRoom.rows, []);
+      const outsideRoom = await invoke("saved_baseline_reconciliation", { topic: "registered_room", fromYear: 2300, throughYear: 2300 });
+      assert.ok((outsideRoom.rows as Array<Record<string, unknown>>).every(row => row.year === undefined));
+      await assert.rejects(client.callTool({ name: "saved_baseline_reconciliation", arguments: { topic: "registered_room", fromYear: 2028, throughYear: 2027 } }), /invalid_tool_arguments/);
+      accounts[0].to_base += 1; await fixture();
+      const changedRoom = await invoke("saved_baseline_reconciliation", { topic: "registered_room" });
+      assert.notEqual(roomFirst.evidenceFingerprint, changedRoom.evidenceFingerprint);
+      accounts[0].to_base -= 1; await fixture();
       const fireRequest = { retirementAge: baseline.projectionInputs.person.retirementAge,
         stepMonths: 12, fullCppBenefitMultiplier: 1, solveCoastIncome: false, coast: null, barista: null };
       const fire = await project({ fireMilestones: fireRequest }) as FireMilestoneResult;
@@ -278,7 +291,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all nine tools including paginated income/funding/account evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all nine tools including paginated income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }
