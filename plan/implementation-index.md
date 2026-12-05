@@ -4,6 +4,44 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## TFSA-only personal saving (#97)
+
+- Verified the accepted issue body hash, shared rules at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target rules, roadmap/index,
+  architecture, #82 sequence and merged dependency #100/#96. Started from clean
+  main `2da3c4f14b4c720a7530675412f1b1b803dca858` with no competing PR,
+  on `openhands/issue-97` in a separate checkout from the automation bundle.
+- Scope: personal-saving phase configuration/compiler, allocation, shared
+  ledger/Explain/MCP evidence and share-safe export, synthetic tests and current
+  planning docs. No private inputs, external integration, new tax rules,
+  dependencies, workflows, deployment or configuration activation.
+- Optional `contributionRule: tfsa_only` limits the selected personal phase to
+  TFSA room and available cash. Its cash-backed excess stays in operating cash
+  before reserve and automatic sweep allocation; independent dollars retain their
+  existing routes. Omission/`waterfall` preserves prior behavior. Later available
+  room resumes saving. The additive retained-cash ledger field distinguishes
+  cash retained from the unfunded portion of unallocated saving.
+- Synthetic API-to-Explain tests cover full/partial/zero room, insufficient/zero
+  cash, January room and withdrawal restoration, phase boundaries, both cash
+  policies, independent workplace/reserve/sweep allocation, indexing and both
+  dollar bases. Account movements, cash and room reconcile to cents. Schema
+  rejection, old YAML, compiled provenance and export aliases are covered.
+  Schema 13.0 and existing CSV columns remain unchanged; JSON adds the enum and
+  numeric evidence. Private opt-in requires a separate saved-config change.
+- Validation: full suite passed 1,106 tests across 61 files (85.04 seconds).
+  The final focused suite has 13 cases, including stricter invalid-value checks
+  and both-basis reconciliation added after that full run. Typecheck, lint and
+  rebuilt production output passed. Production HTTP passed three new TFSA-only
+  projection/Explain cases plus eight export checks and the existing scheduled
+  expense/historical-spending cases. Production MCP passed all nine tools,
+  authorization, evidence pagination/parity and privacy. Compose config passed.
+- Local Docker build was attempted and denied access to its socket. No bypass or
+  waiver; hosted Docker/CI on the published head and independent review remain
+  required. Initial test fixture/assertion errors were corrected without changing
+  financial checks or time budgets. Generated next-env output is restored and
+  build/dependency artifacts are ignored. Owner retains merge/deployment control;
+  automation owns review requests and workflow labels.
+
 ## Historical spending from excluded account balances (#96)
 
 - Verified the issue body hash against the accepted brief; clean main

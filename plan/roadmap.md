@@ -74,7 +74,7 @@ Resolved typed inputs and projection results are the durable source of truth for
 
 - Starting room is explicit, dated, and authoritative for the projection-start position rather than inferred from balances or added to the current year twice. Annual room generation, carry-forward, TFSA next-year withdrawal restoration, RRSP eligible earned income, dated statutory caps, pension adjustments, and other reductions remain inspectable.
 - Workplace RRSP contributions receive first claim on global RRSP room and unsupported overflow remains unallocated.
-- Personal investing follows TFSA, personal RRSP, then taxable; personal cash never uses the workplace RRSP.
+- Personal investing defaults to TFSA, personal RRSP, then taxable; personal cash never uses the workplace RRSP. An opt-in `tfsa_only` personal phase stops at available TFSA room and keeps its cash-backed excess in operating cash, outside same-month reserve redirection and automatic sweeps (#97).
 - Reserve-building savings remain cash until the indexed combined target is reached and redirect through the personal order at the exact crossing boundary.
 - Only explicit savings plans are invested. Unplanned positive cash remains operating cash, and a missing real taxable destination resolves to a deterministic zero-balance projection-only account.
 - Simple intent-based configuration and advanced routing compatibility are mutually exclusive, deterministic, and resolved before calculation.

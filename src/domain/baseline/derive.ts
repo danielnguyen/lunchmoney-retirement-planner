@@ -1250,6 +1250,7 @@ export function deriveCurrentBaseline(
             ? monthlyContribution
             : phase.monthlyAmountToday,
         funding: phase.funding,
+        ...("contributionRule" in phase && (phase.contributionRule === "tfsa_only" || phase.contributionRule === "waterfall") ? { contributionRule: phase.contributionRule } : {}),
         indexingRate: phase.indexingRate,
       })) ??
       (monthlyContribution > 0 && contributionFunding
@@ -1351,6 +1352,11 @@ export function deriveCurrentBaseline(
                 : `${fallbackDescription} from the configured monthly contribution`,
               window.endDate,
             );
+      if (phase.contributionRule !== undefined) {
+        provenance[`${prefix}.contributionRule`] = localValue(
+          phase.contributionRule, "Configured personal saving contribution rule", window.endDate,
+        );
+      }
       provenance[`${prefix}.funding`] = localValue(
         phase.funding,
         configuredPhase

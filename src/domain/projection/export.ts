@@ -262,6 +262,7 @@ const ACCOUNT_PROVENANCE_FIELDS = new Set([
   "roles",
 ]);
 const CONTRIBUTION_PHASE_PROVENANCE_FIELDS = new Set([
+  "contributionRule",
   "label",
   "startAge",
   "endAge",
@@ -909,6 +910,7 @@ function safeAccountInput(
         endAge: phase.endAge,
         monthlyAmountToday: phase.monthlyAmountToday,
         funding: phase.funding,
+        ...(phase.contributionRule === undefined ? {} : { contributionRule: allowedValue(phase.contributionRule, ["waterfall", "tfsa_only"] as const, "personal contribution rule") }),
         indexingRate: phase.indexingRate,
       };
     }),
@@ -2457,6 +2459,9 @@ function safeProvenanceValue(
       /^\d{4}-\d{2}-\d{2}$/.test(value)
     ) {
       return value;
+    }
+    if (field.finalField === "contributionRule") {
+      return allowedValue(value, ["waterfall", "tfsa_only"] as const, "personal contribution rule");
     }
     if (field.finalField === "funding") {
       return allowedValue(value, CONTRIBUTION_FUNDING, "provenance contribution funding");

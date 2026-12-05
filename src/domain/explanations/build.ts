@@ -232,6 +232,7 @@ function contributionPhaseRows(context: ExplanationContext) {
         endAge: phase.endAge,
         monthlyAmount: phase.monthlyAmountToday,
         funding: phase.funding === "cash" ? "Cash-funded" : "Income-withheld",
+        contributionRule: phase.contributionRule === "tfsa_only" ? "TFSA only; excess stays cash" : "Configured waterfall",
         indexing: percent.format(phase.indexingRate),
         source: `${sourceLabel(details.sourceType)}${compatibilityFallback ? " · Compatibility fallback" : ""}`,
         effectiveDate: details.effectiveDate ?? context.baseline.dataThrough,
@@ -596,6 +597,7 @@ function assetsAtRetirementDocument(context: ExplanationContext): ExplanationDoc
           { key: "endAge", label: "End age" },
           { key: "monthlyAmount", label: "Monthly amount" },
           { key: "funding", label: "Funding" },
+          { key: "contributionRule", label: "Contribution rule" },
           { key: "indexing", label: "Indexing" },
           { key: "source", label: "Source" },
           { key: "effectiveDate", label: "Effective date" },
@@ -1485,6 +1487,7 @@ function baselineMetricDocument(
           refreshedPhase?.monthlyAmountToday ?? accountAudit?.monthlyAverage ?? 0,
         activeMonthlyAverage: phase.monthlyAmountToday,
         funding: phase.funding === "cash" ? "Cash-funded" : "Income-withheld",
+        contributionRule: phase.contributionRule === "tfsa_only" ? "TFSA only; excess stays cash" : "Configured waterfall",
         source: sourceLabel(details.sourceType),
       }];
     });
@@ -1557,6 +1560,7 @@ function baselineMetricDocument(
             { key: "refreshedMonthlyAverage", label: "Refreshed monthly" },
             { key: "activeMonthlyAverage", label: "Active monthly" },
             { key: "funding", label: "Funding" },
+            { key: "contributionRule", label: "Contribution rule" },
             { key: "source", label: "Source" },
           ],
           rows: activeRows,
@@ -1572,6 +1576,7 @@ function baselineMetricDocument(
             { key: "endAge", label: "End age" },
             { key: "monthlyAmount", label: "Monthly amount" },
             { key: "funding", label: "Funding" },
+            { key: "contributionRule", label: "Contribution rule" },
             { key: "indexing", label: "Indexing" },
             { key: "source", label: "Source" },
           ],
@@ -2131,11 +2136,13 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
           { key: "phase", label: "Active phase" },
           { key: "monthlyContribution", label: "Active monthly contribution" },
           { key: "funding", label: "Funding" },
+          { key: "contributionRule", label: "Contribution rule" },
         ],
         rows: activeContributionPhases.map(({ account, phase }) => ({
           account: account.label,
           phase: phase.label,
           monthlyContribution: phase.monthlyAmountToday,
+          contributionRule: phase.contributionRule === "tfsa_only" ? "TFSA only; excess stays cash" : "Configured waterfall",
           funding:
             phase.funding === "income_withheld" ? "Income-withheld" : "Cash-funded",
         })),
@@ -2149,6 +2156,7 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
           { key: "endAge", label: "End age" },
           { key: "monthlyAmount", label: "Monthly amount" },
           { key: "funding", label: "Funding" },
+          { key: "contributionRule", label: "Contribution rule" },
           { key: "indexing", label: "Indexing" },
           { key: "source", label: "Source" },
         ],
@@ -2291,6 +2299,7 @@ function burndownDocument(context: ExplanationContext): ExplanationDocument {
           { key: "endAge", label: "End age" },
           { key: "monthlyAmount", label: "Monthly amount" },
           { key: "funding", label: "Funding" },
+          { key: "contributionRule", label: "Contribution rule" },
           { key: "indexing", label: "Indexing" },
           { key: "source", label: "Source" },
         ],
@@ -2441,7 +2450,7 @@ function ledgerDocument(context: ExplanationContext): ExplanationDocument {
           { column: "Redirected", meaning: "Policy-generated surplus deposited into the configured non-registered destination." },
           { column: "Reserve target", meaning: "Active indexed reserve target at the period boundary." },
           { column: "Positive cash available", meaning: "Positive cash available to explicit cash-funded plans in simple mode." },
-          { column: "Personal plan", meaning: "Explicit personal planned, invested, and unallocated amounts." },
+          { column: "Personal plan", meaning: "Explicit personal planned, invested, and unallocated amounts. Personal retained cash is the cash-backed portion rejected by a TFSA-only rule; unallocated also includes any unfunded plan amount." },
           { column: "Reserve-building plan", meaning: "Explicit reserve planned, funded, retained, redirected, and unfunded amounts." },
           { column: "Workplace plan", meaning: "Explicit income-withheld workplace planned, invested, and unallocated amounts." },
           { column: "Target funding retained", meaning: "Cash retained to close the indexed operating and combined reserve shortfalls without double-counting overlapping roles." },
@@ -2481,6 +2490,7 @@ function ledgerDocument(context: ExplanationContext): ExplanationDocument {
           { key: "personalPlanAmount", label: "Personal planned" },
           { key: "personalPlanAllowed", label: "Personal invested" },
           { key: "personalPlanUnallocated", label: "Personal unallocated" },
+          { key: "personalRetainedAsCash", label: "Personal retained cash" },
           { key: "reserveBuildingPlanAmount", label: "Reserve planned" },
           { key: "reserveBuildingFunded", label: "Reserve funded" },
           { key: "reserveCashRetained", label: "Reserve cash retained" },
@@ -2687,6 +2697,7 @@ function surplusAllocationDocument(
     personalPlanned: row.personalPlanAmount,
     personalAllowed: row.personalPlanAllowed,
     personalUnallocated: row.personalPlanUnallocated,
+    personalRetainedAsCash: row.personalRetainedAsCash,
     reservePlanned: row.reserveBuildingPlanAmount,
     reserveFunded: row.reserveBuildingFunded,
     reserveRetainedAsCash: row.reserveCashRetained,
@@ -2885,6 +2896,7 @@ function surplusAllocationDocument(
                 { key: "personalPlanned", label: "Personal planned" },
                 { key: "personalAllowed", label: "Personal invested" },
                 { key: "personalUnallocated", label: "Personal unallocated" },
+                { key: "personalRetainedAsCash", label: "Personal retained cash" },
                 { key: "reservePlanned", label: "Reserve planned" },
                 { key: "reserveFunded", label: "Reserve funded" },
                 { key: "reserveRetainedAsCash", label: "Reserve cash retained" },
@@ -3125,7 +3137,7 @@ function surplusAllocationDocument(
         ? [
             preview.unplannedCash,
             "Workplace RRSP has first claim on the global RRSP room pool, overflow is unallocated, and personal cash never uses the workplace RRSP.",
-            "Personal investing follows TFSA → personal RRSP → taxable. The taxable destination may be an imported account or a zero-balance projection-only account.",
+            "Personal investing defaults to TFSA → personal RRSP → taxable. A TFSA-only phase retains its cash-backed excess in operating cash, excluded from reserve redirection and automatic sweeps that month. The taxable destination may be an imported account or a zero-balance projection-only account.",
           ]
         : [
             "Advanced mode preserves its explicitly configured surplus-routing behavior, with registered-account room constraining TFSA and RRSP/RRIF destinations.",
@@ -3544,7 +3556,7 @@ function registeredAccountRoomDocument(
     },
     formula:
       simple
-        ? "Personal planned = allowed + unallocated; workplace planned = allowed + unallocated; funded reserve plan = cash retained + investment deposits; total actual investments = personal allowed + workplace allowed + reserve-plan investment deposits + unplanned sweep deposits = cash funded + income withheld = sum of account deposits; positive cash = personal allowed + reserve funded + unplanned retained cash + unplanned swept cash; closing room = opening + new + restored withdrawals − room-consuming contributions"
+        ? "Personal planned = allowed + unallocated; workplace planned = allowed + unallocated; funded reserve plan = cash retained + investment deposits; total actual investments = personal allowed + workplace allowed + reserve-plan investment deposits + unplanned sweep deposits = cash funded + income withheld = sum of account deposits; positive cash = personal allowed + personal retained cash + reserve funded + unplanned retained cash + unplanned swept cash; closing room = opening + new + restored withdrawals − room-consuming contributions"
         : "Planned = allowed + unallocated; total actual = allowed + surplus funded = cash funded + income withheld = sum of account deposits; each source and destination route reconciles; closing room = opening + new + restored withdrawals − room-consuming contributions",
     steps: [
       {
@@ -3998,7 +4010,7 @@ function registeredAccountRoomDocument(
         ? [
             preview.unplannedCash,
             "Workplace RRSP contributions consume the global RRSP room pool first. Workplace overflow is visibly unallocated and is not redirected or deposited as cash.",
-            "Personal investing follows TFSA → personal RRSP → taxable and never uses the workplace RRSP account.",
+            "Personal investing defaults to TFSA → personal RRSP → taxable and never uses the workplace RRSP account. A TFSA-only phase stops at available TFSA room and retains the cash-backed excess.",
             "Reserve-building savings stay in reserve until the combined indexed target is reached; any crossing amount follows the personal order in the same month.",
             `The taxable destination is ${preview.taxableDestination}.`,
           ]
