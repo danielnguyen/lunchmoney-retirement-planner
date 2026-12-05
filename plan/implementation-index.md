@@ -4,6 +4,50 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved home equity and liability schedule evidence (#120)
+
+- Started from clean merged main `de37a663010a6f145d63039958b5806bf12040c6`
+  on `openhands/issue-120`, with no competing open PR. Accepted issue SHA-256:
+  `a34a4d930706794061c62e66be40c23f755db88ee985d02af76f27e2031b97f3`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 evidence plan and merged mortgage/debt PRs #86/#88.
+- Scope: shared liability Explain/term mappings, read-only MCP adapter/catalog,
+  synthetic unit and production Chromium/API/MCP tests, architecture and this
+  index. No formula, mortgage assumption, schema, property source, integration,
+  chart design, risk, private finance, dependencies, workflows, deployment or #90
+  changes. Validation commands remain the repository-required suite, typecheck,
+  lint, build, Docker, Compose and production MCP/export checks.
+- `saved_home_liability_evidence` returns annual home/debt balances and payment
+  flows, the retirement snapshot, loan Explain/payoff rows or nominal dated
+  terms. Four-row pages preserve basis, period boundaries, partial/stopped states
+  and saved-input/source/selector identity. Neutral loan aliases remove labels
+  and identifiers. Home equity stays excluded from funding; principal is not
+  counted again as consumption. The full projection's existing reconciliation
+  accompanies the selected evidence.
+- Validation: 1,192 tests across 71 files passed on the isolated full rerun;
+  typecheck, lint, production build, Compose and diff checks passed. Production
+  Chromium/API/MCP verified the new chart tooltip, retirement figures, annual
+  loan Explain and nominal terms in both bases, plus payoff, other debt,
+  no residence/linked mortgage, partial/stopped periods, ranges, pagination,
+  stale sources/selectors, privacy and temporary browser mortgage-edit isolation.
+  All sixteen tool contracts and existing tax/RRIF/reserve/withdrawal/comparison
+  production regressions passed, including sanitized deadline failure without
+  partial evidence. Production export checks passed eight privacy cases, six
+  savings cases, three fixed-expense and two historical-spending cases.
+- Initial synthetic tests caught an invalid pre-retirement stopped case and a
+  wrong status expectation. HTTP testing caught a config account-type mismatch,
+  an empty employment phase, and browser interactions that assumed a period-label
+  tooltip and slider rather than this chart's year label and number input. These
+  fixtures/interactions were corrected without application changes or relaxed
+  assertions/budgets. One existing dashboard test timed out during overlapping
+  validation; the full isolated rerun passed without changing that test.
+- Generated next-env output was restored; dependency/build artifacts are ignored.
+  Exact tested head is recorded in the PR. Local Docker build was attempted and
+  denied at the socket. No bypass or waiver;
+  hosted exact-head Docker and independent review remain required. Owner retains
+  merge, rollout and #48 private acceptance; automation owns labels/review dispatch.
+
 ## Saved reserve targets and surplus allocation evidence (#118)
 
 - Started from clean merged main `e9fe1b3fb3ebbe85530d0621f8dac3f5b862cbc6`

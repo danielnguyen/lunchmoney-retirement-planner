@@ -1133,6 +1133,42 @@ with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
 
+### Saved home equity and liability evidence (#120)
+
+`saved_home_liability_evidence` presents the saved annual home/debt chart
+(`annual`), the dashboard retirement snapshot (`retirement`), per-loan annual
+Explain rows and payoff (`loans`), and dated nominal agreement terms (`terms`).
+It reuses `buildAnnualChartData`, `liabilityExplainRow`, `liabilityTerms` and
+`buildBalanceSheetReconciliation`. The Explain drawer shares the extracted loan
+and term mappings. No financial calculation, chart, schema or source is changed.
+
+Annual, retirement and loan views accept real (default) or nominal CAD and inclusive
+year bounds. Terms always use nominal payments and fractional annual rates, and
+reject year bounds: effective dates and exclusive ends describe the agreement,
+not annual projected cash. Four-row pages bind the saved inputs, source window,
+view, basis, loan selector and year bounds to `evidenceFingerprint`. Loan aliases
+follow saved liability order; labels and raw identifiers are omitted. The existing
+MCP authentication, source deadlines, calculation and response limits apply.
+
+Annual balances use the reported period end and retain partial/stopped status.
+Loan rows distinguish an unavailable schedule from zero; payoff is null when no
+payoff is recorded. No-residence and no-linked-mortgage states are explicit. The
+retirement view preserves the planner snapshot date and flow-period meaning,
+including a snapshot before retirement when the path stops. Reconciliation covers
+the full projection in the requested basis, independently of page selection.
+Residence value less linked mortgage is home equity; mortgage plus other debt is
+total liabilities. Regular payment splits into interest and principal, and lump
+sums reduce principal separately. Principal is not a second consumption expense;
+home equity remains excluded from retirement funding.
+
+Synthetic tests compare the normal API, production Chromium chart/tooltip,
+retirement figures and every loan Explain cell with MCP in both bases. They cover
+dated renewals, other debt, payoff, no linked mortgage/residence, incomplete
+periods, pagination, stale sources/selectors, privacy, deadlines and temporary
+browser changes leaving saved evidence unchanged. Run `tests/mcp-http.ts` after
+the production build; export privacy remains in `tests/export-http.ts`. Owner
+rollout and client discovery refresh remain separate from this saved read tool.
+
 ### Saved reserve targets and surplus allocation (#118)
 
 `saved_reserve_evidence` exposes the saved surplus-policy chart and its annual
