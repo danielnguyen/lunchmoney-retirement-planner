@@ -4,6 +4,43 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved annual tax calculation and funded-tax bridge (#114)
+
+- Started from clean merged main `b16a87f3466100887e614eab6a9812c673ef9352`
+  on `openhands/issue-114`, with no competing open PR. Accepted issue SHA-256:
+  `836d17b9ccb5fad11f2a1397143bf6c894bc9aec5a7533b28df4bca36ff5ec16`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 plan, #108/#112/#48 and merged #25's annual tax contract.
+- Scope: annual tax Explain and Plan details evidence selectors, bounded read-only
+  MCP adapter/catalog, synthetic regression and production browser/API/MCP tests,
+  architecture and this index. No tax formulas, reference policy, private inputs,
+  export allowlist, saved YAML, dependencies, workflows or deployment changes.
+- `saved_annual_tax_evidence` exposes summary, annual calculation/funding and Explain
+  views in nominal tax-year CAD. Four-row pages preserve partial/stopped dates,
+  opening context, reference and coverage provenance, provisional status and
+  full/embedded/funded/recognized tax. Flat compatibility keeps its displayed
+  estimate with progressive fields null; missing years have no rows. Fingerprints
+  bind saved inputs, source window and selectors. Browser overrides remain separate.
+- Focused tests cover API/Explain parity, opening and embedded employment income,
+  taxable distributions, OAS, stopped periods, flat/missing evidence, continuation,
+  privacy and sanitized budget exhaustion. Initial synthetic fixtures violated
+  compatibility, cost-basis and surplus-destination validation; corrected those
+  inputs without relaxing production validation or assertions.
+- Validation: all 1,168 tests across 68 files, typecheck, lint, production build
+  and Compose passed. Production Chromium/API/MCP matched every annual tax Explain
+  and latest Plan details cell in both display bases, with opening/embedded income,
+  distributions and OAS recovery. Pagination, changed selection/saved-input rejection,
+  flat/missing years, response/privacy bounds and temporary tax overrides preserving
+  saved MCP/YAML passed. All thirteen MCP tools and existing withdrawal/comparison
+  browser regressions passed. Production export checks passed eight privacy cases,
+  six savings cases, three fixed-expense and two historical-spending cases.
+- Local Docker build was attempted and denied access to its socket.
+  No bypass or waiver; hosted exact-head Docker/CI and independent review remain
+  required. Owner retains merge, rollout and #48 private acceptance. Automation
+  owns review dispatch and labels. Generated next-env output was restored;
+  dependencies and build output remain ignored.
+
 ## Saved taxable account values and tax-cost evidence (#112)
 
 - Started from clean merged main `9efd895d76aafa96b2f150e1f967abc6759be44e`

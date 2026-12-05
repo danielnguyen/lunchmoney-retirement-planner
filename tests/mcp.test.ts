@@ -90,11 +90,11 @@ describe("MCP boundary", () => {
     } finally { vi.useRealTimers(); }
     expect((await POST(request(rpc("tools/list")))).status).toBe(200);
   });
-  it("initializes and discovers ten typed read-only tools without reading data", async () => {
+  it("initializes and discovers thirteen typed read-only tools without reading data", async () => {
     const init = await result(rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "synthetic", version: "1" } }));
     expect(init.serverInfo.name).toBe("saved-retirement-planner");
     const list = await result(rpc("tools/list"));
-    expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_taxable_evidence", "saved_withdrawal_evidence", "saved_scenario_comparison", "saved_baseline_reconciliation", "saved_plan_summary", "compare_career_scenarios", "saved_plan_assumptions", "saved_projection_series", "fire_milestones", "career_independence", "spending_capacity", "risk_resilience"]);
+    expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_annual_tax_evidence", "saved_taxable_evidence", "saved_withdrawal_evidence", "saved_scenario_comparison", "saved_baseline_reconciliation", "saved_plan_summary", "compare_career_scenarios", "saved_plan_assumptions", "saved_projection_series", "fire_milestones", "career_independence", "spending_capacity", "risk_resilience"]);
     for (const tool of list.tools) { expect(tool.annotations.readOnlyHint).toBe(true); expect(tool.inputSchema.additionalProperties).toBe(false); }
     expect(load).not.toHaveBeenCalled();
   });
@@ -127,6 +127,23 @@ describe("MCP boundary", () => {
       calls = 0;
       vi.mocked(planner.calculationBudget).mockReturnValue(() => { if (++calls === stop) throw new Error("synthetic-private-budget"); });
       const failed = await result(call("saved_taxable_evidence", { view: "accounts" }));
+      expect(failed.isError).toBe(true);
+      expect(failed.structuredContent).toBeUndefined();
+      expect(JSON.stringify(failed)).not.toContain("synthetic-private");
+    }
+  });
+
+  it("sanitizes annual tax evidence budget exhaustion without partial rows", async () => {
+    const { taxableBaseline } = await import("./fixtures/taxable");
+    load.mockResolvedValue(taxableBaseline());
+    let calls = 0;
+    vi.spyOn(planner, "calculationBudget").mockReturnValue(() => { calls++; });
+    expect((await result(call("saved_annual_tax_evidence", { view: "annual" }))).isError).not.toBe(true);
+    const total = calls;
+    for (const stop of [1, total]) {
+      calls = 0;
+      vi.mocked(planner.calculationBudget).mockReturnValue(() => { if (++calls === stop) throw new Error("synthetic-private-budget"); });
+      const failed = await result(call("saved_annual_tax_evidence", { view: "annual" }));
       expect(failed.isError).toBe(true);
       expect(failed.structuredContent).toBeUndefined();
       expect(JSON.stringify(failed)).not.toContain("synthetic-private");

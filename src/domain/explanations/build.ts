@@ -1,3 +1,4 @@
+import { annualTaxExplainRows } from "@/src/domain/projection/annual-tax-evidence";
 import { taxableExplainRows } from "@/src/domain/projection/taxable-evidence";
 import { spendingHistorySections, baselineReconciliationSections, registeredRoomSections } from "./baseline-reconciliation";
 import { resolveLiabilityTerm } from "@/src/domain/projection/liability-interest";
@@ -1091,16 +1092,7 @@ function annualTaxDocument(context: ExplanationContext): ExplanationDocument {
           { key: "embedded", label: "Embedded tax" },
           { key: "funded", label: "Projection-funded tax" },
         ],
-        rows: context.projection.taxation.annual
-          .filter((tax) => tax.mode === "canadian_annual")
-          .map((tax) => ({
-            year: tax.taxYear,
-            period: tax.periodStatus.replaceAll("_", " "),
-            income: tax.fullAnnualTax.taxableIncomeBasis,
-            full: tax.fullAnnualTax.totals.totalTax,
-            embedded: tax.embeddedAnnualTax.totals.totalTax,
-            funded: tax.projectionFundedTax,
-          })),
+        rows: annualTaxExplainRows(context.projection),
       },
       {
         title: "Non-registered return and adjusted-cost-base evidence",

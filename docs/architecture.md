@@ -1133,6 +1133,38 @@ with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
 
+### Saved annual tax evidence (#114)
+
+`saved_annual_tax_evidence` reads the latest tax Plan details (`summary`), annual
+calculation and funding rows (`annual`), or the annual tax table (`explain`).
+`annualTaxExplainRows` is shared with Explain; `taxPayment` selects the existing
+full, embedded and projection-funded amounts for both Plan details and MCP.
+The adapter allowlists the other visible calculation values from the same annual
+result, including recognized cash tax and reconciliation. It performs no tax
+calculation beyond the normal projection and never deflates statutory evidence.
+
+All amounts are nominal tax-year CAD and rates are fractions, regardless of the
+browser display mode. Rows retain completed dates, partial/stopped status and
+reference provenance. Coverage, provisional status and the configured opening
+context year/month/source remain explicit. Ontario tax includes the separately
+reported surtax. Flat compatibility retains the displayed estimate and rate;
+progressive and recognized evidence are null. Missing years produce no rows.
+
+Four-row pages accept an inclusive year range; summary always selects the latest
+period. The fingerprint binds resolved saved inputs, source window and selectors.
+Repeat it with the same selection and `nextOffset` to detect changes between
+pages. Reads use the existing fresh baseline and calculation budget. Existing
+request, response, authorization and export boundaries are unchanged; no arbitrary
+labels, raw inputs or upstream records are returned. Temporary browser changes
+remain separate from saved MCP and YAML.
+
+Synthetic regressions in `tests/mcp-annual-tax.test.ts` cover API/Explain parity,
+opening and embedded employment income, OAS, distributions, pagination,
+flat/missing/stopped periods and selection identity. The existing production
+`tests/taxable-evidence-http.ts` journey also checks annual tax Plan details and
+Explain cells in both browser bases against API/MCP, changed selection and saved
+inputs, and temporary browser tax changes without saved-state changes.
+
 ### Saved taxable investment evidence (#112)
 
 `saved_taxable_evidence` reads the latest Plan details summary, annual totals,
