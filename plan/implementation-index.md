@@ -4,6 +4,44 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Balanced savings reconciliation (#110)
+
+- Started from clean merged main `8e08aa64306bc2d36d5bae8c3640d2f2d198a578`
+  on `openhands/issue-110`, with no open competing PR. Accepted issue SHA-256:
+  `87a44c4c01b4bf679db12fb4bcc7f4bcdab09a94687a10958c833579d7b61714`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, relevant roadmap,
+  index, architecture, #82/#97/#98/#48 and projection history.
+- Scope: savings reconciliation validation in the existing engine, synthetic
+  fixture/API/browser/HTTP regressions, architecture and this index. No financial
+  formulas, cash routing, tolerance, public schemas, private data, configuration,
+  dependencies, workflow permissions, deployment or #90 changes.
+- Reproduced the ordinary endpoint's 400: “Simple savings policy failed to
+  reconcile for 2026 real.” Annual validation now reads raw nominal/real
+  accumulators; retirement validation reads the final working month's raw flows.
+  Monthly checks and `round(abs(difference)) > 0.01` remain unchanged. The same
+  endpoint now returns 200; removing the bill also succeeds.
+- Six focused regressions cover both dollar bases, partial start/end periods,
+  final-working-month snapshots, nonzero personal/workplace/reserve/sweep flows,
+  fixed nominal bills and a second set of synthetic inputs. Independent five-cent
+  cash, deposit and target mismatches still throw. The original rounded annual
+  view still fails the validator, proving the test reaches the defect.
+- An isolated diagnostic compared complete results against the base engine with
+  only its savings assertions disabled: identical outputs for 7/12/17 months.
+  Removed diagnostic files afterward. No financial calculation or output changed.
+- Validation: all 1,146 tests across 66 files, typecheck, lint, production build
+  and Compose config passed. Production HTTP passed three balanced fixed-bill/
+  TFSA-only cases, three existing TFSA-only cases, eight export/privacy checks,
+  three fixed-expense and two historical-spending cases. Production Chromium
+  rendered the new balanced-plan ledger and existing partial/limited/unfunded
+  TFSA cases with API parity; inspected the synthetic ledger capture. Production
+  MCP passed all eleven tools, authorization, pagination, privacy, saved isolation
+  and browser/API/MCP comparison/withdrawal parity in both dollar bases.
+- Local Docker build was attempted and denied access to `/var/run/docker.sock`.
+  No workaround or waiver. Hosted exact-head Docker/CI and independent review
+  remain required. Owner rollout and #48 private replay/financial acceptance are
+  separate pending steps. Only synthetic inputs were used.
+
 ## Saved withdrawal comparison and cash evidence (#108)
 
 - Started from clean main `1ba54fa2079ddcbebaa24862ab1cc5f2b590c4d7` on

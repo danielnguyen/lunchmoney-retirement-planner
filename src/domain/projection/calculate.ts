@@ -1304,7 +1304,9 @@ function assertContributionsReconciled(
   }
 }
 
-function assertSavingsPolicyReconciled(
+// Validate ledger precision: independently rounded report components can differ
+// by multiple cents even when the underlying savings equations balance.
+export function assertSavingsPolicyReconciled(
   view: ProjectionView,
   period: string,
   policy: ProjectionInputs["savingsPolicy"],
@@ -1790,7 +1792,7 @@ function simulateProjection(
     assertContributionsReconciled(nominal, `${calendarYear} nominal`);
     assertContributionsReconciled(real, `${calendarYear} real`);
     assertSavingsPolicyReconciled(
-      nominal,
+      annualNominalFlow,
       `${calendarYear} nominal`,
       inputs.savingsPolicy,
       options.retainSurplusAtAge !== undefined,
@@ -1803,7 +1805,7 @@ function simulateProjection(
     );
     assertLiabilitySchedulesReconciled(real, `${calendarYear} real`);
     assertSavingsPolicyReconciled(
-      real,
+      annualRealFlow,
       `${calendarYear} real`,
       inputs.savingsPolicy,
       options.retainSurplusAtAge !== undefined,
@@ -3904,7 +3906,7 @@ function simulateProjection(
           "retirement snapshot real",
         );
         assertSavingsPolicyReconciled(
-          retirementSnapshot.nominal,
+          monthlyFlow,
           "retirement snapshot nominal",
           inputs.savingsPolicy,
           options.retainSurplusAtAge !== undefined,
@@ -3926,7 +3928,7 @@ function simulateProjection(
           "retirement snapshot real",
         );
         assertSavingsPolicyReconciled(
-          retirementSnapshot.real,
+          retirementRealMonthlyFlow,
           "retirement snapshot real",
           inputs.savingsPolicy,
           options.retainSurplusAtAge !== undefined,

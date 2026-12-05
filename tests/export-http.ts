@@ -1,4 +1,4 @@
-import { simpleSavingsFixture } from "./fixtures/surplus";
+import { balancedSavingsFixture, simpleSavingsFixture } from "./fixtures/surplus";
 import { historicalSpendingFixture } from "./fixtures/historical-spending";
 import { validatePlannerConfig } from "../src/config/loader";
 import { deriveCurrentBaseline } from "../src/domain/baseline/derive";
@@ -82,6 +82,20 @@ async function main() {
     // missing-token failure. Body refusals above must never reach that path.
     await check(port, auth, 502);
     await check(port, { ...auth, "content-length": "0" }, 502);
+    for (const months of [7, 12, 17]) {
+      const inputs = balancedSavingsFixture(months);
+      const response = await fetch(`http://127.0.0.1:${port}/api/v1/projections`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ inputs }),
+      });
+      const projection = await response.json() as ProjectionResult;
+      assert.equal(response.status, 200, JSON.stringify(projection));
+      for (const basis of ["nominal", "real"] as const) {
+        assert.ok(projection.annual[0][basis].savingsPolicy.personalRetainedAsCash > 0);
+        assert.ok(projection.annual[0][basis].savingsPolicy.workplaceAllowed > 0);
+        assert.ok(projection.annual[0][basis].savingsPolicy.unplannedCashSwept > 0);
+      }
+      assert.equal(projection.scheduledExpensePayments!.at(-1)!.amountNominal, 179.87);
+    }
     for (const room of [2000, 400.25, 0]) {
       const inputs = simpleSavingsFixture();
       inputs.accounts[2].contributionPhases[0].contributionRule = "tfsa_only";
@@ -154,7 +168,7 @@ async function main() {
     }
 
   });
-  console.log("PASS: three TFSA-only API-to-Explain cases, eight production HTTP export checks and three fixed-expense plus two historical-spending projection/API-to-Explain cases.");
+  console.log("PASS: three balanced fixed-bill/TFSA-only projection cases, three TFSA-only API-to-Explain cases, eight production HTTP export checks and three fixed-expense plus two historical-spending projection/API-to-Explain cases.");
 }
 
 void main().catch((error) => {
