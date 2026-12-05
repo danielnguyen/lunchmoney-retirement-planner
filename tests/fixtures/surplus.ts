@@ -188,3 +188,24 @@ export function simpleSavingsFixture(months = 1): ProjectionInputs {
   input.events = [];
   return input;
 }
+
+/** Fractional synthetic fixed bill and TFSA-only plan from issue #110. */
+export function balancedSavingsFixture(months = 12): ProjectionInputs {
+  const input = simpleSavingsFixture(months);
+  input.startDate = "2026-01-01";
+  input.annualInflation = 0.02417;
+  input.monthlyEssentialSpendingToday = 721.147;
+  input.person.employmentIncomePhases[0].annualNetCashToday = 63007.13;
+  input.accounts[2].contributionPhases[0].monthlyAmountToday = 747.573;
+  input.accounts[2].contributionPhases[0].contributionRule = "tfsa_only";
+  input.accounts[4].contributionPhases[0].monthlyAmountToday = 1302.449;
+  input.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = 3601.147;
+  input.registeredAccountRoom!.rrsp.startingAvailableDeductionRoom.amount = 60000;
+  if (input.savingsPolicy.mode !== "simple") throw new Error("Synthetic simple policy required");
+  input.savingsPolicy.reserveBuildingPhases[0].monthlyAmountToday = 406.023;
+  input.savingsPolicy.unplannedCash = "sweep_above_targets";
+  input.savingsPolicy.operatingCashTarget = { targetToday: 0, indexingRate: 0 };
+  input.events = [{ id: "synthetic-bill", label: "Synthetic fixed bill", direction: "outflow",
+    amountNominal: 179.87, schedule: { cadence: "biweekly", firstDate: "2026-02-13", endDate: "2026-08-28" } }];
+  return input;
+}

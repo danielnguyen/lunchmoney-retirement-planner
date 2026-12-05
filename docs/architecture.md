@@ -701,6 +701,15 @@ At projection start, owner-supplied room is used without adding the current year
 
 Simple-mode monthly processing gives the workplace RRSP plan first claim on global RRSP room; its overflow is unallocated and never enters cash. The explicit personal plan then uses available cash through personal TFSA → personal RRSP → taxable. The reserve plan compares all reserve members after returns with the indexed target, retains only the funded shortfall in the refill account, and sends any same-month crossing amount through the personal order. If cash is insufficient, the unfunded amount is reported without creating a withdrawal. The explicit unplanned-cash policy either preserves the historical retain-in-operating-cash behaviour or funds the indexed operating and combined reserve targets before sweeping true excess through the personal order. Overlapping operating/reserve roles are counted from actual balances rather than added as separate targets. No account-order lookup selects any policy account.
 
+Savings equations are validated against the unrounded monthly ledger and its
+nominal/real annual accumulators, including partial years. At retirement the
+validator uses the final working month's raw nominal flow and its real-dollar
+conversion, rather than the annual flow or rounded snapshot. Snapshot formatting
+still rounds each reported amount independently. This prevents balanced fixed-bill
+and TFSA-only plans from failing because rounded components differ by multiple
+cents (#110). The existing `round(abs(difference)) > 0.01` rejection threshold,
+cash movements, contribution routing and account balances are unchanged.
+
 A personal phase may opt into `contributionRule: tfsa_only` under
 `savingsPolicy.personalInvesting.phases`. Omission or `waterfall` preserves the
 TFSA → personal RRSP → taxable order. The compiler carries the rule and its dated

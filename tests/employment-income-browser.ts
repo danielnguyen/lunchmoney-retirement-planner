@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { careerPreset } from "../src/domain/scenario/career";
 import { currentBaselineFixture } from "./fixtures/projection";
-import { simpleSavingsFixture } from "./fixtures/surplus";
+import { balancedSavingsFixture, simpleSavingsFixture } from "./fixtures/surplus";
 import { annualTaxCareerInputs, fireInputs, nearFundedAnnualTaxInputs, zeroWorkBoundaryInputs } from "./fixtures/fire-milestones";
 
 async function port() {
@@ -186,17 +186,20 @@ async function main() {
         ["limited-cash", 200, 100.25, true],
         ["unfunded", 200, 400.25, true],
         ["default", 1000, 400.25, false],
+        ["balanced-fixed-bill", 0, 0, true],
       ] as const) {
-        const input = simpleSavingsFixture();
-        if (enabled) input.accounts[2].contributionPhases[0].contributionRule = "tfsa_only";
-        input.accounts[4].contributionPhases[0].monthlyAmountToday = 0;
-        input.person.employmentIncomePhases[0].annualNetCashToday = cash * 12;
-        input.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = room;
-        input.surplusAllocation.targetCashReserveToday = 0;
-        if (input.savingsPolicy.mode !== "simple") throw new Error("fixture");
-        input.savingsPolicy.reserveBuildingPhases = [];
-        input.savingsPolicy.operatingCashTarget = { targetToday: 0, indexingRate: 0 };
-        input.savingsPolicy.unplannedCash = "sweep_above_targets";
+        const input = name === "balanced-fixed-bill" ? balancedSavingsFixture() : simpleSavingsFixture();
+        if (name !== "balanced-fixed-bill") {
+          if (enabled) input.accounts[2].contributionPhases[0].contributionRule = "tfsa_only";
+          input.accounts[4].contributionPhases[0].monthlyAmountToday = 0;
+          input.person.employmentIncomePhases[0].annualNetCashToday = cash * 12;
+          input.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = room;
+          input.surplusAllocation.targetCashReserveToday = 0;
+          if (input.savingsPolicy.mode !== "simple") throw new Error("fixture");
+          input.savingsPolicy.reserveBuildingPhases = [];
+          input.savingsPolicy.operatingCashTarget = { targetToday: 0, indexingRate: 0 };
+          input.savingsPolicy.unplannedCash = "sweep_above_targets";
+        }
         baseline.projectionInputs = input;
         await openPage("overview", "#accounts");
         await evaluate(`(() => {
@@ -214,8 +217,14 @@ async function main() {
           for (const [label, value] of [["Personal planned", saving.personalPlanned], ["Personal invested", saving.personalAllowed], ["Personal retained cash", saving.personalRetainedAsCash]] as const) {
             assert.equal(ledger.cells[ledger.headers.indexOf(label)], money.format(value));
           }
-          assert.equal(saving.personalAllowed, Math.min(1000, room, cash));
-          assert.equal(saving.personalRetainedAsCash, Math.min(1000, cash) - saving.personalAllowed);
+          if (name === "balanced-fixed-bill") {
+            assert.ok(saving.personalAllowed > 0 && saving.personalRetainedAsCash > 0);
+            assert.ok(saving.workplaceAllowed > 0 && saving.reserveRedirected > 0 && saving.unplannedCashSwept > 0);
+            assert.equal(result.annual[0].nominal.outflows.oneTime, 2698.05);
+          } else {
+            assert.equal(saving.personalAllowed, Math.min(1000, room, cash));
+            assert.equal(saving.personalRetainedAsCash, Math.min(1000, cash) - saving.personalAllowed);
+          }
         } else {
           assert.equal(ledger.headers.length, 12);
           assert(!ledger.headers.includes("Personal retained cash"));
