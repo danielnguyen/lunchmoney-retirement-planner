@@ -4,6 +4,70 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## TFSA-only personal saving (#97)
+
+- Verified the accepted issue body hash, shared rules at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target rules, roadmap/index,
+  architecture, #82 sequence and merged dependency #100/#96. Started from clean
+  main `2da3c4f14b4c720a7530675412f1b1b803dca858` with no competing PR,
+  on `openhands/issue-97` in a separate checkout from the automation bundle.
+- Scope: personal-saving phase configuration/compiler, allocation, shared
+  ledger/Explain/MCP evidence and share-safe export, synthetic tests and current
+  planning docs. No private inputs, external integration, new tax rules,
+  dependencies, workflows, deployment or configuration activation.
+- Optional `contributionRule: tfsa_only` limits the selected personal phase to
+  TFSA room and available cash. Its cash-backed excess stays in operating cash
+  before reserve and automatic sweep allocation; independent dollars retain their
+  existing routes. Omission/`waterfall` preserves prior behavior. Later available
+  room resumes saving. The additive retained-cash ledger field distinguishes
+  cash retained from the unfunded portion of unallocated saving.
+- Synthetic API-to-Explain tests cover full/partial/zero room, insufficient/zero
+  cash, January room and withdrawal restoration, phase boundaries, both cash
+  policies, independent workplace/reserve/sweep allocation, indexing and both
+  dollar bases. Account movements, cash and room reconcile to cents. Schema
+  rejection, old YAML, compiled provenance and export aliases are covered.
+  Schema 13.0 and existing CSV columns remain unchanged; JSON adds the enum and
+  numeric evidence. Private opt-in requires a separate saved-config change.
+- Validation: full suite passed 1,106 tests across 61 files (85.04 seconds).
+  The final focused suite has 13 cases, including stricter invalid-value checks
+  and both-basis reconciliation added after that full run. Typecheck, lint and
+  rebuilt production output passed. Production HTTP passed three new TFSA-only
+  projection/Explain cases plus eight export checks and the existing scheduled
+  expense/historical-spending cases. Production MCP passed all nine tools,
+  authorization, evidence pagination/parity and privacy. Compose config passed.
+- Local Docker build was attempted and denied access to its socket. No bypass or
+  waiver; hosted Docker/CI on the published head and independent review remain
+  required. Initial test fixture/assertion errors were corrected without changing
+  financial checks or time budgets. Generated next-env output is restored and
+  build/dependency artifacts are ignored. Owner retains merge/deployment control;
+  automation owns review requests and workflow labels.
+
+### PR #101 normal-ledger review correction
+
+- Recovered clean `openhands/issue-97` at requested head
+  `884bcd96a9f73b18939a079082dba9153572a62a`. Read #97, current PR discussion,
+  independent review and inline comments (none). Shared-policy revision remains
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`. Both hosted validate and Docker
+  passed on that original head; there were no failing-check logs to diagnose.
+- The coordinator and independent reviewer identified the same P1: ordinary
+  ledger rendering omitted the existing planned/deposited/retained personal
+  values. Added those three columns only when a TFSA-only phase is configured,
+  using resolved annual rows and cent precision. A short explanation distinguishes
+  actual retained cash from unfunded saving and identifies personal deposits as
+  a subset of actual contributions. Default columns and CSV schema are unchanged.
+- Five rendered-dashboard tests use the projection API for partial room,
+  insufficient cash with/without retained cash, zero cash and default layout.
+  Production Chromium verifies four corresponding journeys against real HTTP
+  results, including horizontal access to all three columns. Synthetic captures
+  were inspected; partial-room output is 1,000 planned / 400.25 invested / 599.75
+  retained, and limited cash is 1,000 / 100.25 / 99.75. No private inputs used.
+- Validation: all 1,112 tests across 62 files passed (88.60 seconds), typecheck,
+  lint, production build, Compose config and production HTTP export/TFSA/expense/
+  historical-spending checks passed. Local Docker build was attempted and denied
+  socket access; hosted Docker and CI must pass again on the revised head.
+  Independent exact-head review remains separate. No financial engine, export
+  serializer, dependency, workflow, label, merge or deployment changes.
+
 ## Historical spending from excluded account balances (#96)
 
 - Verified the issue body hash against the accepted brief; clean main

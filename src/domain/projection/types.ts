@@ -89,6 +89,7 @@ export type PersonInput = {
 };
 
 export type ContributionPhase = {
+  contributionRule?: "waterfall" | "tfsa_only";
   phaseLocalIndexing?: boolean;
   id: string;
   label: string;
@@ -627,6 +628,7 @@ export type SavingsPolicyBreakdown = {
   personalPlanned: number;
   personalAllowed: number;
   personalUnallocated: number;
+  personalRetainedAsCash: number;
   reservePlanned: number;
   reserveFunded: number;
   reserveRetainedAsCash: number;
@@ -1772,6 +1774,12 @@ export function validateProjectionInputs(value: unknown): ProjectionInputs {
     for (const [index, phase] of account.contributionPhases.entries()) {
       const field = `contributionPhases[${index}] for ${account.id}`;
       if (phase.phaseLocalIndexing !== undefined && typeof phase.phaseLocalIndexing !== "boolean") throw new Error(`${field}.phaseLocalIndexing must be boolean`);
+      if (phase.contributionRule !== undefined &&
+          (!["waterfall", "tfsa_only"].includes(phase.contributionRule) ||
+           input.savingsPolicy.mode !== "simple" ||
+           account.id !== input.savingsPolicy.personalTfsaAccountId || phase.funding !== "cash")) {
+        throw new Error(`${field}.contributionRule is only supported for simple personal TFSA saving`);
+      }
       assertNonEmptyString(`${field}.id`, phase.id);
       assertNonEmptyString(`${field}.label`, phase.label);
       if (contributionIds.has(phase.id)) {

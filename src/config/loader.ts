@@ -648,7 +648,14 @@ function savingsPlanPhases(
   return value.map((raw, index) => {
     const phaseField = `${field}[${index}]`;
     const item = record(raw, phaseField);
+    if (item.contributionRule !== undefined &&
+        (field !== "savingsPolicy.personalInvesting.phases" ||
+         (item.contributionRule !== "waterfall" && item.contributionRule !== "tfsa_only"))) {
+      throw new PlannerRuntimeError("invalid_planner_config",
+        `${phaseField}.contributionRule must be waterfall or tfsa_only and is only supported for personal investing.`, 422);
+    }
     return {
+      ...(item.contributionRule === undefined ? {} : { contributionRule: item.contributionRule as "waterfall" | "tfsa_only" }),
       id: nonEmptyString(item.id, `${phaseField}.id`),
       label: nonEmptyString(item.label, `${phaseField}.label`),
       startAge: number(item.startAge, `${phaseField}.startAge`, {

@@ -314,6 +314,7 @@ export type RegisteredRoomConfig = {
 };
 
 export type SavingsPlanPhaseConfig = {
+  contributionRule?: "waterfall" | "tfsa_only";
   id: string;
   label: string;
   startAge: number;

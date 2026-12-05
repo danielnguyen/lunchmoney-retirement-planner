@@ -1147,6 +1147,7 @@ describe("simple explicit-savings policy", () => {
       personalPlanned: 1000,
       personalAllowed: 1000,
       personalUnallocated: 0,
+      personalRetainedAsCash: 0,
       reservePlanned: 1500,
       reserveFunded: 1500,
       reserveRetainedAsCash: 400,

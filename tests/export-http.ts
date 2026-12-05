@@ -1,3 +1,4 @@
+import { simpleSavingsFixture } from "./fixtures/surplus";
 import { historicalSpendingFixture } from "./fixtures/historical-spending";
 import { validatePlannerConfig } from "../src/config/loader";
 import { deriveCurrentBaseline } from "../src/domain/baseline/derive";
@@ -81,6 +82,33 @@ async function main() {
     // missing-token failure. Body refusals above must never reach that path.
     await check(port, auth, 502);
     await check(port, { ...auth, "content-length": "0" }, 502);
+    for (const room of [2000, 400.25, 0]) {
+      const inputs = simpleSavingsFixture();
+      inputs.accounts[2].contributionPhases[0].contributionRule = "tfsa_only";
+      inputs.accounts[4].contributionPhases[0].monthlyAmountToday = 0;
+      inputs.person.employmentIncomePhases[0].annualNetCashToday = 12000;
+      inputs.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = room;
+      inputs.surplusAllocation.targetCashReserveToday = 0;
+      assert.equal(inputs.savingsPolicy.mode, "simple");
+      if (inputs.savingsPolicy.mode !== "simple") throw new Error("fixture");
+      inputs.savingsPolicy.reserveBuildingPhases = [];
+      inputs.savingsPolicy.unplannedCash = "sweep_above_targets";
+      inputs.savingsPolicy.operatingCashTarget = { targetToday: 0, indexingRate: 0 };
+      const response = await fetch(`http://127.0.0.1:${port}/api/v1/projections`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ inputs }),
+      });
+      assert.equal(response.status, 200);
+      const projection = await response.json() as ProjectionResult;
+      const deposited = Math.min(1000, room), retained = 1000 - deposited;
+      assert.equal(projection.retirementSnapshot.nominal.savingsPolicy.personalAllowed, deposited);
+      assert.equal(projection.retirementSnapshot.nominal.savingsPolicy.personalRetainedAsCash, retained);
+      assert.equal(projection.retirementSnapshot.nominal.savingsPolicy.unplannedCashSwept, 0);
+      assert.equal(projection.retirementSnapshot.nominal.accountBalances["manual:operating"], retained);
+      const explanation = buildExplanation("surplus-allocation", { baseline: currentBaselineFixture,
+        inputs, projection, overrides: {}, displayMode: "nominal", selectedAllocationYear: 2026 });
+      assert.ok(explanation.dataSections.flatMap(s => s.rows).some(row =>
+        row.personalAllowed === deposited && row.personalRetainedAsCash === retained));
+    }
     const historical = await historicalSpendingFixture();
     const window = { startDate: "2025-07-01", endDate: "2026-07-01", trailingMonths: 12 };
     historical.data.transactions = historical.data.transactions.filter(t => t.date >= window.startDate && t.date <= window.endDate);
@@ -126,7 +154,7 @@ async function main() {
     }
 
   });
-  console.log("PASS: eight production HTTP export checks and three fixed-expense plus two historical-spending projection/API-to-Explain cases.");
+  console.log("PASS: three TFSA-only API-to-Explain cases, eight production HTTP export checks and three fixed-expense plus two historical-spending projection/API-to-Explain cases.");
 }
 
 void main().catch((error) => {

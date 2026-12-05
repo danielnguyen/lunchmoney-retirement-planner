@@ -464,6 +464,7 @@ function emptySavingsPolicy(): SavingsPolicyBreakdown {
     personalPlanned: 0,
     personalAllowed: 0,
     personalUnallocated: 0,
+    personalRetainedAsCash: 0,
     reservePlanned: 0,
     reserveFunded: 0,
     reserveRetainedAsCash: 0,
@@ -1330,6 +1331,7 @@ function assertSavingsPolicyReconciled(
       savings.reserveRedirected -
       savings.unplannedCashSwept,
     savings.positiveCashAvailable -
+      savings.personalRetainedAsCash -
       savings.personalAllowed -
       savings.reserveFunded -
       savings.unplannedCashRetained -
@@ -2488,7 +2490,9 @@ function simulateProjection(
           ? Math.min(planned, Math.max(0, availableCash))
           : planned;
       let deposited = 0;
-      for (const destinationId of route.destinationAccountIds) {
+      const destinations = contributionPhase.contributionRule === "tfsa_only"
+        ? [account.id] : route.destinationAccountIds;
+      for (const destinationId of destinations) {
         if (remaining <= 0) break;
         const destination = inputs.accounts.find(
           (candidate) => candidate.id === destinationId,
@@ -2539,6 +2543,10 @@ function simulateProjection(
         }
         deposited += amount;
         remaining -= amount;
+      }
+      if (contributionPhase.contributionRule === "tfsa_only") {
+        monthlyFlow.savingsPolicy.personalRetainedAsCash =
+          Math.min(planned, Math.max(0, availableCash)) - deposited;
       }
       const unallocated = planned - deposited;
       monthlyFlow.contributions.allowed += deposited;
@@ -3290,6 +3298,16 @@ function simulateProjection(
         cashPosition -= personal.deposited;
       }
 
+      // Reserve this plan's rejected, cash-backed share before other allocations.
+      // It remains spendable operating cash in later calculation periods.
+      const personalRetained = monthlyFlow.savingsPolicy.personalRetainedAsCash;
+      if (personalRetained > 0) {
+        depositIntoAccount(simplePolicy.operatingCashAccountId, personalRetained);
+        monthlyFlow.accountSurplusAllocations[simplePolicy.operatingCashAccountId] =
+          (monthlyFlow.accountSurplusAllocations[simplePolicy.operatingCashAccountId] ?? 0) + personalRetained;
+        cashPosition -= personalRetained;
+      }
+
       const routeThroughPersonalWaterfall = (
         requested: number,
         source: "reserve_building" | "unplanned_sweep",
@@ -3465,12 +3483,12 @@ function simulateProjection(
         );
       }
       const policyGenerated =
-        reserveFunded + unplannedCashRetained + unplannedCashSwept;
+        personalRetained + reserveFunded + unplannedCashRetained + unplannedCashSwept;
       monthlyFlow.surplusAllocation.generated = policyGenerated;
       monthlyFlow.surplusAllocation.reserveRefill =
         reserveTargetFunding.reserveFunding + unplannedReserveRefill;
       monthlyFlow.surplusAllocation.retainedAsCash =
-        reserveRetained + unplannedCashRetained;
+        personalRetained + reserveRetained + unplannedCashRetained;
       monthlyFlow.surplusAllocation.redirected =
         reserveRedirected + unplannedCashSwept;
       monthlyFlow.savingsPolicy.reservePlanned = reservePlanned;

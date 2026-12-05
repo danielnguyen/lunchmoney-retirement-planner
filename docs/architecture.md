@@ -701,6 +701,36 @@ At projection start, owner-supplied room is used without adding the current year
 
 Simple-mode monthly processing gives the workplace RRSP plan first claim on global RRSP room; its overflow is unallocated and never enters cash. The explicit personal plan then uses available cash through personal TFSA → personal RRSP → taxable. The reserve plan compares all reserve members after returns with the indexed target, retains only the funded shortfall in the refill account, and sends any same-month crossing amount through the personal order. If cash is insufficient, the unfunded amount is reported without creating a withdrawal. The explicit unplanned-cash policy either preserves the historical retain-in-operating-cash behaviour or funds the indexed operating and combined reserve targets before sweeping true excess through the personal order. Overlapping operating/reserve roles are counted from actual balances rather than added as separate targets. No account-order lookup selects any policy account.
 
+A personal phase may opt into `contributionRule: tfsa_only` under
+`savingsPolicy.personalInvesting.phases`. Omission or `waterfall` preserves the
+TFSA → personal RRSP → taxable order. The compiler carries the rule and its dated
+provenance into the resolved personal TFSA contribution phase; reserve and
+workplace phases cannot select this rule. No private configuration migration is
+required. Activating it is a separate saved-configuration choice.
+
+TFSA-only deposits are limited by both available cash and global TFSA room.
+The cash-backed rejected share is deposited in operating cash before reserve and
+unplanned allocations. It cannot be redirected or swept that month; other dollars
+still follow their configured policy. Retained cash counts toward cash targets
+where the operating account is a reserve member and remains available for later
+spending. New annual room and restored prior-year withdrawals allow scheduled
+saving to resume automatically. The rule does not create cash for an unfunded
+plan or withdraw existing balances to fund saving.
+
+The normal savings ledger, Explain and read-only funding/registered-room evidence
+report `personalPlanned`, `personalAllowed`, `personalUnallocated` and
+`personalRetainedAsCash`. Unallocated includes both retained cash and unfunded
+saving; retained cash is a subset, not an additional contribution. Positive cash
+reconciles to personal deposits + personal retained cash + funded reserve saving +
+unplanned retained cash + sweeps. The share-safe JSON includes the allowlisted
+rule and numeric evidence; schema 13.0 and existing CSV columns remain unchanged.
+CSV's aggregate retained-cash amount includes this cash. When a TFSA-only phase is
+configured, the ordinary Inspectable projection ledger also shows Personal
+planned, Personal invested and Personal retained cash to cents using the resolved
+annual rows. Personal invested is already included in actual contributions;
+retained cash excludes any unfunded part of the plan. Without a TFSA-only phase,
+the table retains its existing columns.
+
 Required liability payment demand is calculated provisionally, funded first from current-month cash and then through the established account-withdrawal order, and committed only after it is fully funded. Ordinary spending follows the required-liability boundary, and simple cash-funded savings use only genuinely remaining positive cash. An amortizing liability applies interest, reduces the final regular payment to the exact amount due, then applies dated lump sums without allowing a negative balance. Every configured lump sum is either consumed once or rejected when it exceeds remaining principal, occurs after projected payoff, or falls outside the projection. The initial schedule effective date must be on or before projection start; the imported opening balance is authoritative and historical amortization is not replayed. Optional dated renewal terms select the rate, convention and payment for each calendar month. The full funded payment leaves financial assets; interest is consumption; principal lowers financial assets and the liability together. Payoff-at-start treatment clears the opening liability in month one. Payments cease automatically at payoff, and home equity is never offered to withdrawal logic.
 
 ### Dated mortgage terms

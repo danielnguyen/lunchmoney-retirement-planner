@@ -313,6 +313,7 @@ export function buildContributionReconciliation(
           [savings.positiveCashAvailable],
           [
             savings.personalAllowed,
+            savings.personalRetainedAsCash,
             savings.reserveFunded,
             savings.unplannedCashRetained,
             savings.unplannedCashSwept,
@@ -685,6 +686,7 @@ export type AnnualChartRow = {
   personalPlanAmount: number;
   personalPlanAllowed: number;
   personalPlanUnallocated: number;
+  personalRetainedAsCash: number;
   reserveBuildingPlanAmount: number;
   reserveBuildingFunded: number;
   reserveCashRetained: number;
@@ -739,6 +741,7 @@ export type AnnualLedgerRow = {
   personalPlanAmount: number;
   personalPlanAllowed: number;
   personalPlanUnallocated: number;
+  personalRetainedAsCash: number;
   reserveBuildingPlanAmount: number;
   reserveBuildingFunded: number;
   reserveCashRetained: number;
@@ -860,6 +863,7 @@ export function buildAnnualChartData(
         view.savingsPolicy.positiveCashAvailable,
       personalPlanAmount: view.savingsPolicy.personalPlanned,
       personalPlanAllowed: view.savingsPolicy.personalAllowed,
+      personalRetainedAsCash: view.savingsPolicy.personalRetainedAsCash,
       personalPlanUnallocated:
         view.savingsPolicy.personalUnallocated,
       reserveBuildingPlanAmount:
@@ -987,6 +991,7 @@ export function buildAnnualLedgerData(
         view.savingsPolicy.positiveCashAvailable,
       personalPlanAmount: view.savingsPolicy.personalPlanned,
       personalPlanAllowed: view.savingsPolicy.personalAllowed,
+      personalRetainedAsCash: view.savingsPolicy.personalRetainedAsCash,
       personalPlanUnallocated:
         view.savingsPolicy.personalUnallocated,
       reserveBuildingPlanAmount:
