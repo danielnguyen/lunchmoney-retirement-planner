@@ -1111,7 +1111,7 @@ chart markers; career comparison rows describe separate paths in their own table
 
 `app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
 exact Origin validation, bounded request reading and a stateless SDK Streamable
-HTTP transport. Twelve typed read-only tools are registered. `src/mcp/planner.ts`
+HTTP transport. Fourteen typed read-only tools are registered. `src/mcp/planner.ts`
 loads one fresh server baseline per call. The adapters in `src/mcp/analysis.ts`
 clone resolved inputs before invoking existing projection and analysis engines. The output is a separate
 small allowlist, never the full export, inputs, domain error text or source labels.
@@ -1132,6 +1132,45 @@ Series and risk detail retain partial/incomplete periods and continuation marker
 with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
+
+### Saved RRIF conversion and minimum evidence (#116)
+
+`saved_rrif_evidence` reads the latest RRSP/RRIF Plan details (`summary`),
+annual totals (`annual`), per-account lifecycle and minimum evidence (`accounts`),
+or the nominal lifecycle table (`explain`). The dashboard and Explain share
+`rrifAmounts`, `rrifClosingValue` and `rrifExplainRows` with this adapter; no
+conversion, prescribed-factor, minimum or withdrawal calculation is duplicated.
+
+Summary and annual views accept `real` (default) or `nominal`. Accounts and Explain
+are always nominal and reject a real basis. Account rows retain January 1 value,
+owner age, factor/class, raw and payable minimum, settlement difference, ordinary
+withdrawals, December true-up, actual withdrawals, outstanding amount and closing
+value. Lifecycle state and status describe the selected period; conversion date
+and source describe the account's lifecycle across the saved projection. Dates,
+partial/stopped status and completion remain explicit. Closing values use the
+reported period end, which need not be December. A null factor or January 1 value
+means no applicable minimum basis, including an establishment year with a zero
+minimum. Reference URLs and effective/retrieval dates come from the existing model.
+
+Compatibility keeps conversion age and the values displayed in summary, annual
+and Explain views, with `statutoryMinimumAvailable: false` and
+`status: unavailable_compatibility`; it has no account statutory rows. In statutory mode, missing
+selections return `no_matching_evidence` and no rows. These are not inferred
+minimums or fabricated December settlements.
+
+Pages contain at most four rows. Inclusive `fromYear`/`throughYear` selectors apply
+to annual, account and Explain views; a numeric `account` selector applies only
+to account rows. Aliases follow saved RRSP/RRIF input order across pages and year
+selections, with no raw identifiers or labels. Repeat selectors with `nextOffset`
+and `evidenceFingerprint`; the fingerprint binds resolved saved inputs, source
+window, view, basis, account and years. Source or selection changes reject the
+continuation. The existing authorization, calculation budget and response limits
+apply. Temporary browser results remain separate from freshly resolved saved reads.
+
+Synthetic tests compare ordinary API results, production Chromium Plan details
+in both display bases and nominal Explain cells with MCP. They cover conversion,
+true-up, ordinary partial satisfaction, partial/stopped periods, compatibility,
+pagination, changed inputs/selection, privacy and temporary browser isolation.
 
 ### Saved annual tax evidence (#114)
 

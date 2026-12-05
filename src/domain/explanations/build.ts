@@ -1,3 +1,4 @@
+import { rrifExplainRows } from "@/src/domain/projection/rrif-evidence";
 import { annualTaxExplainRows } from "@/src/domain/projection/annual-tax-evidence";
 import { taxableExplainRows } from "@/src/domain/projection/taxable-evidence";
 import { spendingHistorySections, baselineReconciliationSections, registeredRoomSections } from "./baseline-reconciliation";
@@ -1130,16 +1131,7 @@ function annualTaxDocument(context: ExplanationContext): ExplanationDocument {
           { key: "forced", label: "December true-up" },
           { key: "remaining", label: "Remaining" },
         ],
-        rows: context.projection.rrif.annual.map((period) => ({
-          year: period.calendarYear,
-          status: period.periodStatus.replaceAll("_", " "),
-          opening: period.openingFairMarketValue,
-          factor: period.prescribedFactor ?? "Not applicable",
-          minimum: period.minimumRequired,
-          ordinary: period.ordinaryWithdrawals,
-          forced: period.forcedDecemberWithdrawal,
-          remaining: period.remainingMinimum,
-        })),
+        rows: rrifExplainRows(context.projection),
       },
     ],
     assumptions: [

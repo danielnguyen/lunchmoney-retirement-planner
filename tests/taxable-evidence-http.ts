@@ -1,3 +1,5 @@
+import { readRrif, verifyRrif } from "./rrif-evidence-http";
+import { rrifAmounts, rrifClosingValue, rrifExplainRows } from "../src/domain/projection/rrif-evidence";
 import { annualTaxAmounts, annualTaxExplainRows } from "../src/domain/projection/annual-tax-evidence";
 import type { savedAnnualTaxEvidence } from "../src/mcp/annual-tax-evidence";
 // Invoked by mcp-http.ts against its production server and synthetic saved YAML.
@@ -56,6 +58,13 @@ async function browser(origin: string, api: ProjectionResult) {
     for (const mode of ["real", "nominal"] as const) {
       await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${mode === "real" ? "Adjusted for inflation" : "Future dollar amounts"}').click()`);
       await until(() => evaluate(`document.querySelector('[aria-label="Dollar display"] button:nth-child(${mode === "real" ? 1 : 2})').getAttribute('aria-pressed')`), v => v === "true");
+      await evaluate(`(() => { const details = document.querySelector('#rrif-withdrawal-details-title').closest('details'); if (!details.open) details.querySelector('summary').click(); })()`);
+      assert.equal(await evaluate('document.querySelector("#rrif-withdrawal-details-title").getBoundingClientRect().height > 0'), true);
+      const rrif = api.rrif.annual.at(-1)!, rrifValues = rrifAmounts(rrif, mode);
+      const rrifDetails = await evaluate('[...document.querySelector("#rrif-withdrawal-details-title").parentElement.querySelectorAll("dd")].map(c => c.textContent)');
+      assert.deepEqual(rrifDetails, [String(api.rrif.conversionAge), String(rrif.calendarYear),
+        ...[rrifValues.openingFairMarketValue, rrifValues.minimumRequired, rrifValues.ordinaryWithdrawals,
+          rrifValues.forcedDecemberWithdrawal, rrifValues.remainingMinimum, rrifClosingValue(api, rrif.calendarYear, mode)!].map(v => money.format(v))], "RRIF Plan details match API/MCP in both bases");
       const latestTax = api.taxation.annual.at(-1)!;
       assert.equal(latestTax.mode, "canadian_annual");
       if (latestTax.mode !== "canadian_annual") throw new Error("Expected Canadian evidence");
@@ -91,6 +100,12 @@ async function browser(origin: string, api: ProjectionResult) {
         return [...section.querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent));
       })()`);
       assert.deepEqual(taxExplain, annualTaxExplainRows(api).map(r => Object.values(r).map(v => typeof v === "number" ? number.format(v) : v)), "Every annual Explain tax cell matches nominal API/MCP evidence");
+      const rrifExplain = await evaluate(`(() => {
+        const section = [...document.querySelectorAll('.explanation-data-section')].find(e => e.querySelector('summary').textContent === 'RRIF lifecycle and minimum evidence');
+        if (!section.open) section.querySelector('summary').click();
+        return [...section.querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent));
+      })()`);
+      assert.deepEqual(rrifExplain, rrifExplainRows(api).map(r => Object.values(r).map(v => typeof v === "number" ? number.format(v) : v)), "RRIF Explain remains nominal in both bases");
       await evaluate(`document.querySelector('[aria-label="Close explanation"]').click()`);
     }
 
@@ -107,6 +122,10 @@ async function browser(origin: string, api: ProjectionResult) {
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
     await until(() => evaluate('window.projections.at(-1).result.nonRegisteredTaxation'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.nonRegisteredTaxation));
     await until(() => evaluate('window.projections.at(-1).result.taxation'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.taxation));
+    await evaluate('document.querySelector("#drawer-rrifConversionAge").focus()');
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+    await until(() => evaluate('window.projections.at(-1).result.rrif'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.rrif));
   } finally {
     ws?.close(); chrome.kill("SIGTERM"); await closed; await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   }
@@ -218,10 +237,12 @@ export async function verifyTaxableEvidence(origin: string, active: string, fixt
     })));
     assert.equal((await read({ view: "accounts", account: 999 })).status, "no_matching_evidence");
     const first = await read({ view: "accounts" }), saved = await readFile(active, "utf8");
+    const rrifFirst = await verifyRrif(client, api);
     await browser(origin, api);
     assert.equal(await readFile(active, "utf8"), saved);
     assert.deepEqual(await read({ view: "accounts" }), first, "Temporary browser override leaves saved MCP unchanged");
     assert.deepEqual(await readTax({ view: "annual" }), taxFirst, "Temporary browser tax override leaves saved tax MCP unchanged");
+    assert.deepEqual(await readRrif(client, { view: "accounts" }), rrifFirst, "Temporary browser changes preserve saved RRIF evidence");
     config.assumptions.nonRegisteredReturn += .001;
     await writeFile(active, stringify(config));
     const stale = await client.callTool({ name: "saved_taxable_evidence", arguments: { view: "accounts", offset: 8, evidenceFingerprint: first.evidenceFingerprint } });
@@ -230,6 +251,13 @@ export async function verifyTaxableEvidence(origin: string, active: string, fixt
     const staleTax = await client.callTool({ name: "saved_annual_tax_evidence", arguments: { view: "annual", offset: 4, evidenceFingerprint: taxFirst.evidenceFingerprint } });
     assert.equal(staleTax.isError, true);
     assert.ok(JSON.stringify(staleTax).includes("selection changed"));
+    const staleRrif = await client.callTool({ name: "saved_rrif_evidence", arguments: { view: "accounts", offset: 4, evidenceFingerprint: rrifFirst.evidenceFingerprint } });
+    assert.equal(staleRrif.isError, true);
+    delete config.rrifMinimumWithdrawals;
+    await writeFile(active, stringify(config));
+    assert.equal((await readRrif(client, { view: "summary" })).status, "unavailable_compatibility");
+    assert.deepEqual((await readRrif(client, { view: "accounts" })).rows, []);
+    console.log("PASS: RRIF production Chromium/API/MCP Plan details in both bases, nominal Explain, lifecycle/account evidence, partial years, true-up, pagination, privacy, stale selection/source, compatibility and temporary browser isolation.");
     console.log("PASS: annual tax production Chromium/API/MCP Plan details and Explain parity, nominal basis, funded bridge, opening/embedded income, OAS, pagination, flat/missing years and saved isolation.");
     console.log("PASS: taxable production Chromium/API/MCP summary, account table, nominal Explain, partial periods, distributions/dispositions, aliases, pagination, stale saved input and temporary override isolation.");
   } finally { await writeFile(active, original); await writeFile(fixturePath, originalFixture); }
