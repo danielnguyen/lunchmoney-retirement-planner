@@ -1,5 +1,6 @@
 "use client";
 
+import { rrifAmounts, rrifClosingValue } from "@/src/domain/projection/rrif-evidence";
 import { taxPayment } from "@/src/domain/projection/annual-tax-evidence";
 import { taxableAmounts } from "@/src/domain/projection/taxable-evidence";
 import { annualSpendableCashRows, annualSpendableCashColumns, withdrawalComparisonRows } from "@/src/domain/projection/withdrawal-evidence";
@@ -1697,19 +1698,8 @@ export function PlannerDashboard() {
   const latestNonRegisteredPeriod =
     projection?.nonRegisteredTaxation.annual.at(-1) ?? null;
   const latestTaxableAmounts = latestNonRegisteredPeriod ? taxableAmounts(latestNonRegisteredPeriod, mode) : null;
-  const latestProjectionPeriod = projection?.annual.at(-1) ?? null;
-  const latestRrspRrifValue =
-    latestProjectionPeriod &&
-    latestRrifPeriod &&
-    latestProjectionPeriod.calendarYear === latestRrifPeriod.calendarYear
-    ? inputs.accounts
-        .filter((account) => account.type === "rrsp_rrif")
-        .reduce(
-          (total, account) =>
-            total + (latestProjectionPeriod[mode].accountBalances[account.id] ?? 0),
-          0,
-        )
-    : null;
+  const latestRrifAmounts = latestRrifPeriod ? rrifAmounts(latestRrifPeriod, mode) : null;
+  const latestRrspRrifValue = projection && latestRrifPeriod ? rrifClosingValue(projection, latestRrifPeriod.calendarYear, mode) : null;
   // canadianTaxPosition defines these as tax on all annual income, tax on
   // opening/embedded income already reflected outside planner funding, and
   // the non-negative difference that the projection must fund, respectively.
@@ -2557,11 +2547,11 @@ export function PlannerDashboard() {
                       {latestRrifPeriod ? (
                         <>
                           <div><dt>Calendar year</dt><dd>{latestRrifPeriod.calendarYear}</dd></div>
-                          <div><dt>Value at the start of the year</dt><dd>{currency.format(mode === "nominal" ? latestRrifPeriod.openingFairMarketValue : latestRrifPeriod.openingFairMarketValueToday)}</dd></div>
-                          <div><dt>Minimum withdrawal required</dt><dd>{currency.format(mode === "nominal" ? latestRrifPeriod.minimumRequired : latestRrifPeriod.minimumRequiredToday)}</dd></div>
-                          <div><dt>Regular withdrawals</dt><dd>{currency.format(mode === "nominal" ? latestRrifPeriod.ordinaryWithdrawals : latestRrifPeriod.ordinaryWithdrawalsToday)}</dd></div>
-                          <div><dt>Additional year-end withdrawal needed</dt><dd>{currency.format(mode === "nominal" ? latestRrifPeriod.forcedDecemberWithdrawal : latestRrifPeriod.forcedDecemberWithdrawalToday)}</dd></div>
-                          <div><dt>Minimum still outstanding</dt><dd>{currency.format(mode === "nominal" ? latestRrifPeriod.remainingMinimum : latestRrifPeriod.remainingMinimumToday)}</dd></div>
+                          <div><dt>Value at the start of the year</dt><dd>{currency.format(latestRrifAmounts!.openingFairMarketValue)}</dd></div>
+                          <div><dt>Minimum withdrawal required</dt><dd>{currency.format(latestRrifAmounts!.minimumRequired)}</dd></div>
+                          <div><dt>Regular withdrawals</dt><dd>{currency.format(latestRrifAmounts!.ordinaryWithdrawals)}</dd></div>
+                          <div><dt>Additional year-end withdrawal needed</dt><dd>{currency.format(latestRrifAmounts!.forcedDecemberWithdrawal)}</dd></div>
+                          <div><dt>Minimum still outstanding</dt><dd>{currency.format(latestRrifAmounts!.remainingMinimum)}</dd></div>
                           {latestRrspRrifValue !== null ? (
                             <div><dt>RRSP/RRIF value at end of year</dt><dd>{currency.format(latestRrspRrifValue)}</dd></div>
                           ) : null}

@@ -1,3 +1,4 @@
+import { verifyRrifBoundaryCases } from "./rrif-evidence-http";
 import { verifyTaxableEvidence } from "./taxable-evidence-http";
 import { verifyWithdrawalEvidence } from "./withdrawal-evidence-http";
 import { verifySavedComparison } from "./scenario-comparison-http";
@@ -66,13 +67,13 @@ const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accoun
 await fixture();
 const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, params });
 const call = rpc("tools/call", { name: "saved_plan_summary", arguments: {} });
-async function withServer(enabled: boolean, run: (origin: string) => Promise<void>) {
+async function withServer(enabled: boolean, run: (origin: string) => Promise<void>, expireCalculationClock = false) {
   const listener = createServer(); listener.listen(0, "127.0.0.1"); await once(listener, "listening");
   const port = (listener.address() as { port: number }).port;
   await new Promise<void>(done => listener.close(() => done()));
   const origin = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, ["--import", resolve("tests/fixtures/mcp-upstream.mjs"), resolve(".next/standalone/server.js")], {
-    env: { ...process.env, HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1", LUNCHMONEY_API_TOKEN: "synthetic-lunch-token", PLANNER_CONFIG_PATH: active, PLANNER_CONFIG_WRITE_ENABLED: "false", PLANNER_MCP_ENABLED: String(enabled), PLANNER_MCP_TOKEN: token, PLANNER_MCP_ORIGIN: "", PLANNER_EXPORT_TOKEN: exportToken, SYNTHETIC_MCP_FIXTURE: fixturePath, SYNTHETIC_MCP_READS: readsPath },
+    env: { ...process.env, HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1", LUNCHMONEY_API_TOKEN: "synthetic-lunch-token", PLANNER_CONFIG_PATH: active, PLANNER_CONFIG_WRITE_ENABLED: "false", PLANNER_MCP_ENABLED: String(enabled), PLANNER_MCP_TOKEN: token, PLANNER_MCP_ORIGIN: "", PLANNER_EXPORT_TOKEN: exportToken, SYNTHETIC_MCP_FIXTURE: fixturePath, SYNTHETIC_MCP_READS: readsPath, SYNTHETIC_EXPIRE_MCP_CLOCK: String(expireCalculationClock) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let logs = ""; child.stdout.on("data", d => { logs += String(d); }); child.stderr.on("data", d => { logs += String(d); });
@@ -105,7 +106,7 @@ try {
     const client = new Client({ name: "synthetic-acceptance", version: "1.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
     try {
-      const list = await client.listTools(); assert.equal(list.tools.length, 13);
+      const list = await client.listTools(); assert.equal(list.tools.length, 14);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
@@ -315,6 +316,7 @@ try {
       await writeFile(active, original);
       assert.deepEqual(await summarize(), b, "Restored legacy terms retain summary parity");
       await verifyTaxableEvidence(origin, active, fixturePath, client);
+      await verifyRrifBoundaryCases(origin, active, fixturePath, client);
       await verifyWithdrawalEvidence(origin, active, fixturePath, client);
       await verifySavedComparison(origin, active, client);
       await fixture(true);
@@ -322,7 +324,17 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all thirteen tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  await fixture();
+  await withServer(true, async origin => {
+    const response = await raw(origin, rpc("tools/call", { name: "saved_rrif_evidence", arguments: { view: "annual" } }));
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.equal(payload.result.isError, true);
+    assert.equal(payload.result.structuredContent, undefined);
+    assert.deepEqual(payload.result.content, [{ type: "text", text: "Calculation unavailable. Review the saved plan in the planner and retry with supported assumptions." }]);
+  }, true);
+  console.log("PASS: production RRIF MCP deadline exhaustion returns a sanitized whole-request error without partial evidence.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all fourteen tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

@@ -10,10 +10,19 @@ if (process.env.BENCHMARK_EVIDENCE_DIR) {
 }
 const fixturePath = process.env.SYNTHETIC_MCP_FIXTURE;
 if (!fixturePath) throw new Error("Synthetic fixture required");
+let calculationClockExpired = false;
 globalThis.fetch = async input => {
   const url = new URL(typeof input === "string" ? input : input.url ?? String(input));
   if (url.hostname !== "api.lunchmoney.dev") throw new Error("External network disabled in synthetic acceptance");
   const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
+  // Dedicated disposable server only: advance wall time between budget checks.
+  // Calendar dates and the production budget itself remain unchanged.
+  if (process.env.SYNTHETIC_EXPIRE_MCP_CLOCK === "true" && !calculationClockExpired) {
+    calculationClockExpired = true;
+    const now = Date.now.bind(Date);
+    let ticks = 0;
+    Date.now = () => now() + ++ticks * 31000;
+  }
   appendFileSync(process.env.SYNTHETIC_MCP_READS, "read\n");
   if (fixture.fail) throw new Error("synthetic-private-upstream-failure");
   const resource = url.pathname.split("/").at(-1);

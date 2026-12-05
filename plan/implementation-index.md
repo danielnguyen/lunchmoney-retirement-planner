@@ -4,6 +4,44 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved RRIF conversion and minimum evidence (#116)
+
+- Started from clean merged main `0db93267fda17dedff8ca28ef0c23007bf5e39bb`
+  on `openhands/issue-116`, with no competing open PR. Accepted issue SHA-256:
+  `08a44c60602a8c51722173621f6be2f24f59cffbd3f47262d1ce845729816cfb`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 evidence plan, #108/#114/#48 and merged #26's RRIF contract.
+- Scope: shared RRIF Plan details/Explain mappings, read-only MCP adapter/catalog,
+  focused synthetic fixtures, browser/API/MCP and privacy regressions, architecture
+  and this index. No formulas, references, tax/funding logic, private inputs, YAML,
+  dependencies, workflows, integrations, deployment or #90 changes.
+- `saved_rrif_evidence` exposes latest summary, annual display amounts, nominal
+  per-account lifecycle/minimum evidence and nominal Explain rows. Four-row pages
+  preserve dates/statuses and saved input/source/selector identity. Numeric aliases
+  omit account identifiers and labels. Compatibility retains displayed aggregates
+  while explicitly marking statutory evidence unavailable. Browser overrides stay
+  separate from saved reads.
+- Validation: all 1,182 tests across 69 files, typecheck, lint, production build
+  and Compose passed. Production Chromium/API/MCP matched RRIF Plan details in
+  both display bases and every nominal Explain cell. Account evidence, pagination,
+  changed saved inputs/selection, response/privacy bounds and temporary conversion
+  overrides preserving saved MCP/YAML passed. A short saved case verifies ordinary
+  partial satisfaction followed by December settlement, establishment and
+  partial/stopped periods. The built MCP deadline test returns a sanitized failure
+  without partial evidence. Existing tax, taxable, withdrawal and comparison
+  browser regressions and all fourteen tool contracts remain covered.
+- Production export checks passed eight privacy cases, six savings cases, three
+  fixed-expense and two historical-spending cases. Initial checks caught a source
+  assertion tied to the old inline mapping, a retirement slider that did not change
+  this fixture's RRIF ledger, and incomplete synthetic configuration fields.
+  Corrected the tests/fixtures without relaxing production validation or budgets.
+- Local Docker build was attempted and denied access to its socket. No bypass or
+  waiver; hosted exact-head Docker/CI and independent review remain required.
+  Owner retains merge, rollout and #48 private acceptance; automation owns labels
+  and review dispatch. Generated next-env output was restored and scratch files
+  removed; dependency/build output is ignored.
+
 ## Saved annual tax calculation and funded-tax bridge (#114)
 
 - Started from clean merged main `b16a87f3466100887e614eab6a9812c673ef9352`

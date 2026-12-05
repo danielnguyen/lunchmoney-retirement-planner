@@ -566,11 +566,11 @@ describe("unified planner configuration drawer", () => {
     expect(dashboard).toContain("Minimum still outstanding");
     expect(dashboard).toContain("RRSP/RRIF value at end of year");
     expect(dashboard).toContain(
-      "latestProjectionPeriod.calendarYear === latestRrifPeriod.calendarYear",
+      "rrifClosingValue(projection, latestRrifPeriod.calendarYear, mode)",
     );
-    expect(dashboard).toContain("latestRrifPeriod.minimumRequired");
-    expect(dashboard).toContain("latestRrifPeriod.forcedDecemberWithdrawal");
-    expect(dashboard).toContain("latestRrifPeriod.remainingMinimum");
+    expect(dashboard).toContain("latestRrifAmounts!.minimumRequired");
+    expect(dashboard).toContain("latestRrifAmounts!.forcedDecemberWithdrawal");
+    expect(dashboard).toContain("latestRrifAmounts!.remainingMinimum");
   });
 
   it("keeps first-level Plan details free of the retired card terminology", async () => {
