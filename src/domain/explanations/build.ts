@@ -1,4 +1,4 @@
-import { baselineReconciliationSections } from "./baseline-reconciliation";
+import { baselineReconciliationSections, registeredRoomSections } from "./baseline-reconciliation";
 import { resolveLiabilityTerm } from "@/src/domain/projection/liability-interest";
 import type { BaselineValue } from "@/src/domain/defaults/types";
 import { resolveActiveScenarioWarnings } from "@/src/domain/baseline/scenario-warnings";
@@ -3455,21 +3455,13 @@ function registeredAccountRoomDocument(
       plainLanguage:
         "Registered-account room is not applicable to this resolved scenario.",
       steps: [],
-      dataSections: [],
+      dataSections: registeredRoomSections(context.inputs, context.projection, context.displayMode),
       assumptions: [],
       caveats: [
         "No positive registered contribution or registered surplus destination is active.",
       ],
     };
   }
-  const rows = buildAnnualChartData(
-    context.inputs,
-    context.projection,
-    context.displayMode,
-  );
-  const displayedViews = context.projection.annual.map(
-    (point) => point[context.displayMode],
-  );
   const contributionReconciliation =
     buildContributionReconciliation(
       context.projection,
@@ -3784,127 +3776,7 @@ function registeredAccountRoomDocument(
       },
     ],
     dataSections: [
-      {
-        title: "Annual registered room and routing",
-        description:
-          "Shared nominal-regulatory room rows and display-mode contribution flows used by the dashboard and exports.",
-        columns: [
-          { key: "period", label: "Period" },
-          { key: "planned", label: "Planned" },
-          { key: "allowed", label: "Allowed from planned routes" },
-          {
-            key: "surplusFunded",
-            label: "Surplus funded",
-          },
-          { key: "actual", label: "Total actual" },
-          { key: "cashFunded", label: "Cash funded" },
-          { key: "incomeWithheld", label: "Income withheld" },
-          { key: "accountDeposits", label: "Account deposits" },
-          { key: "redirected", label: "Redirected" },
-          { key: "unallocated", label: "Unallocated" },
-          { key: "tfsaOpening", label: "TFSA opening" },
-          { key: "tfsaNew", label: "TFSA new" },
-          { key: "tfsaRestored", label: "TFSA withdrawal restored" },
-          { key: "tfsaClosing", label: "TFSA closing" },
-          { key: "tfsaAllowed", label: "TFSA allowed" },
-          { key: "rrspOpening", label: "RRSP opening" },
-          { key: "rrspPriorIncome", label: "RRSP prior eligible income" },
-          { key: "rrspRate", label: "RRSP earned-income rate" },
-          { key: "rrspCap", label: "RRSP annual cap" },
-          { key: "rrspPensionAdjustment", label: "Pension adjustment" },
-          { key: "rrspOtherReduction", label: "Other reduction" },
-          { key: "rrspGross", label: "Gross generated" },
-          { key: "rrspNew", label: "RRSP new" },
-          { key: "rrspAllowed", label: "RRSP allowed" },
-          { key: "rrspClosing", label: "RRSP closing" },
-          { key: "tfsaRoomDifference", label: "TFSA room difference" },
-          { key: "rrspRoomDifference", label: "RRSP room difference" },
-          ...(simple
-            ? [
-                { key: "positiveCashAvailable", label: "Positive cash available" },
-                { key: "personalPlanned", label: "Personal planned" },
-                { key: "personalAllowed", label: "Personal invested" },
-                { key: "personalUnallocated", label: "Personal unallocated" },
-                { key: "reservePlanned", label: "Reserve planned" },
-                { key: "reserveFunded", label: "Reserve funded" },
-                { key: "reserveRetained", label: "Reserve cash retained" },
-                { key: "reserveRedirected", label: "Reserve invested" },
-                { key: "reserveUnfunded", label: "Reserve unfunded" },
-                { key: "workplacePlanned", label: "Workplace planned" },
-                { key: "workplaceAllowed", label: "Workplace invested" },
-                { key: "workplaceUnallocated", label: "Workplace unallocated" },
-                { key: "unplannedCashRetained", label: "Unplanned cash retained" },
-                { key: "totalInvestmentDeposits", label: "Investment deposits" },
-              ]
-            : []),
-        ],
-        rows: rows.map((row, index) => {
-          const view = displayedViews[index]!;
-          const tfsa = view.registeredAccountRoom.tfsa;
-          const rrsp = view.registeredAccountRoom.rrsp;
-          return {
-            period: row.periodLabel,
-            planned: row.plannedContributions,
-            allowed: row.allowedContributions,
-            surplusFunded: row.surplusFundedContributions,
-            actual: row.actualContributions,
-            cashFunded: row.cashFundedContributions,
-            incomeWithheld: row.incomeWithheldContributions,
-            accountDeposits: Object.values(
-              view.accountContributionDetails,
-            ).reduce(
-              (total, detail) => total + detail.depositedIntoAccount,
-              0,
-            ),
-            redirected: row.redirectedContributions,
-            unallocated: row.unallocatedContributions,
-            tfsaOpening: row.tfsaRoomOpening,
-            tfsaNew: row.tfsaRoomNew,
-            tfsaRestored: row.tfsaRoomWithdrawalRestored,
-            tfsaClosing: row.tfsaRoomClosing,
-            tfsaAllowed: row.tfsaAllowedContributions,
-            rrspOpening: row.rrspRoomOpening,
-            rrspPriorIncome: row.rrspPreviousYearEligibleEarnedIncome,
-            rrspRate: row.rrspEarnedIncomeRate,
-            rrspCap: row.rrspAnnualCap,
-            rrspPensionAdjustment: row.rrspPensionAdjustment,
-            rrspOtherReduction: row.rrspOtherRoomReduction,
-            rrspGross: row.rrspGrossGeneratedRoom,
-            rrspNew: row.rrspRoomNew,
-            rrspAllowed: row.rrspAllowedContributions,
-            rrspClosing: row.rrspRoomClosing,
-            tfsaRoomDifference:
-              tfsa.openingRoom +
-              tfsa.annualNewRoom +
-              tfsa.withdrawalRoomRestored -
-              tfsa.allowedContributions -
-              tfsa.closingRoom,
-            rrspRoomDifference:
-              rrsp.openingRoom +
-              rrsp.annualNewRoom -
-              rrsp.allowedContributions -
-              rrsp.closingRoom,
-            ...(simple
-              ? {
-                  positiveCashAvailable: row.positiveCashAvailable,
-                  personalPlanned: row.personalPlanAmount,
-                  personalAllowed: row.personalPlanAllowed,
-                  personalUnallocated: row.personalPlanUnallocated,
-                  reservePlanned: row.reserveBuildingPlanAmount,
-                  reserveFunded: row.reserveBuildingFunded,
-                  reserveRetained: row.reserveCashRetained,
-                  reserveRedirected: row.reservePlanRedirected,
-                  reserveUnfunded: row.reservePlanUnfunded,
-                  workplacePlanned: row.workplacePlanned,
-                  workplaceAllowed: row.workplaceAllowed,
-                  workplaceUnallocated: row.workplaceUnallocated,
-                  unplannedCashRetained: row.unplannedCashRetained,
-                  totalInvestmentDeposits: row.totalInvestmentDeposits,
-                }
-              : {}),
-          };
-        }),
-      },
+      ...registeredRoomSections(context.inputs, context.projection, context.displayMode),
       {
         title: simple ? "Resolved policy order" : "Configured route order",
         description: simple
@@ -4104,7 +3976,7 @@ function registeredAccountRoomDocument(
       "Cash-funded unallocated contributions remain in monthly cash; income-withheld unallocated amounts enter neither cash nor financial assets.",
       "Contribution reconciliation uses integer cents at each annual boundary. A one-cent annual presentation residual is normalized before aggregation, while every annual, account, room, and savings-policy equation must independently remain within one cent so opposite-sign errors cannot cancel.",
       "Published limits are distinguished from deterministic configured forecasts.",
-      "RRSP first-60-days elections, unused undeducted contributions, spousal rules, HBP/LLP repayments, detailed pension adjustments, CRA reassessments, tax refunds, and RRIF minimum withdrawals are not modelled.",
+      "RRSP first-60-days elections, unused undeducted contributions, spousal rules, HBP/LLP repayments, detailed pension adjustments, CRA reassessments, and tax refunds are not modelled. RRIF minimum withdrawals follow the active projection tax and RRIF settings.",
     ],
     reconciliation: {
       matched: contributionReconciliation.matched,

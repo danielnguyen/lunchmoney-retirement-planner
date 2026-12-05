@@ -349,9 +349,9 @@ async function main() {
       await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
       await evaluate(`[...document.querySelector('#surplus-allocation-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
       await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
-      const assertSections = async (topics: Array<"income_history" | "income_path" | "funding" | "accounts">) => {
+      const assertSections = async (topics: Array<"income_history" | "income_path" | "funding" | "accounts" | "registered_room">, mode: "real" | "nominal" = "real") => {
         const projection = calculateProjection(input);
-        for (const topic of topics) for (const section of baselineReconciliationSections(baseline, input, projection, "real", topic)) {
+        for (const topic of topics) for (const section of baselineReconciliationSections(baseline, input, projection, mode, topic)) {
           if (!section.rows.length) continue;
           const cells = await evaluate(`(() => {
             const details = [...document.querySelectorAll('[role=dialog] details')].find(d => d.querySelector('summary')?.textContent === ${JSON.stringify(section.title)});
@@ -368,13 +368,36 @@ async function main() {
       await evaluate(`(() => { const dt = [...document.querySelectorAll('#assumptions dt')].find(d => d.textContent.includes('Monthly employment income')); [...dt.querySelectorAll('button')].find(b => b.textContent === 'Explain').click(); })()`);
       await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
       await assertSections(["income_history", "income_path"]);
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+      await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+      await evaluate(`[...document.querySelector('#registered-room-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
+      await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+      await assertSections(["registered_room"]);
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+      await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+      Object.assign(input, simpleSavingsFixture(24));
+      input.startDate = "2026-07-15";
+      input.annualInflation = .025;
+      input.person.employmentIncomePhases[0].rrspRoomGeneration = {
+        annualEligibleEarnedIncomeToday: 300000, annualPensionAdjustmentToday: 1000,
+        annualOtherRoomReductionToday: 500, annualGrowth: 0,
+      };
+      await openPage("overview", "#accounts");
+      for (const mode of ["real", "nominal"] as const) {
+        if (mode === "nominal") await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Future dollar amounts')).click()`);
+        await evaluate(`[...document.querySelector('#registered-room-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
+        await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+        await assertSections(["registered_room"], mode);
+        await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+        await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+      }
       assert.deepEqual(exceptions, []);
       await writeFile(join(evidenceDir!, "evidence.json"), JSON.stringify({
         fixture: "Synthetic simpleSavingsFixture with operating target 100 and sweeping enabled",
         productionProjectionRoute: true, projectionResponses, ledger,
         reserveRedirected: 1100, unplannedCashSwept: 2500, surplusFunded: 3600, financialAssets: 6800, evidence,
       }, null, 2));
-      console.log("PASS: production ledger, income history/path and annual funding/account Explain rows match resolved evidence; surplus 3,600 and assets 6,800 unchanged.");
+      console.log("PASS: production ledger, income history/path and annual funding/account/registered-room Explain rows match resolved evidence in both room dollar bases; surplus 3,600 and assets 6,800 unchanged.");
       return;
     }
     for (const width of [1440]) {
