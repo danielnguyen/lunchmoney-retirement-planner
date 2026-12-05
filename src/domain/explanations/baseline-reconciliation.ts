@@ -3,7 +3,7 @@ import type { ProjectionInputs, ProjectionResult, DatedProjectionEventInput } fr
 import { buildAnnualChartData, type DisplayMode } from "../projection/presentation";
 import type { ExplanationDataSection } from "./types";
 
-export const reconciliationTopics = ["income_history", "income_path", "funding", "accounts", "registered_room"] as const;
+export const reconciliationTopics = ["income_history", "spending_history", "income_path", "funding", "accounts", "registered_room"] as const;
 export type ReconciliationTopic = typeof reconciliationTopics[number];
 const round = (value: number) => (Math.round((value + Number.EPSILON) * 100) + 0) / 100;
 const safeDate = (value: string | undefined) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "Unavailable";
@@ -12,9 +12,37 @@ const section = (title: string, description: string, rows: ExplanationDataSectio
   title, description, columns: Object.keys(rows[0] ?? {}).map(key => ({ key, label: key.replace(/([A-Z])/g, " $1") })), rows,
 });
 
+// Use the derived audit's signed amounts and adjusted monthly averages verbatim.
+// Aliases describe category/account placement, never source-system identifiers.
+export function spendingHistorySections(b: CurrentBaseline, selected?: "essential" | "discretionary"): ExplanationDataSection[] {
+  const kinds = ["essential", "discretionary"] as const;
+  const categories = new Map<string, number>(), accounts = new Map<string, number>();
+  const alias = (map: Map<string, number>, id: string) => {
+    if (!map.has(id)) map.set(id, map.size + 1);
+    return map.get(id)!;
+  };
+  return kinds.flatMap(kind => {
+    const audit = kind === "essential" ? b.cashFlowAudit.essentialSpending : b.cashFlowAudit.discretionarySpending;
+    const rows = audit.breakdown.map(row => ({
+      classification: kind, category: alias(categories, row.categoryId), account: alias(accounts, row.accountId),
+      accountTreatment: row.accountTreatment === "Historical spending only" ? "historical_spending_only"
+        : row.accountTreatment === "Balance included" ? "balance_included" : "unavailable",
+      trailingTotal: row.trailingTotal, transactionCount: row.transactionCount, monthlyAverage: row.monthlyAverage,
+    }));
+    if (selected && selected !== kind) return [];
+    return [section(`Observed ${kind} spending`, "Historically observed nominal CAD in either requested mode, not current-day or projected spending. Signed refunds reduce spending. Transfers, excluded categories, balances and other classifications are omitted. The full saved window and configured trailing-month denominator are unchanged by projection year filters.", [{
+      classification: kind, startDate: safeDate(b.transactionWindow.startDate), endDate: safeDate(b.transactionWindow.endDate),
+      trailingMonths: b.transactionWindow.trailingMonths, trailingTotal: audit.trailingTotal,
+      transactionCount: audit.transactionCount, monthlyAverage: audit.monthlyAverage,
+      groupRoundingAdjustment: round(audit.trailingTotal - rows.reduce((sum, row) => sum + row.trailingTotal, 0)),
+    }]), section(`Observed ${kind} category and account groups`, "Aliases are shared across essential and discretionary evidence. Historical-spending-only sources contribute no opening assets or liabilities. Group totals plus the summary rounding adjustment equal the signed total; derived monthly averages include the final-row rounding remainder.", rows)];
+  });
+}
+
 // One safe representation shared by Explain and MCP. Never copy labels, IDs,
 // arbitrary provenance text, configuration, or raw transactions across this seam.
 export function baselineReconciliationSections(b: CurrentBaseline, inputs: ProjectionInputs, result: ProjectionResult, mode: DisplayMode, topic: ReconciliationTopic): ExplanationDataSection[] {
+  if (topic === "spending_history") return spendingHistorySections(b);
   if (topic === "registered_room") return registeredRoomSections(inputs, result, mode);
   if (topic === "income_history") {
     const audit = b.cashFlowAudit.income, window = b.transactionWindow;

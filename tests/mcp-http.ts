@@ -33,6 +33,9 @@ if (process.env.BENCHMARK_EVIDENCE_DIR) {
   config.employmentIncomePhases[0].annualNetCashToday = 48000;
   original = stringify(config);
 }
+config.accountMappings["manual:synthetic-excluded-account"].includeHistoricalSpending = true;
+config.categoryMappings["synthetic-excluded-category"] = "exclude";
+original = stringify(config);
 const accounts = Object.keys(config.accountMappings).map(key => ({ source: key.split(":")[0], id: key.split(":")[1], name: "synthetic-private-account-marker", display_name: null, to_base: 1000, status: "active", balance_as_of: "2026-07-01T00:00:00Z", balance_last_update: "2026-07-01T00:00:00Z" }));
 await writeFile(active, original); await writeFile(readsPath, "");
 const transactions = process.env.RECONCILIATION_EVIDENCE ? [
@@ -42,7 +45,18 @@ const transactions = process.env.RECONCILIATION_EVIDENCE ? [
   { id: 4, date: "2026-11-22", to_base: -5000, category_id: "synthetic-transfer-category" },
 ].map(t => ({ category_id: "synthetic-income-category", manual_account_id: "synthetic-operating-cash", plaid_account_id: null,
   is_group_parent: false, is_pending: false, status: "reviewed", payee: "synthetic-private-payee", ...t })) : [];
-const categories = ["synthetic-income-category", "synthetic-transfer-category"].map(id => ({ id, name: "synthetic-private-category", is_group: false, exclude_from_totals: false }));
+transactions.push(...[
+  { id: 101, category_id: "synthetic-essential-category", to_base: 100.01 },
+  { id: 102, category_id: "synthetic-essential-category", to_base: 50.02, manual_account_id: "synthetic-excluded-account" },
+  { id: 103, category_id: "synthetic-essential-category", to_base: -10.01, manual_account_id: "synthetic-excluded-account" },
+  { id: 104, category_id: "synthetic-discretionary-category", to_base: 30.02 },
+  { id: 105, category_id: "synthetic-discretionary-category", to_base: -5.01, manual_account_id: "synthetic-excluded-account" },
+  { id: 106, category_id: "synthetic-excluded-category", to_base: 999 },
+  { id: 107, category_id: "synthetic-essential-category", to_base: 888, payee: "Synthetic mortgage payment" },
+  { id: 108, category_id: "synthetic-transfer-category", to_base: 777, manual_account_id: "synthetic-excluded-account" },
+].map(t => ({ date: "2026-11-15", manual_account_id: "synthetic-operating-cash", plaid_account_id: null,
+  is_group_parent: false, is_pending: false, status: "reviewed", payee: "synthetic-private-payee", ...t })));
+const categories = ["synthetic-essential-category", "synthetic-discretionary-category", "synthetic-excluded-category", "synthetic-income-category", "synthetic-transfer-category"].map(id => ({ id, name: "synthetic-private-category", is_group: false, exclude_from_totals: false }));
 const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accounts, fail, transactions, categories }));
 await fixture();
 const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, params });
@@ -129,6 +143,15 @@ try {
         return response.json();
       };
       const projection = await project() as ProjectionResult;
+      assert.equal(baseline.cashFlowAudit.essentialSpending.trailingTotal, 140.02);
+      assert.equal(baseline.cashFlowAudit.discretionarySpending.trailingTotal, 25.01);
+      if (process.env.SPENDING_BROWSER) {
+        const baselinePath = join(directory, "spending-baseline.json");
+        await writeFile(baselinePath, JSON.stringify(baseline));
+        const browser = spawn(process.execPath, ["--import", "tsx", "tests/employment-income-browser.ts"], {
+          env: { ...process.env, SPENDING_BASELINE_PATH: baselinePath }, stdio: "inherit" });
+        assert.equal((await once(browser, "exit"))[0], 0, "Spending browser/HTTP/MCP parity");
+      }
       if (process.env.RECONCILIATION_EVIDENCE) {
         const history = await invoke("saved_baseline_reconciliation", { topic: "income_history", fromYear: 2026, throughYear: 2026 });
         assert.equal((history.rows as Array<Record<string, unknown>>)[0].signedNetCash, 5000);
@@ -156,7 +179,7 @@ try {
           fromYear = page.nextYear === null ? undefined : Number(page.nextYear);
         } while (fromYear !== undefined);
       }
-      for (const mode of ["real", "nominal"] as const) for (const topic of ["income_history", "income_path", "funding", "accounts", "registered_room"] as const) {
+      for (const mode of ["real", "nominal"] as const) for (const topic of ["income_history", "spending_history", "income_path", "funding", "accounts", "registered_room"] as const) {
         const fromYear = projection.annual[0].calendarYear, throughYear = fromYear + 1;
         const expected = baselineReconciliationSections(baseline, baseline.projectionInputs, projection, mode, topic)
           .flatMap(s => s.rows.map((row): Record<string, string | number> => ({ section: s.title, ...row })))
@@ -291,7 +314,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all nine tools including paginated income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all nine tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

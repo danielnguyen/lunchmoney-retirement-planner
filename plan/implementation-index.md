@@ -4,6 +4,37 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved spending audit evidence (#102)
+
+- Verified the accepted issue hash, shared policy at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target instructions, roadmap,
+  #82 sequencing and existing Explain/MCP audit implementation. No open PRs;
+  started from clean main `f8ff618241e97be415b015ad165d688c75693361` on
+  `openhands/issue-102`, separate from the automation bundle.
+- Scope: shared spending Explain builder, existing reconciliation topic/schema,
+  fingerprint, synthetic baseline/browser/MCP regressions, architecture and index.
+  No financial math, private data/configuration, dependencies, workflow, export
+  redesign, temporary-scenario access, integration, deployment or merge changes.
+- Both spending Explain selections and `spending_history` reuse signed audit
+  totals, counts, source treatment and monthly averages. Generic group aliases
+  preserve the privacy boundary; observed nominal CAD and the full historical
+  window remain explicit in both modes. Existing bounded pagination is retained.
+- Validation: 1,115 tests across 62 files passed; the final strengthened fingerprint
+  regressions passed all 72 focused baseline/reconciliation tests. Typecheck, lint,
+  production build and Compose passed. Production Chromium checked both spending
+  Explain selections in both modes on the same saved baseline as production MCP
+  HTTP; all nine MCP tools and privacy/authentication checks passed. Eight HTTP
+  export/privacy checks and existing TFSA/expense/historical API cases passed.
+- Synthetic HTTP evidence: essential signed total 140.02 and discretionary 25.01,
+  with included/historical-only accounts, debit/refund rows, an excluded category,
+  transfer and matched mortgage repayment. Unit tests cover multi-page traversal,
+  rounding, stable repeats, changed window/classification/treatment/count evidence,
+  and hostile text/ID filtering. No financial formulas changed.
+- Local Docker build was attempted and denied socket access. Hosted Docker/CI
+  remain required on the published head, without a waiver or privilege bypass.
+  Private acceptance and independent exact-head review remain separate gates;
+  automation owns review requests and labels. No merge or deployment performed.
+
 ## TFSA-only personal saving (#97)
 
 - Verified the accepted issue body hash, shared rules at
