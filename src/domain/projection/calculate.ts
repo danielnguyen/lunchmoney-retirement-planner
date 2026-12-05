@@ -4582,6 +4582,7 @@ export function calculateProjection(
     } }).result;
     if (!baseline) throw new Error("Static-priority comparison was not captured");
     const summarize = (projection: CoreProjectionResult) => {
+      beforeSimulation();
       const liquidation = simulateProjection(projection.inputs, { liquidateAtTerminal: true }).result;
       if (!liquidation) throw new Error("Terminal liquidation comparison was not captured");
       const terminalAssetsToday = projection.annual.at(-1)?.real.balances.financialAssets ?? 0;

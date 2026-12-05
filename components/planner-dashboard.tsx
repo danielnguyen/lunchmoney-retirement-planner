@@ -1,5 +1,6 @@
 "use client";
 
+import { annualSpendableCashRows, annualSpendableCashColumns, withdrawalComparisonRows } from "@/src/domain/projection/withdrawal-evidence";
 import { usePlannerConfigSync } from "./planner-config-sync";
 import { RightSideDrawer, focusableDrawerElements } from "./right-side-drawer";
 import { RetirementReadiness } from "@/components/fire-milestones";
@@ -2195,8 +2196,8 @@ export function PlannerDashboard() {
                   <p>{projection.drawdownComparison.description}</p>
                   <table className="plan-detail-table"><caption>Retirement withdrawal comparison (today’s dollars)</caption>
                     <thead><tr><th>Strategy</th><th>Lifetime taxes</th><th>OAS recovery (included)</th><th>Terminal assets</th><th>Terminal liquidation assets</th><th>Unfunded cash</th><th>Terminal floor</th></tr></thead>
-                    <tbody>{(["baseline", "planned"] as const).map((key) => {
-                      const row = projection.drawdownComparison![key];
+                    <tbody>{withdrawalComparisonRows(projection).map((row) => {
+                      const key = row.strategy;
                       return <tr key={key}><th>{key === "baseline" ? "Static priority" : "Planned registered bridge"}</th><td>{currency.format(row.lifetimeTaxesToday)}</td><td>{currency.format(row.lifetimeOasRecoveryToday)}</td><td>{row.terminalAssetsToday === null ? "Not reached" : currency.format(row.terminalAssetsToday)}</td><td>{row.terminalLiquidationAssetsToday === null ? "Not reached" : currency.format(row.terminalLiquidationAssetsToday)}</td><td>{currency.format(row.shortfallToday)}</td><td>{row.terminalFloorMet ? "Met" : "Not met"}</td></tr>;
                     })}</tbody>
                   </table>
@@ -2204,10 +2205,8 @@ export function PlannerDashboard() {
                 {inputs.retirementDrawdown && <details><summary>Annual spendable cash ledger ({mode === "real" ? "today’s" : "nominal"} dollars)</summary>
                   <p>The target covers essential and discretionary consumption. Essentials remain a floor. Partial years include only simulated months, indexed monthly; taxes, debt and events are additional. Shortfalls are unfunded cash, not consumption. RRIF true-ups are the additional statutory payments after ordinary withdrawals.</p>
                   <div className="plan-detail-table-shell"><table className="plan-detail-table"><thead><tr><th>Year</th><th>External income</th><th>Elective registered</th><th>Planned bridge (included)</th><th>Mandatory RRIF payments</th><th>TFSA draws</th><th>Taxable draws</th><th>Cash draws</th><th>Modeled tax</th><th>Funded tax</th><th>OAS recovery (included)</th><th>Cash after funded tax</th><th>Target</th><th>Consumption</th><th>Other funded uses</th><th>Retained / reinvested</th><th>Unfunded cash</th></tr></thead>
-                    <tbody>{projection.annual.map((year) => {
-                      const view = year[mode]; const cash = view.spendableCash;
-                      if (!cash) return null;
-                      return <tr key={year.calendarYear}><th>{year.calendarYear}</th>{[view.income.total, cash.electiveRegisteredWithdrawals, cash.plannedRegisteredWithdrawals, cash.mandatoryRrifPayments, view.withdrawals.tfsa, view.withdrawals.nonRegistered, view.withdrawals.cash, view.outflows.tax, cash.taxes, cash.oasRecovery, cash.netAvailable, cash.target, cash.consumption, cash.otherFundedOutflows, cash.retainedOrReinvested, cash.shortfall].map((value, index) => <td key={index}>{currency.format(value)}</td>)}</tr>;
+                    <tbody>{annualSpendableCashRows(projection, mode).map((row) => {
+                      return <tr key={row.year}><th>{row.year}</th>{annualSpendableCashColumns.map((column) => <td key={column}>{currency.format(row[column])}</td>)}</tr>;
                     })}</tbody>
                   </table></div>
                 </details>}
