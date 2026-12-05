@@ -89,7 +89,7 @@ export function materializeComparisonInputs(baseline: ProjectionInputs, scenario
   return validateProjectionInputs(inputs);
 }
 
-export function calculateComparison(baseline: ProjectionInputs, scenarios: ComparisonScenarioConfig[]): ComparisonResult[] {
+export function calculateComparison(baseline: ProjectionInputs, scenarios: ComparisonScenarioConfig[], beforeSimulation: () => void = () => {}): ComparisonResult[] {
   const fullHorizon = scenarios.some(s => s.careerTransition !== undefined);
   return scenarios.map((definition) => {
     const result: ComparisonResult = {
@@ -208,7 +208,7 @@ export function calculateComparison(baseline: ProjectionInputs, scenarios: Compa
           annual.unallocatedPersonal += unallocated / factor;
           annual.reconciliationDifference += difference / factor;
         },
-      });
+      }, beforeSimulation);
       result.summary = projection.summary;
       result.retirementRequirement = projection.retirementRequirement;
       result.lifetimeViable = result.status !== "infeasible" && projection.projectionCompletion.status === "complete" &&
@@ -228,7 +228,7 @@ export function calculateComparison(baseline: ProjectionInputs, scenarios: Compa
               if (flow.outflows.unmetSpending > .005 || flow.outflows.unmetRequiredOutflow > .005 ||
                 (working && (reserveShortfall > .005 || requiredUnallocated || (flow.withdrawals.total > .005 && phase?.kind !== "barista")))) verificationFailed = true;
             },
-          });
+          }, beforeSimulation);
           result.coastFundingWithoutSurplusToday = verification.retirementRequirement.fundingMarginToday;
           result.coastVerified = !verificationFailed && verification.projectionCompletion.status === "complete" &&
             verification.retirementRequirement.status === "available" && (result.coastFundingWithoutSurplusToday ?? -1) >= -.005;
