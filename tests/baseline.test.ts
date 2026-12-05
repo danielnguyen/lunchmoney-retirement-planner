@@ -291,6 +291,35 @@ describe("live baseline derivation", () => {
     expect(() => deriveCurrentBaseline(config, data, window, window.endDate)).toThrow("additional mappings");
   });
 
+  it.each(["real", "nominal"] as const)("shares signed spending audit through Explain and bounded MCP in %s", mode => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    config.accountMappings["manual:3"].includeHistoricalSpending = true;
+    data.transactions.push(transaction(21, -99.01, 10, { manual: 3 }),
+      transaction(22, 123.45, 11, { manual: 3 }), transaction(23, -23.44, 11, { manual: 3 }),
+      transaction(24, 888, 13, { manual: 3 }), transaction(25, 777, 15, { manual: 3 }));
+    const b = deriveCurrentBaseline(config, data, window, window.endDate);
+    const result = calculateProjection(b.projectionInputs);
+    const page = savedBaselineReconciliation(b, { topic: "spending_history", mode });
+    expect(page.amounts).toBe("observed_nominal_CAD");
+    expect(page.rows[0]).toMatchObject({ trailingTotal: 1899.99, monthlyAverage: 158.33, transactionCount: 4 });
+    expect(page.rows.find(row => row.section === "Observed discretionary spending")).toMatchObject({ trailingTotal: 700.01, monthlyAverage: 58.33, transactionCount: 3 });
+    for (const kind of ["essential", "discretionary"] as const) {
+      const explanation = buildExplanation(`baseline-${kind}`, { baseline: b, inputs: b.projectionInputs, projection: result, displayMode: mode, overrides: {}, selectedAllocationYear: 2026 });
+      const shared = explanation.dataSections.filter(section => section.title.startsWith(`Observed ${kind}`));
+      expect(page.rows.filter(row => row.classification === kind)).toEqual(shared.flatMap(section => section.rows.map(row => ({ section: section.title, ...row }))));
+      const rows = shared[1].rows;
+      expect(rows.reduce((sum, row) => sum + Number(row.monthlyAverage), 0)).toBeCloseTo(Number(shared[0].rows[0].monthlyAverage), 2);
+      expect(rows.some(row => row.accountTreatment === "historical_spending_only")).toBe(true);
+    }
+    for (const marker of ["Chequing", "Needs", "Wants", "manual:", "categoryId", "payee"]) expect(JSON.stringify(page)).not.toContain(marker);
+    expect(savedBaselineReconciliation(b, { topic: "spending_history", mode }).evidenceFingerprint).toBe(page.evidenceFingerprint);
+    const changed = structuredClone(b); changed.transactionWindow.startDate = "2025-08-14";
+    expect(savedBaselineReconciliation(changed, { topic: "spending_history" }).evidenceFingerprint).not.toBe(page.evidenceFingerprint);
+    config.categoryMappings["11"] = "essential";
+    const reclassified = deriveCurrentBaseline(config, data, window, window.endDate);
+    expect(savedBaselineReconciliation(reclassified, { topic: "spending_history" }).evidenceFingerprint).not.toBe(page.evidenceFingerprint);
+  });
+
   it("uses the same signed-total guard for opted-in historical expenses", () => {
     const config = structuredClone(configFixture), data = lunchMoneyData();
     config.accountMappings["manual:3"].includeHistoricalSpending = true;

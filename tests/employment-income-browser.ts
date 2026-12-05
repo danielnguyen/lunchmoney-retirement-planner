@@ -1,4 +1,4 @@
-import { baselineReconciliationSections } from "../src/domain/explanations/baseline-reconciliation";
+import { spendingHistorySections, baselineReconciliationSections } from "../src/domain/explanations/baseline-reconciliation";
 import { readFile } from "node:fs/promises";
 import { accumulationBenchmark, withdrawalBenchmark } from "./fixtures/canadian-benchmark";
 import { createProjectionSnapshot } from "../src/domain/projection/export";
@@ -237,6 +237,34 @@ async function main() {
       assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);
       assert.deepEqual(exceptions, []);
       console.log("PASS: production TFSA-only ledger renders planned, invested and retained cash for partial room and limited cash, matches projection API, and preserves default columns.");
+      return;
+    }
+    if (process.env.SPENDING_BASELINE_PATH) {
+      Object.assign(baseline, JSON.parse(await readFile(process.env.SPENDING_BASELINE_PATH, "utf8")));
+      await openPage("overview", "#accounts");
+      assert.deepEqual(await evaluate('window.syntheticRequests[0].request.inputs'), baseline.projectionInputs);
+      for (const mode of ["real", "nominal"] as const) {
+        if (mode === "nominal") await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.includes('Future dollar amounts')).click()`);
+        for (const kind of ["essential", "discretionary"] as const) {
+          const label = kind === "essential" ? "Essential spending" : "Discretionary spending";
+          await evaluate(`(() => { const dt = [...document.querySelectorAll('#assumptions dt')].find(d => d.textContent.includes(${JSON.stringify(label)})); [...dt.querySelectorAll('button')].find(b => b.textContent === 'Explain').click(); })()`);
+          await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
+          for (const section of spendingHistorySections(baseline, kind)) {
+            const cells = await evaluate(`(() => {
+              const details = [...document.querySelectorAll('[role=dialog] details')].find(d => d.querySelector('summary')?.textContent === ${JSON.stringify(section.title)});
+              details.open = true;
+              return [...details.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent));
+            })()`);
+            const formatter = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 2 });
+            assert.deepEqual(cells, section.rows.map(row => section.columns.map(c => typeof row[c.key] === "number" ? formatter.format(row[c.key] as number) : row[c.key])), `${kind} ${mode} browser evidence`);
+          }
+          await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+          await until(() => evaluate('!document.querySelector("[role=dialog]")'), Boolean);
+        }
+      }
+      assert.deepEqual(exceptions, []);
+      assert(projectionResponses.every(r => r.status === 200));
+      console.log("PASS: both spending Explain selections match saved HTTP/MCP evidence in both dollar modes.");
       return;
     }
     if (process.env.BENCHMARK_EVIDENCE_DIR) {

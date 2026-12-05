@@ -215,3 +215,28 @@ it("bounds all registered-room pages and invalidates continuation on changed inp
   b.projectionInputs.registeredAccountRoom!.tfsa.startingAvailableRoom.amount += 1;
   expect(savedBaselineReconciliation(b, { topic: "registered_room" }).evidenceFingerprint).not.toBe(fingerprint);
 });
+
+
+it("paginates spending groups without overlaps and allowlists treatment text", () => {
+  const b = fixture(), audit = b.cashFlowAudit.essentialSpending;
+  audit.breakdown = Array.from({ length: 30 }, (_, i) => ({ categoryId: `private-category-${i}`, categoryName: "private-label", accountId: "private-account", accountName: "private-label", accountTreatment: "private-treatment", trailingTotal: 1.01, monthlyAverage: .08, transactionCount: 1 }));
+  const rows: unknown[] = []; let offset = 0;
+  do {
+    const page = savedBaselineReconciliation(b, { topic: "spending_history", offset });
+    expect(Buffer.byteLength(JSON.stringify(page))).toBeLessThan(16384);
+    expect(JSON.stringify(page)).not.toContain("private-");
+    expect(page.rows.length).toBeLessThanOrEqual(12);
+    rows.push(...page.rows);
+    if (page.nextOffset === null) break;
+    offset = page.nextOffset;
+  } while (offset < 1000);
+  expect(rows).toEqual(baselineReconciliationSections(b, b.projectionInputs, calculateProjection(b.projectionInputs), "real", "spending_history").flatMap(s => s.rows.map(row => ({ section: s.title, ...row }))));
+  const fingerprint = () => savedBaselineReconciliation(b, { topic: "spending_history" }).evidenceFingerprint;
+  const initial = fingerprint();
+  audit.breakdown[0].accountTreatment = "Historical spending only";
+  const treatmentChanged = fingerprint();
+  expect(treatmentChanged).not.toBe(initial);
+  audit.breakdown[0].transactionCount += 1;
+  expect(fingerprint()).not.toBe(treatmentChanged);
+
+});

@@ -1,4 +1,4 @@
-import { baselineReconciliationSections, registeredRoomSections } from "./baseline-reconciliation";
+import { spendingHistorySections, baselineReconciliationSections, registeredRoomSections } from "./baseline-reconciliation";
 import { resolveLiabilityTerm } from "@/src/domain/projection/liability-interest";
 import type { BaselineValue } from "@/src/domain/defaults/types";
 import { resolveActiveScenarioWarnings } from "@/src/domain/baseline/scenario-warnings";
@@ -1694,6 +1694,7 @@ function baselineMetricDocument(
         : []),
     ],
     dataSections: [
+      ...(target === "baseline-essential" || target === "baseline-discretionary" ? spendingHistorySections(context.baseline, target === "baseline-essential" ? "essential" : "discretionary") : []),
       ...(target === "baseline-income" ? ["income_history", "income_path"].flatMap(topic => baselineReconciliationSections(context.baseline, context.inputs, context.projection, context.displayMode, topic as "income_history" | "income_path")) : []),
       {
         title: "Category and account audit",

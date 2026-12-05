@@ -1142,3 +1142,27 @@ Synthetic coverage includes three-payment months, first/final partial periods,
 leap-year month ends, forecast clipping, changed starts and inflation paths,
 legacy events, separate mortgage schedules, unchanged baseline derivation,
 normal projection API/Explain totals, invalid rules, and export privacy.
+
+
+## Saved spending audit evidence (#102)
+
+`saved_baseline_reconciliation` topic `spending_history` returns essential and
+discretionary audit summaries and category/account groups from the same
+`spendingHistorySections` builder used by both baseline spending Explain drawers.
+The existing derived audit owns signed totals, counts and monthly averages,
+including refunds and opted-in historical-only accounts. No financial formulas
+or source classification change at this boundary.
+
+Amounts are observed nominal CAD in both requested modes. The dated saved audit
+window and configured month denominator remain intact; annual projection filters
+do not trim this aggregate historical window. These are not projected costs or
+current-day purchasing power. Group totals plus the explicit rounding adjustment
+reconcile to each summary; derived monthly averages retain their final-row cent
+adjustment. Historical-only sources contribute no starting balances.
+
+The existing 12-row offset pagination and saved-plan identity apply. Category and
+account numbers are response-local aliases shared across the two spending classes;
+source treatment is allowlisted. No raw IDs, labels, payees or transaction rows
+cross the boundary. The evidence fingerprint includes the safe spending rows and
+source window; restart pagination when it changes. Existing tools, authorization,
+export allowlists and temporary-scenario boundaries remain unchanged.
