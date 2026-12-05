@@ -4,6 +4,44 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved reserve targets and surplus allocation evidence (#118)
+
+- Started from clean merged main `e9fe1b3fb3ebbe85530d0621f8dac3f5b862cbc6`
+  on `openhands/issue-118`, with no competing open PR. Accepted issue SHA-256:
+  `5a9a83650697705690b4cc7e81f36f82a04d3b6e1ee6eabf7c1e10dd9ff9f1bc`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 evidence plan and the #92/#94/#110 prerequisite contracts.
+- Scope: shared annual surplus Explain presentation, read-only MCP adapter/catalog,
+  synthetic tests and production browser/API/MCP evidence, architecture and this
+  index. No financial formulas, references, policy, private inputs, YAML schema,
+  dependencies, workflows, deployment, integration or #90 changes.
+- `saved_reserve_evidence` returns annual snapshots and flows, annual Explain
+  cells, or safe account roles/allocations in either dollar basis. Four-row pages
+  preserve period labels/dates/status and require saved-input/source/selector
+  identity on continuation. Operating/reserve overlap is explicit; advanced
+  simple-only evidence is null. Temporary browser changes remain separate.
+- Validation: all 1,187 tests across 70 files, typecheck, lint, production build,
+  Compose and diff checks passed. Production Chromium reserve tooltip and every
+  annual Explain cell matched ordinary API/MCP in both dollar bases. HTTP cases
+  cover overlapping/independent roles, underfunded targets, retained/swept cash,
+  advanced unavailable fields, partial/stopped periods, annual ranges, paging,
+  changed saved inputs/source/window/selectors and temporary browser isolation.
+  Reserve deadline exhaustion returns a sanitized error without partial evidence.
+  All fifteen tool contracts and existing tax/RRIF/withdrawal/comparison browser
+  regressions passed. Production export checks passed eight privacy cases, six
+  savings cases, three fixed-expense and two historical-spending cases.
+- Initial tests caught an invalid advanced waterfall fixture and a shared budget
+  counter in the test setup. Production checks caught a tooltip pointer measured
+  during smooth scrolling and a simple residence role retained in the advanced
+  fixture. Corrected these fixtures/interactions without changing application
+  behavior, weakening assertions or extending budgets; the complete HTTP suite
+  then passed. Scratch files and generated next-env changes were removed.
+- Local Docker build was attempted and denied access to its socket. No bypass
+  or waiver; hosted exact-head Docker/CI and independent review remain required.
+  Owner retains merge, rollout and #48 private acceptance. Automation owns labels
+  and independent-review dispatch.
+
 ## Saved RRIF conversion and minimum evidence (#116)
 
 - Started from clean merged main `0db93267fda17dedff8ca28ef0c23007bf5e39bb`

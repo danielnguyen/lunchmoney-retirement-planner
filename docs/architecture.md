@@ -1133,6 +1133,43 @@ with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
 
+### Saved reserve targets and surplus allocation (#118)
+
+`saved_reserve_evidence` exposes the saved surplus-policy chart and its annual
+Explain table. `annual` separates period-end target/balance/recorded-shortfall
+snapshots from allocation and funding flows. `explain` uses `surplusExplainRows`,
+the same mapping consumed by the browser's annual table. Both consume
+`buildAnnualChartData`; neither recalculates financial values or dollar conversions.
+`accounts` provides paged numeric aliases, operating/reserve/refill roles, closing
+balances, surplus allocations and sweep allocations from the annual result.
+Aliases follow saved account order; labels, raw identifiers and configuration
+are never returned.
+
+All views accept `real` (default) or `nominal` and inclusive `fromYear` and
+`throughYear`. Four-row pages carry period labels, start/end dates, partial/stopped
+status and overall completion. Continue with the same selectors, `nextOffset`
+and `evidenceFingerprint`; offsets above zero require the fingerprint. The hash
+binds resolved saved inputs, source date/window, view, basis and year bounds.
+Changed inputs or selectors reject continuation. No matching years return an
+empty page with `no_matching_evidence`. Existing authorization, source deadlines,
+calculation budget and response limits apply. Browser edits are excluded.
+
+`operatingCashIsReserveMember` identifies overlap explicitly: operating cash can
+count toward both targets, so targets and shortfalls must not be added as separate
+obligations. Reserve refill, retained cash, target funding and sweep evidence
+contain overlapping flows; account sweep allocations are included in surplus
+allocations. These are views of the existing ledger, not additional obligations.
+Advanced mode retains its active reserve target and surplus flows while marking
+unrecorded simple-policy snapshots and flow splits null. `simpleEvidenceAvailable`
+and `operatingTargetConfigured` distinguish unavailable evidence from recorded
+zero and compatibility behavior. The adapter does not infer funding dates.
+
+Production synthetic acceptance uses `tests/mcp-http.ts`, including reserve
+policy cases, chart tooltip/Explain comparisons, ordinary API parity, continuation,
+source changes, temporary browser isolation and deadline/privacy checks. Refresh
+the connected MCP catalog after owner-controlled rollout to discover the new tool;
+local acceptance does not establish deployed availability or close #48.
+
 ### Saved RRIF conversion and minimum evidence (#116)
 
 `saved_rrif_evidence` reads the latest RRSP/RRIF Plan details (`summary`),

@@ -1,3 +1,4 @@
+import { surplusExplainRows } from "../projection/surplus-evidence";
 import { rrifExplainRows } from "@/src/domain/projection/rrif-evidence";
 import { annualTaxExplainRows } from "@/src/domain/projection/annual-tax-evidence";
 import { taxableExplainRows } from "@/src/domain/projection/taxable-evidence";
@@ -2658,41 +2659,9 @@ function surplusAllocationDocument(
     context.baseline.provenance[
       simple ? "savingsPolicy.unplannedCash" : "surplusAllocation.excess.mode"
     ];
-  const annualRows = buildAnnualChartData(
-    context.inputs,
-    context.projection,
-    context.displayMode,
-  ).map((row) => ({
-    period: row.periodLabel,
-    generated: row.surplusGenerated,
-    reserveRefill: row.surplusReserveRefill,
-    retainedAsCash: row.surplusRetainedAsCash,
-    redirected: row.surplusRedirected,
-    reserveTarget: row.surplusReserveTarget,
-    positiveCashAvailable: row.positiveCashAvailable,
-    personalPlanned: row.personalPlanAmount,
-    personalAllowed: row.personalPlanAllowed,
-    personalUnallocated: row.personalPlanUnallocated,
-    personalRetainedAsCash: row.personalRetainedAsCash,
-    reservePlanned: row.reserveBuildingPlanAmount,
-    reserveFunded: row.reserveBuildingFunded,
-    reserveRetainedAsCash: row.reserveCashRetained,
-    reserveRedirected: row.reservePlanRedirected,
-    reserveUnfunded: row.reservePlanUnfunded,
-    workplacePlanned: row.workplacePlanned,
-    workplaceAllowed: row.workplaceAllowed,
-    workplaceUnallocated: row.workplaceUnallocated,
-    operatingCashTarget: row.operatingCashTarget,
-    operatingCashBalance: row.operatingCashBalance,
-    combinedReserveTarget: row.combinedReserveTarget,
-    combinedReserveBalance: row.combinedReserveBalance,
-    targetFundingRetained: row.targetFundingRetained,
-    unplannedCashRetained: row.unplannedCashRetained,
-    unplannedCashSwept: row.unplannedCashSwept,
-    operatingTargetUnfunded: row.operatingTargetUnfunded,
-    reserveTargetUnfunded: row.reserveTargetUnfunded,
-    totalInvestmentDeposits: row.totalInvestmentDeposits,
-  }));
+  const annualRows = surplusExplainRows(buildAnnualChartData(
+    context.inputs, context.projection, context.displayMode,
+  ));
   return {
     id: "surplus-allocation",
     title: simple ? "Explicit savings and retained cash" : "Surplus allocation",
