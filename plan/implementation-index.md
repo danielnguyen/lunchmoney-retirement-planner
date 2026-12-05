@@ -42,6 +42,32 @@ Public tracking must remain generic and must not contain private financial value
   build/dependency artifacts are ignored. Owner retains merge/deployment control;
   automation owns review requests and workflow labels.
 
+### PR #101 normal-ledger review correction
+
+- Recovered clean `openhands/issue-97` at requested head
+  `884bcd96a9f73b18939a079082dba9153572a62a`. Read #97, current PR discussion,
+  independent review and inline comments (none). Shared-policy revision remains
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`. Both hosted validate and Docker
+  passed on that original head; there were no failing-check logs to diagnose.
+- The coordinator and independent reviewer identified the same P1: ordinary
+  ledger rendering omitted the existing planned/deposited/retained personal
+  values. Added those three columns only when a TFSA-only phase is configured,
+  using resolved annual rows and cent precision. A short explanation distinguishes
+  actual retained cash from unfunded saving and identifies personal deposits as
+  a subset of actual contributions. Default columns and CSV schema are unchanged.
+- Five rendered-dashboard tests use the projection API for partial room,
+  insufficient cash with/without retained cash, zero cash and default layout.
+  Production Chromium verifies four corresponding journeys against real HTTP
+  results, including horizontal access to all three columns. Synthetic captures
+  were inspected; partial-room output is 1,000 planned / 400.25 invested / 599.75
+  retained, and limited cash is 1,000 / 100.25 / 99.75. No private inputs used.
+- Validation: all 1,112 tests across 62 files passed (88.60 seconds), typecheck,
+  lint, production build, Compose config and production HTTP export/TFSA/expense/
+  historical-spending checks passed. Local Docker build was attempted and denied
+  socket access; hosted Docker and CI must pass again on the revised head.
+  Independent exact-head review remains separate. No financial engine, export
+  serializer, dependency, workflow, label, merge or deployment changes.
+
 ## Historical spending from excluded account balances (#96)
 
 - Verified the issue body hash against the accepted brief; clean main

@@ -1683,6 +1683,9 @@ export function PlannerDashboard() {
 
   const chartData = projection ? buildAnnualChartData(inputs, projection, mode) : [];
   const ledgerData = projection ? buildAnnualLedgerData(inputs, projection, mode) : [];
+  const showPersonalSavingLedger = inputs.accounts.some((account) =>
+    account.contributionPhases.some((phase) => phase.contributionRule === "tfsa_only"),
+  );
   const latestAnnualTax = projection?.taxation.annual.at(-1) ?? null;
   const latestCanadianTax =
     latestAnnualTax?.mode === "canadian_annual" ? latestAnnualTax : null;
@@ -2422,14 +2425,17 @@ export function PlannerDashboard() {
                   onExplain={openExplanation}
                   trailing={<button className="button secondary no-print" onClick={() => void download(`/api/v1/exports/projection-csv?mode=${mode}`, projectionCsvFilename(new Date().toISOString(), mode))}>Export CSV</button>}
                 />
+                {showPersonalSavingLedger ? (
+                  <p>Personal invested is included in actual contributions. Personal retained cash is available cash kept by the TFSA-only rule; any unfunded part of the plan is not retained cash.</p>
+                ) : null}
                 <div className="table-shell">
                   <table>
-                    <thead><tr><th>Year</th><th>Age</th><th>Income</th><th>Withdrawals</th><th>Tax</th><th>Spending</th><th>Liability payments</th><th>Actual contributions</th><th>Surplus funded</th><th>Financial assets</th><th>Total net worth</th><th>Milestones</th></tr></thead>
+                    <thead><tr><th>Year</th><th>Age</th><th>Income</th><th>Withdrawals</th><th>Tax</th><th>Spending</th><th>Liability payments</th><th>Actual contributions</th><th>Surplus funded</th>{showPersonalSavingLedger ? <><th>Personal planned</th><th>Personal invested</th><th>Personal retained cash</th></> : null}<th>Financial assets</th><th>Total net worth</th><th>Milestones</th></tr></thead>
                     <tbody>
                       {ledgerData.map((row) => (
                         <tr key={row.year}>
                           <td>{row.periodLabel}</td><td>{row.age}</td><td>{currency.format(row.income)}</td><td>{currency.format(row.withdrawals)}</td><td>{currency.format(row.tax)}</td>
-                          <td>{currency.format(row.spending)}</td><td>{currency.format(row.liabilityCashPayment)}</td><td>{currency.format(row.actualContributions)}</td><td>{currency.format(row.surplusFundedContributions)}</td><td>{currency.format(row.financialAssets)}</td><td>{currency.format(row.totalNetWorth)}</td><td>{row.milestones}</td>
+                          <td>{currency.format(row.spending)}</td><td>{currency.format(row.liabilityCashPayment)}</td><td>{currency.format(row.actualContributions)}</td><td>{currency.format(row.surplusFundedContributions)}</td>{showPersonalSavingLedger ? <><td>{exactCurrency.format(row.personalPlanAmount)}</td><td>{exactCurrency.format(row.personalPlanAllowed)}</td><td>{exactCurrency.format(row.personalRetainedAsCash)}</td></> : null}<td>{currency.format(row.financialAssets)}</td><td>{currency.format(row.totalNetWorth)}</td><td>{row.milestones}</td>
                         </tr>
                       ))}
                     </tbody>

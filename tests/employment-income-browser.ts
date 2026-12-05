@@ -89,7 +89,7 @@ async function main() {
       if (r.exceptionDetails) throw new Error("Browser script failed");
       return (r.result as { value: unknown }).value;
     };
-    const evidenceDir = process.env.BENCHMARK_EVIDENCE_DIR ?? process.env.REVOLVING_EVIDENCE_DIR ?? process.env.MORTGAGE_EVIDENCE_DIR ?? process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
+    const evidenceDir = process.env.TFSA_EVIDENCE_DIR ?? process.env.BENCHMARK_EVIDENCE_DIR ?? process.env.REVOLVING_EVIDENCE_DIR ?? process.env.MORTGAGE_EVIDENCE_DIR ?? process.env.SURPLUS_EVIDENCE_DIR ?? process.env.CAREER_EVIDENCE_DIR;
     const evidence: Array<Record<string, unknown>> = [];
     if (evidenceDir) await mkdir(evidenceDir, { recursive: true });
     const capture = async (name: string, selector: string) => {
@@ -179,6 +179,66 @@ async function main() {
         return response;
       };
     ` });
+    if (process.env.TFSA_EVIDENCE_DIR) {
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+      for (const [name, cash, room, enabled] of [
+        ["partial-room", 1000, 400.25, true],
+        ["limited-cash", 200, 100.25, true],
+        ["unfunded", 200, 400.25, true],
+        ["default", 1000, 400.25, false],
+      ] as const) {
+        const input = simpleSavingsFixture();
+        if (enabled) input.accounts[2].contributionPhases[0].contributionRule = "tfsa_only";
+        input.accounts[4].contributionPhases[0].monthlyAmountToday = 0;
+        input.person.employmentIncomePhases[0].annualNetCashToday = cash * 12;
+        input.registeredAccountRoom!.tfsa.startingAvailableRoom.amount = room;
+        input.surplusAllocation.targetCashReserveToday = 0;
+        if (input.savingsPolicy.mode !== "simple") throw new Error("fixture");
+        input.savingsPolicy.reserveBuildingPhases = [];
+        input.savingsPolicy.operatingCashTarget = { targetToday: 0, indexingRate: 0 };
+        input.savingsPolicy.unplannedCash = "sweep_above_targets";
+        baseline.projectionInputs = input;
+        await openPage("overview", "#accounts");
+        await evaluate(`(() => {
+          const heading = [...document.querySelectorAll('h2,h3')].find(h => h.textContent === 'Inspectable projection ledger');
+          heading.closest('article').id = 'synthetic-ledger';
+        })()`);
+        const ledger = await evaluate(`(() => {
+          const table = document.querySelector('#synthetic-ledger table');
+          return { headers: [...table.querySelectorAll('th')].map(c => c.textContent), cells: [...table.querySelectorAll('tbody tr:first-child td')].map(c => c.textContent) };
+        })()`) as { headers: string[]; cells: string[] };
+        const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const result = await evaluate('window.syntheticRequests[0].result') as ReturnType<typeof calculateProjection>;
+        const saving = result.annual[0].real.savingsPolicy;
+        if (enabled) {
+          for (const [label, value] of [["Personal planned", saving.personalPlanned], ["Personal invested", saving.personalAllowed], ["Personal retained cash", saving.personalRetainedAsCash]] as const) {
+            assert.equal(ledger.cells[ledger.headers.indexOf(label)], money.format(value));
+          }
+          assert.equal(saving.personalAllowed, Math.min(1000, room, cash));
+          assert.equal(saving.personalRetainedAsCash, Math.min(1000, cash) - saving.personalAllowed);
+        } else {
+          assert.equal(ledger.headers.length, 12);
+          assert(!ledger.headers.includes("Personal retained cash"));
+        }
+        if (enabled) {
+          assert.equal(await evaluate(`(() => {
+            const shell = document.querySelector('#synthetic-ledger .table-shell');
+            shell.scrollLeft = shell.scrollWidth;
+            const bounds = shell.getBoundingClientRect();
+            return [...shell.querySelectorAll('th')].filter(cell => cell.textContent.startsWith('Personal ')).every(cell => {
+              const rect = cell.getBoundingClientRect();
+              return rect.left >= bounds.left && rect.right <= bounds.right;
+            });
+          })()`), true, "All three personal-saving columns are visible after horizontal scrolling");
+        }
+        await capture(`tfsa-${name}-ledger`, "#synthetic-ledger");
+      }
+      assert(projectionResponses.every(response => response.status === 200));
+      assert.equal(await evaluate('localStorage.length + sessionStorage.length'), 0);
+      assert.deepEqual(exceptions, []);
+      console.log("PASS: production TFSA-only ledger renders planned, invested and retained cash for partial room and limited cash, matches projection API, and preserves default columns.");
+      return;
+    }
     if (process.env.BENCHMARK_EVIDENCE_DIR) {
       await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
       const cases = [

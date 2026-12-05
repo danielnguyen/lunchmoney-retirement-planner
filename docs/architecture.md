@@ -724,7 +724,12 @@ saving; retained cash is a subset, not an additional contribution. Positive cash
 reconciles to personal deposits + personal retained cash + funded reserve saving +
 unplanned retained cash + sweeps. The share-safe JSON includes the allowlisted
 rule and numeric evidence; schema 13.0 and existing CSV columns remain unchanged.
-CSV's aggregate retained-cash amount includes this cash.
+CSV's aggregate retained-cash amount includes this cash. When a TFSA-only phase is
+configured, the ordinary Inspectable projection ledger also shows Personal
+planned, Personal invested and Personal retained cash to cents using the resolved
+annual rows. Personal invested is already included in actual contributions;
+retained cash excludes any unfunded part of the plan. Without a TFSA-only phase,
+the table retains its existing columns.
 
 Required liability payment demand is calculated provisionally, funded first from current-month cash and then through the established account-withdrawal order, and committed only after it is fully funded. Ordinary spending follows the required-liability boundary, and simple cash-funded savings use only genuinely remaining positive cash. An amortizing liability applies interest, reduces the final regular payment to the exact amount due, then applies dated lump sums without allowing a negative balance. Every configured lump sum is either consumed once or rejected when it exceeds remaining principal, occurs after projected payoff, or falls outside the projection. The initial schedule effective date must be on or before projection start; the imported opening balance is authoritative and historical amortization is not replayed. Optional dated renewal terms select the rate, convention and payment for each calendar month. The full funded payment leaves financial assets; interest is consumption; principal lowers financial assets and the liability together. Payoff-at-start treatment clears the opening liability in month one. Payments cease automatically at payoff, and home equity is never offered to withdrawal logic.
 
