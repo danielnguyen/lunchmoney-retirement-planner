@@ -1,3 +1,5 @@
+import { annualTaxAmounts, annualTaxExplainRows } from "../src/domain/projection/annual-tax-evidence";
+import type { savedAnnualTaxEvidence } from "../src/mcp/annual-tax-evidence";
 // Invoked by mcp-http.ts against its production server and synthetic saved YAML.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -54,6 +56,21 @@ async function browser(origin: string, api: ProjectionResult) {
     for (const mode of ["real", "nominal"] as const) {
       await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${mode === "real" ? "Adjusted for inflation" : "Future dollar amounts"}').click()`);
       await until(() => evaluate(`document.querySelector('[aria-label="Dollar display"] button:nth-child(${mode === "real" ? 1 : 2})').getAttribute('aria-pressed')`), v => v === "true");
+      const latestTax = api.taxation.annual.at(-1)!;
+      assert.equal(latestTax.mode, "canadian_annual");
+      if (latestTax.mode !== "canadian_annual") throw new Error("Expected Canadian evidence");
+      const amounts = annualTaxAmounts(latestTax), detail = amounts.progressive!;
+      const percent = new Intl.NumberFormat("en-CA", { style: "percent", maximumFractionDigits: 1 });
+      const taxValues = await evaluate('[...document.querySelector("#tax-income-title").closest(".plan-details-content").querySelectorAll("dd")].map(c => c.textContent)');
+      assert.deepEqual(taxValues, [String(latestTax.taxYear),
+        ...[detail.taxableIncome, detail.eligibleCanadianDividends, detail.capitalGains, detail.capitalLosses,
+          detail.federalTax, detail.ontarioTax, ...(detail.ontarioSurtax !== 0 ? [detail.ontarioSurtax] : []),
+          detail.ontarioHealthPremium, detail.oasRecoveryTax, detail.totalEstimatedTax].map(v => money.format(v)),
+        percent.format(amounts.effectiveTaxRate),
+        ...[detail.totalEstimatedTax, detail.alreadyReflectedTax, detail.additionalTaxPaidByProjection,
+          detail.eligibleDividendGrossUp, detail.taxableEligibleDividends, detail.federalDividendTaxCredit,
+          detail.ontarioDividendTaxCredit, detail.taxableCapitalGain, detail.currentYearExcessCapitalLoss].map(v => money.format(v))],
+        "All annual tax Plan details remain nominal in either display basis");
       const latest = api.nonRegisteredTaxation.annual.at(-1)!;
       const expected = taxableAmounts(latest, mode);
       const fields = ["openingMarketValue", "closingMarketValue", "openingAdjustedCostBase", "closingAdjustedCostBase", "interestDistributions", "eligibleCanadianDividends", "foreignIncomeDistributions", "capitalGainDistributions", "dispositionProceeds", "adjustedCostBaseDisposed", "realizedCapitalGains", "realizedCapitalLosses", "closingUnrealizedGainOrLoss"] as const;
@@ -69,6 +86,11 @@ async function browser(origin: string, api: ProjectionResult) {
       })()`);
       const number = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 2 });
       assert.deepEqual(explain, taxableExplainRows(api).map(r => Object.values(r).map(v => number.format(v))), "Explain remains native nominal in both display modes");
+      const taxExplain = await evaluate(`(() => {
+        const section = [...document.querySelectorAll('.explanation-data-section')].find(e => e.querySelector('summary').textContent === 'Annual tax evidence');
+        return [...section.querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent));
+      })()`);
+      assert.deepEqual(taxExplain, annualTaxExplainRows(api).map(r => Object.values(r).map(v => typeof v === "number" ? number.format(v) : v)), "Every annual Explain tax cell matches nominal API/MCP evidence");
       await evaluate(`document.querySelector('[aria-label="Close explanation"]').click()`);
     }
 
@@ -84,6 +106,7 @@ async function browser(origin: string, api: ProjectionResult) {
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
     await until(() => evaluate('window.projections.at(-1).result.nonRegisteredTaxation'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.nonRegisteredTaxation));
+    await until(() => evaluate('window.projections.at(-1).result.taxation'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.taxation));
   } finally {
     ws?.close(); chrome.kill("SIGTERM"); await closed; await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   }
@@ -99,8 +122,19 @@ export async function verifyTaxableEvidence(origin: string, active: string, fixt
     for (const marker of ["synthetic-private", "manual:", "plaid:", "projectionInputs", "sourceDescription", "accountId", "synthetic-lunch-token"]) assert.ok(!JSON.stringify(response).includes(marker));
     return response.structuredContent as Page;
   };
+  const readTax = async (args: Record<string, unknown>) => {
+    const response = await client.callTool({ name: "saved_annual_tax_evidence", arguments: args });
+    assert.ok(!response.isError, JSON.stringify(response));
+    assert.ok(Buffer.byteLength(JSON.stringify(response)) < 32768);
+    for (const marker of ["synthetic-private", "manual:", "plaid:", "projectionInputs", "sourceDescription", "accountId", "synthetic-lunch-token"]) assert.ok(!JSON.stringify(response).includes(marker));
+    return response.structuredContent as ReturnType<typeof savedAnnualTaxEvidence>;
+  };
   try {
     assert.equal((await read({ view: "summary" })).status, "unavailable_compatibility");
+    const flat = await readTax({ view: "summary" });
+    assert.equal(flat.taxationMode, "flat_compatibility");
+    assert.equal((flat.rows[0] as { progressive: unknown }).progressive, null);
+    assert.equal(typeof (flat.rows[0] as { projectionFundedTax: unknown }).projectionFundedTax, "number");
     const initial = await (await fetch(`${origin}/api/v1/baseline/current`)).json();
     const now = new Date(initial.projectionInputs.startDate);
     config.accountMappings["manual:synthetic-primary-mortgage"] = { include: false, type: "exclude" };
@@ -150,6 +184,32 @@ export async function verifyTaxableEvidence(origin: string, active: string, fixt
       assert.equal(page.mode, "nominal");
       for (const [key, value] of Object.entries(row)) assert.equal((page.rows[0] as unknown as Record<string, unknown>)[key], value);
     }
+    const taxFirst = await readTax({ view: "annual" }), taxRows = [...taxFirst.rows];
+    let taxNext = taxFirst.nextOffset;
+    assert.equal(taxNext, 4);
+    while (taxNext !== null) {
+      const page = await readTax({ view: "annual", offset: taxNext, evidenceFingerprint: taxFirst.evidenceFingerprint });
+      taxRows.push(...page.rows); taxNext = page.nextOffset;
+    }
+    assert.equal(taxRows.length, api.taxation.annual.length);
+    taxRows.forEach((r, i) => { for (const [key, value] of Object.entries(annualTaxAmounts(api.taxation.annual[i]))) assert.deepEqual((r as unknown as Record<string, unknown>)[key], value); });
+    assert.ok(api.taxation.annual.some(t => t.mode === "canadian_annual" && t.fullAnnualTax.totals.oasRecoveryTax > 0));
+    const firstTax = api.taxation.annual[0];
+    assert.equal(firstTax.mode, "canadian_annual");
+    if (firstTax.mode === "canadian_annual") {
+      assert.ok(firstTax.openingIncome.employment > 0);
+      assert.ok(firstTax.embeddedIncome.employment > firstTax.openingIncome.employment);
+      assert.ok(firstTax.fullAnnualTax.incomeAdjustments.taxableEligibleDividends > 0);
+    }
+    for (const row of annualTaxExplainRows(api)) {
+      const page = await readTax({ view: "explain", fromYear: row.year, throughYear: row.year });
+      assert.deepEqual((page.rows[0] as { explain: unknown }).explain, row);
+    }
+    const taxSummary = await readTax({ view: "summary" });
+    for (const [key, value] of Object.entries(annualTaxAmounts(api.taxation.annual.at(-1)!))) assert.deepEqual((taxSummary.rows[0] as unknown as Record<string, unknown>)[key], value);
+    assert.equal((await readTax({ view: "annual", fromYear: 2300 })).status, "no_matching_evidence");
+    const changedSelection = await client.callTool({ name: "saved_annual_tax_evidence", arguments: { view: "summary", evidenceFingerprint: taxFirst.evidenceFingerprint } });
+    assert.equal(changedSelection.isError, true);
     const assumptions = await read({ view: "assumptions" });
     assert.deepEqual(assumptions.rows, api.nonRegisteredTaxation.accounts.map(r => ({
       account: api.inputs.accounts.filter(a => a.type === "non_registered").findIndex(a => a.id === r.accountId) + 1,
@@ -161,11 +221,16 @@ export async function verifyTaxableEvidence(origin: string, active: string, fixt
     await browser(origin, api);
     assert.equal(await readFile(active, "utf8"), saved);
     assert.deepEqual(await read({ view: "accounts" }), first, "Temporary browser override leaves saved MCP unchanged");
+    assert.deepEqual(await readTax({ view: "annual" }), taxFirst, "Temporary browser tax override leaves saved tax MCP unchanged");
     config.assumptions.nonRegisteredReturn += .001;
     await writeFile(active, stringify(config));
     const stale = await client.callTool({ name: "saved_taxable_evidence", arguments: { view: "accounts", offset: 8, evidenceFingerprint: first.evidenceFingerprint } });
     assert.equal(stale.isError, true);
     assert.ok(JSON.stringify(stale).includes("selection changed"));
+    const staleTax = await client.callTool({ name: "saved_annual_tax_evidence", arguments: { view: "annual", offset: 4, evidenceFingerprint: taxFirst.evidenceFingerprint } });
+    assert.equal(staleTax.isError, true);
+    assert.ok(JSON.stringify(staleTax).includes("selection changed"));
+    console.log("PASS: annual tax production Chromium/API/MCP Plan details and Explain parity, nominal basis, funded bridge, opening/embedded income, OAS, pagination, flat/missing years and saved isolation.");
     console.log("PASS: taxable production Chromium/API/MCP summary, account table, nominal Explain, partial periods, distributions/dispositions, aliases, pagination, stale saved input and temporary override isolation.");
   } finally { await writeFile(active, original); await writeFile(fixturePath, originalFixture); }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { taxPayment } from "@/src/domain/projection/annual-tax-evidence";
 import { taxableAmounts } from "@/src/domain/projection/taxable-evidence";
 import { annualSpendableCashRows, annualSpendableCashColumns, withdrawalComparisonRows } from "@/src/domain/projection/withdrawal-evidence";
 import { usePlannerConfigSync } from "./planner-config-sync";
@@ -1713,12 +1714,7 @@ export function PlannerDashboard() {
   // opening/embedded income already reflected outside planner funding, and
   // the non-negative difference that the projection must fund, respectively.
   const latestTaxPayment = latestCanadianTax
-    ? {
-        totalEstimatedTax: latestCanadianTax.fullAnnualTax.totals.totalTax,
-        alreadyReflectedTax:
-          latestCanadianTax.embeddedAnnualTax.totals.totalTax,
-        additionalTaxPaidByProjection: latestCanadianTax.projectionFundedTax,
-      }
+    ? taxPayment(latestCanadianTax)
     : null;
   const fireMarkers = fireResult?.key === inputsKey ? fireResult.result?.results.filter(r => r.candidate) ?? [] : [];
   const milestonePoints = projection?.annual.filter((point) => point.milestones.length > 0) ?? [];
