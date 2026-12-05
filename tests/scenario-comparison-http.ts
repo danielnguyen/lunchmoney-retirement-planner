@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { parse, stringify } from "yaml";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import type { CurrentBaseline } from "../src/domain/baseline/types";
@@ -26,7 +26,6 @@ async function until<T>(read: () => Promise<T>, accepts: (v: T) => boolean): Pro
 }
 
 async function browser(origin: string, api: ComparisonResult[], baseline: CurrentBaseline) {
-  await cp(resolve(".next/static"), resolve(".next/standalone/.next/static"), { recursive: true });
   const listener = createServer().listen(0, "127.0.0.1"); await once(listener, "listening");
   const port = (listener.address() as { port: number }).port;
   await new Promise<void>(done => listener.close(() => done()));

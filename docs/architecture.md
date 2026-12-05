@@ -1127,6 +1127,9 @@ definitions, employment details, active inputs or arbitrary warning/error text.
 Existing allowlisted baseline warning codes remain available. At most twenty saved
 definitions are evaluated per call, with the shared 30-second/two-million-month
 simulation budget threaded through comparison projections and Coast verification.
+Budget callback failures escape both scenario catches and become a sanitized MCP
+request error with no successful page, rather than financial infeasibility or an
+empty end-of-stream result. Genuine domain failures retain their existing states.
 Larger saved sets return a sanitized limit error rather than silently truncating.
 Existing request, result, authorization and origin limits remain unchanged.
 

@@ -71,10 +71,9 @@ describe("saved scenario MCP comparison", () => {
     expect(() => savedScenarioComparison(b, { view: "scorecard" })).toThrow("20-scenario");
   });
 
-  it("threads the simulation budget through the existing comparison path without leaking failures", () => {
+  it("propagates execution callback failures instead of converting them to scenario states", () => {
     const b = baseline();
-    const result = calculateComparison(b.projectionInputs, b.scenarioComparison!, () => { throw new Error("private-marker-budget"); });
-    expect(result.every(r => r.status === "unavailable")).toBe(true);
-    expect(JSON.stringify(result.map(comparisonScorecard))).not.toContain("private-marker");
+    const failure = new Error("private-marker-budget");
+    expect(() => calculateComparison(b.projectionInputs, b.scenarioComparison!, () => { throw failure; })).toThrow(failure);
   });
 });

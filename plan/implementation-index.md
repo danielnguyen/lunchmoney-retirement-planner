@@ -45,6 +45,34 @@ Public tracking must remain generic and must not contain private financial value
   Automation owns review requests and labels; owner retains merge/deployment and
   private financial acceptance.
 
+### PR #105 review corrections
+
+- Recovered the clean requested head `73e2eb324407080ba70b4c4006aa31f9f3da7018`
+  on `openhands/issue-104`. Read current review, both inline findings, discussion
+  and checks directly from GitHub. Hosted CI and Docker passed on that head;
+  no failing hosted check required diagnosis. Shared policy remains at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; #105 is the only open PR.
+- Reproduced the budget findings with failing deterministic HTTP-handler tests:
+  expiry after a successful trajectory page returned a false empty continuation,
+  and expiry at Coast verification turned a passing result into infeasibility.
+  Budget callback failures now escape both comparison catches and reach the
+  existing sanitized MCP request-error boundary without returning any page.
+  Genuine scenario failures and all existing execution limits remain unchanged.
+- Moved standalone static staging before server launch in the production MCP
+  harness. Removed staging from the later browser helper so a warm rerun cannot
+  mask missing startup assets. Scope is the existing comparison execution hook,
+  affected synthetic tests/harness and architecture/index; no financial formulas,
+  private configuration, workflow, dependency or deployment changes.
+- Validation: 118 focused tests and the full 1,122-test suite (63 files) passed.
+  Typecheck, lint, a clean production build and Compose validation passed. Confirmed
+  standalone static assets were absent before the first MCP harness invocation;
+  that first invocation passed all ten tools and production Chromium/API/MCP
+  comparison parity, pagination, privacy and temporary-edit isolation. Eight HTTP
+  export checks plus TFSA, fixed-expense and historical-spending regressions passed.
+- Local Docker build remains denied at the socket; no privilege bypass or waiver.
+  Restored generated next-env output. Revised-head hosted checks and independent
+  re-review remain separate from these implementer corrections.
+
 ## Saved spending audit evidence (#102)
 
 - Verified the accepted issue hash, shared policy at

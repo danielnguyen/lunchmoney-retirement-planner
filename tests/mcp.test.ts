@@ -1,3 +1,7 @@
+import * as planner from "@/src/mcp/planner";
+import * as projection from "@/src/domain/projection/calculate";
+import { careerPreset } from "@/src/domain/scenario/career";
+import { fireInputs } from "./fixtures/fire-milestones";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST, GET } from "@/app/mcp/route";
 import { loadCurrentBaseline } from "@/src/domain/baseline/load";
@@ -94,6 +98,54 @@ describe("MCP boundary", () => {
     for (const tool of list.tools) { expect(tool.annotations.readOnlyHint).toBe(true); expect(tool.inputSchema.additionalProperties).toBe(false); }
     expect(load).not.toHaveBeenCalled();
   });
+  it("rejects an expired comparison continuation without a successful page", async () => {
+    const b = structuredClone(currentBaselineFixture);
+    b.scenarioComparison = [{ id: "synthetic-private-id", label: "synthetic-private-label", spending: [], personalContributions: [], contributionPolicy: "cash_constrained" }];
+    load.mockResolvedValue(b);
+    const first = await result(call("saved_scenario_comparison", { view: "trajectory", scenario: 1 }));
+    expect(first.isError).not.toBe(true);
+    const page = first.structuredContent;
+    expect(page.totalRows).toBeGreaterThan(12);
+    expect(page.nextOffset).toBe(12);
+    const args = { view: "trajectory", scenario: 1, offset: page.nextOffset, evidenceFingerprint: page.evidenceFingerprint };
+    const normal = await result(call("saved_scenario_comparison", args));
+    expect(normal.structuredContent.rows.length).toBeGreaterThan(0);
+    const originalBudget = planner.calculationBudget;
+    vi.spyOn(planner, "calculationBudget").mockImplementation(baseline => {
+      const budget = originalBudget(baseline);
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + 30001);
+      return budget;
+    });
+    const expired = await result(call("saved_scenario_comparison", args));
+    expect(expired.isError).toBe(true);
+    expect(expired.structuredContent).toBeUndefined();
+    expect(expired.content).toEqual([{ type: "text", text: "Calculation unavailable. Review the saved plan in the planner and retry with supported assumptions." }]);
+    expect(JSON.stringify(expired)).not.toContain("synthetic-private");
+  });
+
+  it("rejects budget expiry during Coast verification instead of reporting infeasibility", async () => {
+    const b = { ...structuredClone(currentBaselineFixture), projectionInputs: fireInputs() };
+    b.scenarioComparison = [careerPreset(b.projectionInputs, "coast")];
+    load.mockResolvedValue(b);
+    const args = { view: "scorecard" };
+    const normal = await result(call("saved_scenario_comparison", args));
+    expect(normal.structuredContent.rows[0]).toMatchObject({ status: "calculated", coastVerified: true });
+    const originalProjection = projection.calculateProjection;
+    let reachedVerification = false;
+    vi.spyOn(projection, "calculateProjection").mockImplementation((...args) => {
+      if (args[1]?.consumeUncommittedSurplusAtAge) {
+        reachedVerification = true;
+        vi.spyOn(Date, "now").mockReturnValue(Date.now() + 30001);
+      }
+      return originalProjection(...args);
+    });
+    const expired = await result(call("saved_scenario_comparison", args));
+    expect(reachedVerification).toBe(true);
+    expect(expired.isError).toBe(true);
+    expect(expired.structuredContent).toBeUndefined();
+    expect(expired.content).toEqual([{ type: "text", text: "Calculation unavailable. Review the saved plan in the planner and retry with supported assumptions." }]);
+  });
+
   it("sanitizes baseline and protocol errors", async () => {
     load.mockRejectedValue(new Error("synthetic-private-yaml-and-token"));
     const error = await result();
