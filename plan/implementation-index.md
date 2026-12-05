@@ -4,6 +4,44 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved taxable account values and tax-cost evidence (#112)
+
+- Started from clean merged main `9efd895d76aafa96b2f150e1f967abc6759be44e`
+  on `openhands/issue-112`, with no competing open PR. Accepted issue SHA-256:
+  `3a53e04753379c5df034395efdabd434c573a7ef9b05a8ba343a404d43beb5a5`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 plan, #106/#108/#48 and merged #27's tax model contract.
+- Scope: shared taxable Plan details/Explain mapping, typed read-only MCP adapter
+  and catalog, focused synthetic fixtures/browser/API/MCP regressions, architecture
+  and this index. No tax calculations, private configuration, exported allowlists,
+  dependencies, workflow permissions, integrations, deployment or #90 changes.
+- `saved_taxable_evidence` supplies latest summary, annual totals, account rows,
+  native nominal Explain rows and taxable assumptions. Eight-row pages carry
+  dates, period status, dollar basis and a saved-input/source/selection fingerprint.
+  Numeric aliases remain stable within that saved selection. Opening ACB and
+  annual fractional yields retain their units. Compatibility and missing evidence
+  stay explicit; temporary browser changes leave saved reads unchanged.
+- Validation: all 1,158 tests across 67 files passed, including budget exhaustion
+  without partial evidence. Typecheck, lint, production build and Compose passed.
+  Production Chromium/API/MCP matched taxable summary/account cells in both bases,
+  native nominal Explain rows and opening ACB/yield disclosures. Pagination,
+  stale-plan rejection, privacy and a temporary override changing browser results
+  without changing saved MCP/YAML passed. All twelve MCP tools and existing
+  withdrawal/scenario-comparison browser regressions passed. Production export
+  checks passed eight privacy cases, six savings cases, three fixed-expense and
+  two historical-spending cases.
+- Initial tests caught a loss fixture that sold too late and a production fixture
+  missing its personal-taxable role. Corrected synthetic inputs without weakening
+  assertions. A production run passed taxable checks then timed out in a later
+  existing withdrawal browser case while a rebuild overlapped its server. The
+  complete rerun against finished assets passed without an overlapping build.
+- Local Docker build was attempted and denied access to `/var/run/docker.sock`.
+  Compose validation passed. No bypass or waiver; hosted exact-head Docker/CI and
+  independent review remain required. Owner controls merge, rollout and #48
+  private acceptance. Automation owns labels and review dispatch. Generated
+  next-env output was restored; dependencies and build output remain ignored.
+
 ## Balanced savings reconciliation (#110)
 
 - Started from clean merged main `8e08aa64306bc2d36d5bae8c3640d2f2d198a578`
