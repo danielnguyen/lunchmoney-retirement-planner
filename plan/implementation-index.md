@@ -4,6 +4,45 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved withdrawal comparison and cash evidence (#108)
+
+- Started from clean main `1ba54fa2079ddcbebaa24862ab1cc5f2b590c4d7` on
+  `openhands/issue-108` in a separate checkout, with no open competing PR.
+  Accepted issue SHA-256:
+  `684f477a4c536208eee1466ea4f8fcde713b3cc590a1667646b6f1cf953db667`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture and relevant #82, #36, #106 and #48 context.
+- Scope: shared withdrawal table presentation, typed read-only MCP adapter/catalog,
+  existing simulation budget hook, focused synthetic tests, architecture and index.
+  No financial formulas, saved YAML, private data, dependencies, workflows,
+  external integration, deployment or #90 changes.
+- The dashboard and `saved_withdrawal_evidence` share comparison and annual rows.
+  Comparison remains today's CAD; annual rows preserve selected basis, reported
+  dates/months, tax funding, cash sources and subset distinctions. Empty tables,
+  missing rows and null terminal outcomes retain their meanings. Twelve-row pages
+  and saved-input/source fingerprints support bounded, checked continuation.
+- Both terminal-liquidation simulations now use the existing budget callback;
+  exhaustion produces a sanitized whole-request error without partial evidence.
+- Validation: all 1,140 tests across 65 files passed on the isolated full rerun.
+  Typecheck, lint, production build and Compose config passed. Production
+  Chromium/API/MCP matched every displayed comparison and annual cash cell for
+  static/planned strategies in both bases, including partial years, nonzero
+  tax/OAS/RRIF and shortfall. Pagination, stale-plan rejection and temporary
+  browser edits preserved saved MCP results and YAML. All eleven MCP tools retain
+  authorization, response-size and privacy checks; export HTTP passed eight
+  privacy checks plus three TFSA, three fixed-expense and two historical cases.
+- Initial tests caught inconsistent synthetic opening ACB/tax dates and missing
+  investment opening-income zeros; corrected the fixtures. The stopped-result
+  case now uses a retired plan rather than failing before retirement. Concurrent
+  validation caused two timeouts; shortened only the new budget fixture's horizon
+  and reran the full suite without competing jobs. Assertions and limits remain.
+- Local Docker build was attempted and denied access to `/var/run/docker.sock`.
+  No bypass or waiver. Hosted exact-head CI/Docker and independent review remain
+  required. Owner retains merge, rollout and #48 private financial acceptance;
+  automation owns labels. Generated next-env output is restored; dependencies
+  and build output remain ignored.
+
 ## Shared selected career comparison (#106)
 
 - Repository: `danielnguyen/lunchmoney-retirement-planner`; branch

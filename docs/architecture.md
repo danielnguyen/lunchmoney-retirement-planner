@@ -1102,7 +1102,7 @@ chart markers; career comparison rows describe separate paths in their own table
 
 `app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
 exact Origin validation, bounded request reading and a stateless SDK Streamable
-HTTP transport. Ten typed read-only tools are registered. `src/mcp/planner.ts`
+HTTP transport. Eleven typed read-only tools are registered. `src/mcp/planner.ts`
 loads one fresh server baseline per call. The adapters in `src/mcp/analysis.ts`
 clone resolved inputs before invoking existing projection and analysis engines. The output is a separate
 small allowlist, never the full export, inputs, domain error text or source labels.
@@ -1123,6 +1123,35 @@ Series and risk detail retain partial/incomplete periods and continuation marker
 with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
+
+### Saved withdrawal evidence (#108)
+
+`saved_withdrawal_evidence` exposes the existing withdrawal comparison and annual
+spendable-cash table. Both the dashboard and MCP consume the scalar presentation
+rows in `src/domain/projection/withdrawal-evidence.ts`; neither reconstructs
+financial calculations. The normal projection API remains the calculation source.
+Comparison values stay in today's CAD, including in a nominal dashboard view.
+Annual values use the selected real/nominal view with reported dates and month
+counts. Planned bridge is included in elective registered withdrawals, OAS recovery
+is included in modeled tax, and funded tax is the paid portion. Null terminal
+amounts retain the engine's not-reached state. Disabled tables and absent annual
+rows produce empty evidence, never invented zero rows.
+
+The tool accepts only a view, optional dollar mode, inclusive annual year bounds,
+offset and optional SHA-256 evidence fingerprint. Comparison rejects nominal mode
+and annual filters. Each page contains at most twelve rows. The digest covers saved
+resolved inputs and source date/window; supplying it rejects a changed plan before
+calculation. Continue with identical selectors. The source identity explicitly
+excludes temporary browser selections. No account IDs, arbitrary domain text,
+configuration, export payload or source records cross the allowlist.
+
+The existing shared calculation budget now also guards both terminal-liquidation
+simulations. The adapter checks budget completion before returning any page;
+exhaustion propagates to the existing sanitized whole-request error. Authentication,
+upstream deadline, request/response sizes and all previous tool contracts remain.
+Synthetic unit and production Chromium/API/MCP tests cover both strategies,
+partial years, both bases, tax/OAS/RRIF, missing and stopped results, pagination,
+changed-plan rejection, budget errors and browser/saved-file isolation.
 
 ### Saved configured scenario comparison (#104)
 
