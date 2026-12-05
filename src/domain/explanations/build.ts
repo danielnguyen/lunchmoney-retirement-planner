@@ -17,6 +17,7 @@ import {
 import {
   projectionMonthOffset,
   type FinancialAccountInput,
+  type DatedProjectionEventInput,
 } from "@/src/domain/projection/types";
 import {
   liabilityInterestRateConventionLabel,
@@ -53,6 +54,34 @@ const accountTypeLabels: Record<FinancialAccountInput["type"], string> = {
   rrsp_rrif: "RRSP / RRIF",
   non_registered: "Non-registered",
 };
+
+function scheduledExpenseSections(context: ExplanationContext) {
+  const events = context.inputs.events.filter(event => "schedule" in event);
+  if (!events.length) return [];
+  return [{
+    title: "Fixed expense rules",
+    description: "Configured nominal bills; first and end dates are inclusive. Biweekly means every 14 days. Monthly dates clamp to month end without changing the original day anchor.",
+    columns: [
+      { key: "event", label: "Expense" }, { key: "amountNominal", label: "Nominal payment" },
+      { key: "cadence", label: "Cadence" }, { key: "firstDate", label: "First date" },
+      { key: "endDate", label: "End date" }, { key: "source", label: "Source" },
+    ],
+    rows: events.map(event => ({ event: event.label, amountNominal: event.amountNominal,
+      cadence: event.schedule.cadence, firstDate: event.schedule.firstDate,
+      endDate: event.schedule.endDate, source: "Resolved configuration" })),
+  }, {
+    title: "Scheduled expense payments",
+    description: "Scheduled obligations in completed projection months, excluding dates before forecast start. Today-dollar amounts use the engine’s monthly inflation factor; these are not a receipt or proof of payment. Bills must be excluded from the historical lifestyle baseline separately to avoid counting them twice.",
+    columns: [
+      { key: "event", label: "Expense" }, { key: "dueDate", label: "Due date" },
+      { key: "amountNominal", label: "Nominal amount" }, { key: "amountToday", label: "Today’s-dollar amount" },
+    ],
+    rows: (context.projection.scheduledExpensePayments ?? []).map(payment => ({
+      event: events.find(event => event.id === payment.eventId)?.label ?? payment.eventId,
+      dueDate: payment.dueDate, amountNominal: payment.amountNominal, amountToday: payment.amountToday,
+    })),
+  }];
+}
 
 function round(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -533,7 +562,7 @@ function assetsAtRetirementDocument(context: ExplanationContext): ExplanationDoc
           { operation: "−", component: "Essential spending", value: bridge.essentialSpending, source: "Lunch Money baseline / override" },
           { operation: "−", component: "Discretionary spending", value: bridge.discretionarySpending, source: "Lunch Money baseline / override" },
           { operation: "−", component: "Liability cash payments", value: bridge.liabilityCashPayments, source: "Configured liability schedules" },
-          { operation: "−", component: "One-time outflows", value: bridge.oneTimeOutflows, source: "Local configuration" },
+          { operation: "−", component: "Dated expense outflows", value: bridge.oneTimeOutflows, source: "Local configuration" },
           { operation: "−", component: "Taxes", value: bridge.taxes, source: "Projection from local assumptions" },
           { operation: "=", component: "Retirement funding assets", value: bridge.endingFinancialAssets, source: "Exact retirement snapshot" },
           ...(bridgeMatched
@@ -574,6 +603,7 @@ function assetsAtRetirementDocument(context: ExplanationContext): ExplanationDoc
         rows: contributionPhaseRows(context),
         initiallyExpanded: true,
       },
+      ...scheduledExpenseSections(context),
       {
         title: "Future events used by the projection",
         columns: [
@@ -583,7 +613,7 @@ function assetsAtRetirementDocument(context: ExplanationContext): ExplanationDoc
           { key: "direction", label: "Direction" },
           { key: "amount", label: "Today’s-dollar amount" },
         ],
-        rows: context.inputs.events.map((event) => ({
+        rows: context.inputs.events.filter((event): event is DatedProjectionEventInput => !("schedule" in event)).map((event) => ({
           label: event.label,
           year: event.calendarYear,
           month: event.month,
@@ -1959,7 +1989,7 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
     id: "annual-outflows",
     title: "Spending, liability payments, taxes, and contributions",
     plainLanguage:
-      `Cash leaving the projected budget for non-debt spending, configured liability payments, one-time events, ${taxLabel.toLowerCase()}, and cash-funded contributions.`,
+      `Cash leaving the projected budget for non-debt spending, configured liability payments, dated events, ${taxLabel.toLowerCase()}, and cash-funded contributions.`,
     displayedResult: {
       label: "Chart view",
       value: modeLabel(context),
@@ -1967,7 +1997,7 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
       period: period(context),
     },
     formula:
-      `Essential + discretionary + liability cash payments + one-time events + ${taxLabel.toLowerCase()} + cash-funded contributions`,
+      `Essential + discretionary + liability cash payments + dated events + ${taxLabel.toLowerCase()} + cash-funded contributions`,
     steps: [
       {
         label: "Cash-funded contribution accounts",
@@ -2009,7 +2039,7 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
               "Active monthly discretionary spending multiplied by months in the period and indexed in future dollars.",
           },
           {
-            series: "One-time events",
+            series: "Dated events",
             calculation:
               "Configured outflow events assigned to the period containing their date.",
           },
@@ -2041,7 +2071,7 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
           { key: "essential", label: "Essential" },
           { key: "discretionary", label: "Discretionary" },
           { key: "liabilityCashPayment", label: "Liability payments" },
-          { key: "oneTime", label: "One-time events" },
+          { key: "oneTime", label: "Dated events" },
           { key: "tax", label: taxLabel },
           { key: "contributions", label: "Cash-funded contributions" },
         ],
@@ -2068,6 +2098,7 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
         ),
         initiallyExpanded: true,
       },
+      ...scheduledExpenseSections(context),
       {
         title: "Contribution phase amounts by period",
         description: "Exact account-level contributions produced by the active phase in each annual period.",
@@ -4223,7 +4254,7 @@ function totalNetWorthDocument(
           { operation: "−", component: "Discretionary spending", value: bridge.discretionarySpending },
           { operation: "−", component: "Liability interest", value: bridge.liabilityInterest },
           { operation: "−", component: "Taxes", value: bridge.taxes },
-          { operation: "−", component: "One-time consumption outflows", value: bridge.oneTimeConsumptionOutflows },
+          { operation: "−", component: "Dated consumption outflows", value: bridge.oneTimeConsumptionOutflows },
           { operation: "±", component: "Principal payment / liability reduction", value: bridge.liabilityPrincipalReduction - bridge.liabilityPrincipalPayments },
           { operation: "=", component: "Total net worth at retirement", value: bridge.endingNetWorth },
         ],

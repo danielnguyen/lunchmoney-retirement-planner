@@ -1,3 +1,7 @@
+import { mortgageRenewalInputs } from "./fixtures/mortgage-renewals";
+import { currentBaselineFixture } from "./fixtures/projection";
+import { buildExplanation } from "../src/domain/explanations/build";
+import type { ProjectionResult } from "../src/domain/projection/types";
 // Run after npm run build: node --import tsx tests/export-http.ts
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -74,8 +78,26 @@ async function main() {
     // missing-token failure. Body refusals above must never reach that path.
     await check(port, auth, 502);
     await check(port, { ...auth, "content-length": "0" }, 502);
+    const inputs = mortgageRenewalInputs();
+    inputs.events = [{ id: "synthetic-bill", label: "Synthetic bill", direction: "outflow", amountNominal: 100,
+      schedule: { cadence: "biweekly", firstDate: "2026-01-02", endDate: "2026-03-13" } }];
+    for (const [startDate, expected] of [["2026-01-01", 600], ["2026-01-15", 500], ["2026-02-15", 200]] as const) {
+      inputs.startDate = startDate;
+      const response = await fetch(`http://127.0.0.1:${port}/api/v1/projections`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ inputs }),
+      });
+      assert.equal(response.status, 200);
+      const result = await response.json() as ProjectionResult;
+      assert.equal(result.annual[0].nominal.outflows.oneTime, expected);
+      assert.equal(result.scheduledExpensePayments!.reduce((sum, payment) => sum + payment.amountNominal, 0), expected);
+      const explanation = buildExplanation("annual-outflows", { baseline: currentBaselineFixture,
+        inputs, projection: result, overrides: {}, displayMode: "nominal", selectedAllocationYear: 2026 });
+      const rows = explanation.dataSections!.find(section => section.title === "Scheduled expense payments")!.rows;
+      assert.equal(rows.reduce((sum, row) => sum + Number(row.amountNominal), 0), expected);
+    }
+
   });
-  console.log("PASS: eight production HTTP export checks, including Content-Length and chunked GET body refusal.");
+  console.log("PASS: eight production HTTP export checks and three fixed-expense projection/API-to-Explain cases.");
 }
 
 void main().catch((error) => {

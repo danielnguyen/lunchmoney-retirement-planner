@@ -1,5 +1,5 @@
 import type { CurrentBaseline } from "../baseline/types";
-import type { ProjectionInputs, ProjectionResult } from "../projection/types";
+import type { ProjectionInputs, ProjectionResult, DatedProjectionEventInput } from "../projection/types";
 import { buildAnnualChartData, type DisplayMode } from "../projection/presentation";
 import type { ExplanationDataSection } from "./types";
 
@@ -51,7 +51,7 @@ export function baselineReconciliationSections(b: CurrentBaseline, inputs: Proje
       annualNetCashToday: phase.annualNetCashToday, annualGrowth: phase.annualGrowth,
       source: saved?.annualNetCashToday !== phase.annualNetCashToday ? "temporary_override" : source(provenance?.sourceType),
       effectiveDate: safeDate(provenance?.effectiveDate), evidence: "projected" };
-  })), section("Projected inflow events", "Resolved future assumptions in today dollars; not observed historical income and not included in history annualization.", inputs.events.filter(event => event.direction === "inflow").map((event, index) => ({
+  })), section("Projected inflow events", "Resolved future assumptions in today dollars; not observed historical income and not included in history annualization.", inputs.events.filter((event): event is DatedProjectionEventInput => event.direction === "inflow").map((event, index) => ({
     event: index + 1, calendarYear: event.calendarYear, month: event.month, amountToday: event.amountToday,
     destination: event.targetAccountId ? `Account ${inputs.accounts.findIndex(a => a.id === event.targetAccountId) + 1}` : "budget",
     evidence: "projected", source: "resolved_configuration",

@@ -1,3 +1,5 @@
+import { expenseDueDates } from "./expense-schedule";
+import type { ScheduledExpensePayment } from "./types";
 import { parseSpendingCapacityRequest, scaleRetirementSpending, solveSpendingCapacity, type SpendingEvaluation } from "./spending-capacity";
 import type {
   AccountType,
@@ -1948,6 +1950,7 @@ function simulateProjection(
     nominalNetWorthBridge.endingNetWorth = realNetWorthBridge.endingNetWorth = startingSheet.totalNetWorth;
   }
 
+  const scheduledExpensePayments: ScheduledExpensePayment[] = [];
   const firstSimulationMonth = continuation ? retirementMonth + 1 : 1;
   projectionMonths: for (
     let month = firstSimulationMonth;
@@ -2362,16 +2365,21 @@ function simulateProjection(
     monthlyFlow.outflows.essential += essential;
     monthlyFlow.outflows.discretionary += discretionary;
 
+    const monthlyScheduledPayments: ScheduledExpensePayment[] = [];
     let eventInflows = 0;
     let unassignedEventInflows = 0;
     let eventOutflows = 0;
     const matchingEvents = inputs.events.filter(
       (event) =>
-        event.calendarYear === calendarYear &&
-        event.month === calendarMonth,
+        "schedule" in event || (event.calendarYear === calendarYear &&
+        event.month === calendarMonth),
     );
     for (const event of matchingEvents) {
-      const amount = event.amountToday * factor;
+      const dueDates = "schedule" in event ? expenseDueDates(event, calendarYear, calendarMonth, inputs.startDate) : [];
+      const amount = "schedule" in event ? dueDates.length * event.amountNominal : event.amountToday * factor;
+      if (buildReport && "schedule" in event) for (const dueDate of dueDates) {
+        monthlyScheduledPayments.push({ eventId: event.id, dueDate, amountNominal: event.amountNominal, amountToday: event.amountNominal / factor });
+      }
       if (event.direction === "inflow") {
         eventInflows += amount;
         monthlyFlow.income.other += amount;
@@ -3777,6 +3785,7 @@ function simulateProjection(
       inputs.liabilities,
       liabilityBalances,
     );
+    if (buildReport) scheduledExpensePayments.push(...monthlyScheduledPayments);
     if (!evaluationOnly && options.onMonth) {
       // Funding checks do not build reports or reuse this fresh monthly view.
       const flow = options.fundingCheckOnly ? monthlyFlow : structuredClone(monthlyFlow);
@@ -4171,6 +4180,7 @@ function simulateProjection(
 
   const result: CoreProjectionResult = {
     schemaVersion: "13.0",
+    ...(inputs.events.some(event => "schedule" in event) ? { scheduledExpensePayments } : {}),
     inputs,
     summary: {
       retirementYear,

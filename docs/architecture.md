@@ -1014,3 +1014,57 @@ without it the dashboard curve is unchanged. No financial solver is duplicated.
 Series and risk detail retain partial/incomplete periods and continuation markers,
 with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
+
+
+## Fixed nominal expense schedules (#98)
+
+A `futureEvents` entry can describe one fixed bill instead of separate monthly
+outflows. For example, this synthetic rule schedules 100 every 14 days:
+
+```yaml
+futureEvents:
+  - id: synthetic-lease
+    label: Synthetic lease
+    direction: outflow
+    amountNominal: 100
+    schedule:
+      cadence: biweekly
+      firstDate: 2026-01-02
+      endDate: 2026-03-13
+```
+
+`monthly` is also supported. Both boundaries are inclusive. Monthly payments
+keep the first date's day, clamping to the last day of shorter months and
+returning to the original day in later months. Biweekly means exactly 14 days,
+not two payments per month. Dates must be valid ISO calendar dates. These rules
+cannot contain legacy `calendarYear`, `month`, `amountToday`, or account targets,
+and only support outflows. Existing today-dollar events retain their semantics.
+
+Only due dates on or after `startDate`, within simulated calendar months and
+on or before `endDate`, enter the dated outflow path. There is no payment proration.
+The forecast retains its existing monthly horizon convention; its last simulated
+month includes dates through that month's end. Each bill remains nominally fixed
+when inflation or forecast start changes. The engine derives today's dollars by
+dividing by that simulation month's cumulative inflation factor.
+
+These expenses are separate from liabilities, principal, interest and contribution
+rules. They do not change imported spending or automatically deduplicate bills
+already present in historical lifestyle spending. Configure historical category
+exclusions separately when replacing a bill already included in that baseline.
+
+The existing `oneTime` flow and bridge keys now include scheduled expenses; the
+outflow chart labels that series **Dated events**. Additive optional
+`scheduledExpensePayments` output records each processed obligation's event ID,
+due date, nominal amount and today-dollar amount. It describes scheduled obligations,
+not proof of actual payment. A month stopped before processing contributes no rows.
+The existing outflow and retirement-assets Explain views show the rule and these
+engine-generated amounts without reconstructing schedules or inflation in the UI.
+Baseline event provenance preserves the configured amount and date boundaries.
+Schema 13.0 and existing CSV columns remain unchanged. Safe JSON exports allowlist
+schedule fields and payment evidence, alias event IDs and labels, and drop unknown
+fields and user text. Older output without payment evidence remains readable.
+
+Synthetic coverage includes three-payment months, first/final partial periods,
+leap-year month ends, forecast clipping, changed starts and inflation paths,
+legacy events, separate mortgage schedules, unchanged baseline derivation,
+normal projection API/Explain totals, invalid rules, and export privacy.

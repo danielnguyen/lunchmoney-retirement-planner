@@ -97,7 +97,7 @@ function buildExportFixture(): ExportFixture {
   inputs.surplusAllocation.reserveAccountIds = [RAW_IDS.cash];
   inputs.surplusAllocation.reserveRefillAccountId = RAW_IDS.cash;
   inputs.events[0] = {
-    ...inputs.events[0]!,
+    ...(inputs.events[0]! as import("../src/domain/projection/types").DatedProjectionEventInput),
     id: RAW_IDS.event,
     label: PRIVATE_TEXT.eventLabel,
     targetAccountId: RAW_IDS.rrsp,
@@ -847,7 +847,7 @@ describe("automatically anonymized projection exports", () => {
       withdrawalPriority: 3,
     });
     inputs.events[0] = {
-      ...inputs.events[0]!,
+      ...(inputs.events[0]! as import("../src/domain/projection/types").DatedProjectionEventInput),
       label: `${PRIVATE_TEXT.personalName} at ${PRIVATE_TEXT.streetAddress}`,
       targetAccountId: inputs.accounts[1]!.id,
     };
