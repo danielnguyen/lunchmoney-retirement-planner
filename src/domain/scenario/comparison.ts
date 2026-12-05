@@ -86,6 +86,12 @@ export function materializeComparisonInputs(baseline: ProjectionInputs, scenario
     phase.monthlyAmountToday = selection.monthlyAmountToday;
   }
   if (scenario.careerTransition) applyCareerTransition(inputs, scenario.careerTransition);
+  if (scenario.careerTransition || scenario.contributionPolicy === "cash_constrained") inputs.comparisonPolicy = {
+    cashConstrainedPersonalContributions: scenario.contributionPolicy === "cash_constrained",
+    retainSurplusIntervals: scenario.careerTransition?.phases
+      .filter(phase => phase.surplusInvesting === "retain_as_cash")
+      .map(({ startAge, endAge }) => ({ startAge, endAge })) ?? [],
+  };
   return validateProjectionInputs(inputs);
 }
 

@@ -1179,6 +1179,10 @@ function safeProjectionInputs(
               }
             : { mode: "allocate_through_contribution_waterfall" },
     },
+    ...(inputs.comparisonPolicy ? { comparisonPolicy: {
+      cashConstrainedPersonalContributions: inputs.comparisonPolicy.cashConstrainedPersonalContributions,
+      retainSurplusIntervals: inputs.comparisonPolicy.retainSurplusIntervals.map(({ startAge, endAge }) => ({ startAge, endAge })),
+    } } : {}),
     savingsPolicy:
       inputs.savingsPolicy.mode === "advanced"
         ? { mode: "advanced" }
