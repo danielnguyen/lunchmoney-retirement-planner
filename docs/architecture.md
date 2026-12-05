@@ -1111,7 +1111,7 @@ chart markers; career comparison rows describe separate paths in their own table
 
 `app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
 exact Origin validation, bounded request reading and a stateless SDK Streamable
-HTTP transport. Eleven typed read-only tools are registered. `src/mcp/planner.ts`
+HTTP transport. Twelve typed read-only tools are registered. `src/mcp/planner.ts`
 loads one fresh server baseline per call. The adapters in `src/mcp/analysis.ts`
 clone resolved inputs before invoking existing projection and analysis engines. The output is a separate
 small allowlist, never the full export, inputs, domain error text or source labels.
@@ -1132,6 +1132,33 @@ Series and risk detail retain partial/incomplete periods and continuation marker
 with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
+
+### Saved taxable investment evidence (#112)
+
+`saved_taxable_evidence` reads the latest Plan details summary, annual totals,
+account rows, annual tax Explain rows and taxable assumptions from the saved plan.
+The dashboard and adapter share `taxableAmounts`; Explain shares
+`taxableExplainRows`. These select existing projection numbers without new tax
+calculations or annual deflation. Opening/closing values are snapshots; the other
+amounts cover reported months. Dates and complete/partial/stopped period status
+travel with each annual row. Explain stays nominal in either browser dollar mode;
+assumptions retain nominal opening ACB and fractional annual distribution yields.
+
+Eight-row pages accept an inclusive year range and, for account evidence, a
+numeric account selector. Aliases follow saved taxable-account order and contain
+no account labels or source IDs. A fingerprint includes resolved inputs, source
+window and normalized selection (view, basis, years and account); passing it on
+continuation rejects changed saved evidence. Compatibility is explicitly
+unavailable; absent selections produce no rows, never fabricated zeros. Browser
+edits do not affect saved reads. Existing request, execution, response and export
+allowlist boundaries remain unchanged.
+
+`tests/mcp-taxable.test.ts` covers ordinary API and Explain parity, both bases,
+partial years, gains/losses, aliases, pagination, selection identity, assumptions
+and unavailable evidence. `tests/taxable-evidence-http.ts`, invoked by the existing
+production MCP harness, compares rendered summary/account/Explain/assumption
+values and verifies saved isolation after a temporary browser override. Only
+synthetic source records and disposable configuration are used.
 
 ### Saved withdrawal evidence (#108)
 

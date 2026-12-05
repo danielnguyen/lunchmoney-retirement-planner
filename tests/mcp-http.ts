@@ -1,3 +1,4 @@
+import { verifyTaxableEvidence } from "./taxable-evidence-http";
 import { verifyWithdrawalEvidence } from "./withdrawal-evidence-http";
 import { verifySavedComparison } from "./scenario-comparison-http";
 import { baselineReconciliationSections } from "../src/domain/explanations/baseline-reconciliation";
@@ -104,7 +105,7 @@ try {
     const client = new Client({ name: "synthetic-acceptance", version: "1.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
     try {
-      const list = await client.listTools(); assert.equal(list.tools.length, 11);
+      const list = await client.listTools(); assert.equal(list.tools.length, 12);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
@@ -313,6 +314,7 @@ try {
       for (const marker of ["synthetic-private", "manual:", token, "synthetic-lunch-token"]) assert(!exportText.includes(marker));
       await writeFile(active, original);
       assert.deepEqual(await summarize(), b, "Restored legacy terms retain summary parity");
+      await verifyTaxableEvidence(origin, active, fixturePath, client);
       await verifyWithdrawalEvidence(origin, active, fixturePath, client);
       await verifySavedComparison(origin, active, client);
       await fixture(true);
@@ -320,7 +322,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all eleven tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all twelve tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

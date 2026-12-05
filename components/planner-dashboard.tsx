@@ -1,5 +1,6 @@
 "use client";
 
+import { taxableAmounts } from "@/src/domain/projection/taxable-evidence";
 import { annualSpendableCashRows, annualSpendableCashColumns, withdrawalComparisonRows } from "@/src/domain/projection/withdrawal-evidence";
 import { usePlannerConfigSync } from "./planner-config-sync";
 import { RightSideDrawer, focusableDrawerElements } from "./right-side-drawer";
@@ -1694,6 +1695,7 @@ export function PlannerDashboard() {
   const latestRrifPeriod = projection?.rrif.annual.at(-1) ?? null;
   const latestNonRegisteredPeriod =
     projection?.nonRegisteredTaxation.annual.at(-1) ?? null;
+  const latestTaxableAmounts = latestNonRegisteredPeriod ? taxableAmounts(latestNonRegisteredPeriod, mode) : null;
   const latestProjectionPeriod = projection?.annual.at(-1) ?? null;
   const latestRrspRrifValue =
     latestProjectionPeriod &&
@@ -2612,29 +2614,29 @@ export function PlannerDashboard() {
                         <h3 id="taxable-account-values-title">Account values</h3>
                         <p>Tax cost means adjusted cost base (ACB), which is generally the amount used to calculate a capital gain or loss.</p>
                         <dl className="plan-detail-definition-list">
-                          <div><dt>Value at start of year</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.openingMarketValue : latestNonRegisteredPeriod.openingMarketValueToday)}</dd></div>
-                          <div><dt>Value at end of year</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.closingMarketValue : latestNonRegisteredPeriod.closingMarketValueToday)}</dd></div>
-                          <div><dt>Starting tax cost</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.openingAdjustedCostBase : latestNonRegisteredPeriod.openingAdjustedCostBaseToday)}</dd></div>
-                          <div><dt>Ending tax cost</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.closingAdjustedCostBase : latestNonRegisteredPeriod.closingAdjustedCostBaseToday)}</dd></div>
+                          <div><dt>Value at start of year</dt><dd>{currency.format(latestTaxableAmounts!.openingMarketValue)}</dd></div>
+                          <div><dt>Value at end of year</dt><dd>{currency.format(latestTaxableAmounts!.closingMarketValue)}</dd></div>
+                          <div><dt>Starting tax cost</dt><dd>{currency.format(latestTaxableAmounts!.openingAdjustedCostBase)}</dd></div>
+                          <div><dt>Ending tax cost</dt><dd>{currency.format(latestTaxableAmounts!.closingAdjustedCostBase)}</dd></div>
                         </dl>
                       </section>
                       <section className="plan-detail-group" aria-labelledby="taxable-investment-income-title">
                         <h3 id="taxable-investment-income-title">Investment income</h3>
                         <dl className="plan-detail-definition-list">
-                          <div><dt>Interest</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.interestDistributions : latestNonRegisteredPeriod.interestDistributionsToday)}</dd></div>
-                          <div><dt>Eligible Canadian dividends</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.eligibleCanadianDividends : latestNonRegisteredPeriod.eligibleCanadianDividendsToday)}</dd></div>
-                          <div><dt>Foreign income</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.foreignIncomeDistributions : latestNonRegisteredPeriod.foreignIncomeDistributionsToday)}</dd></div>
-                          <div><dt>Capital-gain distributions</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.capitalGainDistributions : latestNonRegisteredPeriod.capitalGainDistributionsToday)}</dd></div>
+                          <div><dt>Interest</dt><dd>{currency.format(latestTaxableAmounts!.interestDistributions)}</dd></div>
+                          <div><dt>Eligible Canadian dividends</dt><dd>{currency.format(latestTaxableAmounts!.eligibleCanadianDividends)}</dd></div>
+                          <div><dt>Foreign income</dt><dd>{currency.format(latestTaxableAmounts!.foreignIncomeDistributions)}</dd></div>
+                          <div><dt>Capital-gain distributions</dt><dd>{currency.format(latestTaxableAmounts!.capitalGainDistributions)}</dd></div>
                         </dl>
                       </section>
                       <section className="plan-detail-group" aria-labelledby="taxable-investments-sold-title">
                         <h3 id="taxable-investments-sold-title">Investments sold</h3>
                         <dl className="plan-detail-definition-list">
-                          <div><dt>Sale proceeds</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.dispositionProceeds : latestNonRegisteredPeriod.dispositionProceedsToday)}</dd></div>
-                          <div><dt>Tax cost of investments sold</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.adjustedCostBaseDisposed : latestNonRegisteredPeriod.adjustedCostBaseDisposedToday)}</dd></div>
-                          <div><dt>Realized capital gains</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.realizedCapitalGains : latestNonRegisteredPeriod.realizedCapitalGainsToday)}</dd></div>
-                          <div><dt>Realized capital losses</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.realizedCapitalLosses : latestNonRegisteredPeriod.realizedCapitalLossesToday)}</dd></div>
-                          <div><dt>Unrealized gain or loss remaining</dt><dd>{currency.format(mode === "nominal" ? latestNonRegisteredPeriod.closingUnrealizedGainOrLoss : latestNonRegisteredPeriod.closingUnrealizedGainOrLossToday)}</dd></div>
+                          <div><dt>Sale proceeds</dt><dd>{currency.format(latestTaxableAmounts!.dispositionProceeds)}</dd></div>
+                          <div><dt>Tax cost of investments sold</dt><dd>{currency.format(latestTaxableAmounts!.adjustedCostBaseDisposed)}</dd></div>
+                          <div><dt>Realized capital gains</dt><dd>{currency.format(latestTaxableAmounts!.realizedCapitalGains)}</dd></div>
+                          <div><dt>Realized capital losses</dt><dd>{currency.format(latestTaxableAmounts!.realizedCapitalLosses)}</dd></div>
+                          <div><dt>Unrealized gain or loss remaining</dt><dd>{currency.format(latestTaxableAmounts!.closingUnrealizedGainOrLoss)}</dd></div>
                         </dl>
                       </section>
                       <section className="plan-detail-group plan-detail-subsection" aria-labelledby="taxable-account-evidence-title">
@@ -2648,10 +2650,10 @@ export function PlannerDashboard() {
                               {latestNonRegisteredPeriod.accounts.map((account) => (
                                 <tr key={account.accountId}>
                                   <th scope="row">{inputs.accounts.find((item) => item.id === account.accountId)?.label ?? "Taxable investment account"}</th>
-                                  <td>{currency.format(mode === "nominal" ? account.openingMarketValue : account.openingMarketValueToday)}</td>
-                                  <td>{currency.format(mode === "nominal" ? account.openingAdjustedCostBase : account.openingAdjustedCostBaseToday)}</td>
-                                  <td>{currency.format(mode === "nominal" ? account.closingMarketValue : account.closingMarketValueToday)}</td>
-                                  <td>{currency.format(mode === "nominal" ? account.closingAdjustedCostBase : account.closingAdjustedCostBaseToday)}</td>
+                                  <td>{currency.format(taxableAmounts(account, mode).openingMarketValue)}</td>
+                                  <td>{currency.format(taxableAmounts(account, mode).openingAdjustedCostBase)}</td>
+                                  <td>{currency.format(taxableAmounts(account, mode).closingMarketValue)}</td>
+                                  <td>{currency.format(taxableAmounts(account, mode).closingAdjustedCostBase)}</td>
                                 </tr>
                               ))}
                             </tbody>

@@ -1,3 +1,4 @@
+import { taxableExplainRows } from "@/src/domain/projection/taxable-evidence";
 import { spendingHistorySections, baselineReconciliationSections, registeredRoomSections } from "./baseline-reconciliation";
 import { resolveLiabilityTerm } from "@/src/domain/projection/liability-interest";
 import type { BaselineValue } from "@/src/domain/defaults/types";
@@ -1119,17 +1120,7 @@ function annualTaxDocument(context: ExplanationContext): ExplanationDocument {
           { key: "losses", label: "Realized losses" },
           { key: "closingAcb", label: "Closing ACB" },
         ],
-        rows: context.projection.nonRegisteredTaxation.annual.map((period) => ({
-          year: period.calendarYear,
-          openingAcb: period.openingAdjustedCostBase,
-          distributions: period.totalDistributions,
-          unrealized: period.unrealizedChange,
-          proceeds: period.dispositionProceeds,
-          acbDisposed: period.adjustedCostBaseDisposed,
-          gains: period.realizedCapitalGains,
-          losses: period.realizedCapitalLosses,
-          closingAcb: period.closingAdjustedCostBase,
-        })),
+        rows: taxableExplainRows(context.projection),
       },
       {
         title: "RRIF lifecycle and minimum evidence",
