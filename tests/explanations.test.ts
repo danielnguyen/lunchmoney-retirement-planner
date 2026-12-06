@@ -711,6 +711,9 @@ describe("calculation explanations", () => {
       rrspWithdrawal: row.rrspWithdrawal,
       tfsaWithdrawal: row.tfsaWithdrawal,
       tax: row.tax,
+      otherIncome: row.otherIncome,
+      grossCashInflow: row.grossCashInflow,
+      netCashAvailable: row.netCashAvailable,
     })));
     expect(outflows).toEqual(plotted.map((row) => ({
       periodLabel: row.periodLabel,
