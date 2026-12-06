@@ -76,6 +76,8 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
       await evaluate(`(() => { const label = [...document.querySelectorAll('[aria-labelledby="comparison-heading"] label')].find(l => l.textContent.startsWith('Annual gross pay today')); const input = label.querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '56000'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
       const record = await until(() => evaluate(`window.projections.findLast(p => p.request.scenarioComparison?.[0]?.careerTransition?.phases[0]?.employment?.annualGrossToday === 56000)`), Boolean) as { request: { scenarioComparison: ComparisonScenarioConfig[] } };
       comparison = record.request.scenarioComparison[0];
+      // The fetch recorder observes the response before React renders its results.
+      await until(() => evaluate(`!![...document.querySelectorAll('[aria-labelledby="comparison-heading"] button')].find(b => b.textContent.trim() === 'Use Synthetic selected career across planner views' && !b.disabled && b.checkVisibility())`), Boolean);
       await click('[aria-labelledby="comparison-heading"] button', 'Use Synthetic selected career across planner views');
       await until(() => evaluate(`document.body.innerText.includes('Synthetic selected career')`), Boolean);
       await csv?.dashboard('changed-configured-scenario');

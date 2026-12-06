@@ -25,9 +25,17 @@ Public tracking must remain generic and must not contain private financial value
   lint and production build passed. Production browser/API/MCP validation passed
   with 1,222 keyboard downloads across funded, edited-comparison,
   taxable and shortfall fixtures, at 1440px and 390px.
+- Independent review of `11785e5` found a browser-harness synchronization race:
+  the edited-scenario response was recorded before its selection action rendered.
+  The harness now waits for that action to be visible and enabled before clicking;
+  the original CSV, scenario parity and saved-plan isolation assertions remain.
+  The complete production acceptance rerun passed all four fixtures and 1,222
+  downloads; all four CSV evidence records exactly matched the retained evidence.
+  Full tests (1,240), typecheck, lint, build and export/privacy checks passed again.
 - Local Docker build is blocked by denied access to `/var/run/docker.sock`;
-  Compose validation passed. Hosted current-head Docker validation and independent
-  exact-head review remain required before merge. No waiver or deployment.
+  Compose validation passed. Hosted CI and Docker passed for `11785e5`.
+  Revised-head hosted checks and independent exact-head review remain required
+  before merge. No waiver or deployment.
 
 ## Decision-tool browser/API/MCP parity (#130)
 
