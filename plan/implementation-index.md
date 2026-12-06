@@ -24,10 +24,46 @@ Public tracking must remain generic and must not contain private financial value
   Four-row readiness pages bind inputs, source window and selectors. Temporary
   browser scenarios/controls are explicitly unavailable, and private solver text
   and raw IDs stay internal. Existing detailed evidence tools remain authoritative.
-- Validation in progress. Focused tests, typecheck, lint, build and Compose passed.
-  Local Docker build was denied at its socket; no bypass or waiver. Hosted
+- Validation: all 1,213 tests across 75 files passed with two workers. Typecheck,
+  lint, production build, Compose configuration and diff checks passed. The full
+  production MCP harness passed all twenty tools, including authorization,
+  source/selector invalidation, sanitized deadline exhaustion and existing
+  funding, outflow, assets, liability, tax, RRIF, reserve, withdrawal and scenario
+  regressions. Export privacy passed eight HTTP cases, six TFSA-only/savings
+  cases, three fixed-expense cases and two historical-spending cases.
+- Eight ordinary projection/readiness API responses across four matched synthetic
+  fixtures were byte-identical to merged base: 324,551 bytes, SHA-256
+  `63669005d29c4e8d680c19569e9114c3b2fb65815ac954f7041c03828952b141`.
+  [Compatibility record](../docs/screenshots/issue-128/api-compatibility.json).
+- Production Chromium/API/MCP comparisons cover every outlook figure in both
+  bases, readiness cards and every spending cell (including five rows across
+  pages), configured and constant-return paths, funded/adjustment/blocked/
+  unavailable cases, depleted/stopped projections and nonzero personal targets.
+  An unsaved career salary edit/selection and a mortgage control edit change the browser but
+  leave the complete saved MCP responses and saved file unchanged. Retained
+  [comparison data](../docs/screenshots/issue-128/comparison.json) records the
+  source commit and build, actual first pages and separately collected rows.
+  Application code is unchanged since `bea5cfb`; the final capture uses `e832aa3`.
+- Synthetic fixture corrections preserved the normal configuration constraints
+  (employment room inputs, strictly later retirement and funded working-life
+  liability payments). Browser capture now distinguishes scenario-comparison
+  requests from ordinary projections and retries only Chromium profile cleanup.
+  No financial behavior, assertion or timeout budget was relaxed.
+- Local Docker build was denied at its socket; no bypass or waiver. Hosted
   exact-head CI/Docker and independent review remain required. Automation owns
-  review dispatch and labels; merge/deployment remain owner-controlled.
+  review dispatch and labels; merge/deployment and #48 acceptance remain
+  owner-controlled.
+
+| Synthetic browser evidence | Capture |
+|---|---|
+| Saved outlook, today's dollars | [Outlook](../docs/screenshots/issue-128/funded-real-outlook.png) |
+| Saved outlook, nominal supporting figures | [Nominal](../docs/screenshots/issue-128/funded-nominal-outlook.png) |
+| Five spending alternatives | [Readiness](../docs/screenshots/issue-128/funded-readiness.png) |
+| Constant-return comparison | [Comparison](../docs/screenshots/issue-128/configured-path-constant-readiness.png) |
+| Stopped projection | [Stopped](../docs/screenshots/issue-128/stopped-real-outlook.png) |
+| Blocked funding | [Blocked](../docs/screenshots/issue-128/blocked-configured-path-readiness.png) |
+| Unavailable comparison | [Unavailable](../docs/screenshots/issue-128/unavailable-configured-path-constant-readiness.png) |
+| Temporary career selection | [Temporary](../docs/screenshots/issue-128/funded-temporary-career.png) |
 
 ## Saved account, allocation and annual ledger evidence (#126)
 
