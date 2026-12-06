@@ -1681,3 +1681,26 @@ terms, continuation, privacy and isolation. The production HTTP harness includes
 `tests/decision-browser.ts`. Synthetic captures and comparisons are retained in
 [issue-130 evidence](screenshots/issue-130/comparison.json). Hosted Docker/CI and
 independent review of the published head remain separate acceptance gates.
+
+## Current-table CSV downloads (#132)
+
+`DownloadableTable` wraps every planner table renderer, including Explain data
+sections. Its native button identifies its table with `aria-controls` and reads
+the current rendered cells at activation. Display order, formatted outcomes,
+active dollar basis and temporary scenario results therefore stay aligned with
+the table. It excludes hidden rows/cells, attributes and empty-state placeholder
+rows; empty tables retain their available column headers. CSV quotes every cell
+and escapes quotes, commas and line breaks. Table-specific filenames reuse the
+existing date convention. No server storage or configuration writes occur.
+
+The separate share-safe JSON and annual projection CSV exports retain their
+schemas, endpoints and filenames. Table downloads export only text already
+visible in their source table; they are not additional domain-data exports.
+
+`tests/table-csv.test.tsx` covers escaping, empty tables, current values, filenames
+and all renderer sites. `tests/table-csv-browser.ts` extends the synthetic
+production decision browser harness with real keyboard-triggered downloads at
+desktop and mobile widths and parsed CSV/cell comparisons. Run with
+`TABLE_CSV_EVIDENCE_DIR=docs/screenshots/issue-132 node --import tsx tests/mcp-http.ts --decision-only`.
+`tests/export-compatibility.ts` captures fixed-date synthetic existing export
+responses for byte comparison between base and head.

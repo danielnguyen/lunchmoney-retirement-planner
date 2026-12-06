@@ -598,3 +598,6 @@ code, pre, .mapping-reference-row, .config-editor-meta strong, .assumption-grid 
   .career-fire td::before { content: attr(data-label); display: block; font-weight: 600; margin-bottom: .35rem; }
   .career-fire tr { margin-bottom: 1rem; border: 1px solid var(--border); }
 }
+
+.table-download { position: sticky; left: 0; width: fit-content; padding: .5rem; }
+.table-download .button { min-height: 44px; white-space: normal; }

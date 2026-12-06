@@ -1,0 +1,1205 @@
+{
+  "synthetic": true,
+  "downloads": [
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Scenario scorecard",
+      "filename": "retirement-scenario-scorecard-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "9718c9f4d7b5848d965ef59765dfc845c8fb736a7ea69d0ccd71599c76d5b916"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Scenario cash flow: Synthetic selected career",
+      "filename": "retirement-scenario-cash-flow-synthetic-selected-career-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "b1760bb70e38a58773f43abea541827e3f5b7a3a8b2441959500245c22f63535"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Scenario asset trajectory: Synthetic selected career",
+      "filename": "retirement-scenario-trajectory-synthetic-selected-career-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "ca2ffd9caae57b53a909aebf70c05a7bf03480c6e9bff7424511692890a328df"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Retirement withdrawal comparison",
+      "filename": "retirement-withdrawal-comparison-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "23a9389cff8b7a5e80822eec8a0b01ef130d49c72430437d3485e4a7bf61af6c"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Annual spendable cash",
+      "filename": "retirement-annual-spendable-cash-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "b692adb35e5e62b338c1eba22cc0bb0a1470e7695b9b5c1ba56c184afe6f5bca"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "8da6572b0a211604c976ef2de31e6c13e7b626dac3e55196ca0fd1271e2f3f6b"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Taxable accounts",
+      "filename": "retirement-taxable-accounts-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "7e4bb332a5f68d99555871a8737450d034795e43819daa8cfc55544a3885d1fc"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Scenario scorecard",
+      "filename": "retirement-scenario-scorecard-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "9718c9f4d7b5848d965ef59765dfc845c8fb736a7ea69d0ccd71599c76d5b916"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Scenario cash flow: Synthetic selected career",
+      "filename": "retirement-scenario-cash-flow-synthetic-selected-career-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "b1760bb70e38a58773f43abea541827e3f5b7a3a8b2441959500245c22f63535"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Scenario asset trajectory: Synthetic selected career",
+      "filename": "retirement-scenario-trajectory-synthetic-selected-career-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "ca2ffd9caae57b53a909aebf70c05a7bf03480c6e9bff7424511692890a328df"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Retirement withdrawal comparison",
+      "filename": "retirement-withdrawal-comparison-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "23a9389cff8b7a5e80822eec8a0b01ef130d49c72430437d3485e4a7bf61af6c"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Annual spendable cash",
+      "filename": "retirement-annual-spendable-cash-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "b692adb35e5e62b338c1eba22cc0bb0a1470e7695b9b5c1ba56c184afe6f5bca"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "8da6572b0a211604c976ef2de31e6c13e7b626dac3e55196ca0fd1271e2f3f6b"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Taxable accounts",
+      "filename": "retirement-taxable-accounts-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "7e4bb332a5f68d99555871a8737450d034795e43819daa8cfc55544a3885d1fc"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 1440,
+      "name": "Download table CSV: Retirement snapshot balances",
+      "filename": "retirement-explain-retirement-snapshot-balances-2026-12-06.csv",
+      "rows": 4,
+      "sha256": "21219628a0f37e8053d8a0ac6fd7f1e0cb36e2064bb962490655be914a080bcd"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 1440,
+      "name": "Download table CSV: How assets grew from today to retirement",
+      "filename": "retirement-explain-how-assets-grew-from-today-to-retirement-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "9e560c8ac570b15b1c9209dff804ccef32702481f72f34be2b35263a564af6a7"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 1440,
+      "name": "Download table CSV: Employment income path",
+      "filename": "retirement-explain-employment-income-path-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "3fc766803e32cfac8084c6a60426e7f5907ce0b735f8de899f4ad304b32d7c7b"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 1440,
+      "name": "Download table CSV: Contribution path",
+      "filename": "retirement-explain-contribution-path-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "5f41f7b136755ed06d99a9421550b7e4773460bd6a71dbc3525daf2896422894"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 1440,
+      "name": "Download table CSV: Future events used by the projection",
+      "filename": "retirement-explain-future-events-used-by-the-projection-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "1b385212d299907a315b801e0a08e791b1cf2883b3487cf90ed12c3330b9ccb6"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 390,
+      "name": "Download table CSV: Retirement snapshot balances",
+      "filename": "retirement-explain-retirement-snapshot-balances-2026-12-06.csv",
+      "rows": 4,
+      "sha256": "21219628a0f37e8053d8a0ac6fd7f1e0cb36e2064bb962490655be914a080bcd"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 390,
+      "name": "Download table CSV: How assets grew from today to retirement",
+      "filename": "retirement-explain-how-assets-grew-from-today-to-retirement-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "9e560c8ac570b15b1c9209dff804ccef32702481f72f34be2b35263a564af6a7"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 390,
+      "name": "Download table CSV: Employment income path",
+      "filename": "retirement-explain-employment-income-path-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "3fc766803e32cfac8084c6a60426e7f5907ce0b735f8de899f4ad304b32d7c7b"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 390,
+      "name": "Download table CSV: Contribution path",
+      "filename": "retirement-explain-contribution-path-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "5f41f7b136755ed06d99a9421550b7e4773460bd6a71dbc3525daf2896422894"
+    },
+    {
+      "stage": "saved-real-explain-0",
+      "width": 390,
+      "name": "Download table CSV: Future events used by the projection",
+      "filename": "retirement-explain-future-events-used-by-the-projection-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "1b385212d299907a315b801e0a08e791b1cf2883b3487cf90ed12c3330b9ccb6"
+    },
+    {
+      "stage": "saved-real-explain-3",
+      "width": 1440,
+      "name": "Download table CSV: Included account balances",
+      "filename": "retirement-explain-included-account-balances-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "85b9c89cb891ab3e66ff01982a7ce3e66f05cc4d5bf7d8c77fea085588919679"
+    },
+    {
+      "stage": "saved-real-explain-3",
+      "width": 390,
+      "name": "Download table CSV: Included account balances",
+      "filename": "retirement-explain-included-account-balances-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "85b9c89cb891ab3e66ff01982a7ce3e66f05cc4d5bf7d8c77fea085588919679"
+    },
+    {
+      "stage": "saved-real-explain-6",
+      "width": 1440,
+      "name": "Download table CSV: Annual balance sheet",
+      "filename": "retirement-explain-annual-balance-sheet-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "c8206e66833980db8b262277ad13b8b37c8d5ff69b4129b6e0d8f695f8357665"
+    },
+    {
+      "stage": "saved-real-explain-6",
+      "width": 1440,
+      "name": "Download table CSV: Net-worth bridge through retirement",
+      "filename": "retirement-explain-net-worth-bridge-through-retirement-2026-12-06.csv",
+      "rows": 14,
+      "sha256": "ae3eee0533be68790176abf68110bb02c5504b65375630e33d9aa186e14702d9"
+    },
+    {
+      "stage": "saved-real-explain-6",
+      "width": 390,
+      "name": "Download table CSV: Annual balance sheet",
+      "filename": "retirement-explain-annual-balance-sheet-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "c8206e66833980db8b262277ad13b8b37c8d5ff69b4129b6e0d8f695f8357665"
+    },
+    {
+      "stage": "saved-real-explain-6",
+      "width": 390,
+      "name": "Download table CSV: Net-worth bridge through retirement",
+      "filename": "retirement-explain-net-worth-bridge-through-retirement-2026-12-06.csv",
+      "rows": 14,
+      "sha256": "ae3eee0533be68790176abf68110bb02c5504b65375630e33d9aa186e14702d9"
+    },
+    {
+      "stage": "saved-real-explain-7",
+      "width": 1440,
+      "name": "Download table CSV: Retirement-boundary account composition",
+      "filename": "retirement-explain-retirement-boundary-account-composition-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "cf4825d060a49ac2d8d1bc4d4e11d895b6734dd721ee54df5ee2f9d951db365b"
+    },
+    {
+      "stage": "saved-real-explain-7",
+      "width": 390,
+      "name": "Download table CSV: Retirement-boundary account composition",
+      "filename": "retirement-explain-retirement-boundary-account-composition-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "cf4825d060a49ac2d8d1bc4d4e11d895b6734dd721ee54df5ee2f9d951db365b"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 1440,
+      "name": "Download table CSV: Lifestyle spending phases",
+      "filename": "retirement-explain-lifestyle-spending-phases-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "92ce2493a1c1fa5fe6d40c3404977f2c3edd57d9e2de4f750e5badf7ed6cf256"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 1440,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "fe5bdef4cd706c513e805a20c2b939a4e5706690c4a9ed0148fff773047a2acd"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 1440,
+      "name": "Download table CSV: Essential transaction audit",
+      "filename": "retirement-explain-essential-transaction-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "385b49054a54e05eec944feecbfce9436f7545a32d8d088568b67d9a40f1dcff"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 1440,
+      "name": "Download table CSV: Discretionary transaction audit",
+      "filename": "retirement-explain-discretionary-transaction-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "368e9f6da522e2838adb45f7c5f68a0814a04cf63a9f08bc7832f4cf524ced24"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 390,
+      "name": "Download table CSV: Lifestyle spending phases",
+      "filename": "retirement-explain-lifestyle-spending-phases-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "92ce2493a1c1fa5fe6d40c3404977f2c3edd57d9e2de4f750e5badf7ed6cf256"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 390,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "fe5bdef4cd706c513e805a20c2b939a4e5706690c4a9ed0148fff773047a2acd"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 390,
+      "name": "Download table CSV: Essential transaction audit",
+      "filename": "retirement-explain-essential-transaction-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "385b49054a54e05eec944feecbfce9436f7545a32d8d088568b67d9a40f1dcff"
+    },
+    {
+      "stage": "saved-real-explain-9",
+      "width": 390,
+      "name": "Download table CSV: Discretionary transaction audit",
+      "filename": "retirement-explain-discretionary-transaction-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "368e9f6da522e2838adb45f7c5f68a0814a04cf63a9f08bc7832f4cf524ced24"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 1440,
+      "name": "Download table CSV: Registered room at projection start",
+      "filename": "retirement-explain-registered-room-at-projection-start-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "128855d9bafd5d46cb4700cb9c9ac1675de99ebe4bb360a0550bbcc9cf478466"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 1440,
+      "name": "Download table CSV: Annual registered room and routing",
+      "filename": "retirement-explain-annual-registered-room-and-routing-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "67a1f9fced16325536e1781db12b05b1fb62536864abb2e82f7fcf3d31160911"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 1440,
+      "name": "Download table CSV: Resolved policy order",
+      "filename": "retirement-explain-resolved-policy-order-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "fc84c85e4e061fcd08d7b23aed8a3c636d59ce2857a6f6927d901888e42b77f0"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 1440,
+      "name": "Download table CSV: Canadian reference basis",
+      "filename": "retirement-explain-canadian-reference-basis-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "c818e75a9cec035b4542a7e4808ffc691e1606cfdfe55f81d7f7a1883c0fe1e1"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 1440,
+      "name": "Download table CSV: Annual account contribution routing",
+      "filename": "retirement-explain-annual-account-contribution-routing-2026-12-06.csv",
+      "rows": 12,
+      "sha256": "3d64f8efff82f52371988ba25fde92a1a78aa52ca7b6390cac23044308fde802"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 390,
+      "name": "Download table CSV: Registered room at projection start",
+      "filename": "retirement-explain-registered-room-at-projection-start-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "128855d9bafd5d46cb4700cb9c9ac1675de99ebe4bb360a0550bbcc9cf478466"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 390,
+      "name": "Download table CSV: Annual registered room and routing",
+      "filename": "retirement-explain-annual-registered-room-and-routing-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "67a1f9fced16325536e1781db12b05b1fb62536864abb2e82f7fcf3d31160911"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 390,
+      "name": "Download table CSV: Resolved policy order",
+      "filename": "retirement-explain-resolved-policy-order-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "fc84c85e4e061fcd08d7b23aed8a3c636d59ce2857a6f6927d901888e42b77f0"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 390,
+      "name": "Download table CSV: Canadian reference basis",
+      "filename": "retirement-explain-canadian-reference-basis-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "c818e75a9cec035b4542a7e4808ffc691e1606cfdfe55f81d7f7a1883c0fe1e1"
+    },
+    {
+      "stage": "saved-real-explain-10",
+      "width": 390,
+      "name": "Download table CSV: Annual account contribution routing",
+      "filename": "retirement-explain-annual-account-contribution-routing-2026-12-06.csv",
+      "rows": 12,
+      "sha256": "3d64f8efff82f52371988ba25fde92a1a78aa52ca7b6390cac23044308fde802"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 1440,
+      "name": "Download table CSV: Annual funding bridge",
+      "filename": "retirement-explain-annual-funding-bridge-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "bb6aaded92b6361191bbcb785dd65aaf3af9b10b13b129127112e86d812fe15f"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 1440,
+      "name": "Download table CSV: Annual account bridge",
+      "filename": "retirement-explain-annual-account-bridge-2026-12-06.csv",
+      "rows": 48,
+      "sha256": "e69c1717f0474acfd08ac61c849a01c782fec5809734f4d83cf345bd9152791e"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 1440,
+      "name": "Download table CSV: Resolved simple policy preview",
+      "filename": "retirement-explain-resolved-simple-policy-preview-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "2554046d8b3afa8ac89e7790d8384d6c225b7abbc6acda4d6a238d22ec27db49"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 1440,
+      "name": "Download table CSV: Annual explicit savings and retained cash",
+      "filename": "retirement-explain-annual-explicit-savings-and-retained-cash-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "ef7046b0c3aadfb00ccba09e458dfc1f52510339ca889d77330127bbd16e71c1"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 1440,
+      "name": "Download table CSV: Unplanned sweep deposits by destination account",
+      "filename": "retirement-explain-unplanned-sweep-deposits-by-destination-account-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "b2a1ac3d694ce8df29ffbd41d4f676a760bd4ac8c2ffde47b16ee91fa88760ea"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 1440,
+      "name": "Download table CSV: Policy deposits by destination account",
+      "filename": "retirement-explain-policy-deposits-by-destination-account-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "b2a1ac3d694ce8df29ffbd41d4f676a760bd4ac8c2ffde47b16ee91fa88760ea"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 1440,
+      "name": "Download table CSV: Retirement asset composition",
+      "filename": "retirement-explain-retirement-asset-composition-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "0f64849381b30796ca64ae1c83d0948bc5d85bb9ee1a61f7295cf409b6b168a8"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 390,
+      "name": "Download table CSV: Annual funding bridge",
+      "filename": "retirement-explain-annual-funding-bridge-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "bb6aaded92b6361191bbcb785dd65aaf3af9b10b13b129127112e86d812fe15f"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 390,
+      "name": "Download table CSV: Annual account bridge",
+      "filename": "retirement-explain-annual-account-bridge-2026-12-06.csv",
+      "rows": 48,
+      "sha256": "e69c1717f0474acfd08ac61c849a01c782fec5809734f4d83cf345bd9152791e"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 390,
+      "name": "Download table CSV: Resolved simple policy preview",
+      "filename": "retirement-explain-resolved-simple-policy-preview-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "2554046d8b3afa8ac89e7790d8384d6c225b7abbc6acda4d6a238d22ec27db49"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 390,
+      "name": "Download table CSV: Annual explicit savings and retained cash",
+      "filename": "retirement-explain-annual-explicit-savings-and-retained-cash-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "ef7046b0c3aadfb00ccba09e458dfc1f52510339ca889d77330127bbd16e71c1"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 390,
+      "name": "Download table CSV: Unplanned sweep deposits by destination account",
+      "filename": "retirement-explain-unplanned-sweep-deposits-by-destination-account-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "b2a1ac3d694ce8df29ffbd41d4f676a760bd4ac8c2ffde47b16ee91fa88760ea"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 390,
+      "name": "Download table CSV: Policy deposits by destination account",
+      "filename": "retirement-explain-policy-deposits-by-destination-account-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "b2a1ac3d694ce8df29ffbd41d4f676a760bd4ac8c2ffde47b16ee91fa88760ea"
+    },
+    {
+      "stage": "saved-real-explain-11",
+      "width": 390,
+      "name": "Download table CSV: Retirement asset composition",
+      "filename": "retirement-explain-retirement-asset-composition-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "0f64849381b30796ca64ae1c83d0948bc5d85bb9ee1a61f7295cf409b6b168a8"
+    },
+    {
+      "stage": "saved-real-explain-12",
+      "width": 1440,
+      "name": "Download table CSV: Series calculations",
+      "filename": "retirement-explain-series-calculations-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "81ee8091033686d6a3f43d6be429be07109e3d05b1a527bf8569412054f719ba"
+    },
+    {
+      "stage": "saved-real-explain-12",
+      "width": 1440,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "e2468c0b4a1477af7844742119874be38c82687f1338541c50f6cd22d19d1647"
+    },
+    {
+      "stage": "saved-real-explain-12",
+      "width": 390,
+      "name": "Download table CSV: Series calculations",
+      "filename": "retirement-explain-series-calculations-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "81ee8091033686d6a3f43d6be429be07109e3d05b1a527bf8569412054f719ba"
+    },
+    {
+      "stage": "saved-real-explain-12",
+      "width": 390,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "e2468c0b4a1477af7844742119874be38c82687f1338541c50f6cd22d19d1647"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 1440,
+      "name": "Download table CSV: Series calculations",
+      "filename": "retirement-explain-series-calculations-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "e6c630c578875610b6f1fcd1b98118ea586a35d4eb6efa7ff62229db37e11363"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 1440,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "e8b0295aac3240f06100a4ec1c0d93cfaf53ba120ace6a8ff7454eda29a84367"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 1440,
+      "name": "Download table CSV: Contribution phase amounts by period",
+      "filename": "retirement-explain-contribution-phase-amounts-by-period-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "4bfd8394d4904db301b2993810ab3bec2f2c290dba86e862a3157669ef947e9d"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 1440,
+      "name": "Download table CSV: Cash-funded contributions by period",
+      "filename": "retirement-explain-cash-funded-contributions-by-period-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "4bfd8394d4904db301b2993810ab3bec2f2c290dba86e862a3157669ef947e9d"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 1440,
+      "name": "Download table CSV: Active contribution funding",
+      "filename": "retirement-explain-active-contribution-funding-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "9ac4f193a59e30849ff9a19bb03249722a34dacdb589579eb99062b13a713ace"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 1440,
+      "name": "Download table CSV: Resolved contribution path",
+      "filename": "retirement-explain-resolved-contribution-path-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "739123190d9e5178f330d351af5339b338750fd8a233e33ab354486394949220"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 390,
+      "name": "Download table CSV: Series calculations",
+      "filename": "retirement-explain-series-calculations-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "e6c630c578875610b6f1fcd1b98118ea586a35d4eb6efa7ff62229db37e11363"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 390,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "e8b0295aac3240f06100a4ec1c0d93cfaf53ba120ace6a8ff7454eda29a84367"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 390,
+      "name": "Download table CSV: Contribution phase amounts by period",
+      "filename": "retirement-explain-contribution-phase-amounts-by-period-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "4bfd8394d4904db301b2993810ab3bec2f2c290dba86e862a3157669ef947e9d"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 390,
+      "name": "Download table CSV: Cash-funded contributions by period",
+      "filename": "retirement-explain-cash-funded-contributions-by-period-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "4bfd8394d4904db301b2993810ab3bec2f2c290dba86e862a3157669ef947e9d"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 390,
+      "name": "Download table CSV: Active contribution funding",
+      "filename": "retirement-explain-active-contribution-funding-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "9ac4f193a59e30849ff9a19bb03249722a34dacdb589579eb99062b13a713ace"
+    },
+    {
+      "stage": "saved-real-explain-13",
+      "width": 390,
+      "name": "Download table CSV: Resolved contribution path",
+      "filename": "retirement-explain-resolved-contribution-path-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "739123190d9e5178f330d351af5339b338750fd8a233e33ab354486394949220"
+    },
+    {
+      "stage": "saved-real-explain-14",
+      "width": 1440,
+      "name": "Download table CSV: Annual balance sheet",
+      "filename": "retirement-explain-annual-balance-sheet-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "c8206e66833980db8b262277ad13b8b37c8d5ff69b4129b6e0d8f695f8357665"
+    },
+    {
+      "stage": "saved-real-explain-14",
+      "width": 1440,
+      "name": "Download table CSV: Net-worth bridge through retirement",
+      "filename": "retirement-explain-net-worth-bridge-through-retirement-2026-12-06.csv",
+      "rows": 14,
+      "sha256": "ae3eee0533be68790176abf68110bb02c5504b65375630e33d9aa186e14702d9"
+    },
+    {
+      "stage": "saved-real-explain-14",
+      "width": 390,
+      "name": "Download table CSV: Annual balance sheet",
+      "filename": "retirement-explain-annual-balance-sheet-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "c8206e66833980db8b262277ad13b8b37c8d5ff69b4129b6e0d8f695f8357665"
+    },
+    {
+      "stage": "saved-real-explain-14",
+      "width": 390,
+      "name": "Download table CSV: Net-worth bridge through retirement",
+      "filename": "retirement-explain-net-worth-bridge-through-retirement-2026-12-06.csv",
+      "rows": 14,
+      "sha256": "ae3eee0533be68790176abf68110bb02c5504b65375630e33d9aa186e14702d9"
+    },
+    {
+      "stage": "saved-real-explain-15",
+      "width": 1440,
+      "name": "Download table CSV: Annual liability schedule",
+      "filename": "retirement-explain-annual-liability-schedule-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "ffa942b7a6594a58cc43759720dafbc800b5094373982bb6a13a1ffcb2489a84"
+    },
+    {
+      "stage": "saved-real-explain-15",
+      "width": 1440,
+      "name": "Download table CSV: Historical payment replacement evidence",
+      "filename": "retirement-explain-historical-payment-replacement-evidence-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "622d7e41159da2b6d9d00ae410aac00cb290d2a2f0284b7be905b0d05083c032"
+    },
+    {
+      "stage": "saved-real-explain-15",
+      "width": 390,
+      "name": "Download table CSV: Annual liability schedule",
+      "filename": "retirement-explain-annual-liability-schedule-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "ffa942b7a6594a58cc43759720dafbc800b5094373982bb6a13a1ffcb2489a84"
+    },
+    {
+      "stage": "saved-real-explain-15",
+      "width": 390,
+      "name": "Download table CSV: Historical payment replacement evidence",
+      "filename": "retirement-explain-historical-payment-replacement-evidence-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "622d7e41159da2b6d9d00ae410aac00cb290d2a2f0284b7be905b0d05083c032"
+    },
+    {
+      "stage": "saved-real-explain-16",
+      "width": 1440,
+      "name": "Download table CSV: Account assumptions",
+      "filename": "retirement-explain-account-assumptions-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "abc3f8e2b75270dc658263b42b2838d6dc85cd2b4e7e307d1484343e1d1afa66"
+    },
+    {
+      "stage": "saved-real-explain-16",
+      "width": 1440,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "8417bea7364603980ec7254887ee03531141d7bcc020b03b1f2919d3a03a7618"
+    },
+    {
+      "stage": "saved-real-explain-16",
+      "width": 1440,
+      "name": "Download table CSV: Contribution phases by account",
+      "filename": "retirement-explain-contribution-phases-by-account-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "739123190d9e5178f330d351af5339b338750fd8a233e33ab354486394949220"
+    },
+    {
+      "stage": "saved-real-explain-16",
+      "width": 390,
+      "name": "Download table CSV: Account assumptions",
+      "filename": "retirement-explain-account-assumptions-2026-12-06.csv",
+      "rows": 6,
+      "sha256": "abc3f8e2b75270dc658263b42b2838d6dc85cd2b4e7e307d1484343e1d1afa66"
+    },
+    {
+      "stage": "saved-real-explain-16",
+      "width": 390,
+      "name": "Download table CSV: Data behind this chart",
+      "filename": "retirement-explain-data-behind-this-chart-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "8417bea7364603980ec7254887ee03531141d7bcc020b03b1f2919d3a03a7618"
+    },
+    {
+      "stage": "saved-real-explain-16",
+      "width": 390,
+      "name": "Download table CSV: Contribution phases by account",
+      "filename": "retirement-explain-contribution-phases-by-account-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "739123190d9e5178f330d351af5339b338750fd8a233e33ab354486394949220"
+    },
+    {
+      "stage": "saved-real-explain-17",
+      "width": 1440,
+      "name": "Download table CSV: Selected-year allocation",
+      "filename": "retirement-explain-selected-year-allocation-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "d705d20450407672f34e58d780bd8b72c0b7fd4b81bea2975f1208a7b6ba5ab1"
+    },
+    {
+      "stage": "saved-real-explain-17",
+      "width": 390,
+      "name": "Download table CSV: Selected-year allocation",
+      "filename": "retirement-explain-selected-year-allocation-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "d705d20450407672f34e58d780bd8b72c0b7fd4b81bea2975f1208a7b6ba5ab1"
+    },
+    {
+      "stage": "saved-real-explain-18",
+      "width": 1440,
+      "name": "Download table CSV: Column meanings",
+      "filename": "retirement-explain-column-meanings-2026-12-06.csv",
+      "rows": 25,
+      "sha256": "952aba9191c8db2df1db770e19b645de3e71cc2808173accc59fec4875581367"
+    },
+    {
+      "stage": "saved-real-explain-18",
+      "width": 1440,
+      "name": "Download table CSV: Displayed ledger data",
+      "filename": "retirement-explain-displayed-ledger-data-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "547e054e8b60a2799a4d65d3152e22a41c446aa1945b854ae0c9d26c661e2bd6"
+    },
+    {
+      "stage": "saved-real-explain-18",
+      "width": 390,
+      "name": "Download table CSV: Column meanings",
+      "filename": "retirement-explain-column-meanings-2026-12-06.csv",
+      "rows": 25,
+      "sha256": "952aba9191c8db2df1db770e19b645de3e71cc2808173accc59fec4875581367"
+    },
+    {
+      "stage": "saved-real-explain-18",
+      "width": 390,
+      "name": "Download table CSV: Displayed ledger data",
+      "filename": "retirement-explain-displayed-ledger-data-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "547e054e8b60a2799a4d65d3152e22a41c446aa1945b854ae0c9d26c661e2bd6"
+    },
+    {
+      "stage": "saved-real-explain-19",
+      "width": 1440,
+      "name": "Download table CSV: Annual tax evidence",
+      "filename": "retirement-explain-annual-tax-evidence-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "9ced2f9463803a362051a1220f216d8467630927f78c67affd7eea2ddc29ad83"
+    },
+    {
+      "stage": "saved-real-explain-19",
+      "width": 1440,
+      "name": "Download table CSV: Non-registered return and adjusted-cost-base evidence",
+      "filename": "retirement-explain-non-registered-return-and-adjusted-cost-base-evidence-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "82d43bc94d8dfffb78717937535a707f0638338010a75e88229e610ea5a997da"
+    },
+    {
+      "stage": "saved-real-explain-19",
+      "width": 1440,
+      "name": "Download table CSV: RRIF lifecycle and minimum evidence",
+      "filename": "retirement-explain-rrif-lifecycle-and-minimum-evidence-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "2746241ab6876744aefbc5b4b9d21f7a4dd8c8dedbf2441571d95faf164c0bf1"
+    },
+    {
+      "stage": "saved-real-explain-19",
+      "width": 390,
+      "name": "Download table CSV: Annual tax evidence",
+      "filename": "retirement-explain-annual-tax-evidence-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "9ced2f9463803a362051a1220f216d8467630927f78c67affd7eea2ddc29ad83"
+    },
+    {
+      "stage": "saved-real-explain-19",
+      "width": 390,
+      "name": "Download table CSV: Non-registered return and adjusted-cost-base evidence",
+      "filename": "retirement-explain-non-registered-return-and-adjusted-cost-base-evidence-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "82d43bc94d8dfffb78717937535a707f0638338010a75e88229e610ea5a997da"
+    },
+    {
+      "stage": "saved-real-explain-19",
+      "width": 390,
+      "name": "Download table CSV: RRIF lifecycle and minimum evidence",
+      "filename": "retirement-explain-rrif-lifecycle-and-minimum-evidence-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "2746241ab6876744aefbc5b4b9d21f7a4dd8c8dedbf2441571d95faf164c0bf1"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 1440,
+      "name": "Download table CSV: Income annualization",
+      "filename": "retirement-explain-income-annualization-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "475046083710c538446ee7f56db7b2b3bb58ea26b630c516e389748a476e9b3c"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 1440,
+      "name": "Download table CSV: Observed monthly income",
+      "filename": "retirement-explain-observed-monthly-income-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "ef309bf8fb40ff148b613ca2e5b7e3da5c50c085ebd5eb022e4d7f31a5d36116"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 1440,
+      "name": "Download table CSV: Observed mapped groups",
+      "filename": "retirement-explain-observed-mapped-groups-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "a21febd758095d688f3e64d51acf54088f55371f99bc5052558c6a9b39baade1"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 1440,
+      "name": "Download table CSV: Resolved employment phases",
+      "filename": "retirement-explain-resolved-employment-phases-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "815325a07a02d2cbb727ad614c5ab69c91b43e5969c242cf16051e2f91973601"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 1440,
+      "name": "Download table CSV: Projected inflow events",
+      "filename": "retirement-explain-projected-inflow-events-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 1440,
+      "name": "Download table CSV: Category and account audit",
+      "filename": "retirement-explain-category-and-account-audit-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "a94f512fbc4888414f845bc291d30a85d5402377b9f623ef33b977ef7679109c"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 1440,
+      "name": "Download table CSV: Employment income path",
+      "filename": "retirement-explain-employment-income-path-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "98b08d7d972cd12e7de046440063195eea227da4b1aa69bb4e2b18adaabc1a16"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 390,
+      "name": "Download table CSV: Income annualization",
+      "filename": "retirement-explain-income-annualization-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "475046083710c538446ee7f56db7b2b3bb58ea26b630c516e389748a476e9b3c"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 390,
+      "name": "Download table CSV: Observed monthly income",
+      "filename": "retirement-explain-observed-monthly-income-2026-12-06.csv",
+      "rows": 13,
+      "sha256": "ef309bf8fb40ff148b613ca2e5b7e3da5c50c085ebd5eb022e4d7f31a5d36116"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 390,
+      "name": "Download table CSV: Observed mapped groups",
+      "filename": "retirement-explain-observed-mapped-groups-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "a21febd758095d688f3e64d51acf54088f55371f99bc5052558c6a9b39baade1"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 390,
+      "name": "Download table CSV: Resolved employment phases",
+      "filename": "retirement-explain-resolved-employment-phases-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "815325a07a02d2cbb727ad614c5ab69c91b43e5969c242cf16051e2f91973601"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 390,
+      "name": "Download table CSV: Projected inflow events",
+      "filename": "retirement-explain-projected-inflow-events-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 390,
+      "name": "Download table CSV: Category and account audit",
+      "filename": "retirement-explain-category-and-account-audit-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "a94f512fbc4888414f845bc291d30a85d5402377b9f623ef33b977ef7679109c"
+    },
+    {
+      "stage": "saved-real-explain-21",
+      "width": 390,
+      "name": "Download table CSV: Employment income path",
+      "filename": "retirement-explain-employment-income-path-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "98b08d7d972cd12e7de046440063195eea227da4b1aa69bb4e2b18adaabc1a16"
+    },
+    {
+      "stage": "saved-real-explain-22",
+      "width": 1440,
+      "name": "Download table CSV: Observed essential spending",
+      "filename": "retirement-explain-observed-essential-spending-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "34a994c17e0f6be9a47f054162a151a50f3f6644726e8970ec30195ed972ee1b"
+    },
+    {
+      "stage": "saved-real-explain-22",
+      "width": 1440,
+      "name": "Download table CSV: Observed essential category and account groups",
+      "filename": "retirement-explain-observed-essential-category-and-account-groups-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "71918f226cfb8fd163fc07d8831ac93b0a7d0d51114e10c22798fcbb6b17e5d3"
+    },
+    {
+      "stage": "saved-real-explain-22",
+      "width": 1440,
+      "name": "Download table CSV: Category and account audit",
+      "filename": "retirement-explain-category-and-account-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "385b49054a54e05eec944feecbfce9436f7545a32d8d088568b67d9a40f1dcff"
+    },
+    {
+      "stage": "saved-real-explain-22",
+      "width": 390,
+      "name": "Download table CSV: Observed essential spending",
+      "filename": "retirement-explain-observed-essential-spending-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "34a994c17e0f6be9a47f054162a151a50f3f6644726e8970ec30195ed972ee1b"
+    },
+    {
+      "stage": "saved-real-explain-22",
+      "width": 390,
+      "name": "Download table CSV: Observed essential category and account groups",
+      "filename": "retirement-explain-observed-essential-category-and-account-groups-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "71918f226cfb8fd163fc07d8831ac93b0a7d0d51114e10c22798fcbb6b17e5d3"
+    },
+    {
+      "stage": "saved-real-explain-22",
+      "width": 390,
+      "name": "Download table CSV: Category and account audit",
+      "filename": "retirement-explain-category-and-account-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "385b49054a54e05eec944feecbfce9436f7545a32d8d088568b67d9a40f1dcff"
+    },
+    {
+      "stage": "saved-real-explain-23",
+      "width": 1440,
+      "name": "Download table CSV: Observed discretionary spending",
+      "filename": "retirement-explain-observed-discretionary-spending-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "c1bfa30d2b80f7c0b2679eae0c949da7ed92a10431f9e2b7f7a86cf4cdb7ed49"
+    },
+    {
+      "stage": "saved-real-explain-23",
+      "width": 1440,
+      "name": "Download table CSV: Observed discretionary category and account groups",
+      "filename": "retirement-explain-observed-discretionary-category-and-account-groups-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "651bd19e6754a8ec0cf1bf9a620138006ce376620919f3f6a33fc41af328c110"
+    },
+    {
+      "stage": "saved-real-explain-23",
+      "width": 1440,
+      "name": "Download table CSV: Category and account audit",
+      "filename": "retirement-explain-category-and-account-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "368e9f6da522e2838adb45f7c5f68a0814a04cf63a9f08bc7832f4cf524ced24"
+    },
+    {
+      "stage": "saved-real-explain-23",
+      "width": 390,
+      "name": "Download table CSV: Observed discretionary spending",
+      "filename": "retirement-explain-observed-discretionary-spending-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "c1bfa30d2b80f7c0b2679eae0c949da7ed92a10431f9e2b7f7a86cf4cdb7ed49"
+    },
+    {
+      "stage": "saved-real-explain-23",
+      "width": 390,
+      "name": "Download table CSV: Observed discretionary category and account groups",
+      "filename": "retirement-explain-observed-discretionary-category-and-account-groups-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "651bd19e6754a8ec0cf1bf9a620138006ce376620919f3f6a33fc41af328c110"
+    },
+    {
+      "stage": "saved-real-explain-23",
+      "width": 390,
+      "name": "Download table CSV: Category and account audit",
+      "filename": "retirement-explain-category-and-account-audit-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "368e9f6da522e2838adb45f7c5f68a0814a04cf63a9f08bc7832f4cf524ced24"
+    },
+    {
+      "stage": "saved-real-explain-24",
+      "width": 1440,
+      "name": "Download table CSV: Contribution account audit",
+      "filename": "retirement-explain-contribution-account-audit-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "4167db98d2a48c09b599f8028e47432942d34d0591ef0fffa91685c4d5943671"
+    },
+    {
+      "stage": "saved-real-explain-24",
+      "width": 1440,
+      "name": "Download table CSV: Full contribution path",
+      "filename": "retirement-explain-full-contribution-path-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "739123190d9e5178f330d351af5339b338750fd8a233e33ab354486394949220"
+    },
+    {
+      "stage": "saved-real-explain-24",
+      "width": 390,
+      "name": "Download table CSV: Contribution account audit",
+      "filename": "retirement-explain-contribution-account-audit-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "4167db98d2a48c09b599f8028e47432942d34d0591ef0fffa91685c4d5943671"
+    },
+    {
+      "stage": "saved-real-explain-24",
+      "width": 390,
+      "name": "Download table CSV: Full contribution path",
+      "filename": "retirement-explain-full-contribution-path-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "739123190d9e5178f330d351af5339b338750fd8a233e33ab354486394949220"
+    },
+    {
+      "stage": "saved-real-explain-25",
+      "width": 1440,
+      "name": "Download table CSV: Recurring-item audit",
+      "filename": "retirement-explain-recurring-item-audit-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "625b5471f1b765dc4f436e3040d4e4020f7d6d525bc49dde4195b44d1f477dc3"
+    },
+    {
+      "stage": "saved-real-explain-25",
+      "width": 390,
+      "name": "Download table CSV: Recurring-item audit",
+      "filename": "retirement-explain-recurring-item-audit-2026-12-06.csv",
+      "rows": 0,
+      "sha256": "625b5471f1b765dc4f436e3040d4e4020f7d6d525bc49dde4195b44d1f477dc3"
+    },
+    {
+      "stage": "saved-real-explain-26",
+      "width": 1440,
+      "name": "Download table CSV: Source and rule metadata",
+      "filename": "retirement-explain-source-and-rule-metadata-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "424211d08e23fc0a4fc4d57f0a8a6b39be978da2c1fbdf8f4f087e57c820d3b6"
+    },
+    {
+      "stage": "saved-real-explain-26",
+      "width": 390,
+      "name": "Download table CSV: Source and rule metadata",
+      "filename": "retirement-explain-source-and-rule-metadata-2026-12-06.csv",
+      "rows": 2,
+      "sha256": "424211d08e23fc0a4fc4d57f0a8a6b39be978da2c1fbdf8f4f087e57c820d3b6"
+    },
+    {
+      "stage": "saved-real-explain-27",
+      "width": 1440,
+      "name": "Download table CSV: Source and rule metadata",
+      "filename": "retirement-explain-source-and-rule-metadata-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "9f25025d13975f94cb6571b1e1a1f9b0e25bb11331b6766138b83976ba5f9094"
+    },
+    {
+      "stage": "saved-real-explain-27",
+      "width": 390,
+      "name": "Download table CSV: Source and rule metadata",
+      "filename": "retirement-explain-source-and-rule-metadata-2026-12-06.csv",
+      "rows": 3,
+      "sha256": "9f25025d13975f94cb6571b1e1a1f9b0e25bb11331b6766138b83976ba5f9094"
+    },
+    {
+      "stage": "saved-real-explain-28",
+      "width": 1440,
+      "name": "Download table CSV: Annual balance sheet",
+      "filename": "retirement-explain-annual-balance-sheet-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "c8206e66833980db8b262277ad13b8b37c8d5ff69b4129b6e0d8f695f8357665"
+    },
+    {
+      "stage": "saved-real-explain-28",
+      "width": 1440,
+      "name": "Download table CSV: Net-worth bridge through retirement",
+      "filename": "retirement-explain-net-worth-bridge-through-retirement-2026-12-06.csv",
+      "rows": 14,
+      "sha256": "ae3eee0533be68790176abf68110bb02c5504b65375630e33d9aa186e14702d9"
+    },
+    {
+      "stage": "saved-real-explain-28",
+      "width": 390,
+      "name": "Download table CSV: Annual balance sheet",
+      "filename": "retirement-explain-annual-balance-sheet-2026-12-06.csv",
+      "rows": 8,
+      "sha256": "c8206e66833980db8b262277ad13b8b37c8d5ff69b4129b6e0d8f695f8357665"
+    },
+    {
+      "stage": "saved-real-explain-28",
+      "width": 390,
+      "name": "Download table CSV: Net-worth bridge through retirement",
+      "filename": "retirement-explain-net-worth-bridge-through-retirement-2026-12-06.csv",
+      "rows": 14,
+      "sha256": "ae3eee0533be68790176abf68110bb02c5504b65375630e33d9aa186e14702d9"
+    },
+    {
+      "stage": "saved-real-explain-29",
+      "width": 1440,
+      "name": "Download table CSV: Imported Lunch Money account mapping and assumptions",
+      "filename": "retirement-explain-imported-lunch-money-account-mapping-and-assumptions-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "5cc9a9d6b4fb359f1aea3b3f980e1e0e66624a3c97c7cfb9d837ce0e3f612a66"
+    },
+    {
+      "stage": "saved-real-explain-29",
+      "width": 1440,
+      "name": "Download table CSV: Projection-only configured accounts",
+      "filename": "retirement-explain-projection-only-configured-accounts-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "4060a13f51ca63ebaafb0b1a3f184d7b2ddd8e1e8610e972eb71ee5c8536c0e4"
+    },
+    {
+      "stage": "saved-real-explain-29",
+      "width": 390,
+      "name": "Download table CSV: Imported Lunch Money account mapping and assumptions",
+      "filename": "retirement-explain-imported-lunch-money-account-mapping-and-assumptions-2026-12-06.csv",
+      "rows": 5,
+      "sha256": "5cc9a9d6b4fb359f1aea3b3f980e1e0e66624a3c97c7cfb9d837ce0e3f612a66"
+    },
+    {
+      "stage": "saved-real-explain-29",
+      "width": 390,
+      "name": "Download table CSV: Projection-only configured accounts",
+      "filename": "retirement-explain-projection-only-configured-accounts-2026-12-06.csv",
+      "rows": 1,
+      "sha256": "4060a13f51ca63ebaafb0b1a3f184d7b2ddd8e1e8610e972eb71ee5c8536c0e4"
+    }
+  ]
+}

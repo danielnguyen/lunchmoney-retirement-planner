@@ -1,5 +1,7 @@
 "use client";
 
+import { DownloadableTable } from "./downloadable-table";
+
 import { formatOverviewDate, formatOverviewMonth, wholeDollarComparison, formatPersonalTargetComparison, formatCalculatedMinimumComparison, retirementSavingsDurationLabel, formatProjectedAge } from "@/src/domain/projection/outlook-presentation";
 export { formatOverviewDate, formatOverviewMonth, wholeDollarComparison, formatPersonalTargetComparison, formatCalculatedMinimumComparison, retirementSavingsDurationLabel, formatProjectedAge } from "@/src/domain/projection/outlook-presentation";
 
@@ -2085,21 +2087,21 @@ export function PlannerDashboard() {
                 <p>Gross inflow includes withdrawals of existing savings and net deposited employment cash. Net available deducts modeled taxes, including OAS recovery; debt payments, events and contributions still need funding. Mandatory RRIF payouts may exceed consumption and leave retained or reinvested cash.</p>
                 {projection.drawdownComparison && <div className="plan-detail-table-shell">
                   <p>{projection.drawdownComparison.description}</p>
-                  <table className="plan-detail-table"><caption>Retirement withdrawal comparison (today’s dollars)</caption>
+                  <DownloadableTable filename="withdrawal-comparison" name="Retirement withdrawal comparison" className="plan-detail-table"><caption>Retirement withdrawal comparison (today’s dollars)</caption>
                     <thead><tr><th>Strategy</th><th>Lifetime taxes</th><th>OAS recovery (included)</th><th>Terminal assets</th><th>Terminal liquidation assets</th><th>Unfunded cash</th><th>Terminal floor</th></tr></thead>
                     <tbody>{withdrawalComparisonRows(projection).map((row) => {
                       const key = row.strategy;
                       return <tr key={key}><th>{key === "baseline" ? "Static priority" : "Planned registered bridge"}</th><td>{currency.format(row.lifetimeTaxesToday)}</td><td>{currency.format(row.lifetimeOasRecoveryToday)}</td><td>{row.terminalAssetsToday === null ? "Not reached" : currency.format(row.terminalAssetsToday)}</td><td>{row.terminalLiquidationAssetsToday === null ? "Not reached" : currency.format(row.terminalLiquidationAssetsToday)}</td><td>{currency.format(row.shortfallToday)}</td><td>{row.terminalFloorMet ? "Met" : "Not met"}</td></tr>;
                     })}</tbody>
-                  </table>
+                  </DownloadableTable>
                 </div>}
                 {inputs.retirementDrawdown && <details><summary>Annual spendable cash ledger ({mode === "real" ? "today’s" : "nominal"} dollars)</summary>
                   <p>The target covers essential and discretionary consumption. Essentials remain a floor. Partial years include only simulated months, indexed monthly; taxes, debt and events are additional. Shortfalls are unfunded cash, not consumption. RRIF true-ups are the additional statutory payments after ordinary withdrawals.</p>
-                  <div className="plan-detail-table-shell"><table className="plan-detail-table"><thead><tr><th>Year</th><th>External income</th><th>Elective registered</th><th>Planned bridge (included)</th><th>Mandatory RRIF payments</th><th>TFSA draws</th><th>Taxable draws</th><th>Cash draws</th><th>Modeled tax</th><th>Funded tax</th><th>OAS recovery (included)</th><th>Cash after funded tax</th><th>Target</th><th>Consumption</th><th>Other funded uses</th><th>Retained / reinvested</th><th>Unfunded cash</th></tr></thead>
+                  <div className="plan-detail-table-shell"><DownloadableTable filename="annual-spendable-cash" name="Annual spendable cash" className="plan-detail-table"><thead><tr><th>Year</th><th>External income</th><th>Elective registered</th><th>Planned bridge (included)</th><th>Mandatory RRIF payments</th><th>TFSA draws</th><th>Taxable draws</th><th>Cash draws</th><th>Modeled tax</th><th>Funded tax</th><th>OAS recovery (included)</th><th>Cash after funded tax</th><th>Target</th><th>Consumption</th><th>Other funded uses</th><th>Retained / reinvested</th><th>Unfunded cash</th></tr></thead>
                     <tbody>{annualSpendableCashRows(projection, mode).map((row) => {
                       return <tr key={row.year}><th>{row.year}</th>{annualSpendableCashColumns.map((column) => <td key={column}>{currency.format(row[column])}</td>)}</tr>;
                     })}</tbody>
-                  </table></div>
+                  </DownloadableTable></div>
                 </details>}
                 <figure className="chart-shell tall" aria-labelledby="annual-funding-title">
                   <ResponsiveContainer width="100%" height="100%">
@@ -2320,7 +2322,7 @@ export function PlannerDashboard() {
                   <p>Personal invested is included in actual contributions. Personal retained cash is available cash kept by the TFSA-only rule; any unfunded part of the plan is not retained cash.</p>
                 ) : null}
                 <div className="table-shell">
-                  <table>
+                  <DownloadableTable filename="projection-ledger" name="Projection ledger">
                     <thead><tr>{ledgerColumns.map(column => <th key={column.key}>{column.label}</th>)}</tr></thead>
                     <tbody>
                       {ledgerData.map((row) => (
@@ -2329,7 +2331,7 @@ export function PlannerDashboard() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </DownloadableTable>
                 </div>
               </article>
             </div>
@@ -2530,7 +2532,7 @@ export function PlannerDashboard() {
                       <section className="plan-detail-group plan-detail-subsection" aria-labelledby="taxable-account-evidence-title">
                         <h3 id="taxable-account-evidence-title">Account-by-account values</h3>
                         <div className="plan-detail-table-shell">
-                          <table className="plan-detail-table">
+                          <DownloadableTable filename="taxable-accounts" name="Taxable accounts" className="plan-detail-table">
                             <thead>
                               <tr><th>Account</th><th>Value at start</th><th>Starting tax cost</th><th>Value at end</th><th>Ending tax cost</th></tr>
                             </thead>
@@ -2545,7 +2547,7 @@ export function PlannerDashboard() {
                                 </tr>
                               ))}
                             </tbody>
-                          </table>
+                          </DownloadableTable>
                         </div>
                       </section>
                     </>

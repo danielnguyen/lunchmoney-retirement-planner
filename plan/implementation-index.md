@@ -4,6 +4,39 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Current-table CSV downloads (#132)
+
+- Draft [PR #134](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/134).
+- Implementation on `openhands/issue-132`, based on `d3774e9fe02b7eec7c5c5da238f5d77e524e6ef7`.
+- One shared client-side component supplies a native CSV action at all 16 table
+  render sites, including every Explain data section. Downloads read current
+  rendered labels and cells, preserve display order and formatting, and exclude
+  hidden metadata and empty-state placeholders. Table filenames use the existing
+  date convention. Financial calculations, saved configuration, MCP contracts and
+  existing projection JSON/annual CSV contracts remain unchanged.
+- Synthetic unit coverage inventories renderer sites and checks escaping, empty
+  tables, current values, and filenames. Production Chromium coverage compares
+  real keyboard downloads against table cells at desktop/mobile widths, including
+  selected Risk outcomes and saved/configured/temporary scenarios. Evidence is
+  retained under `docs/screenshots/issue-132`.
+- Existing JSON and annual CSV responses matched the base byte for byte for six
+  fixed-date synthetic cases. Production HTTP export/privacy checks passed.
+- Validation: all 1,240 tests passed (`npm test -- --maxWorkers=2`); typecheck,
+  lint and production build passed. Production browser/API/MCP validation passed
+  with 1,222 keyboard downloads across funded, edited-comparison,
+  taxable and shortfall fixtures, at 1440px and 390px.
+- Independent review of `11785e5` found a browser-harness synchronization race:
+  the edited-scenario response was recorded before its selection action rendered.
+  The harness now waits for that action to be visible and enabled before clicking;
+  the original CSV, scenario parity and saved-plan isolation assertions remain.
+  The complete production acceptance rerun passed all four fixtures and 1,222
+  downloads; all four CSV evidence records exactly matched the retained evidence.
+  Full tests (1,240), typecheck, lint, build and export/privacy checks passed again.
+- Local Docker build is blocked by denied access to `/var/run/docker.sock`;
+  Compose validation passed. Hosted CI and Docker passed for `11785e5`.
+  Revised-head hosted checks and independent exact-head review remain required
+  before merge. No waiver or deployment.
+
 ## Decision-tool browser/API/MCP parity (#130)
 
 - Draft [PR #131](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/131).
@@ -935,7 +968,9 @@ Revision validation:
   MCP pages are bounded and have a source/input fingerprint; changed fingerprints
   require restarting pagination. Client discovery refresh follows deployment.
 - Validation: all 1,063 tests across 58 files passed (71.76 seconds); typecheck,
-  lint and production build passed. After normalizing negative zero, 109 focused
+  lint and production build passed. Production browser/API/MCP validation passed
+  with 1,222 keyboard downloads across funded, edited-comparison,
+  taxable and shortfall fixtures, at 1440px and 390px. After normalizing negative zero, 109 focused
   tests passed again. Production Chromium checked rendered income/path/funding/
   account tables and the unchanged ledger; real HTTP MCP exercised all nine tools,
   both bases, source reads, pagination/parity, authorization and privacy. All eight
@@ -1064,7 +1099,9 @@ Revision validation:
   spending reconcile within one cent. Monthly baseline-to-projection assertions
   and production HTTP/browser outputs agree; #85 renewal tests remain green.
 - Validation: `npm test` passed 1,049 tests in 56 files (63.09 seconds), typecheck,
-  lint and production build passed. The focused suite was rerun after correcting
+  lint and production build passed. Production browser/API/MCP validation passed
+  with 1,222 keyboard downloads across funded, edited-comparison,
+  taxable and shortfall fixtures, at 1440px and 390px. The focused suite was rerun after correcting
   the synthetic depository record to use the synced source. Fixture setup errors
   (contribution routes and required residence) were corrected without relaxing
   production validation. Eight production HTTP export checks passed. Production
@@ -1414,6 +1451,10 @@ Revision validation:
   lists; both assertions now include the fifth page. No assertion or timeout was
   weakened. Browser harness navigation and screenshot scroll synchronization were
   corrected before the final passing runs.
+- Validation: all 1,240 tests passed (`npm test -- --maxWorkers=2`); typecheck,
+  lint and production build passed. Production browser/API/MCP validation passed
+  with 1,222 keyboard downloads across funded, edited-comparison,
+  taxable and shortfall fixtures, at 1440px and 390px.
 - Local Docker build is blocked by socket permission denial; hosted exact-head
   Docker is required. Automation owns independent review and label transitions.
   Owner retains ready/merge/deployment and #48 acceptance.
