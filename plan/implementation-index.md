@@ -4,6 +4,31 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved retirement outlook and readiness evidence (#128)
+
+- Started from merged main `3f2883d65795f5a47d998c6269e7a47906d299e5`
+  on `openhands/issue-128`, with no open implementation PR or uncommitted work.
+  Live issue SHA-256 matched
+  `9671edf896c04c9e6ee574a7e730b7b78acfe78fc2d01760439b60dc2da8f120`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 and #126/PR #127 prior art.
+- Scope: shared overview/readiness presentation, read-only MCP adapter/catalog,
+  synthetic unit/production Chromium/API/MCP tests, architecture and this index.
+  No formula, schema, private configuration, dependencies, workflow, deployment,
+  integration, CSV, #48 or #90 changes. Required validation: tests, typecheck,
+  lint, build, Docker, Compose, production browser parity and export privacy.
+- `saved_retirement_evidence` returns exact saved outlook fields and readiness
+  cards/spending alternatives with units, dates and source identity. Snapshot
+  values honor display basis; savings/targets/minimum/readiness stay today's CAD.
+  Four-row readiness pages bind inputs, source window and selectors. Temporary
+  browser scenarios/controls are explicitly unavailable, and private solver text
+  and raw IDs stay internal. Existing detailed evidence tools remain authoritative.
+- Validation in progress. Focused tests, typecheck, lint, build and Compose passed.
+  Local Docker build was denied at its socket; no bypass or waiver. Hosted
+  exact-head CI/Docker and independent review remain required. Automation owns
+  review dispatch and labels; merge/deployment remain owner-controlled.
+
 ## Saved account, allocation and annual ledger evidence (#126)
 
 - Started on `openhands/issue-126` from merged main

@@ -94,7 +94,7 @@ describe("MCP boundary", () => {
     const init = await result(rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "synthetic", version: "1" } }));
     expect(init.serverInfo.name).toBe("saved-retirement-planner");
     const list = await result(rpc("tools/list"));
-    expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_home_liability_evidence", "saved_reserve_evidence", "saved_rrif_evidence", "saved_annual_tax_evidence", "saved_taxable_evidence", "saved_withdrawal_evidence", "saved_scenario_comparison", "saved_baseline_reconciliation", "saved_plan_summary", "compare_career_scenarios", "saved_plan_assumptions", "saved_projection_series", "fire_milestones", "career_independence", "spending_capacity", "risk_resilience"]);
+    expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_retirement_evidence", "saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_home_liability_evidence", "saved_reserve_evidence", "saved_rrif_evidence", "saved_annual_tax_evidence", "saved_taxable_evidence", "saved_withdrawal_evidence", "saved_scenario_comparison", "saved_baseline_reconciliation", "saved_plan_summary", "compare_career_scenarios", "saved_plan_assumptions", "saved_projection_series", "fire_milestones", "career_independence", "spending_capacity", "risk_resilience"]);
     for (const tool of list.tools) { expect(tool.annotations.readOnlyHint).toBe(true); expect(tool.inputSchema.additionalProperties).toBe(false); }
     expect(load).not.toHaveBeenCalled();
   });
@@ -150,17 +150,17 @@ describe("MCP boundary", () => {
     }
   });
 
-  it.each(["saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_rrif_evidence", "saved_reserve_evidence", "saved_home_liability_evidence"])("sanitizes %s budget exhaustion without partial rows", async tool => {
+  it.each(["saved_retirement_evidence", "saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_rrif_evidence", "saved_reserve_evidence", "saved_home_liability_evidence"])("sanitizes %s budget exhaustion without partial rows", async tool => {
     const { taxableBaseline } = await import("./fixtures/taxable");
     load.mockResolvedValue(taxableBaseline());
     let calls = 0;
     vi.spyOn(planner, "calculationBudget").mockReturnValue(() => { calls++; });
-    expect((await result(call(tool, { view: tool === "saved_asset_evidence" ? "accounts" : "annual" }))).isError).not.toBe(true);
+    expect((await result(call(tool, { view: tool === "saved_retirement_evidence" ? "readiness" : tool === "saved_asset_evidence" ? "accounts" : "annual" }))).isError).not.toBe(true);
     const total = calls;
     for (const stop of [1, total]) {
       calls = 0;
       vi.mocked(planner.calculationBudget).mockReturnValue(() => { if (++calls === stop) throw new Error("synthetic-private-budget"); });
-      const failed = await result(call(tool, { view: tool === "saved_asset_evidence" ? "accounts" : "annual" }));
+      const failed = await result(call(tool, { view: tool === "saved_retirement_evidence" ? "readiness" : tool === "saved_asset_evidence" ? "accounts" : "annual" }));
       expect(failed.isError).toBe(true);
       expect(failed.structuredContent).toBeUndefined();
       expect(JSON.stringify(failed)).not.toContain("synthetic-private");

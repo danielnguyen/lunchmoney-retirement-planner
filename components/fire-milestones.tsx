@@ -1,5 +1,6 @@
 "use client";
 
+import { displayReadinessAge as displayAge, readinessStatusLabel, readinessSpendingRows } from "@/src/domain/projection/readiness-presentation";
 import { AnalysisSettings } from "./right-side-drawer";
 import { InfoTooltip } from "./explanations";
 import { useEffect, useState } from "react";
@@ -12,11 +13,6 @@ import { PathRates } from "./spending-capacity";
 import { CareerTransitionEditor } from "./career-transition";
 
 const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
-function displayAge(age: number) {
-  const totalMonths = Math.round(age * 12);
-  const years = Math.floor(totalMonths / 12), months = totalMonths % 12;
-  return months ? `${years} years, ${months} ${months === 1 ? "month" : "months"}` : String(years);
-}
 function AssetComparison({ requirement }: { requirement: NonNullable<FireMilestoneResult["progress"]>[number]["requirement"] }) {
   if (!requirement || requirement.status !== "available" || requirement.requiredFinancialAssetsToday === null) return <p>The assets needed at this date could not be determined.</p>;
   const gap = requirement.projectedFinancialAssetsToday - requirement.requiredFinancialAssetsToday;
@@ -245,10 +241,10 @@ export function RetirementReadiness({ inputs }: { inputs: ProjectionInputs }) {
   const busy = submission?.key === key && current === null;
   const answer = (a: Readiness["active"], label: string) => <article>
     <h3>{label}</h3>
-    <p><strong>{a.status === "funded" ? "Your planned retirement spending is funded under these assumptions." : a.status === "adjustment" ? `Retirement at age ${displayAge(a.retirementAge)} needs a change to assets or spending.` : a.status === "blocked" ? "An earlier funding gap must be resolved before relying on this retirement plan." : "Retirement funding could not be determined for this plan."}</strong></p>
+    <p><strong>{readinessStatusLabel(a)}</strong></p>
     {a.requirement && <AssetComparison requirement={a.requirement} />}
     {a.extraAssetsAtRetirementToday !== null && <p>Add {money.format(a.extraAssetsAtRetirementToday)} at retirement with the projected account mix{a.spending ? ", or reduce spending to the verified budget below." : "."}</p>}
-    {a.spending && <div className="table-scroll"><p>Choose the monthly lifestyle below as an alternative to changing retirement assets. These periods work together through age {displayAge(inputs.endAge)}.</p><table><thead><tr><th>Ages</th><th>Planned / month</th><th>Funded budget / month</th><th>Bills and needs / month</th><th>Change / month</th></tr></thead><tbody>{a.spending.phases.map(p => <tr key={p.phaseId}><td>{displayAge(p.startAge)}–{displayAge(p.endAge)}</td><td>{money.format(p.monthlyEssentialToday + p.configuredMonthlyDiscretionaryToday)}</td><td>{money.format(p.monthlyLifestyleCapacityToday!)}</td><td>{money.format(p.monthlyEssentialToday)}</td><td>{money.format(Math.abs(p.monthlyDifferenceToday!))} {p.monthlyDifferenceToday! >= 0 ? "more" : "less"}</td></tr>)}</tbody></table></div>}
+    {a.spending && <div className="table-scroll"><p>Choose the monthly lifestyle below as an alternative to changing retirement assets. These periods work together through age {displayAge(inputs.endAge)}.</p><table><thead><tr><th>Ages</th><th>Planned / month</th><th>Funded budget / month</th><th>Bills and needs / month</th><th>Change / month</th></tr></thead><tbody>{readinessSpendingRows(a).map(p => <tr key={p.period}><td>{p.ages}</td><td>{money.format(p.plannedMonthlyToday)}</td><td>{money.format(p.fundedMonthlyToday!)}</td><td>{money.format(p.essentialMonthlyToday)}</td><td>{money.format(Math.abs(p.changeMonthlyToday!))} {p.changeMonthlyToday! >= 0 ? "more" : "less"}</td></tr>)}</tbody></table></div>}
     {!a.spending && <p>A joint monthly budget could not be verified for the configured spending periods.</p>}
     <details className="analysis-audit"><summary>Calculation details — {label}</summary>{a.reason && <p>{a.reason}</p>}<p>Budget alternatives round down the shared lifestyle allowance and pass a fresh funding check. Spending capacity shows the highest tested allowance. Asset requirements use the projected account mix, taxes and withdrawal access; they are separate from your personal savings target.</p></details>
     {a.status === "blocked" && a.failure && <FundingExplanation failure={a.failure} inputs={inputs} />}
