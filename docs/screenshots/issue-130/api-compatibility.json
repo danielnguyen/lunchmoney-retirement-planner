@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "base": "ea42828528987cdd9f9d2fd1b56abe30e43a69c0",
+  "responses": 21,
+  "bytes": 1930352,
+  "sha256": "0fe844891afb32d6361316869c538c336fd13b1daa171230bc4be8aeb05d67ff",
+  "byteIdentical": true,
+  "variants": [
+    "funded",
+    "shortfall",
+    "dated_path"
+  ],
+  "routes": [
+    "projection",
+    "employmentIncome",
+    "jobEvaluation",
+    "fireMilestones",
+    "careerFire",
+    "riskResilience",
+    "spendingCapacity"
+  ]
+}

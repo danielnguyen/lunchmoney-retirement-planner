@@ -37,10 +37,16 @@ Public tracking must remain generic and must not contain private financial value
 - [Production comparisons](../docs/screenshots/issue-130/comparison.json) and
   synthetic screenshots cover the four views, five retirement periods, complete
   selected risk ledgers, matrix/mitigation selection, temporary job application,
-  funding failures, continuation invalidation and saved-file isolation. These
+  an edited comparison salary, funding failures, continuation invalidation and
+  saved-file isolation. The 27 observations identify source commit
+  `13a863d80bf1652a9fb03cf747a4ce0c86bab6a2`. These
   panels display today's CAD; none offers a nominal-basis control.
-- Validation is being reconciled on the final source. Local Docker build was
-  attempted and denied at the daemon socket; Compose configuration passed.
+- Validation: all 1,224 tests across 76 files, typecheck, lint, production
+  build, production export/privacy checks and Compose configuration passed.
+  The full production MCP harness passed all twenty tools, browser/API parity,
+  authorization, continuation, saved isolation, privacy and budget exhaustion.
+  Local Docker build was
+  attempted and denied at the daemon socket.
   No access bypass or test waiver. Hosted exact-head CI/Docker and independent
   review remain required. Automation owns review dispatch and labels;
   merge/deployment and #48 financial acceptance remain owner-controlled.
