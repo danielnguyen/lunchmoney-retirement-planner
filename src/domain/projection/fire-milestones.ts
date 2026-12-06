@@ -277,7 +277,7 @@ export function searchFireCandidates(ages: number[], evaluate: (age: number) => 
   return { candidate: null, tested };
 }
 
-export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths, raw: unknown): FireMilestoneResult {
+export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths, raw: unknown, externalBeforeSimulation?: () => void): FireMilestoneResult {
   const request = parseFireMilestoneRequest(raw);
   const start = inputs.person.currentAge;
   if (request.retirementAge <= start || request.retirementAge > inputs.endAge || Math.abs((request.retirementAge - start) * 12 - Math.round((request.retirementAge - start) * 12)) > 1e-7) throw new Error("Full retirement must align to a projection month after the starting age and within the horizon.");
@@ -294,6 +294,7 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
   const deadline = Date.now() + 30000;
   let simulatedMonths = 0;
   const beforeSimulation = () => {
+    externalBeforeSimulation?.();
     if (Date.now() > deadline || simulatedMonths + Math.round((inputs.endAge - start) * 12) > 2000000) throw new Error("Bounded simulation budget reached; remaining calculations were not computed.");
     simulatedMonths += Math.round((inputs.endAge - start) * 12);
   };

@@ -50,12 +50,13 @@ export function searchCareerFire<T>(ages: number[], evaluate: (age: number) => T
   return { status: "not_found", candidate: null, tested, reason: ages.length ? "No passing date within the tested range." : "No eligible working interval before this retirement date." };
 }
 
-export function calculateCareerFire(inputs: ProjectionInputsWithReturnPaths, raw: unknown): CareerFireResult {
+export function calculateCareerFire(inputs: ProjectionInputsWithReturnPaths, raw: unknown, externalBeforeSimulation?: () => void): CareerFireResult {
   const request = parseCareerFireRequest(raw);
   validateJobEvaluationAges(inputs, request.job);
   const start = inputs.person.currentAge, lastRetirementAge = Math.min(65, inputs.endAge);
   const deadline = Date.now() + 30000, work = { simulations: 0, simulatedMonths: 0 };
   const beforeSimulation = () => {
+    externalBeforeSimulation?.();
     const months = Math.round((inputs.endAge - start) * 12);
     if (Date.now() > deadline || work.simulatedMonths + months > 2000000) throw new Error("Calculation limit reached. Some ages could not be checked.");
     work.simulations++; work.simulatedMonths += months;

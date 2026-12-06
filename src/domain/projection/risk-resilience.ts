@@ -283,10 +283,10 @@ export function refineRiskBoundary(label: string, values: number[], resolution: 
     explanation: "Only these engine evaluations are established. At most 24 refinement probes per boundary; unavailable probes and wider brackets retain uncertainty. Untested islands and reversals are possible, so this is not a global minimum or maximum." };
 }
 
-export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths, raw: unknown): RiskResult {
+export function calculateRiskResilience(inputs: ProjectionInputsWithReturnPaths, raw: unknown, externalBeforeSimulation?: () => void): RiskResult {
   const r = parseRiskRequest(raw), began = Date.now(); let simulations = 0;
   const months = Math.round((inputs.endAge - inputs.person.currentAge) * 12);
-  const charge = () => { if (++simulations * months > 2000000 || Date.now() - began > 30000) throw new Error("Calculation budget reached; untested results are unavailable."); };
+  const charge = () => { externalBeforeSimulation?.(); if (++simulations * months > 2000000 || Date.now() - began > 30000) throw new Error("Calculation budget reached; untested results are unavailable."); };
   const cache = new Map<string, RiskOutcome>();
   const run = (request: RiskRequest, cash = 0): RiskOutcome => {
     const key = JSON.stringify([request, cash]); if (cache.has(key)) return cache.get(key)!;

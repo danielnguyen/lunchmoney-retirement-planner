@@ -101,10 +101,30 @@ describe("MCP boundary", () => {
     const init = await result(rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "synthetic", version: "1" } }));
     expect(init.serverInfo.name).toBe("saved-retirement-planner");
     const list = await result(rpc("tools/list"));
+    while (list.nextCursor) { const page = await result(rpc("tools/list", { cursor: list.nextCursor })); list.tools.push(...page.tools); list.nextCursor = page.nextCursor; }
     expect(list.tools.map((t: { name: string }) => t.name)).toEqual(["saved_retirement_evidence", "saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_home_liability_evidence", "saved_reserve_evidence", "saved_rrif_evidence", "saved_annual_tax_evidence", "saved_taxable_evidence", "saved_withdrawal_evidence", "saved_scenario_comparison", "saved_baseline_reconciliation", "saved_plan_summary", "compare_career_scenarios", "saved_plan_assumptions", "saved_projection_series", "fire_milestones", "career_independence", "spending_capacity", "risk_resilience"]);
     for (const tool of list.tools) { expect(tool.annotations.readOnlyHint).toBe(true); expect(tool.inputSchema.additionalProperties).toBe(false); }
     expect(load).not.toHaveBeenCalled();
   });
+  it.each([
+    ["career_independence", { view: "job", jobChangeAge: 40, retirementAge: 44, annualSalary: 60000 }],
+    ["fire_milestones", { mode: "goal" }],
+    ["risk_resilience", { view: "detail", startMonth: "2026-01", shock: .2, unemploymentMonths: 6, recoveryMonths: 12 }],
+  ])("discards partial %s evidence when the shared request budget expires", async (name, args) => {
+    vi.spyOn(planner, "calculationBudget").mockReturnValue(() => { throw new Error("synthetic-private-budget"); });
+    const failed = await result(call(name as string, args));
+    expect(failed.isError).toBe(true);
+    expect(failed.structuredContent).toBeUndefined();
+    expect(JSON.stringify(failed)).not.toContain("synthetic-private-budget");
+  });
+  it("rejects invalid catalog cursors without loading the saved plan", async () => {
+    for (const cursor of ["private-marker", "-1", "99", "01"]) {
+      const response = await POST(request(rpc("tools/list", { cursor })));
+      expect(JSON.stringify(await response.json())).not.toContain("private-marker");
+      expect(load).not.toHaveBeenCalled();
+    }
+  });
+
   it("sanitizes withdrawal exhaustion at each simulation and after completion", async () => {
     const { drawdownFixture } = await import("./fixtures/withdrawal");
     const b = baseline(); b.projectionInputs = drawdownFixture();
