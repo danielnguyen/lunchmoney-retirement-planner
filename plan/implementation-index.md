@@ -29,12 +29,31 @@ Public tracking must remain generic and must not contain private financial value
   Absent/paid-off mortgages still show consumption alone. Existing aggregate
   liability payments and cash totals remain available in both bases.
 - Validation: all 1,250 tests across 77 files passed (`npm test -- --maxWorkers=2`),
-  along with typecheck, lint, build, Compose and production export/privacy. The first focused
-  Chromium/API/MCP run passed both bases, temporary edits, CSV and regression
-  checks. Mobile capture inspection prompted scoped summary wrapping; final
-  capture results follow below. Local Docker build was attempted
-  and denied socket access; hosted exact-head Docker and independent review remain
-  required. No waiver, merge or deployment is claimed.
+  along with final typecheck/lint, production build, Compose and production
+  export/privacy (`node --import tsx tests/export-http.ts`). The focused production
+  run (`node --import tsx tests/mcp-http.ts --outflow-only`) passed at implementation
+  commit `96ed2cc23d07379ef7f5704b5953a84f1e7a7c7f`. It verifies every summary
+  row/period and both bases against the API, a temporary mortgage edit in both
+  bases, all Explain cells, existing MCP contracts, flat/annual tax, withheld and
+  cash-funded saving, two liabilities, lump sums, partial/stopped periods and
+  saved-plan isolation. All 32 real keyboard CSV downloads matched rendered cells.
+- Inspected the retained desktop/mobile captures. The summary tables wrap labels
+  and keep amounts visible at 390px and 1440px without horizontal page overflow.
+  [Desktop nominal uses](../docs/screenshots/issue-137/saved-nominal-1440-cash-uses-summary.png),
+  [mobile nominal uses](../docs/screenshots/issue-137/saved-nominal-390-cash-uses-summary.png),
+  [today-dollar availability](../docs/screenshots/issue-137/saved-real-390-cash-uses-summary.png),
+  [temporary sources](../docs/screenshots/issue-137/temporary-nominal-390-cash-sources-summary.png),
+  [API/browser/MCP comparisons](../docs/screenshots/issue-137/comparison.json), and
+  [CSV evidence](../docs/screenshots/issue-137/cash-flow-csv.json) are synthetic.
+- The first suite found two stale expectations (funding prose and table inventory);
+  both were updated before the passing full rerun. The new real schedule test
+  exposed the conversion limitation above; no financial formula was changed.
+  The initial two-loan HTTP fixture needed its explicit historical-payment source;
+  that fixture was corrected without relaxing validation. Mobile capture inspection
+  prompted scoped label wrapping before the final passing production run.
+- Local Docker build was attempted and denied access to the Docker socket.
+  Hosted exact-head Docker/CI and automation-owned independent review remain
+  required before merge. No waiver, merge or deployment is claimed.
 
 ## Observed and projected monthly spending (#135)
 
