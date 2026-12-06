@@ -1,6 +1,6 @@
 {
   "synthetic": true,
-  "sourceCommit": "13a863d80bf1652a9fb03cf747a4ce0c86bab6a2",
+  "sourceCommit": "f9c2995ba2839ca1292cb2be1d395be45c5ab3b0",
   "observations": [
     {
       "fixture": "funded",
@@ -1072,7 +1072,7 @@
             "ages": "years",
             "dates": "calendar_month"
           },
-          "continuation": "Repeat identical controls and scenario with nextOffset and evidenceFingerprint. Any input, source or selector change requires restarting. No saved configuration is written.",
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
           "mode": "goal",
           "view": "progress",
           "rows": [
@@ -1453,6 +1453,315 @@
               "totalRows": 5,
               "nextOffset": 4
             }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 40,
+            "date": "2026-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 40,
+                    "endAge": 43,
+                    "ages": "40–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 41,
+            "date": "2027-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 41,
+                    "endAge": 43,
+                    "ages": "41–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7860.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6854.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7860.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6854.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7860.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6854.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7860.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6854.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7860.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6854.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 42,
+                    "endAge": 43,
+                    "ages": "42–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 10953.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 9947.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 10953.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 9947.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 10953.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 9947.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 10953.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 9947.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 10953.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 9947.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          }
+        ]
+      },
+      "funding": {
+        "first": {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "evidenceFingerprint": "486938b6c34c999fb26776366be06a5d83093694fd909a10be64dc34401509bd",
+          "scenario": {
+            "kind": "saved"
+          },
+          "identity": "saved_plan",
+          "units": {
+            "amounts": "CAD_today",
+            "monthlyAmounts": "CAD_today_per_month",
+            "annualAmounts": "CAD_today_per_year",
+            "ages": "years",
+            "dates": "calendar_month"
+          },
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
+          "mode": "goal",
+          "view": "funding",
+          "rows": [
+            {
+              "path": "baseline",
+              "retirementAge": 42,
+              "date": "2028-11",
+              "status": "funded",
+              "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+              "failure": null,
+              "extraAssetsAtRetirementToday": null,
+              "requirement": null,
+              "spending": {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            }
+          ],
+          "offset": 0,
+          "totalRows": 1,
+          "nextOffset": null
+        },
+        "rows": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "status": "funded",
+            "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+            "failure": null,
+            "extraAssetsAtRetirementToday": null,
+            "requirement": null,
+            "spending": {
+              "rows": [],
+              "offset": 0,
+              "totalRows": 0,
+              "nextOffset": null
+            }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            ]
           }
         ]
       },
@@ -13716,7 +14025,7 @@
             "ages": "years",
             "dates": "calendar_month"
           },
-          "continuation": "Repeat identical controls and scenario with nextOffset and evidenceFingerprint. Any input, source or selector change requires restarting. No saved configuration is written.",
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
           "mode": "goal",
           "view": "progress",
           "rows": [
@@ -14097,6 +14406,321 @@
               "totalRows": 5,
               "nextOffset": 4
             }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 40,
+            "date": "2026-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 40,
+                    "endAge": 43,
+                    "ages": "40–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 41,
+            "date": "2027-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 41,
+                    "endAge": 43,
+                    "ages": "41–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7135.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6129.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7135.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6129.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7135.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6129.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7135.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6129.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7135.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6129.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 42,
+                    "endAge": 43,
+                    "ages": "42–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9149.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8143.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9149.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8143.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9149.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8143.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9149.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8143.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9149.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8143.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          }
+        ]
+      },
+      "funding": {
+        "first": {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "evidenceFingerprint": "76baf13d4853caba884b8143c999078f80be46b4cee0b648d1ffa8eb72ff4423",
+          "scenario": {
+            "kind": "temporary_job",
+            "annualSalary": 60000,
+            "jobAge": 40,
+            "retirementAge": 42,
+            "extraMonthlySaving": 0,
+            "solveEarlySaving": true,
+            "career": "explicit_terms"
+          },
+          "identity": "explicit_temporary_selection_from_saved_plan",
+          "units": {
+            "amounts": "CAD_today",
+            "monthlyAmounts": "CAD_today_per_month",
+            "annualAmounts": "CAD_today_per_year",
+            "ages": "years",
+            "dates": "calendar_month"
+          },
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
+          "mode": "goal",
+          "view": "funding",
+          "rows": [
+            {
+              "path": "baseline",
+              "retirementAge": 42,
+              "date": "2028-11",
+              "status": "funded",
+              "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+              "failure": null,
+              "extraAssetsAtRetirementToday": null,
+              "requirement": null,
+              "spending": {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            }
+          ],
+          "offset": 0,
+          "totalRows": 1,
+          "nextOffset": null
+        },
+        "rows": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "status": "funded",
+            "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+            "failure": null,
+            "extraAssetsAtRetirementToday": null,
+            "requirement": null,
+            "spending": {
+              "rows": [],
+              "offset": 0,
+              "totalRows": 0,
+              "nextOffset": null
+            }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            ]
           }
         ]
       },
@@ -26535,7 +27159,7 @@
             "ages": "years",
             "dates": "calendar_month"
           },
-          "continuation": "Repeat identical controls and scenario with nextOffset and evidenceFingerprint. Any input, source or selector change requires restarting. No saved configuration is written.",
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
           "mode": "goal",
           "view": "progress",
           "rows": [
@@ -26916,6 +27540,316 @@
               "totalRows": 5,
               "nextOffset": 4
             }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 40,
+            "date": "2026-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 40,
+                    "endAge": 43,
+                    "ages": "40–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 5647.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 4641.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 41,
+            "date": "2027-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 41,
+                    "endAge": 43,
+                    "ages": "41–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7093.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6087.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7093.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6087.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7093.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6087.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7093.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6087.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 7093.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 6087.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [
+                  {
+                    "period": 1,
+                    "startAge": 42,
+                    "endAge": 43,
+                    "ages": "42–43",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9071.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8065.92
+                  },
+                  {
+                    "period": 2,
+                    "startAge": 43,
+                    "endAge": 44,
+                    "ages": "43–44",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9071.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8065.92
+                  },
+                  {
+                    "period": 3,
+                    "startAge": 44,
+                    "endAge": 45,
+                    "ages": "44–45",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9071.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8065.92
+                  },
+                  {
+                    "period": 4,
+                    "startAge": 45,
+                    "endAge": 46,
+                    "ages": "45–46",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9071.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8065.92
+                  }
+                ],
+                "offset": 0,
+                "totalRows": 5,
+                "nextOffset": 4
+              },
+              {
+                "rows": [
+                  {
+                    "period": 5,
+                    "startAge": 46,
+                    "endAge": 47,
+                    "ages": "46–47",
+                    "plannedMonthlyToday": 1005.4100000000001,
+                    "fundedMonthlyToday": 9071.33,
+                    "essentialMonthlyToday": 1003.33,
+                    "changeMonthlyToday": 8065.92
+                  }
+                ],
+                "offset": 4,
+                "totalRows": 5,
+                "nextOffset": null
+              }
+            ]
+          }
+        ]
+      },
+      "funding": {
+        "first": {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "evidenceFingerprint": "0b08a5df28754ba2865828768049780c0da559b6bf7d088299511346127ea60b",
+          "scenario": {
+            "kind": "temporary_comparison",
+            "baseItem": 1
+          },
+          "identity": "explicit_temporary_selection_from_saved_plan",
+          "units": {
+            "amounts": "CAD_today",
+            "monthlyAmounts": "CAD_today_per_month",
+            "annualAmounts": "CAD_today_per_year",
+            "ages": "years",
+            "dates": "calendar_month"
+          },
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
+          "mode": "goal",
+          "view": "funding",
+          "rows": [
+            {
+              "path": "baseline",
+              "retirementAge": 42,
+              "date": "2028-11",
+              "status": "funded",
+              "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+              "failure": null,
+              "extraAssetsAtRetirementToday": null,
+              "requirement": null,
+              "spending": {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            }
+          ],
+          "offset": 0,
+          "totalRows": 1,
+          "nextOffset": null
+        },
+        "rows": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "status": "funded",
+            "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+            "failure": null,
+            "extraAssetsAtRetirementToday": null,
+            "requirement": null,
+            "spending": {
+              "rows": [],
+              "offset": 0,
+              "totalRows": 0,
+              "nextOffset": null
+            }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            ]
           }
         ]
       },
@@ -39110,7 +40044,7 @@
             "ages": "years",
             "dates": "calendar_month"
           },
-          "continuation": "Repeat identical controls and scenario with nextOffset and evidenceFingerprint. Any input, source or selector change requires restarting. No saved configuration is written.",
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
           "mode": "goal",
           "view": "progress",
           "rows": [
@@ -39249,6 +40183,148 @@
               "totalRows": 0,
               "nextOffset": null
             }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 40,
+            "date": "2026-11",
+            "pages": [
+              {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 41,
+            "date": "2027-11",
+            "pages": [
+              {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            ]
+          },
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            ]
+          }
+        ]
+      },
+      "funding": {
+        "first": {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "evidenceFingerprint": "851b82b58c879ec9aae3ea9281880033d4d3bdea2bf2696a85d92ea48eac3303",
+          "scenario": {
+            "kind": "saved"
+          },
+          "identity": "saved_plan",
+          "units": {
+            "amounts": "CAD_today",
+            "monthlyAmounts": "CAD_today_per_month",
+            "annualAmounts": "CAD_today_per_year",
+            "ages": "years",
+            "dates": "calendar_month"
+          },
+          "continuation": "Use nextOffset as offset for retirement rows. For spending.nextOffset, keep the outer offset unchanged and use spendingOffset. Repeat all controls and evidenceFingerprint; reset spendingOffset to zero when starting another retirement page.",
+          "mode": "goal",
+          "view": "funding",
+          "rows": [
+            {
+              "path": "baseline",
+              "retirementAge": 42,
+              "date": "2028-11",
+              "status": "blocked",
+              "statusLabel": "An earlier funding gap must be resolved before relying on this retirement plan.",
+              "failure": {
+                "date": "2026-11",
+                "category": "required_outflow",
+                "shortfallToday": 100005.41
+              },
+              "extraAssetsAtRetirementToday": null,
+              "requirement": null,
+              "spending": {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            }
+          ],
+          "offset": 0,
+          "totalRows": 1,
+          "nextOffset": null
+        },
+        "rows": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "status": "blocked",
+            "statusLabel": "An earlier funding gap must be resolved before relying on this retirement plan.",
+            "failure": {
+              "date": "2026-11",
+              "category": "required_outflow",
+              "shortfallToday": 100005.41
+            },
+            "extraAssetsAtRetirementToday": null,
+            "requirement": null,
+            "spending": {
+              "rows": [],
+              "offset": 0,
+              "totalRows": 0,
+              "nextOffset": null
+            }
+          }
+        ],
+        "nestedSpending": [
+          {
+            "path": "baseline",
+            "retirementAge": 42,
+            "date": "2028-11",
+            "pages": [
+              {
+                "rows": [],
+                "offset": 0,
+                "totalRows": 0,
+                "nextOffset": null
+              }
+            ]
           }
         ]
       },

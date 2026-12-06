@@ -41,20 +41,21 @@ Public tracking must remain generic and must not contain private financial value
   selected risk ledgers, matrix/mitigation selection, temporary job application,
   an edited comparison salary, funding failures, continuation invalidation and
   saved-file isolation. The 27 observations identify source commit
-  `13a863d80bf1652a9fb03cf747a4ce0c86bab6a2`. These
+  `f9c2995ba2839ca1292cb2be1d395be45c5ab3b0`, including every nested
+  spending page. These
   panels display today's CAD; none offers a nominal-basis control.
 - Initial delivery validation: all 1,230 tests across 76 files, typecheck, lint, production
   build, production export/privacy checks and Compose configuration passed.
   The full production MCP harness passed all twenty tools, browser/API parity,
   authorization, continuation, saved isolation, privacy and budget exhaustion.
-  Local Docker build was
-  attempted and denied at the daemon socket.
+  Local Docker build was attempted and denied at the daemon socket.
   No access bypass or test waiver. Hosted Docker passed the first published head.
   CI exposed the aggregate monthly-curve test exceeding its five-second timeout;
   split it into six independently checked pages and a fingerprint case without
-  changing the timeout or coverage. All 13 focused cases, the complete suite, typecheck, lint and hosted CI/Docker
-  passed on `ff57572`. Independent review then identified unreachable nested
-  FIRE spending pages because the two dimensions shared one offset. Automation owns review dispatch and labels;
+  changing the timeout or coverage. All 13 focused cases, the complete suite,
+  typecheck, lint and hosted CI/Docker passed on `ff57572`. Independent review then identified unreachable nested
+  FIRE spending pages because the two dimensions shared one offset.
+  Automation owns review dispatch and labels;
   merge/deployment and #48 financial acceptance remain owner-controlled.
 
 - Review correction: `offset` now pages retirement rows in both FIRE progress and
@@ -66,8 +67,12 @@ Public tracking must remain generic and must not contain private financial value
   baseline/stress paths, preserves row identity, compares every spending cell,
   rejects stale/missing fingerprints and verifies saved isolation. The production
   harness now follows nested pages in both views. All 108 focused tests,
-  typecheck, lint, build and Compose passed; full tests and refreshed production
-  evidence are running. Local Docker remains denied at its socket. Final hosted
+  all 1,233 tests across 76 files, typecheck, lint, build, Compose and export
+  privacy passed. The 21 ordinary API responses still match the recorded base
+  hash byte for byte. Refreshed production evidence and the full twenty-tool
+  MCP harness passed, including authorization, source/selector invalidation,
+  privacy, saved isolation and sanitized deadline errors. Local Docker remains
+  denied at its socket. Final hosted
   checks and independent exact-head review remain separate gates.
 
 ## Saved retirement outlook and readiness evidence (#128)
