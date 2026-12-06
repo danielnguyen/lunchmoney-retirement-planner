@@ -1,5 +1,7 @@
 "use client";
 
+import { DownloadableTable } from "./downloadable-table";
+
 import { AnalysisSettings } from "./right-side-drawer";
 import { InfoTooltip } from "./explanations";
 import { useEffect, useState } from "react";
@@ -176,7 +178,7 @@ export function EmploymentIncomeView({ inputs, definitions, state, onUseScenario
           return <article key={path}>
             <h3>{path === "baseline" ? "Baseline audit" : "Configured stress audit"}</h3>
             <p>{path === "baseline" ? "Constant fallback returns and inflation." : "Explicit dated paths; configured stress is not necessarily adverse."} Gaps mean unavailable or no passing sampled income; see the table.</p>
-            <div className="income-table"><table><caption>{path} tested income boundaries, annual today’s dollars</caption><thead><tr><th>Transition</th><th>Required gross / estimated net cash at transition</th><th>Living-cost gross / estimated net cash at transition</th><th>Terminal assets today</th></tr></thead><tbody>{points.map(p => <tr key={p.date}><th>{p.date}, age {p.age.toFixed(2)}<p>{Math.round((request.retirementAge - p.age) * 12)} working months remaining</p>{!regularPoint(p.age) && <p>Short-period / intermediate audit only. Salary figures are annualized rates, not a full year’s earnings or retirement income.{p.required.annualGrossToday !== null && <> Gross rate equivalent: {amount(p.required.annualGrossToday / 12)} per month before indexing. Actual partial-year take-home is not reported here.</>}</p>}</th><td>{amount(p.required.annualGrossToday)} / {amount(p.required.annualNetCashToday)}{evidence(p.required)}</td><td>{amount(p.livingCosts.annualGrossToday)} / {amount(p.livingCosts.annualNetCashToday)}{evidence(p.livingCosts)}</td><td>{amount(p.terminalFinancialAssetsToday)}{p.provisionalTax && <p>Provisional tax assumptions</p>}</td></tr>)}</tbody></table></div>
+            <div className="income-table"><DownloadableTable filename={`career-income-${path}`} name={`${path} career income boundaries`}><caption>{path} tested income boundaries, annual today’s dollars</caption><thead><tr><th>Transition</th><th>Required gross / estimated net cash at transition</th><th>Living-cost gross / estimated net cash at transition</th><th>Terminal assets today</th></tr></thead><tbody>{points.map(p => <tr key={p.date}><th>{p.date}, age {p.age.toFixed(2)}<p>{Math.round((request.retirementAge - p.age) * 12)} working months remaining</p>{!regularPoint(p.age) && <p>Short-period / intermediate audit only. Salary figures are annualized rates, not a full year’s earnings or retirement income.{p.required.annualGrossToday !== null && <> Gross rate equivalent: {amount(p.required.annualGrossToday / 12)} per month before indexing. Actual partial-year take-home is not reported here.</>}</p>}</th><td>{amount(p.required.annualGrossToday)} / {amount(p.required.annualNetCashToday)}{evidence(p.required)}</td><td>{amount(p.livingCosts.annualGrossToday)} / {amount(p.livingCosts.annualNetCashToday)}{evidence(p.livingCosts)}</td><td>{amount(p.terminalFinancialAssetsToday)}{p.provisionalTax && <p>Provisional tax assumptions</p>}</td></tr>)}</tbody></DownloadableTable></div>
           </article>;
         })}
         <section><h3>Income curve active funding assumptions</h3>
@@ -190,7 +192,7 @@ export function EmploymentIncomeView({ inputs, definitions, state, onUseScenario
           {inputs.returnScenario?.inflationPath && <PathRates path={inputs.returnScenario.inflationPath} />}
           <ul>{inputs.accounts.map(a => <li key={a.id}>{a.label}: {a.type}, opening {amount(a.openingBalance)}, fallback return {a.annualReturn * 100}%, withdrawal priority {a.withdrawalPriority}.{a.returnPath && <PathRates path={a.returnPath} />}</li>)}</ul>
         </section>
-        <section><h3>Payroll and export limitations</h3><p>Estimated net is deposited cash after dated approximate payroll and employee withholding, before the engine’s incremental taxes on other income. The payroll model’s partial-year, benefit and tax-credit limitations apply. These temporary curves and job descriptions are excluded from JSON/CSV exports.</p></section>
+        <section><h3>Payroll and export limitations</h3><p>Estimated net is deposited cash after dated approximate payroll and employee withholding, before the engine’s incremental taxes on other income. The payroll model’s partial-year, benefit and tax-credit limitations apply. These temporary curves and job descriptions are excluded from projection JSON/CSV exports. Use the table CSV action to download the displayed curve.</p></section>
       </div></details>}
     </>
   </section>;

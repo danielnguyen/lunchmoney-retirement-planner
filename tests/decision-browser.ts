@@ -1,3 +1,4 @@
+import { tableCsvBrowser } from "./table-csv-browser";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -27,6 +28,7 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
   const chrome = spawn("chromium", ["--headless", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-background-networking", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { env: { ...process.env, XDG_CONFIG_HOME: join(profile, "config"), XDG_CACHE_HOME: join(profile, "cache") }, stdio: "ignore" });
   const closed = once(chrome, "close");
   let ws: WebSocket | undefined;
+  let csv: Awaited<ReturnType<typeof tableCsvBrowser>> | undefined;
   try {
     const tabs = await until(async () => await (await fetch(`http://127.0.0.1:${port}/json/list`)).json() as Array<{ type: string; webSocketDebuggerUrl: string }>, t => t.some(x => x.type === "page"));
     ws = new WebSocket(tabs.find(t => t.type === "page")!.webSocketDebuggerUrl);
@@ -54,6 +56,18 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
     await send("Page.navigate", { url: origin });
     await until(() => evaluate('window.projections.some(p => p.result.annual)'), Boolean);
     const click = async (selector: string, text: string) => evaluate(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(selector)})].find(b => b.textContent.trim() === ${JSON.stringify(text)}); if (!b || b.disabled) throw Error('Button unavailable: '+${JSON.stringify(text)}); b.click(); })()`);
+    if (process.env.TABLE_CSV_EVIDENCE_DIR) {
+      csv = await tableCsvBrowser(send, evaluate, variant);
+      await csv.dashboard('saved-real');
+      if (variant === 'taxable') { csv.assertCoverage(['withdrawal-comparison', 'annual-spendable-cash', 'taxable-accounts']); return; }
+      if (variant === "funded") {
+        await click('.segmented button', 'Future dollar amounts');
+        await csv.dashboard('saved-nominal');
+        await evaluate(`(() => { const input = document.querySelector('input[type="range"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, input.min); input.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+        await csv.dashboard('changed-allocation-year');
+        await click('.segmented button', 'Adjusted for inflation');
+      }
+    }
     let comparison: ComparisonScenarioConfig | undefined;
     if (variant === "comparison-edited") {
       await evaluate(`location.hash = '/overview'`);
@@ -63,6 +77,8 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
       const record = await until(() => evaluate(`window.projections.findLast(p => p.request.scenarioComparison?.[0]?.careerTransition?.phases[0]?.employment?.annualGrossToday === 56000)`), Boolean) as { request: { scenarioComparison: ComparisonScenarioConfig[] } };
       comparison = record.request.scenarioComparison[0];
       await click('[aria-labelledby="comparison-heading"] button', 'Use Synthetic selected career across planner views');
+      await until(() => evaluate(`document.body.innerText.includes('Synthetic selected career')`), Boolean);
+      await csv?.dashboard('changed-configured-scenario');
     }
     const run = async (page: string, key: string, selector: string, button: string, temporary: boolean) => {
       await evaluate(`location.hash = ${JSON.stringify('/' + page)}`);
@@ -75,14 +91,16 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
       await evaluate(`document.querySelectorAll('details').forEach(d => { d.open = true; })`);
       const rendered = await evaluate(`({ text: document.querySelector(${JSON.stringify(selector)}).innerText, tables: [...document.querySelectorAll(${JSON.stringify(selector + ' table')})].map(t => [...t.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent))) })`) as { text: string; tables: string[][][] };
       await verify({ ...record, variant, comparison }, rendered, temporary);
+      await csv?.check(`${key}-${temporary ? "temporary" : "saved"}`);
       await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'start', behavior: 'instant' })`);
       await screenshot(`${variant}-${temporary ? 'temporary' : 'saved'}-${key}.png`);
       if (key === "riskResilience") {
         for (const [kind, index] of [["matrix", 1], ["mitigation", 3]] as const) {
-          await evaluate(`(() => { const buttons = ${kind === "matrix" ? "[...document.querySelectorAll('.risk-matrix button')]" : "[...document.querySelectorAll('[aria-labelledby=\"risk-heading\"] details table button')]"}; buttons[${index}].click(); })()`);
+          await evaluate(`(() => { const buttons = ${kind === "matrix" ? "[...document.querySelectorAll('.risk-matrix table button')]" : "[...document.querySelectorAll('[aria-labelledby=\"risk-heading\"] details table button')]"}; buttons[${index}].click(); })()`);
           await until(() => evaluate(`document.querySelector(${JSON.stringify(selector)}).innerText.includes('Showing:')`), Boolean);
           const selectedRendered = await evaluate(`({ text: document.querySelector(${JSON.stringify(selector)}).innerText, tables: [...document.querySelectorAll(${JSON.stringify(selector + ' table')})].map(t => [...t.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent))) })`) as { text: string; tables: string[][][] };
           await verify({ ...record, variant, comparison, selection: { kind, item: index + 1 } }, selectedRendered, temporary);
+          await csv?.check(`risk-selected-${kind}-${temporary}`);
           await screenshot(`${variant}-${temporary ? 'temporary' : 'saved'}-risk-${kind}.png`);
         }
       }
@@ -101,8 +119,29 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
       await run('fire-milestones', 'careerFire', '.career-fire', 'Compare careers', temporary);
       await run('fire-milestones', 'fireMilestones', '[aria-labelledby="goal-fire-heading"]', 'Calculate', temporary);
       await run('risk-resilience', 'riskResilience', '[aria-labelledby="risk-heading"]', 'Calculate', temporary);
+      if (temporary) await csv?.dashboard('temporary-job');
+    }
+    if (csv && variant === "funded") {
+      await evaluate(`location.hash = '/career-independence'`);
+      await until(() => evaluate(`!!document.querySelector('[aria-labelledby="income-heading"]')`), Boolean);
+      await evaluate(`document.querySelectorAll('details').forEach(d => { d.open = true; })`);
+      await click('[aria-labelledby="income-heading"] button', 'Advanced settings');
+      await evaluate(`(() => { const label = [...document.querySelectorAll('label')].find(l => l.textContent.includes('Show required-salary chart')); label.querySelector('input').click(); })()`);
+      await click('button', '×');
+      const before = await evaluate('window.projections.length') as number;
+      await click('[aria-labelledby="income-heading"] button', 'Calculate');
+      await until(() => evaluate(`window.projections.slice(${before}).some(p => p.request.employmentIncome)`), Boolean);
+      await until(() => evaluate(`!!document.querySelector('[aria-labelledby="income-heading"] table')`), Boolean);
+      await csv.check('career-income-curve');
+      await evaluate(`location.hash = '/overview'`);
+      await until(() => evaluate(`!!document.querySelector('[aria-label="Retirement decision"]')`), Boolean);
+      await click('[aria-label="Retirement decision"] button', 'Check retirement budget');
+      await until(() => evaluate(`!!document.querySelector('[aria-label="Retirement decision"] table')`), Boolean);
+      await csv.check('retirement-readiness');
+      csv.assertCoverage();
     }
   } finally {
+    await csv?.close();
     ws?.close(); chrome.kill('SIGTERM'); await closed;
     await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   }

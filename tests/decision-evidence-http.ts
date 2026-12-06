@@ -145,7 +145,9 @@ export async function verifyDecisions(origin: string, active: string, fixturePat
     fixture.accounts.forEach((a: { id: string; to_base: number }) => { a.to_base = a.id === "synthetic-primary-mortgage" ? 20000 : 100000; });
     fixture.transactions.find((t: { id: number }) => t.id === 101).to_base = 12000;
     await writeFile(active, stringify(config)); await writeFile(fixturePath, JSON.stringify(fixture));
-    const initial: CurrentBaseline = await (await fetch(`${origin}/api/v1/baseline/current`)).json();
+    const initialResponse = await fetch(`${origin}/api/v1/baseline/current`);
+    assert.equal(initialResponse.status, 200, await initialResponse.clone().text());
+    const initial: CurrentBaseline = await initialResponse.json();
     const definition = careerPreset(initial.projectionInputs, "reduced_income");
     definition.label = "Synthetic selected career";
     definition.careerTransition!.phases.forEach(p => { p.employment = { mode: "gross_estimate", annualGrossToday: 60000 }; });
@@ -157,6 +159,19 @@ export async function verifyDecisions(origin: string, active: string, fixturePat
     await decisionBrowser(origin, verify, "comparison-edited", false);
     assert.deepEqual(await read("spending_capacity", { periods: [2, 3, 4, 5, 6] }), saved);
     assert.equal(await readFile(active, "utf8"), before);
+    if (process.env.TABLE_CSV_EVIDENCE_DIR) {
+      const sourceBaseline: CurrentBaseline = await (await fetch(`${origin}/api/v1/baseline/current`)).json();
+      const now = new Date(sourceBaseline.projectionInputs.startDate);
+      config.tax = { mode: "canadian_annual", province: "ON", referenceYear: 2026, futureIndexingRate: .02, pensionIncomeCreditEligible: false,
+        openingTaxYearBeforeProjectionMonth: { calendarYear: now.getUTCFullYear(), throughMonth: now.getUTCMonth(), income: { employment: 0, cpp: 0, oas: 0, pension: 0, rrspWithdrawals: 0, rrifWithdrawals: 0, otherTaxableIncome: 0, interest: 0, eligibleCanadianDividends: 0, foreignIncome: 0, capitalGains: 0, capitalLosses: 0 } } };
+      config.nonRegisteredTaxation = { mode: "simplified_canadian", accounts: [{ accountId: "projection:future-taxable", annualDistributionYields: { interest: .005, eligibleCanadianDividends: .01, foreignIncome: 0, capitalGains: 0 } }] };
+      config.retirementDrawdown = { strategy: "planned_registered_bridge", annualSpendableCashTargetToday: 36000, annualRegisteredWithdrawalToday: 41500 };
+    }
+    if (process.env.TABLE_CSV_EVIDENCE_DIR) {
+      await writeFile(active, stringify(config));
+      await decisionBrowser(origin, verify, "taxable", false);
+      delete config.tax; delete config.nonRegisteredTaxation; delete config.retirementDrawdown;
+    }
     config.scenarioComparison = [];
     fixture.accounts.forEach((a: { to_base: number }) => { a.to_base = 0; });
     fixture.transactions.find((t: { id: number }) => t.id === 101).to_base = 1200000;

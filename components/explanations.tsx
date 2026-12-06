@@ -1,5 +1,7 @@
 "use client";
 
+import { DownloadableTable } from "./downloadable-table";
+
 import {
   createElement,
   useEffect,
@@ -184,7 +186,7 @@ export function ExplanationDataTable({ section }: { section: ExplanationDataSect
       <summary>{section.title}</summary>
       {section.description ? <p>{section.description}</p> : null}
       <div className="explanation-table-shell">
-        <table>
+        <DownloadableTable filename={`explain-${section.title}`} name={section.title}>
           <thead>
             <tr>
               {section.columns.map((column) => <th key={column.key}>{column.label}</th>)}
@@ -198,12 +200,12 @@ export function ExplanationDataTable({ section }: { section: ExplanationDataSect
                 ))}
               </tr>
             )) : (
-              <tr>
+              <tr data-empty-row>
                 <td colSpan={section.columns.length}>No records were available.</td>
               </tr>
             )}
           </tbody>
-        </table>
+        </DownloadableTable>
       </div>
     </details>
   );
@@ -212,7 +214,13 @@ export function ExplanationDataTable({ section }: { section: ExplanationDataSect
 function focusableElements(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>(
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
-  )].filter((element) => !element.hasAttribute("hidden"));
+  )].filter((element) => {
+    if (element.closest("[hidden]")) return false;
+    for (let ancestor = element.parentElement; ancestor && ancestor !== container; ancestor = ancestor.parentElement) {
+      if (ancestor instanceof HTMLDetailsElement && !ancestor.open && !ancestor.querySelector(":scope > summary")?.contains(element)) return false;
+    }
+    return true;
+  });
 }
 
 export function ExplanationDrawer({

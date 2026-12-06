@@ -1,5 +1,7 @@
 "use client";
 
+import { DownloadableTable } from "./downloadable-table";
+
 import { CareerTransitionEditor } from "./career-transition";
 import { careerPreset } from "@/src/domain/scenario/career";
 import { useEffect, useState } from "react";
@@ -84,7 +86,7 @@ export function ScenarioComparison({ inputs, definitions, onUseScenario }: {
     {!current && <p role="status">Calculating scenarios…</p>}
     {current?.error && <p role="alert">{current.error}</p>}
     {results && <>
-      <div className="comparison-table" tabIndex={0} role="region" aria-label="Side-by-side scenario scorecard"><table>
+      <div className="comparison-table" tabIndex={0} role="region" aria-label="Side-by-side scenario scorecard"><DownloadableTable filename="scenario-scorecard" name="Scenario scorecard">
         <caption>Calculated scenario outcomes in today’s dollars</caption>
         <thead><tr><th scope="col">Metric</th>{results.map((result) => <th scope="col" key={result.id}>{result.label}</th>)}</tr></thead>
         <tbody>
@@ -104,7 +106,7 @@ export function ScenarioComparison({ inputs, definitions, onUseScenario }: {
             ["Maximum sustainable spending", () => "Not calculated"],
           ] as const).map(([label, value]) => <tr key={label}><th scope="row">{label}</th>{results.map((result) => <td key={result.id}>{value(result)}</td>)}</tr>)}
         </tbody>
-      </table></div>
+      </DownloadableTable></div>
       <div className="comparison-cards">{results.map((result) => <article key={result.id} aria-label={`${result.label} calculation details`}>
         <h3>{result.label}</h3>
         {onUseScenario && result.definition.careerTransition && <button type="button"
@@ -129,11 +131,11 @@ export function ScenarioComparison({ inputs, definitions, onUseScenario }: {
             <Bar dataKey="takeHome" name="Take-home and other inflows" fill={colors[0]} /><Bar dataKey="lifestyle" name="Lifestyle" fill={colors[1]} /><Bar dataKey="liabilityPayments" name="Regular debt payments" fill={colors[2]} /><Bar dataKey="extraDebtPayments" name="Extra debt payments" fill={colors[4]} /><Bar dataKey="actualPersonal" name="Personal investing from current cash" fill={colors[3]} />
           </BarChart></ResponsiveContainer>
         </div>
-        <details><summary>Accessible annual cash-flow ledger</summary><div className="comparison-table"><table><caption>{result.label}: {result.allocationHorizon === "full_horizon" ? "full horizon" : "working months only"}, today’s dollars</caption><thead><tr><th>Year / months</th><th>Take-home and other inflows</th><th>Lifestyle</th><th>Regular debt</th><th>Extra debt</th><th>Planned personal</th><th>Personal investing from current cash</th><th>Gross personal deposits</th><th>Deposits financed by withdrawals</th><th>Withheld workplace</th><th>Asset withdrawals</th><th>Tax</th><th>Other outflows</th><th>Cash retained</th><th>Targeted deposits</th><th>Unfunded outflows</th><th>Unallocated personal</th><th>Reconciliation difference</th></tr></thead><tbody>{result.annual.map((row) => <tr key={row.year}><th scope="row">{row.year} / {row.months}</th>{(["takeHome", "lifestyle", "liabilityPayments", "extraDebtPayments", "plannedPersonal", "actualPersonal", "personalDeposits", "withdrawalFundedPersonal", "withheld", "withdrawals", "tax", "otherOutflows", "retained", "targetedDeposits", "unfunded", "unallocatedPersonal", "reconciliationDifference"] as const).map((field) => <td key={field}>{exactMoney.format(row[field])}</td>)}</tr>)}</tbody></table></div></details>
+        <details><summary>Accessible annual cash-flow ledger</summary><div className="comparison-table"><DownloadableTable filename={`scenario-cash-flow-${result.label}`} name={`Scenario cash flow: ${result.label}`}><caption>{result.label}: {result.allocationHorizon === "full_horizon" ? "full horizon" : "working months only"}, today’s dollars</caption><thead><tr><th>Year / months</th><th>Take-home and other inflows</th><th>Lifestyle</th><th>Regular debt</th><th>Extra debt</th><th>Planned personal</th><th>Personal investing from current cash</th><th>Gross personal deposits</th><th>Deposits financed by withdrawals</th><th>Withheld workplace</th><th>Asset withdrawals</th><th>Tax</th><th>Other outflows</th><th>Cash retained</th><th>Targeted deposits</th><th>Unfunded outflows</th><th>Unallocated personal</th><th>Reconciliation difference</th></tr></thead><tbody>{result.annual.map((row) => <tr key={row.year}><th scope="row">{row.year} / {row.months}</th>{(["takeHome", "lifestyle", "liabilityPayments", "extraDebtPayments", "plannedPersonal", "actualPersonal", "personalDeposits", "withdrawalFundedPersonal", "withheld", "withdrawals", "tax", "otherOutflows", "retained", "targetedDeposits", "unfunded", "unallocatedPersonal", "reconciliationDifference"] as const).map((field) => <td key={field}>{exactMoney.format(row[field])}</td>)}</tr>)}</tbody></DownloadableTable></div></details>
       </article>)}</div>
       <h3>Financial assets across ages</h3>
       <div role="img" aria-label="Shared comparison of real-dollar financial asset balances across ages"><ResponsiveContainer width="100%" height={300}><LineChart><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="age" type="number" domain={["dataMin", "dataMax"]} allowDuplicatedCategory={false} /><YAxis /><Tooltip formatter={tooltipMoney} /><Legend />{results.map((result, index) => <Line key={result.id} data={result.trajectory} dataKey="financialAssetsToday" name={result.label} stroke={colors[index % colors.length]} strokeDasharray={`${index + 1} 2`} dot={false} />)}</LineChart></ResponsiveContainer></div>
-      <details><summary>Accessible asset trajectory data</summary>{results.map((result) => <table key={result.id}><caption>{result.label}: financial assets in today’s dollars</caption><thead><tr><th>Age</th><th>Financial assets</th></tr></thead><tbody>{result.trajectory.map((row) => <tr key={row.age}><th scope="row">{row.age}</th><td>{money.format(row.financialAssetsToday)}</td></tr>)}</tbody></table>)}</details>
+      <details><summary>Accessible asset trajectory data</summary>{results.map((result) => <DownloadableTable filename={`scenario-trajectory-${result.label}`} name={`Scenario asset trajectory: ${result.label}`} key={result.id}><caption>{result.label}: financial assets in today’s dollars</caption><thead><tr><th>Age</th><th>Financial assets</th></tr></thead><tbody>{result.trajectory.map((row) => <tr key={row.age}><th scope="row">{row.age}</th><td>{money.format(row.financialAssetsToday)}</td></tr>)}</tbody></DownloadableTable>)}</details>
     </>}
   </section>;
 }

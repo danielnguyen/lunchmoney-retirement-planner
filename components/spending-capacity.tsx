@@ -1,5 +1,7 @@
 "use client";
 
+import { DownloadableTable } from "./downloadable-table";
+
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AnalysisSettings } from "./right-side-drawer";
 import { InfoTooltip } from "./explanations";
@@ -124,14 +126,14 @@ export function SpendingCapacityView({ state, cashFlowAudit }: { state: ReturnTy
         <details className="analysis-audit"><summary>Calculation details</summary>
         <p>{result.reason}</p>
         {result.status === "available" && <>
-          <section><h3>Monthly spending table</h3><div className="income-table"><table>
+          <section><h3>Monthly spending table</h3><div className="income-table"><DownloadableTable filename="spending-capacity" name="Monthly spending capacity">
           <caption>Inflation-adjusted monthly retirement lifestyle capacity</caption>
           <thead><tr><th>Phase ages</th><th>Essential</th><th>Discretionary capacity</th><th>Total lifestyle</th><th>Difference from configured</th></tr></thead>
           <tbody>{result.phases.map((phase) => <tr key={phase.phaseId}>
             <th>{phase.startAge}–{phase.endAge}</th><td>{money.format(phase.monthlyEssentialToday)}</td>
             <td>{money.format(phase.monthlyDiscretionaryCapacityToday!)}</td><td>{money.format(phase.monthlyLifestyleCapacityToday!)}</td><td>{money.format(phase.monthlyDifferenceToday!)}</td>
           </tr>)}</tbody>
-        </table></div></section>
+        </DownloadableTable></div></section>
         </>}
         <p>Terminal financial assets: {result.terminalFinancialAssetsToday === null ? "Unavailable" : money.format(result.terminalFinancialAssetsToday)}.
           {result.status !== "unavailable" && <> First funding shortfall age: {result.firstShortfallAge ?? "None"}. Depletion age: {result.depletionAge ?? "None"}.</>}</p>
