@@ -1607,3 +1607,77 @@ source treatment is allowlisted. No raw IDs, labels, payees or transaction rows
 cross the boundary. The evidence fingerprint includes the safe spending rows and
 source window; restart pagination when it changes. Existing tools, authorization,
 export allowlists and temporary-scenario boundaries remain unchanged.
+
+### Decision-view evidence (#130)
+
+The existing `fire_milestones`, `career_independence`, `spending_capacity` and
+`risk_resilience` tools accept an explicit scenario identity. Omission selects the
+fresh saved plan. `configured_comparison` selects the numbered saved comparison
+using the normal comparison materializer. `temporary_job` reconstructs the
+browser's verified shared job plan through `calculateJobEvaluation`, including
+its selected salary, dates, extra saving, saving search and career terms. An
+unavailable shared plan fails explicitly; saved values are never substituted.
+`temporary_comparison` reconstructs edited career comparisons, including neutral
+spending-period and contribution-phase overrides, through the existing comparison
+materializer. The `decisions` assumptions topic discovers contribution selectors.
+These reads do not save configuration or access browser storage.
+
+Career terms can select a configured comparison number or carry explicit dated
+intervals. Contributions use numbered accounts from `saved_plan_assumptions`
+returns, never raw account identifiers. The adapter assigns internal neutral
+labels and resolves account aliases only inside the server. Private labels,
+configuration, source descriptions, raw failure text and materialized inputs
+are excluded from results. A caller must supply the browser's actual controls;
+the server cannot infer an unsent browser edit.
+
+- FIRE's `summary`, `tested`, `progress` and `funding` views expose independent
+  alternatives, monthly tested dates, investment progress, projected/required
+  assets and verified spending alternatives. Career mode exposes preferred and
+  earliest funded dates and paged evidence for each selected salary/search.
+- Career Independence offers exact-age `boundary`, supported-grid `curve` and
+  fixed-salary `job` views. Both gross/net boundaries, current and extra-saving
+  plans, reserve alternatives, waiting dates and temporary-plan availability
+  come from the existing solvers.
+- Spending Capacity preserves the selected eligible periods and returns every
+  row through continuation, configured lifestyle comparison, effective dates,
+  retirement assets, ending floor, tax mode and withdrawal constraint.
+- Risk's `summary`, `matrix`, `mitigations`, `boundaries` and `detail` views expose
+  all four outcomes, comparisons, selected matrix/mitigation consequences and
+  monthly rows. Matrix and mitigation numbers are response-local selectors.
+  Unpaid expenses retain their failure events and withheld margins. The selected
+  mitigation carries its own controls and retirement date.
+
+Decision money is today's CAD, as in these browser panels; annual pay, monthly
+flows, balances, age years and calendar months are distinguished. There is no
+nominal-basis control in these panels. Positive offsets require the original
+fingerprint, which binds source dates/window, resolved inputs, saved definitions,
+scenario and all controls. Changing any selection requires a fresh first page.
+Four rows are returned per page; monthly risk detail uses twelve, and larger
+career-risk trials and risk boundaries use one. Nested job plans and FIRE funding
+spending rows carry their own continuation markers. FIRE `progress` and `funding`
+use independent dimensions: `offset` selects retirement rows; `spendingOffset`
+selects spending rows within those same retirement rows. Follow an outer
+`nextOffset` with `offset`, and a nested `spending.nextOffset` with
+`spendingOffset`, keeping the outer offset unchanged. Both offsets are excluded
+from the fingerprint, and a positive value in either requires it. Reset
+`spendingOffset` to zero when beginning another retirement page. Other FIRE views
+reject `spendingOffset`. The unit and production HTTP regressions traverse both
+dimensions and compare every spending row with shared browser presentation.
+
+Optional simulation callbacks compose temporary-job reconstruction and the
+requested decision under the existing 30-second/two-million-month request budget.
+The adapters discard partial evidence if a domain catch intercepted budget
+exhaustion. Calls without a callback retain their existing calculation behavior.
+Tool discovery uses standard MCP `nextCursor` pagination and local JSON Schema
+references. Each catalog page stays below the unchanged 32 KiB protocol limit;
+individual results retain the 16 KiB limit and requests retain the 8 KiB limit.
+Clients must follow discovery cursors to enumerate all twenty tools.
+
+`tests/decision-api-compatibility.ts` captures ordinary projection and all six
+analysis routes on matched funded, shortfall and dated-path fixtures.
+`tests/mcp-decision-parity.test.ts` checks monthly boundaries, selectors, custom
+terms, continuation, privacy and isolation. The production HTTP harness includes
+`tests/decision-evidence-http.ts` and Chromium journeys in
+`tests/decision-browser.ts`. Synthetic captures and comparisons are retained in
+[issue-130 evidence](screenshots/issue-130/comparison.json). Hosted Docker/CI and
+independent review of the published head remain separate acceptance gates.

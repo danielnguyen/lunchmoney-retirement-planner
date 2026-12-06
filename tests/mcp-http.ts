@@ -1,3 +1,4 @@
+import { verifyDecisions } from "./decision-evidence-http";
 import { verifyRetirement } from "./retirement-evidence-http";
 import { verifyAssets } from "./asset-evidence-http";
 import { verifyOutflow } from "./outflow-evidence-http";
@@ -28,6 +29,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 async function main() {
+const decisionOnly = process.argv.includes("--decision-only");
 const retirementOnly = process.argv.includes("--retirement-only");
 // Next discovers standalone static files at startup, before any browser visit.
 await cp(resolve(".next/static"), resolve(".next/standalone/.next/static"), { recursive: true });
@@ -113,8 +115,11 @@ try {
     const client = new Client({ name: "synthetic-acceptance", version: "1.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
     try {
-      const list = await client.listTools(); assert.equal(list.tools.length, 20);
+      const list = await client.listTools();
+      while (list.nextCursor) { const page = await client.listTools({ cursor: list.nextCursor }); list.tools.push(...page.tools); list.nextCursor = page.nextCursor; }
+      assert.equal(list.tools.length, 20);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
+      if (decisionOnly) { await verifyDecisions(origin, active, fixturePath, client); return; }
       if (retirementOnly) { await verifyRetirement(origin, active, fixturePath, client); return; }
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
@@ -323,6 +328,7 @@ try {
       for (const marker of ["synthetic-private", "manual:", token, "synthetic-lunch-token"]) assert(!exportText.includes(marker));
       await writeFile(active, original);
       assert.deepEqual(await summarize(), b, "Restored legacy terms retain summary parity");
+      await verifyDecisions(origin, active, fixturePath, client);
       await verifyRetirement(origin, active, fixturePath, client);
       await verifyOutflow(origin, active, fixturePath, client);
       await verifyAssets(origin, active, fixturePath, client);
@@ -338,6 +344,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
+  if (decisionOnly) { console.log("PASS: focused production decision evidence capture."); return; }
   if (retirementOnly) { console.log("PASS: focused production retirement evidence capture."); return; }
   await fixture();
   for (const tool of ["saved_retirement_evidence", "saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_rrif_evidence", "saved_reserve_evidence", "saved_home_liability_evidence"]) await withServer(true, async origin => {

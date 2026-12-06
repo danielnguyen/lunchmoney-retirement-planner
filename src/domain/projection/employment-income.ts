@@ -99,7 +99,7 @@ export function materializeIncomeCandidate(baseline: ProjectionInputs, request: 
   return validateProjectionInputs(inputs);
 }
 
-export function calculateEmploymentIncome(inputs: ProjectionInputsWithReturnPaths, raw: unknown): EmploymentIncomeResult {
+export function calculateEmploymentIncome(inputs: ProjectionInputsWithReturnPaths, raw: unknown, externalBeforeSimulation?: () => void): EmploymentIncomeResult {
   const request = parseEmploymentIncomeRequest(raw);
   const start = inputs.person.currentAge;
   if (request.retirementAge <= start || request.retirementAge > inputs.endAge || Math.abs((request.retirementAge - start) * 12 - Math.round((request.retirementAge - start) * 12)) > 1e-7) throw new Error("Full retirement must align to a projection month after the starting age and within the horizon.");
@@ -146,6 +146,7 @@ export function calculateEmploymentIncome(inputs: ProjectionInputsWithReturnPath
         return result;
       }
       const candidate = materializeIncomeCandidate(active, request, age, gross);
+      externalBeforeSimulation?.();
       simulations++;
       simulatedMonths += Math.ceil((candidate.endAge - start) * 12);
       const result = evaluateCareerFunding(candidate, age, request.retirementAge, phase!.kind, phases);
@@ -322,7 +323,7 @@ export function validateJobEvaluationAges(inputs: ProjectionInputs, request: Job
 
 /** Fixed salary and chronological annual searches share the existing forward
  * evaluator. A search ceiling is never substituted for the entered salary. */
-export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, raw: unknown): EmploymentIncomeResult {
+export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, raw: unknown, externalBeforeSimulation?: () => void): EmploymentIncomeResult {
   const request = parseJobEvaluationRequest(raw);
   const start = inputs.person.currentAge;
   validateJobEvaluationAges(inputs, request);
@@ -331,6 +332,7 @@ export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, 
   const evaluate = (plan: ProjectionInputs, jobAge: number, retirementAge: number, observe?: (month: CareerMonth) => void, salary = request.annualSalary) =>
     evaluateFixedSalaryJob(inputs, request, plan, jobAge, retirementAge, () => {
       if (Date.now() > deadline || simulatedMonths + Math.round((plan.endAge - start) * 12) > 2000000) throw new Error("Calculation limit reached. Some ages could not be checked.");
+      externalBeforeSimulation?.();
       simulations++;
       simulatedMonths += Math.round((plan.endAge - start) * 12);
     }, observe, salary);
@@ -446,6 +448,7 @@ export function calculateJobEvaluation(inputs: ProjectionInputsWithReturnPaths, 
     const trial = evaluate(chosen, request.jobAge, request.retirementAge, m => expected.push(JSON.stringify(m.flow)));
     if (trial.status !== "funded") throw new Error(trial.reason ?? "This scenario could not be verified.");
     if (Date.now() > deadline || simulatedMonths + Math.round((candidate.endAge - start) * 12) > 2000000) throw new Error("Calculation limit reached before shared-plan verification.");
+    externalBeforeSimulation?.();
     simulations++; simulatedMonths += Math.round((candidate.endAge - start) * 12);
     let index = 0, same = true;
     const ordinary = evaluateMilestoneFunding(candidate, { onMonth: m => { if (JSON.stringify(m.flow) !== expected[index++]) same = false; } });

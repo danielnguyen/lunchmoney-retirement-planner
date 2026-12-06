@@ -37,12 +37,12 @@ const definitions = [
   { name: "saved_baseline_reconciliation", description: "Read-only saved spending_history (signed observed nominal CAD category/account audit), income history/path, annual funding, account bridge or registered_room shared with Explain. Join routing via accounts and funding on identical evidenceFingerprint, year and mode; account selectors are ordered within that saved plan. Registered room and its drivers are always nominal CAD; contribution flows honor mode. Generic response-local groups; recurrence/taxability unknown. Twelve rows per page using offset/nextOffset and optional year range. History is observed nominal CAD; income path is projected today CAD; funding/accounts honor mode (default real).", schema: reconciliationInput, run: savedBaselineReconciliation },
   { name: "saved_plan_summary", description: "Fresh concise saved-plan projection in today's CAD. No raw inputs or export.", schema: summaryInput, run: savedPlanSummary },
   { name: "compare_career_scenarios", description: "Temporary comparison of 1–5 gross annual salaries from a job-change age. Preferred retirement defaults to the saved age; searches the first passing full-retirement date through age 65 or plan end using illustrative Ontario payroll and saved personal saving. Does not save changes.", schema: comparisonInput, run: compareCareers },
-  { name: "saved_plan_assumptions", description: "Selected resolved saved assumptions with units and safe source/date provenance. Spending returns neutral period numbers for spending_capacity. Empty item lists mean no configured items.", schema: assumptionsInput, run: savedAssumptions },
+  { name: "saved_plan_assumptions", description: "Selected resolved saved assumptions with units and safe source/date provenance. Spending returns neutral period numbers; decisions lists configured careers and contribution-phase selectors for temporary comparisons. Empty item lists mean no configured items.", schema: assumptionsInput, run: savedAssumptions },
   { name: "saved_projection_series", description: "Annual saved chart aggregates, at most 20 periods per call with nextYear continuation. Defaults to real today's CAD. Flows cover reported partial periods; balances are period-end.", schema: seriesInput, run: savedSeries },
-  { name: "fire_milestones", description: "Existing goal or career FIRE: separate Coast, Barista, Full and explicitly selected resilience alternatives. Defaults: saved retirement, annual grid, unchanged CPP, no partial employment terms or career risk selection; goal mode retains configured stress. Supply Coast/Barista job pay explicitly. Does not save changes.", schema: fireInput, run: fireMilestones },
-  { name: "career_independence", description: "Existing inverse salary solver at exact job-change and retirement ages. Whole-plan and living-cost tested gross/net boundaries. Defaults: accumulation, 500000 cap, 100 CAD/year resolution. Saved personal saving; no new match/withholding.", schema: incomeInput, run: careerIndependence },
-  { name: "spending_capacity", description: "Existing inverse discretionary-spending solver for selected neutral retirement period numbers from saved_plan_assumptions. Essentials and unselected periods remain fixed.", schema: spendingInput, run: spendingCapacity },
-  { name: "risk_resilience", description: "Existing bounded market, employment and combined stress calculation. Explicit timing/shock/recovery; default configured reemployment, zero spending reduction, one selected matrix cell. Optional matrix/mitigations and 1–24 monthly detail points with continuation.", schema: riskInput, run: riskResilience },
+  { name: "fire_milestones", description: "Existing goal or career FIRE: separate Coast, Barista, Full and explicitly selected resilience alternatives. Views summary/tested/progress/funding expose dates, asset progress and spending alternatives. In progress/funding, offset pages retirement rows; spendingOffset independently pages their spending rows. Select saved, configured_comparison or temporary_job scenario; supply matching Coast/Barista pay or neutral career terms explicitly. Offset pages require evidenceFingerprint. Does not save changes.", schema: fireInput, run: fireMilestones },
+  { name: "career_independence", description: "Views boundary, curve and job use the browser inverse/fixed-salary solvers. Whole-plan and living-cost boundaries, saving/reserve alternatives and tested dates. Select identical scenario, career terms and monthly grid. Offset pages require evidenceFingerprint. Defaults: accumulation, 500000 cap, 100 CAD/year resolution. Saved personal saving; no new match/withholding.", schema: incomeInput, run: careerIndependence },
+  { name: "spending_capacity", description: "Existing inverse discretionary-spending solver for selected neutral retirement period numbers from saved_plan_assumptions. Essentials and unselected periods remain fixed. Reports configured comparison and effective constraints in today CAD only, as in the browser. Select identical saved/configured/temporary_job scenario; four-row offset pages require evidenceFingerprint.", schema: spendingInput, run: spendingCapacity },
+  { name: "risk_resilience", description: "Existing bounded market, employment and combined stress calculation. Explicit timing/shock/recovery; default configured reemployment, zero spending reduction, one selected matrix cell. Views summary/matrix/mitigations/boundaries/detail expose comparisons, full selected outcomes and bounded rows. Discover numbered matrix/mitigation selections; continue identical controls with offset and evidenceFingerprint. Saved/configured/temporary_job/temporary_comparison scenarios are explicit. Legacy include flags and monthly detail remain supported.", schema: riskInput, run: riskResilience },
 ];
 async function readBody(request: Request) {
   if (Number(request.headers.get("content-length")) > MAX_BODY) throw new Error("large");
@@ -86,10 +86,26 @@ export async function handleMcp(request: Request): Promise<Response> {
       if (!def || !def.schema.safeParse(body.params?.arguments ?? {}).success) return refuse(400, "invalid_tool_arguments");
     }
     server = new Server({ name: "saved-retirement-planner", version: "1.0.0" }, { capabilities: { tools: {} } });
-    server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: definitions.map(d => ({
-      name: d.name, description: d.description, inputSchema: z.toJSONSchema(d.schema) as { type: "object" },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    })) }));
+    server.setRequestHandler(ListToolsRequestSchema, async request => {
+      const cursor = request.params?.cursor;
+      if (cursor !== undefined && !/^(0|[1-9][0-9]?)$/.test(cursor)) throw new Error("Invalid discovery cursor");
+      const start = cursor === undefined ? 0 : Number(cursor);
+      if (start >= definitions.length && start !== 0) throw new Error("Invalid discovery cursor");
+      const tools = [];
+      let index = start, bytes = 0;
+      for (; index < definitions.length; index++) {
+        const d = definitions[index];
+        const tool = {
+          name: d.name, description: d.description,
+          inputSchema: z.toJSONSchema(d.schema, { reused: "ref" }) as { type: "object" },
+          annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        };
+        const size = Buffer.byteLength(JSON.stringify(tool));
+        if (tools.length && bytes + size > 28000) break;
+        tools.push(tool); bytes += size;
+      }
+      return { tools, ...(index < definitions.length ? { nextCursor: String(index) } : {}) };
+    });
     server.setRequestHandler(CallToolRequestSchema, async call => {
       try {
         const baseline = await savedBaseline();

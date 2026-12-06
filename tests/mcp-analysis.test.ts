@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { savedAssumptions, savedSeries, careerIndependence, spendingCapacity, fireMilestones, riskResilience, assumptionsInput, seriesInput, incomeInput, fireInput, riskInput, spendingInput } from "@/src/mcp/analysis";
+import { savedAssumptions, savedSeries, careerIndependence, spendingCapacity, fireMilestones, riskResilience as readRisk, assumptionsInput, seriesInput, incomeInput, fireInput, riskInput, spendingInput } from "@/src/mcp/analysis";
 import { calculateProjection, calculateSpendingCapacity } from "@/src/domain/projection/calculate";
 import { calculateEmploymentIncome } from "@/src/domain/projection/employment-income";
 import { calculateFireMilestones, materializeFireCandidate } from "@/src/domain/projection/fire-milestones";
@@ -11,6 +11,11 @@ import { currentBaselineFixture } from "./fixtures/projection";
 import { annualTaxCareerInputs, careerFireInputs, careerFireRequest, fireInputs, fireRequest } from "./fixtures/fire-milestones";
 import type { CurrentBaseline } from "@/src/domain/baseline/types";
 
+const riskResilience = (b: CurrentBaseline, raw: unknown) => {
+  const result = readRisk(b, raw);
+  if (!("combined" in result)) throw new Error("Expected risk summary");
+  return result;
+};
 const baseline = (p = fireInputs()): CurrentBaseline => ({ ...structuredClone(currentBaselineFixture), projectionInputs: p });
 const gross = (annualGrossToday: number) => ({ mode: "gross_estimate" as const, annualGrossToday });
 const risk = { startMonth: "2026-01", shock: .2, unemploymentMonths: 6, recoveryMonths: 12, postEmployment: { mode: "configured_path" as const }, spendingReduction: 0, durations: [0, 6], shocks: [0, .2] };
@@ -135,10 +140,10 @@ describe("targeted MCP analyses", () => {
     coast.phases.forEach(x => { x.employment = gross(18000); }); barista.phases.forEach(x => { x.employment = gross(10000); });
     const expected = calculateFireMilestones(structuredClone(p), { retirementAge: 42, stepMonths: 12, fullCppBenefitMultiplier: 1, coast, barista, solveCoastIncome: false });
     const r = fireMilestones(b, { mode: "goal", coast: gross(18000), barista: gross(10000) });
-    if (r.mode !== "goal") throw new Error("mode");
+    if (r.mode !== "goal" || !("results" in r)) throw new Error("mode");
     expect(r.results?.map(x => [x.kind, x.status, x.candidate?.date])).toEqual(expected.results.map(x => [x.kind, x.status, x.candidate?.date]));
     const missing = fireMilestones(b, { mode: "goal" });
-    if (missing.mode !== "goal") throw new Error("mode");
+    if (missing.mode !== "goal" || !("results" in missing)) throw new Error("mode");
     expect(missing.results.filter(x => x.kind !== "full").every(x => x.status === "unavailable")).toBe(true); privateFree(r, b);
   });
   it.each([{ risks: [] }, { risks: ["market", "employment", "combined"] }])("matches career FIRE preferred/later/separate/resilient alternatives %j", ({ risks }) => {
@@ -147,7 +152,7 @@ describe("targeted MCP analyses", () => {
     const expected = calculateCareerFire(structuredClone(p), request);
     const original = structuredClone(b);
     const r = fireMilestones(b, { mode: "career", retirementAge: 44, jobChangeAge: 40, annualGrossSalaries: request.salaries, coast: gross(18000), barista: gross(10000), risks, risk: request.risk });
-    if (r.mode !== "career") throw new Error("mode");
+    if (r.mode !== "career" || r.view !== "summary") throw new Error("mode");
     expect(r.rows).toHaveLength(3);
     for (const [i, x] of r.rows!.entries()) {
       const y = expected.rows[i];
@@ -180,8 +185,7 @@ describe("targeted MCP analyses", () => {
     const b = baseline();
     const spy = vi.spyOn(Date, "now").mockReturnValueOnce(0).mockReturnValue(31000);
     try {
-      const r = careerIndependence(b, { jobChangeAge: 40, retirementAge: 42 });
-      expect(r.points[0].wholePlan.status).toBe("unavailable"); expect(r.work.simulations).toBe(0);
+      expect(() => careerIndependence(b, { jobChangeAge: 40, retirementAge: 42 })).toThrow("Decision calculation limit reached");
     } finally { spy.mockRestore(); }
   });
   it("bounds the largest risk detail/matrix and five-salary resilient response", () => {

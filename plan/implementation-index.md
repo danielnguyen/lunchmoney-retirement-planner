@@ -4,6 +4,83 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Decision-tool browser/API/MCP parity (#130)
+
+- Draft [PR #131](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/131).
+
+- Started from merged main `ea42828528987cdd9f9d2fd1b56abe30e43a69c0`
+  on `openhands/issue-130`, with no open implementation PR. The live issue matched
+  the approved SHA-256 `5ec7afbda729eacff6e11b2afc393021039ceb03d728e83885cc6003e5373b56`.
+  Main CI and Docker had passed. Read shared AGENTS, workflow, authority,
+  engineering and ChatGPT/OpenHands rules at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`,
+  target AGENTS, roadmap/index, architecture, #82 inventory and #128 prior art.
+- Scope: the four existing decision adapters, safe scenario/selector mapping,
+  optional shared-budget callbacks, synthetic tests/browser evidence, architecture
+  and this index. No new financial formulas, defaults, dependencies, schema or
+  saved configuration changes, workflows, deployment, CSV, #48 or #90 work.
+- FIRE now exposes asset progress, funding alternatives and bounded tested-date
+  evidence. Career exposes the monthly curve and fixed-salary/saving/reserve
+  plans. Spending includes configured lifestyle totals and effective constraints.
+  Risk includes comparisons, boundaries, complete selected matrix/mitigation
+  outcomes and bounded monthly detail. All use the existing domain calculations.
+- Explicit saved, configured comparison, temporary job and edited temporary
+  comparison identities use the browser's materializers. Career terms use safe
+  account aliases; private labels, IDs and full inputs are excluded. Fingerprints
+  bind source, inputs and all controls. Temporary reads never save the plan.
+- Catalog discovery now follows standard MCP cursor pagination with local schema
+  references. A regression caught expanded discovery exceeding the 32 KiB limit;
+  pagination preserves that limit, the 16 KiB result limit and 8 KiB request cap.
+  Shared simulation callbacks prevent temporary-plan reconstruction from resetting
+  the existing 30-second/two-million-month calculation budget.
+- [Matched ordinary API evidence](../docs/screenshots/issue-130/api-compatibility.json):
+  all 21 projection and decision responses were byte-identical to base across
+  funded, shortfall and dated-path fixtures (1,930,352 bytes; SHA-256
+  `0fe844891afb32d6361316869c538c336fd13b1daa171230bc4be8aeb05d67ff`).
+- [Production comparisons](../docs/screenshots/issue-130/comparison.json) and
+  synthetic screenshots cover the four views, five retirement periods, complete
+  selected risk ledgers, matrix/mitigation selection, temporary job application,
+  an edited comparison salary, funding failures, continuation invalidation and
+  saved-file isolation. The 27 observations identify source commit
+  `f9c2995ba2839ca1292cb2be1d395be45c5ab3b0`, including every nested
+  spending page. These
+  panels display today's CAD; none offers a nominal-basis control.
+- Initial delivery validation: all 1,230 tests across 76 files, typecheck, lint, production
+  build, production export/privacy checks and Compose configuration passed.
+  The full production MCP harness passed all twenty tools, browser/API parity,
+  authorization, continuation, saved isolation, privacy and budget exhaustion.
+  Local Docker build was attempted and denied at the daemon socket.
+  No access bypass or test waiver. Hosted Docker passed the first published head.
+  CI exposed the aggregate monthly-curve test exceeding its five-second timeout;
+  split it into six independently checked pages and a fingerprint case without
+  changing the timeout or coverage. All 13 focused cases, the complete suite,
+  typecheck, lint and hosted CI/Docker passed on `ff57572`. Independent review then identified unreachable nested
+  FIRE spending pages because the two dimensions shared one offset.
+  Automation owns review dispatch and labels;
+  merge/deployment and #48 financial acceptance remain owner-controlled.
+
+- Review correction: `offset` now pages retirement rows in both FIRE progress and
+  funding; `spendingOffset` independently pages their spending evidence. Either
+  positive offset requires the original fingerprint. The catalog and architecture
+  document the continuation contract. No calculation, browser, saved-config,
+  ordinary API, workflow or deployment changes.
+- The regression traverses six retirement rows and six spending periods with
+  baseline/stress paths, preserves row identity, compares every spending cell,
+  rejects stale/missing fingerprints and verifies saved isolation. The production
+  harness now follows nested pages in both views. All 108 focused tests,
+  all 1,233 tests across 76 files, typecheck, lint, build, Compose and export
+  privacy passed. The 21 ordinary API responses still match the recorded base
+  hash byte for byte. Refreshed production evidence and the full twenty-tool
+  MCP harness passed, including authorization, source/selector invalidation,
+  privacy, saved isolation and sanitized deadline errors. Local Docker remains
+  denied at its socket. Final hosted
+  checks and independent exact-head review remain separate gates. The first
+  revision CI run timed out in the aggregate progress test (1,232 others passed).
+  Each outer page is now an independent case, reusing identical nested responses
+  within that case; all cell, continuation and isolation assertions and the
+  five-second timeout are preserved. All 17 focused cases, typecheck and lint
+  pass; the full suite and current-head CI are rerunning. Final results are
+  recorded on the PR.
+
 ## Saved retirement outlook and readiness evidence (#128)
 
 - Started from merged main `3f2883d65795f5a47d998c6269e7a47906d299e5`
