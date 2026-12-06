@@ -74,6 +74,26 @@ Public tracking must remain generic and must not contain private financial value
 - Local Docker build was attempted and denied socket access. Revised-head hosted
   checks and independent acceptance remain required; no waiver or deployment.
 
+### PR #136 current-head CI correction
+
+- Inspected reviews, inline comments, discussion and the failed validation log at
+  requested head `efe490ec5f4252604cc411dcc3971ab8f08c2666`. Validation run
+  `47708146089` reported three scenario-config dashboard test timeouts; all other
+  1,242 tests passed. The same head's hosted Docker check passed. The prior layout
+  and fractional-cent findings remain addressed by that head.
+- Scoped the three affected tests' accessible queries to the header, active
+  drawer and separate confirmation dialog. Wait for the drawer to reopen after
+  confirmation before inspecting its applied summary. This follows the existing
+  save-conflict test and avoids repeatedly scanning the growing projection tables.
+  Real dashboard/engine rendering, all assertions, timeout limits, CI commands and
+  worker settings remain unchanged. No production behavior or financial logic changed.
+- Validation: plain `npm test` passed all 1,245 tests across 77 files in 102.01s.
+  Typecheck, lint, production build and Compose passed. Production spending browser
+  acceptance (both bases, temporary edit, responsive table and CSV), eight HTTP
+  export/privacy checks and the existing funding/outflow browser regressions passed.
+  Local Docker build was attempted and denied socket access; revised-head hosted
+  checks and independent acceptance remain required. No checks were waived.
+
 ## Current-table CSV downloads (#132)
 
 - Draft [PR #134](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/134).
