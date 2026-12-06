@@ -1167,6 +1167,14 @@ limits remain in force. Temporary browser edits and FIRE analysis never enter
 this saved-only calculation. Existing detailed funding, outflow, room, reserve,
 withdrawal, tax and liability tools remain authoritative for their bridges.
 
+Synthetic production [comparison data](screenshots/issue-126/comparison.json)
+links every tested browser cell to the ordinary API and MCP. Captures include
+[conditional ledger columns](screenshots/issue-126/conditional-real-ledger-end.png),
+[account balances and goal](screenshots/issue-126/saved-nominal-accounts.png),
+and [zero-asset allocation](screenshots/issue-126/zero-real-allocation-2026.png).
+The harness also runs temporary FIRE and mortgage edits, then verifies the saved
+MCP response and configuration are unchanged. All captures use synthetic inputs.
+
 ### Saved annual cash outflow evidence (#124)
 
 `saved_outflow_evidence` exposes the six existing annual chart components and

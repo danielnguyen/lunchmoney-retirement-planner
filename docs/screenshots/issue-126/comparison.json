@@ -1,0 +1,5634 @@
+{
+  "dataset": "Synthetic fixture from tests/asset-evidence-http.ts; no personal inputs",
+  "sourceCommit": "6362507db36ef44ffc8c0a83a488e15a693a4a7c",
+  "buildId": "sdtfTgSAvH4xP3KzW8dzj",
+  "capturedAt": "2026-12-06T04:47:49.440Z",
+  "browserMatchesOrdinaryApi": true,
+  "temporaryBrowserChangesLeaveSavedMcpAndFileUnchanged": true,
+  "flatAndAnnualTaxPassed": true,
+  "stoppedPeriodPassed": true,
+  "browser": {
+    "chromium": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/155.0.8059.79",
+      "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "jsVersion": "15.5.35.23"
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "observations": [
+      {
+        "mode": "real",
+        "tooltips": [
+          {
+            "label": "2026 (Nov–Dec) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$511,234"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$109,865"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,484"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,885"
+              ]
+            ]
+          },
+          {
+            "label": "2027",
+            "values": [
+              [
+                "Financial assets",
+                "$567,754"
+              ],
+              [
+                "Future taxable investment account",
+                "$12,480"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$122,892"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$126,699"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$105,683"
+              ]
+            ]
+          },
+          {
+            "label": "2028",
+            "values": [
+              [
+                "Financial assets",
+                "$542,419"
+              ],
+              [
+                "Future taxable investment account",
+                "$12,847"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$44,080"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$134,014"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$141,868"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$109,610"
+              ]
+            ]
+          },
+          {
+            "label": "2029",
+            "values": [
+              [
+                "Financial assets",
+                "$481,658"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,225"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$71,604"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$137,955"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$146,041"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$112,833"
+              ]
+            ]
+          },
+          {
+            "label": "2030",
+            "values": [
+              [
+                "Financial assets",
+                "$422,773"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,614"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$659"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$142,013"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$150,336"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$116,152"
+              ]
+            ]
+          },
+          {
+            "label": "2031",
+            "values": [
+              [
+                "Financial assets",
+                "$364,087"
+              ],
+              [
+                "Future taxable investment account",
+                "$14,015"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$75,747"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$154,758"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$119,568"
+              ]
+            ]
+          },
+          {
+            "label": "2032",
+            "values": [
+              [
+                "Financial assets",
+                "$304,243"
+              ],
+              [
+                "Future taxable investment account",
+                "$14,427"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$7,422"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$159,309"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$123,085"
+              ]
+            ]
+          },
+          {
+            "label": "2033 (Jan) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$299,305"
+              ],
+              [
+                "Future taxable investment account",
+                "$14,462"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$1,766"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$159,695"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$123,383"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2027: CPP begins · OAS begins",
+          "2028: Retirement"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov–Dec) · partial period",
+              "64.17",
+              "$26,667",
+              "$0",
+              "$0",
+              "$12,110",
+              "$5,187",
+              "$9,769",
+              "$9,169",
+              "$511,234",
+              "$415,764",
+              "—"
+            ],
+            [
+              "2027",
+              "65.17",
+              "$154,554",
+              "$0",
+              "$5,646",
+              "$73,248",
+              "$30,766",
+              "$46,693",
+              "$43,693",
+              "$567,754",
+              "$499,423",
+              "CPP begins · OAS begins"
+            ],
+            [
+              "2028",
+              "66.17",
+              "$78,214",
+              "$55,920",
+              "$10,024",
+              "$74,459",
+              "$31,137",
+              "$19,315",
+              "$18,115",
+              "$542,419",
+              "$502,150",
+              "Retirement"
+            ],
+            [
+              "2029",
+              "67.17",
+              "$31,548",
+              "$72,476",
+              "$1,251",
+              "$73,202",
+              "$29,571",
+              "$0",
+              "$0",
+              "$481,658",
+              "$468,426",
+              "—"
+            ],
+            [
+              "2030",
+              "68.17",
+              "$31,548",
+              "$70,945",
+              "$1,249",
+              "$72,252",
+              "$28,991",
+              "$0",
+              "$0",
+              "$422,773",
+              "$436,534",
+              "—"
+            ],
+            [
+              "2031",
+              "69.17",
+              "$31,548",
+              "$70,190",
+              "$1,250",
+              "$72,065",
+              "$28,423",
+              "$0",
+              "$0",
+              "$364,087",
+              "$404,807",
+              "—"
+            ],
+            [
+              "2032",
+              "70.17",
+              "$31,548",
+              "$69,631",
+              "$1,249",
+              "$72,065",
+              "$27,866",
+              "$0",
+              "$0",
+              "$304,243",
+              "$371,898",
+              "—"
+            ],
+            [
+              "2033 (Jan) · partial period",
+              "70.25",
+              "$2,629",
+              "$5,674",
+              "$0",
+              "$6,005",
+              "$2,297",
+              "$0",
+              "$0",
+              "$299,305",
+              "$369,204",
+              "—"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "200,000",
+                "39.12"
+              ],
+              [
+                "Fixed income",
+                "82,383.68",
+                "16.11"
+              ],
+              [
+                "Equity",
+                "228,850.17",
+                "44.76"
+              ]
+            ]
+          },
+          {
+            "year": 2033,
+            "rows": [
+              [
+                "Cash",
+                "723.09",
+                "0.24"
+              ],
+              [
+                "Fixed income",
+                "88,891.76",
+                "29.7"
+              ],
+              [
+                "Equity",
+                "209,689.92",
+                "70.06"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "mode": "nominal",
+        "tooltips": [
+          {
+            "label": "2026 (Nov–Dec) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$512,924"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,843"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,331"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,331"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$110,228"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,816"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$101,218"
+              ]
+            ]
+          },
+          {
+            "label": "2027",
+            "values": [
+              [
+                "Financial assets",
+                "$581,024"
+              ],
+              [
+                "Future taxable investment account",
+                "$12,772"
+              ],
+              [
+                "Goal",
+                "$255,860"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$102,337"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$102,337"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$125,765"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$129,660"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$108,153"
+              ]
+            ]
+          },
+          {
+            "label": "2028",
+            "values": [
+              [
+                "Financial assets",
+                "$566,198"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,411"
+              ],
+              [
+                "Goal",
+                "$260,977"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$46,013"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$104,384"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$139,889"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$148,087"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$114,415"
+              ]
+            ]
+          },
+          {
+            "label": "2029",
+            "values": [
+              [
+                "Financial assets",
+                "$512,829"
+              ],
+              [
+                "Future taxable investment account",
+                "$14,081"
+              ],
+              [
+                "Goal",
+                "$266,197"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$76,238"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$146,883"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$155,492"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$120,136"
+              ]
+            ]
+          },
+          {
+            "label": "2030",
+            "values": [
+              [
+                "Financial assets",
+                "$459,136"
+              ],
+              [
+                "Future taxable investment account",
+                "$14,785"
+              ],
+              [
+                "Goal",
+                "$271,521"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$715"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$154,227"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$163,266"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$126,142"
+              ]
+            ]
+          },
+          {
+            "label": "2031",
+            "values": [
+              [
+                "Financial assets",
+                "$403,311"
+              ],
+              [
+                "Future taxable investment account",
+                "$15,524"
+              ],
+              [
+                "Goal",
+                "$276,951"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$83,907"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$171,430"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$132,449"
+              ]
+            ]
+          },
+          {
+            "label": "2032",
+            "values": [
+              [
+                "Financial assets",
+                "$343,759"
+              ],
+              [
+                "Future taxable investment account",
+                "$16,301"
+              ],
+              [
+                "Goal",
+                "$282,490"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$8,386"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$180,001"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$139,072"
+              ]
+            ]
+          },
+          {
+            "label": "2033 (Jan) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$338,739"
+              ],
+              [
+                "Future taxable investment account",
+                "$16,367"
+              ],
+              [
+                "Goal",
+                "$282,938"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$1,998"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$180,735"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$139,639"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2027: CPP begins · OAS begins",
+          "2028: Retirement"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov–Dec) · partial period",
+              "64.17",
+              "$26,733",
+              "$0",
+              "$0",
+              "$12,141",
+              "$5,200",
+              "$9,793",
+              "$9,192",
+              "$512,924",
+              "$417,139",
+              "—"
+            ],
+            [
+              "2027",
+              "65.17",
+              "$156,754",
+              "$0",
+              "$5,770",
+              "$74,284",
+              "$31,200",
+              "$47,321",
+              "$44,284",
+              "$581,024",
+              "$511,095",
+              "CPP begins · OAS begins"
+            ],
+            [
+              "2028",
+              "66.17",
+              "$80,589",
+              "$58,036",
+              "$10,375",
+              "$77,028",
+              "$32,200",
+              "$19,844",
+              "$18,611",
+              "$566,198",
+              "$524,164",
+              "Retirement"
+            ],
+            [
+              "2029",
+              "67.17",
+              "$33,286",
+              "$76,479",
+              "$1,329",
+              "$77,237",
+              "$31,200",
+              "$0",
+              "$0",
+              "$512,829",
+              "$498,741",
+              "—"
+            ],
+            [
+              "2030",
+              "68.17",
+              "$33,952",
+              "$76,359",
+              "$1,354",
+              "$77,757",
+              "$31,200",
+              "$0",
+              "$0",
+              "$459,136",
+              "$474,081",
+              "—"
+            ],
+            [
+              "2031",
+              "69.17",
+              "$34,631",
+              "$77,059",
+              "$1,382",
+              "$79,109",
+              "$31,200",
+              "$0",
+              "$0",
+              "$403,311",
+              "$448,417",
+              "—"
+            ],
+            [
+              "2032",
+              "70.17",
+              "$35,324",
+              "$77,975",
+              "$1,408",
+              "$80,691",
+              "$31,200",
+              "$0",
+              "$0",
+              "$343,759",
+              "$420,202",
+              "—"
+            ],
+            [
+              "2033 (Jan) · partial period",
+              "70.25",
+              "$2,975",
+              "$6,421",
+              "$0",
+              "$6,797",
+              "$2,600",
+              "$0",
+              "$0",
+              "$338,739",
+              "$417,847",
+              "—"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "200,661.18",
+                "39.12"
+              ],
+              [
+                "Fixed income",
+                "82,656.03",
+                "16.11"
+              ],
+              [
+                "Equity",
+                "229,606.72",
+                "44.76"
+              ]
+            ]
+          },
+          {
+            "year": 2033,
+            "rows": [
+              [
+                "Cash",
+                "818.35",
+                "0.24"
+              ],
+              [
+                "Fixed income",
+                "100,603.38",
+                "29.7"
+              ],
+              [
+                "Equity",
+                "237,316.87",
+                "70.06"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      }
+    ]
+  },
+  "conditionalBrowser": {
+    "chromium": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/155.0.8059.79",
+      "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "jsVersion": "15.5.35.23"
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "observations": [
+      {
+        "mode": "real",
+        "tooltips": [
+          {
+            "label": "2026 (Nov–Dec) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$511,234"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$109,865"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,484"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,885"
+              ]
+            ]
+          },
+          {
+            "label": "2027",
+            "values": [
+              [
+                "Financial assets",
+                "$567,745"
+              ],
+              [
+                "Future taxable investment account",
+                "$11,578"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,900"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$122,892"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$126,693"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$105,683"
+              ]
+            ]
+          },
+          {
+            "label": "2028",
+            "values": [
+              [
+                "Financial assets",
+                "$542,379"
+              ],
+              [
+                "Future taxable investment account",
+                "$11,918"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$45,180"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$134,014"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$141,658"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$109,610"
+              ]
+            ]
+          },
+          {
+            "label": "2029",
+            "values": [
+              [
+                "Financial assets",
+                "$481,585"
+              ],
+              [
+                "Future taxable investment account",
+                "$12,269"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$72,704"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$137,955"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$145,824"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$112,833"
+              ]
+            ]
+          },
+          {
+            "label": "2030",
+            "values": [
+              [
+                "Financial assets",
+                "$422,666"
+              ],
+              [
+                "Future taxable investment account",
+                "$12,630"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$1,759"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$142,013"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$150,113"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$116,152"
+              ]
+            ]
+          },
+          {
+            "label": "2031",
+            "values": [
+              [
+                "Financial assets",
+                "$363,974"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,001"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$76,876"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$154,528"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$119,568"
+              ]
+            ]
+          },
+          {
+            "label": "2032",
+            "values": [
+              [
+                "Financial assets",
+                "$304,126"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,383"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$8,584"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$159,073"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$123,085"
+              ]
+            ]
+          },
+          {
+            "label": "2033 (Jan) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$299,188"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,416"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$2,931"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$159,458"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$123,383"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2027: CPP begins · OAS begins",
+          "2028: Retirement"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Personal planned",
+            "Personal invested",
+            "Personal retained cash",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov–Dec) · partial period",
+              "64.17",
+              "$26,667",
+              "$0",
+              "$0",
+              "$12,110",
+              "$5,187",
+              "$9,769",
+              "$9,169",
+              "$200.00",
+              "$200.00",
+              "$0.00",
+              "$511,234",
+              "$415,764",
+              "—"
+            ],
+            [
+              "2027",
+              "65.17",
+              "$154,554",
+              "$0",
+              "$5,646",
+              "$73,248",
+              "$30,766",
+              "$45,793",
+              "$43,693",
+              "$1,200.00",
+              "$300.00",
+              "$900.00",
+              "$567,745",
+              "$499,414",
+              "CPP begins · OAS begins"
+            ],
+            [
+              "2028",
+              "66.17",
+              "$78,214",
+              "$55,920",
+              "$10,024",
+              "$74,459",
+              "$31,137",
+              "$19,115",
+              "$18,115",
+              "$400.00",
+              "$200.00",
+              "$200.00",
+              "$542,379",
+              "$502,110",
+              "Retirement"
+            ],
+            [
+              "2029",
+              "67.17",
+              "$31,548",
+              "$72,476",
+              "$1,251",
+              "$73,202",
+              "$29,571",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$481,585",
+              "$468,353",
+              "—"
+            ],
+            [
+              "2030",
+              "68.17",
+              "$31,548",
+              "$70,945",
+              "$1,249",
+              "$72,252",
+              "$28,991",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$422,666",
+              "$436,427",
+              "—"
+            ],
+            [
+              "2031",
+              "69.17",
+              "$31,548",
+              "$70,190",
+              "$1,250",
+              "$72,065",
+              "$28,423",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$363,974",
+              "$404,693",
+              "—"
+            ],
+            [
+              "2032",
+              "70.17",
+              "$31,548",
+              "$69,631",
+              "$1,249",
+              "$72,065",
+              "$27,866",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$304,126",
+              "$371,781",
+              "—"
+            ],
+            [
+              "2033 (Jan) · partial period",
+              "70.25",
+              "$2,629",
+              "$5,674",
+              "$0",
+              "$6,005",
+              "$2,297",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$299,188",
+              "$369,087",
+              "—"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "200,000",
+                "39.12"
+              ],
+              [
+                "Fixed income",
+                "82,383.68",
+                "16.11"
+              ],
+              [
+                "Equity",
+                "228,850.17",
+                "44.76"
+              ]
+            ]
+          },
+          {
+            "year": 2033,
+            "rows": [
+              [
+                "Cash",
+                "670.79",
+                "0.22"
+              ],
+              [
+                "Fixed income",
+                "88,792.34",
+                "29.68"
+              ],
+              [
+                "Equity",
+                "209,724.46",
+                "70.1"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "mode": "nominal",
+        "tooltips": [
+          {
+            "label": "2026 (Nov–Dec) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$512,924"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,843"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,331"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,331"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$110,228"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$100,816"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$101,218"
+              ]
+            ]
+          },
+          {
+            "label": "2027",
+            "values": [
+              [
+                "Financial assets",
+                "$581,015"
+              ],
+              [
+                "Future taxable investment account",
+                "$11,848"
+              ],
+              [
+                "Goal",
+                "$255,860"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$103,258"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$102,337"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$125,765"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$129,654"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$108,153"
+              ]
+            ]
+          },
+          {
+            "label": "2028",
+            "values": [
+              [
+                "Financial assets",
+                "$566,157"
+              ],
+              [
+                "Future taxable investment account",
+                "$12,441"
+              ],
+              [
+                "Goal",
+                "$260,977"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$47,161"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$104,384"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$139,889"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$147,868"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$114,415"
+              ]
+            ]
+          },
+          {
+            "label": "2029",
+            "values": [
+              [
+                "Financial assets",
+                "$512,751"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,063"
+              ],
+              [
+                "Goal",
+                "$266,197"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$77,409"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$146,883"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$155,261"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$120,136"
+              ]
+            ]
+          },
+          {
+            "label": "2030",
+            "values": [
+              [
+                "Financial assets",
+                "$459,019"
+              ],
+              [
+                "Future taxable investment account",
+                "$13,716"
+              ],
+              [
+                "Goal",
+                "$271,521"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$1,910"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$154,227"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$163,024"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$126,142"
+              ]
+            ]
+          },
+          {
+            "label": "2031",
+            "values": [
+              [
+                "Financial assets",
+                "$403,185"
+              ],
+              [
+                "Future taxable investment account",
+                "$14,402"
+              ],
+              [
+                "Goal",
+                "$276,951"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$85,158"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$171,175"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$132,449"
+              ]
+            ]
+          },
+          {
+            "label": "2032",
+            "values": [
+              [
+                "Financial assets",
+                "$343,627"
+              ],
+              [
+                "Future taxable investment account",
+                "$15,122"
+              ],
+              [
+                "Goal",
+                "$282,490"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$9,699"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$179,734"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$139,072"
+              ]
+            ]
+          },
+          {
+            "label": "2033 (Jan) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$338,606"
+              ],
+              [
+                "Future taxable investment account",
+                "$15,183"
+              ],
+              [
+                "Goal",
+                "$282,938"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$3,318"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$180,466"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$139,639"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2027: CPP begins · OAS begins",
+          "2028: Retirement"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Personal planned",
+            "Personal invested",
+            "Personal retained cash",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov–Dec) · partial period",
+              "64.17",
+              "$26,733",
+              "$0",
+              "$0",
+              "$12,141",
+              "$5,200",
+              "$9,793",
+              "$9,192",
+              "$200.50",
+              "$200.50",
+              "$0.00",
+              "$512,924",
+              "$417,139",
+              "—"
+            ],
+            [
+              "2027",
+              "65.17",
+              "$156,754",
+              "$0",
+              "$5,770",
+              "$74,284",
+              "$31,200",
+              "$46,406",
+              "$44,284",
+              "$1,216.97",
+              "$301.99",
+              "$914.98",
+              "$581,015",
+              "$511,086",
+              "CPP begins · OAS begins"
+            ],
+            [
+              "2028",
+              "66.17",
+              "$80,589",
+              "$58,036",
+              "$10,375",
+              "$77,028",
+              "$32,200",
+              "$19,639",
+              "$18,611",
+              "$411.04",
+              "$205.18",
+              "$205.86",
+              "$566,157",
+              "$524,123",
+              "Retirement"
+            ],
+            [
+              "2029",
+              "67.17",
+              "$33,286",
+              "$76,479",
+              "$1,329",
+              "$77,237",
+              "$31,200",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$512,751",
+              "$498,663",
+              "—"
+            ],
+            [
+              "2030",
+              "68.17",
+              "$33,952",
+              "$76,359",
+              "$1,354",
+              "$77,757",
+              "$31,200",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$459,019",
+              "$473,964",
+              "—"
+            ],
+            [
+              "2031",
+              "69.17",
+              "$34,631",
+              "$77,059",
+              "$1,382",
+              "$79,109",
+              "$31,200",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$403,185",
+              "$448,291",
+              "—"
+            ],
+            [
+              "2032",
+              "70.17",
+              "$35,324",
+              "$77,975",
+              "$1,408",
+              "$80,691",
+              "$31,200",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$343,627",
+              "$420,070",
+              "—"
+            ],
+            [
+              "2033 (Jan) · partial period",
+              "70.25",
+              "$2,975",
+              "$6,421",
+              "$0",
+              "$6,797",
+              "$2,600",
+              "$0",
+              "$0",
+              "$0.00",
+              "$0.00",
+              "$0.00",
+              "$338,606",
+              "$417,714",
+              "—"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "200,661.18",
+                "39.12"
+              ],
+              [
+                "Fixed income",
+                "82,656.03",
+                "16.11"
+              ],
+              [
+                "Equity",
+                "229,606.72",
+                "44.76"
+              ]
+            ]
+          },
+          {
+            "year": 2033,
+            "rows": [
+              [
+                "Cash",
+                "759.17",
+                "0.22"
+              ],
+              [
+                "Fixed income",
+                "100,490.86",
+                "29.68"
+              ],
+              [
+                "Equity",
+                "237,355.97",
+                "70.1"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      }
+    ]
+  },
+  "stoppedBrowser": {
+    "chromium": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/155.0.8059.79",
+      "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "jsVersion": "15.5.35.23"
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "observations": [
+      {
+        "mode": "real",
+        "tooltips": [
+          {
+            "label": "2026 (Nov) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$1,399"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$1,399"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2026: Retirement"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov) · partial period",
+              "64.08",
+              "$0",
+              "$8,601",
+              "$0",
+              "$6,005",
+              "$2,596",
+              "$0",
+              "$0",
+              "$1,399",
+              "-$196,336",
+              "Retirement"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "1,398.88",
+                "100"
+              ],
+              [
+                "Fixed income",
+                "0",
+                "0"
+              ],
+              [
+                "Equity",
+                "0",
+                "0"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "mode": "nominal",
+        "tooltips": [
+          {
+            "label": "2026 (Nov) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$1,401"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,396"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$1,401"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2026: Retirement"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov) · partial period",
+              "64.08",
+              "$0",
+              "$8,615",
+              "$0",
+              "$6,015",
+              "$2,600",
+              "$0",
+              "$0",
+              "$1,401",
+              "-$196,660",
+              "Retirement"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "1,401.19",
+                "100"
+              ],
+              [
+                "Fixed income",
+                "0",
+                "0"
+              ],
+              [
+                "Equity",
+                "0",
+                "0"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      }
+    ]
+  },
+  "zeroBrowser": {
+    "chromium": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/155.0.8059.79",
+      "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "jsVersion": "15.5.35.23"
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "observations": [
+      {
+        "mode": "real",
+        "tooltips": [
+          {
+            "label": "2026 (Nov–Dec) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2027",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2028",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2029",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2030",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2031",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2032",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2033 (Jan) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,000"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2026: Retirement",
+          "2027: CPP begins · OAS begins"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov–Dec) · partial period",
+              "64.17",
+              "$0",
+              "$0",
+              "$0",
+              "$12,110",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "Retirement"
+            ],
+            [
+              "2027",
+              "65.17",
+              "$7,887",
+              "$0",
+              "$0",
+              "$73,248",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "CPP begins · OAS begins"
+            ],
+            [
+              "2028",
+              "66.17",
+              "$31,548",
+              "$0",
+              "$1,250",
+              "$74,459",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2029",
+              "67.17",
+              "$31,548",
+              "$0",
+              "$1,251",
+              "$73,202",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2030",
+              "68.17",
+              "$31,548",
+              "$0",
+              "$1,249",
+              "$72,252",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2031",
+              "69.17",
+              "$31,548",
+              "$0",
+              "$1,250",
+              "$72,065",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2032",
+              "70.17",
+              "$31,548",
+              "$0",
+              "$1,249",
+              "$72,065",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2033 (Jan) · partial period",
+              "70.25",
+              "$2,629",
+              "$0",
+              "$0",
+              "$6,005",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "0",
+                "0"
+              ],
+              [
+                "Fixed income",
+                "0",
+                "0"
+              ],
+              [
+                "Equity",
+                "0",
+                "0"
+              ]
+            ]
+          },
+          {
+            "year": 2033,
+            "rows": [
+              [
+                "Cash",
+                "0",
+                "0"
+              ],
+              [
+                "Fixed income",
+                "0",
+                "0"
+              ],
+              [
+                "Equity",
+                "0",
+                "0"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      },
+      {
+        "mode": "nominal",
+        "tooltips": [
+          {
+            "label": "2026 (Nov–Dec) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$250,843"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2027",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$255,860"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2028",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$260,977"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2029",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$266,197"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2030",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$271,521"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2031",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$276,951"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2032",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$282,490"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          },
+          {
+            "label": "2033 (Jan) · partial period",
+            "values": [
+              [
+                "Financial assets",
+                "$0"
+              ],
+              [
+                "Future taxable investment account",
+                "$0"
+              ],
+              [
+                "Goal",
+                "$282,938"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "$0"
+              ]
+            ]
+          }
+        ],
+        "milestones": [
+          "2026: Retirement",
+          "2027: CPP begins · OAS begins"
+        ],
+        "ledger": {
+          "columns": [
+            "Year",
+            "Age",
+            "Income",
+            "Withdrawals",
+            "Tax",
+            "Spending",
+            "Liability payments",
+            "Actual contributions",
+            "Surplus funded",
+            "Financial assets",
+            "Total net worth",
+            "Milestones"
+          ],
+          "rows": [
+            [
+              "2026 (Nov–Dec) · partial period",
+              "64.17",
+              "$0",
+              "$0",
+              "$0",
+              "$12,141",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "Retirement"
+            ],
+            [
+              "2027",
+              "65.17",
+              "$8,058",
+              "$0",
+              "$0",
+              "$74,284",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "CPP begins · OAS begins"
+            ],
+            [
+              "2028",
+              "66.17",
+              "$32,634",
+              "$0",
+              "$1,303",
+              "$77,028",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2029",
+              "67.17",
+              "$33,286",
+              "$0",
+              "$1,329",
+              "$77,237",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2030",
+              "68.17",
+              "$33,952",
+              "$0",
+              "$1,354",
+              "$77,757",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2031",
+              "69.17",
+              "$34,631",
+              "$0",
+              "$1,382",
+              "$79,109",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2032",
+              "70.17",
+              "$35,324",
+              "$0",
+              "$1,408",
+              "$80,691",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ],
+            [
+              "2033 (Jan) · partial period",
+              "70.25",
+              "$2,975",
+              "$0",
+              "$0",
+              "$6,797",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "—"
+            ]
+          ]
+        },
+        "allocations": [
+          {
+            "year": 2026,
+            "rows": [
+              [
+                "Cash",
+                "0",
+                "0"
+              ],
+              [
+                "Fixed income",
+                "0",
+                "0"
+              ],
+              [
+                "Equity",
+                "0",
+                "0"
+              ]
+            ]
+          },
+          {
+            "year": 2033,
+            "rows": [
+              [
+                "Cash",
+                "0",
+                "0"
+              ],
+              [
+                "Fixed income",
+                "0",
+                "0"
+              ],
+              [
+                "Equity",
+                "0",
+                "0"
+              ]
+            ]
+          }
+        ],
+        "matched": true
+      }
+    ]
+  },
+  "mcp": [
+    {
+      "view": "accounts",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "account0",
+          "label": "Account 1"
+        },
+        {
+          "key": "account1",
+          "label": "Account 2"
+        },
+        {
+          "key": "account2",
+          "label": "Account 3"
+        },
+        {
+          "key": "account3",
+          "label": "Account 4"
+        },
+        {
+          "key": "account4",
+          "label": "Account 5"
+        },
+        {
+          "key": "account5",
+          "label": "Account 6"
+        },
+        {
+          "key": "financialAssets",
+          "label": "Financial assets"
+        },
+        {
+          "key": "goal",
+          "label": "Goal"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "account0": 100000,
+            "account1": 100000,
+            "account2": 109864.77,
+            "account3": 100484.29,
+            "account4": 100884.78,
+            "account5": 0,
+            "financialAssets": 511233.84,
+            "goal": 250000
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2027,
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2027",
+            "account0": 100000,
+            "account1": 100000,
+            "account2": 122892.31,
+            "account3": 126698.65,
+            "account4": 105682.71,
+            "account5": 12480.31,
+            "financialAssets": 567753.98,
+            "goal": 250000
+          },
+          "milestones": [
+            "CPP begins",
+            "OAS begins"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2028,
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2028",
+            "account0": 44080.07,
+            "account1": 100000,
+            "account2": 134013.52,
+            "account3": 141868,
+            "account4": 109609.6,
+            "account5": 12847.38,
+            "financialAssets": 542418.57,
+            "goal": 250000
+          },
+          "milestones": [
+            "Retirement"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2029,
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2029",
+            "account0": 0,
+            "account1": 71603.7,
+            "account2": 137955.09,
+            "account3": 146040.59,
+            "account4": 112833.41,
+            "account5": 13225.24,
+            "financialAssets": 481658.03,
+            "goal": 250000
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2030,
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2030",
+            "account0": 0,
+            "account1": 658.63,
+            "account2": 142012.6,
+            "account3": 150335.9,
+            "account4": 116152.04,
+            "account5": 13614.22,
+            "financialAssets": 422773.39,
+            "goal": 250000
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2031,
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2031",
+            "account0": 0,
+            "account1": 0,
+            "account2": 75746.83,
+            "account3": 154757.54,
+            "account4": 119568.28,
+            "account5": 14014.64,
+            "financialAssets": 364087.29,
+            "goal": 250000
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2032,
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2032",
+            "account0": 0,
+            "account1": 0,
+            "account2": 7421.63,
+            "account3": 159309.23,
+            "account4": 123084.99,
+            "account5": 14426.83,
+            "financialAssets": 304242.68,
+            "goal": 250000
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "account0": 0,
+            "account1": 0,
+            "account2": 1765.83,
+            "account3": 159694.53,
+            "account4": 123382.68,
+            "account5": 14461.73,
+            "financialAssets": 299304.77,
+            "goal": 250000
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "ledger",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Year",
+          "format": "text"
+        },
+        {
+          "key": "age",
+          "label": "Age",
+          "format": "text"
+        },
+        {
+          "key": "income",
+          "label": "Income",
+          "format": "currency"
+        },
+        {
+          "key": "withdrawals",
+          "label": "Withdrawals",
+          "format": "currency"
+        },
+        {
+          "key": "tax",
+          "label": "Tax",
+          "format": "currency"
+        },
+        {
+          "key": "spending",
+          "label": "Spending",
+          "format": "currency"
+        },
+        {
+          "key": "liabilityCashPayment",
+          "label": "Liability payments",
+          "format": "currency"
+        },
+        {
+          "key": "actualContributions",
+          "label": "Actual contributions",
+          "format": "currency"
+        },
+        {
+          "key": "surplusFundedContributions",
+          "label": "Surplus funded",
+          "format": "currency"
+        },
+        {
+          "key": "financialAssets",
+          "label": "Financial assets",
+          "format": "currency"
+        },
+        {
+          "key": "totalNetWorth",
+          "label": "Total net worth",
+          "format": "currency"
+        },
+        {
+          "key": "milestones",
+          "label": "Milestones",
+          "format": "text"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "age": 64.17,
+            "income": 26666.67,
+            "withdrawals": 0,
+            "tax": 0,
+            "spending": 12110.49,
+            "liabilityCashPayment": 5187.15,
+            "actualContributions": 9769.03,
+            "surplusFundedContributions": 9169.03,
+            "financialAssets": 511233.84,
+            "totalNetWorth": 415764.09,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2027,
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2027",
+            "age": 65.17,
+            "income": 154553.61,
+            "withdrawals": 0,
+            "tax": 5646.39,
+            "spending": 73248.22,
+            "liabilityCashPayment": 30765.92,
+            "actualContributions": 46693.08,
+            "surplusFundedContributions": 43693.08,
+            "financialAssets": 567753.98,
+            "totalNetWorth": 499422.78,
+            "milestones": "CPP begins · OAS begins"
+          },
+          "milestones": [
+            "CPP begins",
+            "OAS begins"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2028,
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2028",
+            "age": 66.17,
+            "income": 78214.43,
+            "withdrawals": 55919.93,
+            "tax": 10024.04,
+            "spending": 74459.02,
+            "liabilityCashPayment": 31136.6,
+            "actualContributions": 19314.68,
+            "surplusFundedContributions": 18114.68,
+            "financialAssets": 542418.57,
+            "totalNetWorth": 502150.04,
+            "milestones": "Retirement"
+          },
+          "milestones": [
+            "Retirement"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2029,
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2029",
+            "age": 67.17,
+            "income": 31547.76,
+            "withdrawals": 72476.37,
+            "tax": 1250.62,
+            "spending": 73202.28,
+            "liabilityCashPayment": 29571.24,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 481658.03,
+            "totalNetWorth": 468426.44,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2030,
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2030",
+            "age": 68.17,
+            "income": 31547.76,
+            "withdrawals": 70945.07,
+            "tax": 1249.12,
+            "spending": 72252.3,
+            "liabilityCashPayment": 28991.41,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 422773.39,
+            "totalNetWorth": 436534.33,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2031,
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2031",
+            "age": 69.17,
+            "income": 31547.76,
+            "withdrawals": 70189.9,
+            "tax": 1249.79,
+            "spending": 72064.92,
+            "liabilityCashPayment": 28422.95,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 364087.29,
+            "totalNetWorth": 404806.94,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2032,
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2032",
+            "age": 70.17,
+            "income": 31547.76,
+            "withdrawals": 69631.4,
+            "tax": 1248.6,
+            "spending": 72064.92,
+            "liabilityCashPayment": 27865.64,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 304242.68,
+            "totalNetWorth": 371897.8,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "age": 70.25,
+            "income": 2628.98,
+            "withdrawals": 5673.75,
+            "tax": 0,
+            "spending": 6005.41,
+            "liabilityCashPayment": 2297.32,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 299304.77,
+            "totalNetWorth": 369203.79,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "ledger_explain",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Year"
+        },
+        {
+          "key": "age",
+          "label": "Age"
+        },
+        {
+          "key": "income",
+          "label": "Income"
+        },
+        {
+          "key": "withdrawals",
+          "label": "Withdrawals"
+        },
+        {
+          "key": "tax",
+          "label": "Tax"
+        },
+        {
+          "key": "spending",
+          "label": "Spending"
+        },
+        {
+          "key": "liabilityCashPayment",
+          "label": "Liability payment"
+        },
+        {
+          "key": "liabilityInterest",
+          "label": "Liability interest"
+        },
+        {
+          "key": "liabilityPrincipal",
+          "label": "Liability principal"
+        },
+        {
+          "key": "liabilityLumpSumPrincipal",
+          "label": "Liability lump sums"
+        },
+        {
+          "key": "actualContributions",
+          "label": "Actual contributions"
+        },
+        {
+          "key": "surplusFundedContributions",
+          "label": "Surplus funded"
+        },
+        {
+          "key": "surplusGenerated",
+          "label": "Surplus generated"
+        },
+        {
+          "key": "surplusReserveRefill",
+          "label": "Reserve refill"
+        },
+        {
+          "key": "surplusRetainedAsCash",
+          "label": "Retained as cash"
+        },
+        {
+          "key": "surplusRedirected",
+          "label": "Redirected"
+        },
+        {
+          "key": "surplusReserveTarget",
+          "label": "Reserve target"
+        },
+        {
+          "key": "positiveCashAvailable",
+          "label": "Positive cash available"
+        },
+        {
+          "key": "personalPlanAmount",
+          "label": "Personal planned"
+        },
+        {
+          "key": "personalPlanAllowed",
+          "label": "Personal invested"
+        },
+        {
+          "key": "personalPlanUnallocated",
+          "label": "Personal unallocated"
+        },
+        {
+          "key": "personalRetainedAsCash",
+          "label": "Personal retained cash"
+        },
+        {
+          "key": "reserveBuildingPlanAmount",
+          "label": "Reserve planned"
+        },
+        {
+          "key": "reserveBuildingFunded",
+          "label": "Reserve funded"
+        },
+        {
+          "key": "reserveCashRetained",
+          "label": "Reserve cash retained"
+        },
+        {
+          "key": "reservePlanRedirected",
+          "label": "Reserve invested"
+        },
+        {
+          "key": "reservePlanUnfunded",
+          "label": "Reserve unfunded"
+        },
+        {
+          "key": "workplacePlanned",
+          "label": "Workplace planned"
+        },
+        {
+          "key": "workplaceAllowed",
+          "label": "Workplace invested"
+        },
+        {
+          "key": "workplaceUnallocated",
+          "label": "Workplace unallocated"
+        },
+        {
+          "key": "operatingCashTarget",
+          "label": "Operating target"
+        },
+        {
+          "key": "operatingCashBalance",
+          "label": "Operating balance"
+        },
+        {
+          "key": "combinedReserveTarget",
+          "label": "Combined reserve target"
+        },
+        {
+          "key": "combinedReserveBalance",
+          "label": "Combined reserve balance"
+        },
+        {
+          "key": "targetFundingRetained",
+          "label": "Target funding retained"
+        },
+        {
+          "key": "unplannedCashRetained",
+          "label": "Unplanned cash retained"
+        },
+        {
+          "key": "unplannedCashSwept",
+          "label": "Unplanned cash swept"
+        },
+        {
+          "key": "operatingTargetUnfunded",
+          "label": "Operating target unfunded"
+        },
+        {
+          "key": "reserveTargetUnfunded",
+          "label": "Reserve target unfunded"
+        },
+        {
+          "key": "totalInvestmentDeposits",
+          "label": "Investment deposits"
+        },
+        {
+          "key": "financialAssets",
+          "label": "Financial assets"
+        },
+        {
+          "key": "totalNonFinancialAssets",
+          "label": "Non-financial assets"
+        },
+        {
+          "key": "totalLiabilities",
+          "label": "Total liabilities"
+        },
+        {
+          "key": "homeEquity",
+          "label": "Home equity"
+        },
+        {
+          "key": "totalNetWorth",
+          "label": "Total net worth"
+        },
+        {
+          "key": "milestones",
+          "label": "Milestones"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "age": 64.17,
+            "income": 26666.67,
+            "withdrawals": 0,
+            "tax": 0,
+            "spending": 12110.49,
+            "liabilityCashPayment": 5187.15,
+            "liabilityInterest": 1312.7,
+            "liabilityPrincipal": 3874.45,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 9769.03,
+            "surplusFundedContributions": 9169.03,
+            "surplusGenerated": 9169.03,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 9169.03,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 9369.03,
+            "personalPlanAmount": 200,
+            "personalPlanAllowed": 200,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 400,
+            "workplaceAllowed": 400,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 100000,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 200000,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 9169.03,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 9769.03,
+            "financialAssets": 511233.84,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 195469.75,
+            "homeEquity": -95469.75,
+            "totalNetWorth": 415764.09,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2027,
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2027",
+            "age": 65.17,
+            "income": 154553.61,
+            "withdrawals": 0,
+            "tax": 5646.39,
+            "spending": 73248.22,
+            "liabilityCashPayment": 30765.92,
+            "liabilityInterest": 7248.77,
+            "liabilityPrincipal": 23517.15,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 46693.08,
+            "surplusFundedContributions": 43693.08,
+            "surplusGenerated": 43693.08,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 43693.08,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 44893.08,
+            "personalPlanAmount": 1200,
+            "personalPlanAllowed": 1200,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 2400,
+            "workplaceAllowed": 1800,
+            "workplaceUnallocated": 600,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 100000,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 200000,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 43693.08,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 46693.08,
+            "financialAssets": 567753.98,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 168331.2,
+            "homeEquity": -68331.2,
+            "totalNetWorth": 499422.78,
+            "milestones": "CPP begins · OAS begins"
+          },
+          "milestones": [
+            "CPP begins",
+            "OAS begins"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2028,
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2028",
+            "age": 66.17,
+            "income": 78214.43,
+            "withdrawals": 55919.93,
+            "tax": 10024.04,
+            "spending": 74459.02,
+            "liabilityCashPayment": 31136.6,
+            "liabilityInterest": 6142.79,
+            "liabilityPrincipal": 24019.87,
+            "liabilityLumpSumPrincipal": 973.94,
+            "actualContributions": 19314.68,
+            "surplusFundedContributions": 18114.68,
+            "surplusGenerated": 18114.68,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 18114.68,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 18514.68,
+            "personalPlanAmount": 400,
+            "personalPlanAllowed": 400,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 800,
+            "workplaceAllowed": 800,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 44080.07,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 144080.07,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 18114.68,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 19314.68,
+            "financialAssets": 542418.57,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 140268.53,
+            "homeEquity": -40268.53,
+            "totalNetWorth": 502150.04,
+            "milestones": "Retirement"
+          },
+          "milestones": [
+            "Retirement"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2029,
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2029",
+            "age": 67.17,
+            "income": 31547.76,
+            "withdrawals": 72476.37,
+            "tax": 1250.62,
+            "spending": 73202.28,
+            "liabilityCashPayment": 29571.24,
+            "liabilityInterest": 5064.42,
+            "liabilityPrincipal": 24506.81,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 71603.7,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 10000,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 481658.03,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 113231.59,
+            "homeEquity": -13231.59,
+            "totalNetWorth": 468426.44,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2030,
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2030",
+            "age": 68.17,
+            "income": 31547.76,
+            "withdrawals": 70945.07,
+            "tax": 1249.12,
+            "spending": 72252.3,
+            "liabilityCashPayment": 28991.41,
+            "liabilityInterest": 3994.46,
+            "liabilityPrincipal": 24996.95,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 658.63,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 10000,
+            "reserveTargetUnfunded": 39341.37,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 422773.39,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 86239.06,
+            "homeEquity": 13760.94,
+            "totalNetWorth": 436534.33,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2031,
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2031",
+            "age": 69.17,
+            "income": 31547.76,
+            "withdrawals": 70189.9,
+            "tax": 1249.79,
+            "spending": 72064.92,
+            "liabilityCashPayment": 28422.95,
+            "liabilityInterest": 2926.06,
+            "liabilityPrincipal": 25496.89,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 0,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 10000,
+            "reserveTargetUnfunded": 40000,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 364087.29,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 59280.35,
+            "homeEquity": 40719.65,
+            "totalNetWorth": 404806.94,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2032,
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2032",
+            "age": 70.17,
+            "income": 31547.76,
+            "withdrawals": 69631.4,
+            "tax": 1248.6,
+            "spending": 72064.92,
+            "liabilityCashPayment": 27865.64,
+            "liabilityInterest": 1858.81,
+            "liabilityPrincipal": 26006.83,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 0,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 10000,
+            "reserveTargetUnfunded": 40000,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 304242.68,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 32344.88,
+            "homeEquity": 67655.12,
+            "totalNetWorth": 371897.8,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "age": 70.25,
+            "income": 2628.98,
+            "withdrawals": 5673.75,
+            "tax": 0,
+            "spending": 6005.41,
+            "liabilityCashPayment": 2297.32,
+            "liabilityInterest": 106.75,
+            "liabilityPrincipal": 2190.57,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 40000,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10000,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 40000,
+            "combinedReserveBalance": 0,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 10000,
+            "reserveTargetUnfunded": 40000,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 299304.77,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 30100.98,
+            "homeEquity": 69899.02,
+            "totalNetWorth": 369203.79,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "allocation",
+      "selectedYear": 2026,
+      "mode": "real",
+      "columns": [
+        {
+          "key": "component",
+          "label": "Component"
+        },
+        {
+          "key": "value",
+          "label": "Value"
+        },
+        {
+          "key": "percentage",
+          "label": "Percentage"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Cash",
+            "value": 200000,
+            "percentage": 39.12
+          },
+          "chartVisible": true,
+          "chartPercentage": 39
+        },
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Fixed income",
+            "value": 82383.68,
+            "percentage": 16.11
+          },
+          "chartVisible": true,
+          "chartPercentage": 16
+        },
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Equity",
+            "value": 228850.17,
+            "percentage": 44.76
+          },
+          "chartVisible": true,
+          "chartPercentage": 45
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "allocation",
+      "selectedYear": 2033,
+      "mode": "real",
+      "columns": [
+        {
+          "key": "component",
+          "label": "Component"
+        },
+        {
+          "key": "value",
+          "label": "Value"
+        },
+        {
+          "key": "percentage",
+          "label": "Percentage"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Cash",
+            "value": 723.09,
+            "percentage": 0.24
+          },
+          "chartVisible": true,
+          "chartPercentage": 0
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Fixed income",
+            "value": 88891.76,
+            "percentage": 29.7
+          },
+          "chartVisible": true,
+          "chartPercentage": 30
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Equity",
+            "value": 209689.92,
+            "percentage": 70.06
+          },
+          "chartVisible": true,
+          "chartPercentage": 70
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "accounts",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "account0",
+          "label": "Account 1"
+        },
+        {
+          "key": "account1",
+          "label": "Account 2"
+        },
+        {
+          "key": "account2",
+          "label": "Account 3"
+        },
+        {
+          "key": "account3",
+          "label": "Account 4"
+        },
+        {
+          "key": "account4",
+          "label": "Account 5"
+        },
+        {
+          "key": "account5",
+          "label": "Account 6"
+        },
+        {
+          "key": "financialAssets",
+          "label": "Financial assets"
+        },
+        {
+          "key": "goal",
+          "label": "Goal"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "account0": 100330.59,
+            "account1": 100330.59,
+            "account2": 110227.97,
+            "account3": 100816.48,
+            "account4": 101218.29,
+            "account5": 0,
+            "financialAssets": 512923.93,
+            "goal": 250843.0298714582
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2027,
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2027",
+            "account0": 102337.2,
+            "account1": 102337.2,
+            "account2": 125764.55,
+            "account3": 129659.85,
+            "account4": 108152.73,
+            "account5": 12772,
+            "financialAssets": 581023.53,
+            "goal": 255859.89046888734
+          },
+          "milestones": [
+            "CPP begins",
+            "OAS begins"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2028,
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2028",
+            "account0": 46012.52,
+            "account1": 104383.94,
+            "account2": 139888.6,
+            "account3": 148087.41,
+            "account4": 114414.82,
+            "account5": 13410.6,
+            "financialAssets": 566197.89,
+            "goal": 260977.0882782651
+          },
+          "milestones": [
+            "Retirement"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2029,
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2029",
+            "account0": 0,
+            "account1": 76237.62,
+            "account2": 146883.03,
+            "account3": 155491.78,
+            "account4": 120135.56,
+            "account5": 14081.13,
+            "financialAssets": 512829.13,
+            "goal": 266196.63004383043
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2030,
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2030",
+            "account0": 0,
+            "account1": 715.28,
+            "account2": 154227.18,
+            "account3": 163266.37,
+            "account4": 126142.34,
+            "account5": 14785.19,
+            "financialAssets": 459136.36,
+            "goal": 271520.56264470704
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2031,
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2031",
+            "account0": 0,
+            "account1": 0,
+            "account2": 83907.09,
+            "account3": 171429.69,
+            "account4": 132449.46,
+            "account5": 15524.45,
+            "financialAssets": 403310.69,
+            "goal": 276950.9738976011
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2032,
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2032",
+            "account0": 0,
+            "account1": 0,
+            "account2": 8385.59,
+            "account3": 180001.18,
+            "account4": 139071.93,
+            "account5": 16300.67,
+            "financialAssets": 343759.37,
+            "goal": 282489.99337555317
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "account0": 0,
+            "account1": 0,
+            "account2": 1998.48,
+            "account3": 180734.52,
+            "account4": 139638.53,
+            "account5": 16367.08,
+            "financialAssets": 338738.61,
+            "goal": 282937.87157278025
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "ledger",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Year",
+          "format": "text"
+        },
+        {
+          "key": "age",
+          "label": "Age",
+          "format": "text"
+        },
+        {
+          "key": "income",
+          "label": "Income",
+          "format": "currency"
+        },
+        {
+          "key": "withdrawals",
+          "label": "Withdrawals",
+          "format": "currency"
+        },
+        {
+          "key": "tax",
+          "label": "Tax",
+          "format": "currency"
+        },
+        {
+          "key": "spending",
+          "label": "Spending",
+          "format": "currency"
+        },
+        {
+          "key": "liabilityCashPayment",
+          "label": "Liability payments",
+          "format": "currency"
+        },
+        {
+          "key": "actualContributions",
+          "label": "Actual contributions",
+          "format": "currency"
+        },
+        {
+          "key": "surplusFundedContributions",
+          "label": "Surplus funded",
+          "format": "currency"
+        },
+        {
+          "key": "financialAssets",
+          "label": "Financial assets",
+          "format": "currency"
+        },
+        {
+          "key": "totalNetWorth",
+          "label": "Total net worth",
+          "format": "currency"
+        },
+        {
+          "key": "milestones",
+          "label": "Milestones",
+          "format": "text"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "age": 64.17,
+            "income": 26732.77,
+            "withdrawals": 0,
+            "tax": 0,
+            "spending": 12140.59,
+            "liabilityCashPayment": 5200,
+            "actualContributions": 9793.17,
+            "surplusFundedContributions": 9191.68,
+            "financialAssets": 512923.93,
+            "totalNetWorth": 417138.57,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2027,
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2027",
+            "age": 65.17,
+            "income": 156754.24,
+            "withdrawals": 0,
+            "tax": 5769.64,
+            "spending": 74284.07,
+            "liabilityCashPayment": 31200,
+            "actualContributions": 47321.46,
+            "surplusFundedContributions": 44283.56,
+            "financialAssets": 581023.53,
+            "totalNetWorth": 511095.29,
+            "milestones": "CPP begins · OAS begins"
+          },
+          "milestones": [
+            "CPP begins",
+            "OAS begins"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2028,
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2028",
+            "age": 66.17,
+            "income": 80588.67,
+            "withdrawals": 58036.16,
+            "tax": 10375.06,
+            "spending": 77027.5,
+            "liabilityCashPayment": 32200,
+            "actualContributions": 19844.36,
+            "surplusFundedContributions": 18611.23,
+            "financialAssets": 566197.89,
+            "totalNetWorth": 524164.01,
+            "milestones": "Retirement"
+          },
+          "milestones": [
+            "Retirement"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2029,
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2029",
+            "age": 67.17,
+            "income": 33286.47,
+            "withdrawals": 76479.48,
+            "tax": 1329.28,
+            "spending": 77236.67,
+            "liabilityCashPayment": 31200,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 512829.13,
+            "totalNetWorth": 498741.24,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2030,
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2030",
+            "age": 68.17,
+            "income": 33952.2,
+            "withdrawals": 76359.42,
+            "tax": 1354.21,
+            "spending": 77757.4,
+            "liabilityCashPayment": 31200,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 459136.36,
+            "totalNetWorth": 474080.89,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2031,
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2031",
+            "age": 69.17,
+            "income": 34631.24,
+            "withdrawals": 77059.31,
+            "tax": 1382,
+            "spending": 79108.55,
+            "liabilityCashPayment": 31200,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 403310.69,
+            "totalNetWorth": 448417.11,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2032,
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2032",
+            "age": 70.17,
+            "income": 35323.87,
+            "withdrawals": 77975.1,
+            "tax": 1408.24,
+            "spending": 80690.72,
+            "liabilityCashPayment": 31200,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 343759.37,
+            "totalNetWorth": 420201.9,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "age": 70.25,
+            "income": 2975.35,
+            "withdrawals": 6421.28,
+            "tax": 0,
+            "spending": 6796.63,
+            "liabilityCashPayment": 2600,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "financialAssets": 338738.61,
+            "totalNetWorth": 417846.94,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "ledger_explain",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Year"
+        },
+        {
+          "key": "age",
+          "label": "Age"
+        },
+        {
+          "key": "income",
+          "label": "Income"
+        },
+        {
+          "key": "withdrawals",
+          "label": "Withdrawals"
+        },
+        {
+          "key": "tax",
+          "label": "Tax"
+        },
+        {
+          "key": "spending",
+          "label": "Spending"
+        },
+        {
+          "key": "liabilityCashPayment",
+          "label": "Liability payment"
+        },
+        {
+          "key": "liabilityInterest",
+          "label": "Liability interest"
+        },
+        {
+          "key": "liabilityPrincipal",
+          "label": "Liability principal"
+        },
+        {
+          "key": "liabilityLumpSumPrincipal",
+          "label": "Liability lump sums"
+        },
+        {
+          "key": "actualContributions",
+          "label": "Actual contributions"
+        },
+        {
+          "key": "surplusFundedContributions",
+          "label": "Surplus funded"
+        },
+        {
+          "key": "surplusGenerated",
+          "label": "Surplus generated"
+        },
+        {
+          "key": "surplusReserveRefill",
+          "label": "Reserve refill"
+        },
+        {
+          "key": "surplusRetainedAsCash",
+          "label": "Retained as cash"
+        },
+        {
+          "key": "surplusRedirected",
+          "label": "Redirected"
+        },
+        {
+          "key": "surplusReserveTarget",
+          "label": "Reserve target"
+        },
+        {
+          "key": "positiveCashAvailable",
+          "label": "Positive cash available"
+        },
+        {
+          "key": "personalPlanAmount",
+          "label": "Personal planned"
+        },
+        {
+          "key": "personalPlanAllowed",
+          "label": "Personal invested"
+        },
+        {
+          "key": "personalPlanUnallocated",
+          "label": "Personal unallocated"
+        },
+        {
+          "key": "personalRetainedAsCash",
+          "label": "Personal retained cash"
+        },
+        {
+          "key": "reserveBuildingPlanAmount",
+          "label": "Reserve planned"
+        },
+        {
+          "key": "reserveBuildingFunded",
+          "label": "Reserve funded"
+        },
+        {
+          "key": "reserveCashRetained",
+          "label": "Reserve cash retained"
+        },
+        {
+          "key": "reservePlanRedirected",
+          "label": "Reserve invested"
+        },
+        {
+          "key": "reservePlanUnfunded",
+          "label": "Reserve unfunded"
+        },
+        {
+          "key": "workplacePlanned",
+          "label": "Workplace planned"
+        },
+        {
+          "key": "workplaceAllowed",
+          "label": "Workplace invested"
+        },
+        {
+          "key": "workplaceUnallocated",
+          "label": "Workplace unallocated"
+        },
+        {
+          "key": "operatingCashTarget",
+          "label": "Operating target"
+        },
+        {
+          "key": "operatingCashBalance",
+          "label": "Operating balance"
+        },
+        {
+          "key": "combinedReserveTarget",
+          "label": "Combined reserve target"
+        },
+        {
+          "key": "combinedReserveBalance",
+          "label": "Combined reserve balance"
+        },
+        {
+          "key": "targetFundingRetained",
+          "label": "Target funding retained"
+        },
+        {
+          "key": "unplannedCashRetained",
+          "label": "Unplanned cash retained"
+        },
+        {
+          "key": "unplannedCashSwept",
+          "label": "Unplanned cash swept"
+        },
+        {
+          "key": "operatingTargetUnfunded",
+          "label": "Operating target unfunded"
+        },
+        {
+          "key": "reserveTargetUnfunded",
+          "label": "Reserve target unfunded"
+        },
+        {
+          "key": "totalInvestmentDeposits",
+          "label": "Investment deposits"
+        },
+        {
+          "key": "financialAssets",
+          "label": "Financial assets"
+        },
+        {
+          "key": "totalNonFinancialAssets",
+          "label": "Non-financial assets"
+        },
+        {
+          "key": "totalLiabilities",
+          "label": "Total liabilities"
+        },
+        {
+          "key": "homeEquity",
+          "label": "Home equity"
+        },
+        {
+          "key": "totalNetWorth",
+          "label": "Total net worth"
+        },
+        {
+          "key": "milestones",
+          "label": "Milestones"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "age": 64.17,
+            "income": 26732.77,
+            "withdrawals": 0,
+            "tax": 0,
+            "spending": 12140.59,
+            "liabilityCashPayment": 5200,
+            "liabilityInterest": 1315.95,
+            "liabilityPrincipal": 3884.05,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 9793.17,
+            "surplusFundedContributions": 9191.68,
+            "surplusGenerated": 9191.68,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 9191.68,
+            "surplusReserveTarget": 40132.24,
+            "positiveCashAvailable": 9392.17,
+            "personalPlanAmount": 200.5,
+            "personalPlanAllowed": 200.5,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 400.99,
+            "workplaceAllowed": 400.99,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10033.06,
+            "operatingCashBalance": 100330.59,
+            "combinedReserveTarget": 40132.24,
+            "combinedReserveBalance": 200661.18,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 9191.68,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 9793.17,
+            "financialAssets": 512923.93,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 196115.95,
+            "homeEquity": -95785.36,
+            "totalNetWorth": 417138.57,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2027,
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2027",
+            "age": 65.17,
+            "income": 156754.24,
+            "withdrawals": 0,
+            "tax": 5769.64,
+            "spending": 74284.07,
+            "liabilityCashPayment": 31200,
+            "liabilityInterest": 7349.5,
+            "liabilityPrincipal": 23850.5,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 47321.46,
+            "surplusFundedContributions": 44283.56,
+            "surplusGenerated": 44283.56,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 44283.56,
+            "surplusReserveTarget": 40934.88,
+            "positiveCashAvailable": 45500.53,
+            "personalPlanAmount": 1216.97,
+            "personalPlanAllowed": 1216.97,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 2433.94,
+            "workplaceAllowed": 1820.93,
+            "workplaceUnallocated": 613.01,
+            "operatingCashTarget": 10233.72,
+            "operatingCashBalance": 102337.2,
+            "combinedReserveTarget": 40934.88,
+            "combinedReserveBalance": 204674.4,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 44283.56,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 47321.46,
+            "financialAssets": 581023.53,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 172265.44,
+            "homeEquity": -69928.24,
+            "totalNetWorth": 511095.29,
+            "milestones": "CPP begins · OAS begins"
+          },
+          "milestones": [
+            "CPP begins",
+            "OAS begins"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2028,
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2028",
+            "age": 66.17,
+            "income": 80588.67,
+            "withdrawals": 58036.16,
+            "tax": 10375.06,
+            "spending": 77027.5,
+            "liabilityCashPayment": 32200,
+            "liabilityInterest": 6352.38,
+            "liabilityPrincipal": 24847.62,
+            "liabilityLumpSumPrincipal": 1000,
+            "actualContributions": 19844.36,
+            "surplusFundedContributions": 18611.23,
+            "surplusGenerated": 18611.23,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 18611.23,
+            "surplusReserveTarget": 41753.58,
+            "positiveCashAvailable": 19022.28,
+            "personalPlanAmount": 411.04,
+            "personalPlanAllowed": 411.04,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 822.08,
+            "workplaceAllowed": 822.08,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10438.39,
+            "operatingCashBalance": 46012.52,
+            "combinedReserveTarget": 41753.58,
+            "combinedReserveBalance": 150396.46,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 18611.23,
+            "operatingTargetUnfunded": 0,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 19844.36,
+            "financialAssets": 566197.89,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 146417.82,
+            "homeEquity": -42033.88,
+            "totalNetWorth": 524164.01,
+            "milestones": "Retirement"
+          },
+          "milestones": [
+            "Retirement"
+          ],
+          "chartMilestoneMarker": true
+        },
+        {
+          "year": 2029,
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2029",
+            "age": 67.17,
+            "income": 33286.47,
+            "withdrawals": 76479.48,
+            "tax": 1329.28,
+            "spending": 77236.67,
+            "liabilityCashPayment": 31200,
+            "liabilityInterest": 5341.69,
+            "liabilityPrincipal": 25858.31,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 42588.65,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10647.16,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 42588.65,
+            "combinedReserveBalance": 76237.62,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 10647.16,
+            "reserveTargetUnfunded": 0,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 512829.13,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 120559.51,
+            "homeEquity": -14087.89,
+            "totalNetWorth": 498741.24,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2030,
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2030",
+            "age": 68.17,
+            "income": 33952.2,
+            "withdrawals": 76359.42,
+            "tax": 1354.21,
+            "spending": 77757.4,
+            "liabilityCashPayment": 31200,
+            "liabilityInterest": 4297.02,
+            "liabilityPrincipal": 26902.98,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 43440.42,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 10860.11,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 43440.42,
+            "combinedReserveBalance": 715.28,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 10860.11,
+            "reserveTargetUnfunded": 42725.15,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 459136.36,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 93656.53,
+            "homeEquity": 14944.53,
+            "totalNetWorth": 474080.89,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2031,
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2031",
+            "age": 69.17,
+            "income": 34631.24,
+            "withdrawals": 77059.31,
+            "tax": 1382,
+            "spending": 79108.55,
+            "liabilityCashPayment": 31200,
+            "liabilityInterest": 3210.13,
+            "liabilityPrincipal": 27989.87,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 44309.23,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 11077.31,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 44309.23,
+            "combinedReserveBalance": 0,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 11077.31,
+            "reserveTargetUnfunded": 44309.23,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 403310.69,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 65666.66,
+            "homeEquity": 45106.42,
+            "totalNetWorth": 448417.11,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2032,
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "cells": {
+            "periodLabel": "2032",
+            "age": 70.17,
+            "income": 35323.87,
+            "withdrawals": 77975.1,
+            "tax": 1408.24,
+            "spending": 80690.72,
+            "liabilityCashPayment": 31200,
+            "liabilityInterest": 2079.34,
+            "liabilityPrincipal": 29120.66,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 45195.42,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 11298.85,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 45195.42,
+            "combinedReserveBalance": 0,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 11298.85,
+            "reserveTargetUnfunded": 45195.42,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 343759.37,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 36546.01,
+            "homeEquity": 76442.53,
+            "totalNetWorth": 420201.9,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "age": 70.25,
+            "income": 2975.35,
+            "withdrawals": 6421.28,
+            "tax": 0,
+            "spending": 6796.63,
+            "liabilityCashPayment": 2600,
+            "liabilityInterest": 120.82,
+            "liabilityPrincipal": 2479.18,
+            "liabilityLumpSumPrincipal": 0,
+            "actualContributions": 0,
+            "surplusFundedContributions": 0,
+            "surplusGenerated": 0,
+            "surplusReserveRefill": 0,
+            "surplusRetainedAsCash": 0,
+            "surplusRedirected": 0,
+            "surplusReserveTarget": 45270.06,
+            "positiveCashAvailable": 0,
+            "personalPlanAmount": 0,
+            "personalPlanAllowed": 0,
+            "personalPlanUnallocated": 0,
+            "personalRetainedAsCash": 0,
+            "reserveBuildingPlanAmount": 0,
+            "reserveBuildingFunded": 0,
+            "reserveCashRetained": 0,
+            "reservePlanRedirected": 0,
+            "reservePlanUnfunded": 0,
+            "workplacePlanned": 0,
+            "workplaceAllowed": 0,
+            "workplaceUnallocated": 0,
+            "operatingCashTarget": 11317.51,
+            "operatingCashBalance": 0,
+            "combinedReserveTarget": 45270.06,
+            "combinedReserveBalance": 0,
+            "targetFundingRetained": 0,
+            "unplannedCashRetained": 0,
+            "unplannedCashSwept": 0,
+            "operatingTargetUnfunded": 11317.51,
+            "reserveTargetUnfunded": 45270.06,
+            "totalInvestmentDeposits": 0,
+            "financialAssets": 338738.61,
+            "totalNonFinancialAssets": null,
+            "totalLiabilities": 34066.82,
+            "homeEquity": 79108.33,
+            "totalNetWorth": 417846.94,
+            "milestones": "—"
+          },
+          "milestones": [],
+          "chartMilestoneMarker": false
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "allocation",
+      "selectedYear": 2026,
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "component",
+          "label": "Component"
+        },
+        {
+          "key": "value",
+          "label": "Value"
+        },
+        {
+          "key": "percentage",
+          "label": "Percentage"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Cash",
+            "value": 200661.18,
+            "percentage": 39.12
+          },
+          "chartVisible": true,
+          "chartPercentage": 39
+        },
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Fixed income",
+            "value": 82656.03,
+            "percentage": 16.11
+          },
+          "chartVisible": true,
+          "chartPercentage": 16
+        },
+        {
+          "year": 2026,
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Equity",
+            "value": 229606.72,
+            "percentage": 44.76
+          },
+          "chartVisible": true,
+          "chartPercentage": 45
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "allocation",
+      "selectedYear": 2033,
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "component",
+          "label": "Component"
+        },
+        {
+          "key": "value",
+          "label": "Value"
+        },
+        {
+          "key": "percentage",
+          "label": "Percentage"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Cash",
+            "value": 818.35,
+            "percentage": 0.24
+          },
+          "chartVisible": true,
+          "chartPercentage": 0
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Fixed income",
+            "value": 100603.38,
+            "percentage": 29.7
+          },
+          "chartVisible": true,
+          "chartPercentage": 30
+        },
+        {
+          "year": 2033,
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "cells": {
+            "component": "Equity",
+            "value": 237316.87,
+            "percentage": 70.06
+          },
+          "chartVisible": true,
+          "chartPercentage": 70
+        }
+      ],
+      "apiMatched": true
+    }
+  ]
+}

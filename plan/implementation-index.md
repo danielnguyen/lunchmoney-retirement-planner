@@ -25,9 +25,30 @@ Public tracking must remain generic and must not contain private financial value
   columns preserve conditional TFSA-only fields. Account aliases retain duplicate
   name identities; selectors/source fingerprints bind four-row pages. Missing
   cells, zero assets, partial/stopped periods and FIRE unavailability are explicit.
-- Validation in progress; hosted CI/Docker and independent exact-head review
-  remain pending. Local Docker build was denied at the socket; no bypass or
-  mandatory-check waiver was attempted. Owner merge/deployment remain separate.
+- Validation: all 1,204 tests across 74 files passed with two workers; typecheck,
+  lint, production build and Compose passed. The first full run had two existing
+  UI timeouts during concurrent heavy checks; the full rerun passed without
+  changing tests or timeout budgets. Production export privacy passed eight
+  export cases, six TFSA-only/savings cases, three fixed-expense cases and two
+  historical-spending cases.
+- Production Chromium compared every account tooltip, saved milestone and visible
+  ledger cell in both bases, two selected allocation years and Explain values,
+  conditional personal-saving columns, partial/stopped periods and zero assets.
+  API/shared-presentation/MCP comparisons cover every returned cell, pagination,
+  changed sources/selectors, safe aliases, limits and temporary FIRE/edit isolation.
+  Retained [comparison data](../docs/screenshots/issue-126/comparison.json) names
+  the implementation commit and build. Browser harness corrections preserved
+  Recharts' sorted tooltip order and waited for visible pie labels. The zero-asset
+  fixture clears both loan balance and its lump-sum schedule; normal validation
+  rejected the inconsistent earlier fixture.
+- Matched ordinary projection API responses are byte-identical to base
+  `f214fff2b4228bcf606dc54a3e3dab644937aaf4` for the existing projection fixture
+  and one- and 36-month simple-saving fixtures. Combined response payload:
+  1,005,040 bytes, SHA-256
+  `7130539a460b60c154c8eb1066e9a2b0c1d72d7aaa43ab0f547843bf291efd75`.
+- Hosted CI/Docker and independent exact-head review remain pending. Local Docker
+  build was denied at the socket; no bypass or mandatory-check waiver was
+  attempted. Owner merge/deployment and private financial acceptance remain separate.
 
 ## Saved annual cash-outflow chart and Explain evidence (#124)
 
