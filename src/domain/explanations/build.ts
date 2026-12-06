@@ -1,3 +1,4 @@
+import { liabilityExplainRow, liabilityTerms } from "@/src/domain/projection/home-liability-evidence";
 import { surplusExplainRows } from "../projection/surplus-evidence";
 import { rrifExplainRows } from "@/src/domain/projection/rrif-evidence";
 import { annualTaxExplainRows } from "@/src/domain/projection/annual-tax-evidence";
@@ -4267,24 +4268,9 @@ function liabilityScheduleDocument(
     (liability) => liability.openingBalance > 0,
   );
   const annualRows = context.projection.annual.flatMap((point) =>
-    scheduledLiabilities.map((liability) => {
-      const schedule =
-        point[context.displayMode].liabilitySchedules[liability.id];
-      return {
-        period: annualPeriodLabel(
-          context.inputs,
-          point.calendarYear,
-          point.period,
-        ),
-        liability: liability.label,
-        openingPrincipal: schedule?.openingBalance ?? 0,
-        interest: schedule?.interest ?? 0,
-        regularPayment: schedule?.regularPayment ?? 0,
-        principal: schedule?.principal ?? 0,
-        lumpSums: schedule?.lumpSumPrincipal ?? 0,
-        closingBalance: schedule?.closingBalance ?? 0,
-      };
-    }),
+    scheduledLiabilities.map((liability) => liabilityExplainRow(
+      context.inputs, point, context.displayMode, liability.id, liability.label,
+    )),
   );
   const finalView =
     context.projection.annual.at(-1)?.[context.displayMode];
@@ -4491,9 +4477,7 @@ function liabilityScheduleDocument(
         ],
         rows: liabilities.flatMap(l => {
           if (l.treatment.mode !== "amortizing") return [];
-          const initial = { effectiveDate: l.treatment.scheduleStartDate, endDate: l.treatment.termEndDate,
-            kind: l.treatment.termEndDate ? "contractual" : "legacy", ...l.treatment };
-          return [initial, ...(l.treatment.renewalTerms ?? [])].map(t => ({
+          return liabilityTerms(l.treatment).map(t => ({
             liability: l.label, effectiveDate: t.effectiveDate, endDate: t.endDate ?? "Open-ended",
             kind: t.kind === "assumed" ? "Post-term assumption" : t.kind === "contractual" ? "Configured agreement" : "Legacy schedule",
             rate: percent.format(t.annualInterestRate), convention: liabilityInterestRateConventionLabel(t.interestRateConvention),
