@@ -107,7 +107,7 @@ describe("decision evidence parity", () => {
     for (const view of ["summary", "tested"]) expect(fireInput.safeParse({ mode: "goal", view, spendingOffset: 0 }).success).toBe(false);
     expect(fireInput.safeParse({ mode: "career", view: "progress", jobChangeAge: 40, annualGrossSalaries: [60000], spendingOffset: 0 }).success).toBe(false);
   });
-  it.each(["progress", "funding"])("retrieves every nested spending page without changing the %s retirement rows", view => {
+  it.each([{ view: "progress", offset: 0 }, { view: "progress", offset: 4 }, { view: "funding", offset: 0 }])("retrieves every nested spending page for $view retirement rows at $offset", ({ view, offset }) => {
     const b = baseline(), p = b.projectionInputs;
     p.endAge = 48; p.monthlyDiscretionarySpendingToday = 10000;
     p.returnScenario = { label: "Synthetic constant path", source: "explicit_configuration" };
@@ -118,38 +118,38 @@ describe("decision evidence parity", () => {
     const adjustments = (view === "progress" ? expected.progress : expected.fundingAdjustments)!;
     expect(adjustments).toHaveLength(view === "progress" ? 6 : 2);
     const args = { mode: "goal", view }, first = fireMilestones(b, args);
-    if (!("rows" in first)) throw Error("adjustment page");
+    if (!("rows" in first) || !("nextOffset" in first)) throw Error("adjustment page");
     safe(first);
-    let offset: number | null = 0;
+    expect(first.nextOffset).toBe(view === "progress" ? 4 : null);
     const observed: unknown[] = [];
-    do {
-      const outer: ReturnType<typeof fireMilestones> = offset === 0 ? first : fireMilestones(b, { ...args, offset, evidenceFingerprint: first.evidenceFingerprint });
-      if (!("rows" in outer) || !("nextOffset" in outer)) throw Error("outer page");
-      safe(outer);
-      for (const [i, row] of outer.rows.entries()) {
-        if (!row || !("spending" in row)) throw Error("spending evidence");
-        const spending = [...row.spending.rows];
-        let next = row.spending.nextOffset;
-        expect(next).toBe(4);
-        while (next !== null) {
-          const page = fireMilestones(b, { ...args, offset, spendingOffset: next, evidenceFingerprint: first.evidenceFingerprint });
-          if (!("rows" in page)) throw Error("nested page");
-          const continued = page.rows[i];
-          if (!continued || !("spending" in continued)) throw Error("same retirement row");
-          safe(page);
-          expect(page.evidenceFingerprint).toBe(first.evidenceFingerprint);
-          expect([continued.path, continued.retirementAge, continued.date]).toEqual([row.path, row.retirementAge, row.date]);
-          expect(continued.spending.offset).toBe(next);
-          spending.push(...continued.spending.rows);
-          next = continued.spending.nextOffset;
-        }
-        expect(spending).toHaveLength(6);
-        expect(spending).toEqual(readinessSpendingRows(adjustments[offset + i]));
-        observed.push([row.path, row.retirementAge, row.date]);
+    const outer: ReturnType<typeof fireMilestones> = offset === 0 ? first : fireMilestones(b, { ...args, offset, evidenceFingerprint: first.evidenceFingerprint });
+    if (!("rows" in outer) || !("nextOffset" in outer)) throw Error("outer page");
+    safe(outer);
+    expect(outer.nextOffset).toBe(view === "progress" && offset === 0 ? 4 : null);
+    const nestedPages = new Map<number, ReturnType<typeof fireMilestones>>();
+    for (const [i, row] of outer.rows.entries()) {
+      if (!row || !("spending" in row)) throw Error("spending evidence");
+      const spending = [...row.spending.rows];
+      let next = row.spending.nextOffset;
+      expect(next).toBe(4);
+      while (next !== null) {
+        const page = nestedPages.get(next) ?? fireMilestones(b, { ...args, offset, spendingOffset: next, evidenceFingerprint: first.evidenceFingerprint });
+        nestedPages.set(next, page);
+        if (!("rows" in page)) throw Error("nested page");
+        const continued = page.rows[i];
+        if (!continued || !("spending" in continued)) throw Error("same retirement row");
+        safe(page);
+        expect(page.evidenceFingerprint).toBe(first.evidenceFingerprint);
+        expect([continued.path, continued.retirementAge, continued.date]).toEqual([row.path, row.retirementAge, row.date]);
+        expect(continued.spending.offset).toBe(next);
+        spending.push(...continued.spending.rows);
+        next = continued.spending.nextOffset;
       }
-      offset = outer.nextOffset;
-    } while (offset !== null);
-    expect(observed).toEqual(adjustments.map(x => [x.path, x.retirementAge, x.date]));
+      expect(spending).toHaveLength(6);
+      expect(spending).toEqual(readinessSpendingRows(adjustments[offset + i]));
+      observed.push([row.path, row.retirementAge, row.date]);
+    }
+    expect(observed).toEqual(adjustments.slice(offset, offset + 4).map(x => [x.path, x.retirementAge, x.date]));
     expect(() => fireMilestones(b, { ...args, spendingOffset: 4 })).toThrow(/Restart/);
     expect(() => fireMilestones(b, { ...args, spendingOffset: 4, stepMonths: 3, evidenceFingerprint: first.evidenceFingerprint })).toThrow(/changed/);
     const changed = structuredClone(b); changed.projectionInputs.accounts[0].openingBalance++;

@@ -73,7 +73,13 @@ Public tracking must remain generic and must not contain private financial value
   MCP harness passed, including authorization, source/selector invalidation,
   privacy, saved isolation and sanitized deadline errors. Local Docker remains
   denied at its socket. Final hosted
-  checks and independent exact-head review remain separate gates.
+  checks and independent exact-head review remain separate gates. The first
+  revision CI run timed out in the aggregate progress test (1,232 others passed).
+  Each outer page is now an independent case, reusing identical nested responses
+  within that case; all cell, continuation and isolation assertions and the
+  five-second timeout are preserved. All 17 focused cases, typecheck and lint
+  pass; the full suite and current-head CI are rerunning. Final results are
+  recorded on the PR.
 
 ## Saved retirement outlook and readiness evidence (#128)
 
