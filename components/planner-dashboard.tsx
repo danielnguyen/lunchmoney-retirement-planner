@@ -56,6 +56,7 @@ import { buildExplanation } from "@/src/domain/explanations/build";
 import type { ExplanationTarget } from "@/src/domain/explanations/types";
 import {
   buildAnnualChartData,
+  buildSpendingComparison,
   buildAnnualLedgerData,
   buildSavingsPolicyPreview,
   closestAnnualPoint,
@@ -108,6 +109,8 @@ const currency = new Intl.NumberFormat("en-CA", {
   currency: "CAD",
   maximumFractionDigits: 0,
 });
+
+const spendingCurrency = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
 
 const percent = new Intl.NumberFormat("en-CA", {
   style: "percent",
@@ -1598,6 +1601,7 @@ export function PlannerDashboard() {
   );
   if (!baseline || !inputs) return null;
 
+  const spendingComparison = projection ? buildSpendingComparison(baseline, projection, mode) : [];
   const chartData = projection ? buildAnnualChartData(inputs, projection, mode) : [];
   const ledgerData = projection ? buildAnnualLedgerData(inputs, projection, mode) : [];
   const showPersonalSavingLedger = hasPersonalSavingLedger(inputs);
@@ -1974,7 +1978,43 @@ export function PlannerDashboard() {
 
           <section className="report-layout">
             <div className="report-column">
-              <article id="spending" className="report-card wide-chart">
+              <article id="spending" className="report-card wide-chart" aria-labelledby="spending-comparison-title">
+                <h2 id="spending-comparison-title">Observed and projected monthly spending</h2>
+                <p>Observed nominal CAD: {baseline.transactionWindow.startDate} through {baseline.transactionWindow.endDate}.
+                  Baseline averages divide signed window totals by {baseline.transactionWindow.trailingMonths} trailing months, including partial boundary months.</p>
+                <p>Zero included activity does not establish complete data. Refunds reduce spending; transfers, saving and debt payments are excluded.
+                  Projected consumption is the active period total divided by its simulated months, in {mode === "real" ? `today’s CAD at ${inputs.startDate}` : "nominal CAD"}.
+                  Mortgage cash payments remain in the cash-outflow view.</p>
+                {projection.annual[0] && <p>First simulated period: {projection.annual[0].period.startDate} through {projection.annual[0].period.endDate}
+                  {" · "}{spendingComparison.find(row => row.label.startsWith("Projected"))?.months} simulated months.</p>}
+                {!baseline.cashFlowAudit.spendingHistory && <p>Monthly observed evidence is unavailable. Refresh the baseline to load it.</p>}
+                <figure className="chart-shell medium" aria-labelledby="spending-comparison-title">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={spendingComparison.filter(row => row.measure !== "Window rounding adjustment")}>
+                      <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="label" stroke={chartColors.axis} />
+                      <YAxis stroke={chartColors.axis} tickFormatter={compactCurrency} width={72} />
+                      <Tooltip formatter={(value) => spendingCurrency.format(Number(value))} />
+                      <Legend />
+                      <Bar dataKey="essential" name="Essential" fill={chartColors.blue} />
+                      <Bar dataKey="discretionary" name="Discretionary" fill={chartColors.violet} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </figure>
+                <details><summary>Monthly spending comparison values</summary>
+                  <div className="table-shell">
+                    <DownloadableTable name="Monthly spending comparison" filename="monthly-spending-comparison" id="monthly-spending-comparison">
+                      <thead><tr><th>Period</th><th>Start</th><th>End</th><th>Months / divisor</th><th>Dollar basis</th><th>Measure</th><th>Essential</th><th>Discretionary</th><th>Activity</th></tr></thead>
+                      <tbody>{spendingComparison.map(row => <tr key={row.label}>
+                        <td>{row.label}</td><td>{row.startDate}</td><td>{row.endDate}</td><td>{row.months}</td><td>{row.basis}</td><td>{row.measure}</td>
+                        <td>{spendingCurrency.format(row.essential)}</td><td>{spendingCurrency.format(row.discretionary)}</td><td>{row.activity}</td>
+                      </tr>)}</tbody>
+                    </DownloadableTable>
+                  </div>
+                </details>
+              </article>
+
+              <article className="report-card wide-chart">
                 <ExplainableHeading
                   kicker="Expenses"
                   headingId="annual-spending-title"

@@ -104,6 +104,30 @@ never join them to another plan's identifiers.
   never an unexplained residual. Completion and actual period dates are retained;
   no missing projection months are filled.
 
+The dashboard's monthly spending comparison uses bounded `cashFlowAudit.spendingHistory`
+rows populated in the existing essential/discretionary classification pass. It
+retains signed refunds, history-only purchases and source precision, with zero
+rows for intersecting months without included activity. Those zeros do not prove
+complete source coverage. Window bounds and the configured trailing-month divisor
+remain separate from the number of calendar rows.
+
+`buildSpendingComparison` joins those observed nominal totals and the unchanged
+baseline averages to active annual consumption divided by each period's inclusive
+simulated month count. Projected rows retain the selected dollar basis and actual
+period dates; they are monthly averages, not a reconstructed monthly trajectory.
+The table adds an explicit window rounding adjustment when displayed monthly cents
+would not sum to the existing signed baseline total, separately for essential and
+discretionary spending. The adjustment follows the currency formatter's rounding,
+including refunds, and is not plotted as a spending month. Source precision,
+baseline averages and projection calculations remain unchanged. The table uses
+the existing bounded scroll wrapper and shared local CSV download; projection
+exports stay allowlisted.
+After building, `node --import tsx tests/mcp-http.ts --spending-only` checks the
+normal dashboard, both bases, partial/full periods, a temporary spending edit and
+real keyboard CSV downloads at desktop and mobile widths using synthetic data.
+The browser check also verifies fractional-cent reconciliation, unchanged page
+width when expanding the table, and access to its rightmost columns by local scroll.
+
 `saved_projection_series` also accepts `surplusFundedContributions`, the existing
 **Surplus funded** dashboard/CSV measure, alongside `actualContributions` in
 both dollar bases. Existing measures and export definitions are unchanged.

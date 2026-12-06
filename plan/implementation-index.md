@@ -4,6 +4,96 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Observed and projected monthly spending (#135)
+
+- Started from clean main `6eefe1da641c09c1dade750c35f7316776a4e80e` on
+  `openhands/issue-135`, with no open implementation PR. The live issue matched
+  SHA-256 `a65b66ff7c407b8756bdb25eb9b58b502faeaba1cdd5475816ea630dcba49214`.
+  Read shared AGENTS, workflow, authority, engineering and OpenHands guidance at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; target AGENTS, relevant roadmap/index,
+  architecture, #133 and spending/funding/outflow/account prior art #102, #122,
+  #124, #126 and CSV dependency #134.
+- Scope: existing baseline model/derivation, dashboard and presentation, affected
+  synthetic tests/acceptance harness, architecture and this index. No financial
+  assumptions/formulas, configuration/schema migrations, integrations, dependencies,
+  MCP tools, private data, deployment, #48 acceptance or #90 work.
+- The Spending link opens a comparison of signed observed monthly consumption,
+  existing baseline averages and active projected period monthly averages. It
+  preserves window bounds, the trailing-month denominator, source precision and
+  zero included activity without claiming complete data. Projected rows divide
+  resolved consumption by actual simulated months and retain the selected dollar
+  basis. Cash funding/outflow and mortgage payments remain unchanged.
+- The existing Download table CSV control includes the comparison. A regression
+  proves adding monthly evidence leaves the share-safe projection snapshot equal
+  to the same baseline without that evidence; no export allowlist changed.
+- Validation: all 1,243 tests across 77 files passed (`npm test -- --maxWorkers=2`).
+  Final focused baseline/layout checks passed all 93 tests, including the added
+  export equality assertion. Typecheck, lint, production build and Compose passed.
+  Production browser acceptance (`node --import tsx tests/mcp-http.ts --spending-only`)
+  covers signed source totals, partial/full periods, both bases, a temporary
+  spending edit with fixed history, and keyboard CSV downloads at 1440/390px.
+  Production HTTP export/privacy and existing balanced-saving, fixed-expense and
+  historical-spending cases passed (`node --import tsx tests/export-http.ts`).
+- Initial test runs exposed a synthetic contribution-route setup error and the
+  expected table/chart inventory changes. Initial browser attempts exposed drawer
+  opening/visibility synchronization errors. Corrected the harness and assertions;
+  no financial behavior or validation budget was weakened.
+- Local Docker build was attempted and denied access to the Docker socket.
+  Hosted Docker/CI and automation-owned independent exact-head review remain
+  required before merge. No waiver, merge or deployment is claimed.
+
+### PR #136 review corrections
+
+- Resumed the clean `openhands/issue-135` checkout at requested head
+  `29294d79e134b737fb716cdd6bc095858324a1ea`. Read current Issue #135,
+  PR reviews, both inline findings, coordinator discussion and checks directly
+  from GitHub. The reviewed head's hosted validation and Docker passed; neither
+  is evidence for the revised head. Shared policy remains at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; rechecked target instructions,
+  relevant roadmap/index, architecture and the affected code.
+- Reproduced the layout finding with a new production-browser assertion:
+  expanding the table increased desktop document width from 1,425px to 1,537px
+  with no local scroll. Reused the existing `table-shell` wrapper. The revised
+  browser check passes at 1,440px and 390px: expansion does not widen the page,
+  and the rightmost columns are reachable through the table's own scroll area.
+- Reproduced missing cent adjustments with six monthly converted purchases and
+  signed fractional refunds in both categories. The comparison now includes an
+  explicit per-category window rounding adjustment when necessary. It follows
+  displayed currency rounding, including negative half cents, and is excluded
+  from the spending chart. Source precision, existing baseline averages,
+  projection math and share-safe exports are unchanged.
+- Production browser acceptance passed with fractional-cent source rows,
+  partial/full years, both bases, a temporary edit and unchanged historical
+  values. The rendered observed rows plus adjustments reconcile exactly to
+  synthetic totals of CAD 146.04 essential and CAD 36.03 discretionary. Actual
+  keyboard CSV downloads match every rendered cell at both viewport widths.
+- Validation: focused presentation tests (12) passed, typecheck, lint, production
+  build, Compose, production spending browser/CSV and HTTP export/privacy checks
+  passed. All 1,245 tests across 77 files passed
+  (`npm test -- --maxWorkers=2`).
+- Local Docker build was attempted and denied socket access. Revised-head hosted
+  checks and independent acceptance remain required; no waiver or deployment.
+
+### PR #136 current-head CI correction
+
+- Inspected reviews, inline comments, discussion and the failed validation log at
+  requested head `efe490ec5f4252604cc411dcc3971ab8f08c2666`. Validation run
+  `47708146089` reported three scenario-config dashboard test timeouts; all other
+  1,242 tests passed. The same head's hosted Docker check passed. The prior layout
+  and fractional-cent findings remain addressed by that head.
+- Scoped the three affected tests' accessible queries to the header, active
+  drawer and separate confirmation dialog. Wait for the drawer to reopen after
+  confirmation before inspecting its applied summary. This follows the existing
+  save-conflict test and avoids repeatedly scanning the growing projection tables.
+  Real dashboard/engine rendering, all assertions, timeout limits, CI commands and
+  worker settings remain unchanged. No production behavior or financial logic changed.
+- Validation: plain `npm test` passed all 1,245 tests across 77 files in 102.01s.
+  Typecheck, lint, production build and Compose passed. Production spending browser
+  acceptance (both bases, temporary edit, responsive table and CSV), eight HTTP
+  export/privacy checks and the existing funding/outflow browser regressions passed.
+  Local Docker build was attempted and denied socket access; revised-head hosted
+  checks and independent acceptance remain required. No checks were waived.
+
 ## Current-table CSV downloads (#132)
 
 - Draft [PR #134](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/134).

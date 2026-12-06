@@ -397,32 +397,37 @@ describe("scenario-to-config dashboard workflow", () => {
     });
     render(<PlannerDashboard />);
     await waitForDashboard();
+    const header = within(screen.getByRole("banner"));
+    const drawer = () => within(screen.getByTestId("scenario-controls-overlay"));
+    // Keep queries inside the active overlay, away from the projection tables.
 
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    fireEvent.change(await screen.findByLabelText("Current income annual net cash"), {
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    fireEvent.change(await drawer().findByLabelText("Current income annual net cash"), {
       target: { value: "85000" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Apply scenario to config" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Replace with fixed values" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Apply scenario to config" }));
+    const confirmation = within(await screen.findByRole("dialog", { name: "Replace live-derived values?" }));
+    fireEvent.click(confirmation.getByRole("button", { name: "Replace with fixed values" }));
 
-    expect(await screen.findByText("Replaced live-derived values")).toBeInTheDocument();
-    expect((screen.getByLabelText("Planner YAML") as HTMLTextAreaElement).value)
+    expect(await within(await screen.findByTestId("scenario-controls-overlay"))
+      .findByText("Replaced live-derived values")).toBeInTheDocument();
+    expect((drawer().getByLabelText("Planner YAML") as HTMLTextAreaElement).value)
       .toContain("85000");
-    fireEvent.click(screen.getByRole("button", { name: "Close planner configuration" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    expect(await screen.findByLabelText("Current income annual net cash")).toHaveValue(85000);
-    expect(screen.getByText("Scenario: $85,000.00")).toBeInTheDocument();
+    fireEvent.click(drawer().getByRole("button", { name: "Close planner configuration" }));
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    expect(await drawer().findByLabelText("Current income annual net cash")).toHaveValue(85000);
+    expect(drawer().getByText("Scenario: $85,000.00")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Close planner configuration" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit YAML" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Save config" }));
-    expect(await screen.findByText("Configuration saved and the active baseline was reloaded.")).toBeInTheDocument();
-    expect(screen.queryByText("Replaced live-derived values")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Close planner configuration" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    expect(await screen.findByLabelText("Current income annual net cash")).toHaveValue(84000);
-    expect(screen.getByRole("button", { name: "Apply scenario to config" })).toBeDisabled();
+    fireEvent.click(drawer().getByRole("button", { name: "Close planner configuration" }));
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Edit YAML" }));
+    fireEvent.click(await drawer().findByRole("button", { name: "Save config" }));
+    expect(await drawer().findByText("Configuration saved and the active baseline was reloaded.")).toBeInTheDocument();
+    expect(drawer().queryByText("Replaced live-derived values")).not.toBeInTheDocument();
+    fireEvent.click(drawer().getByRole("button", { name: "Close planner configuration" }));
+    fireEvent.click(header.getByRole("button", { name: "Planner Config" }));
+    expect(await drawer().findByLabelText("Current income annual net cash")).toHaveValue(84000);
+    expect(drawer().getByRole("button", { name: "Apply scenario to config" })).toBeDisabled();
   }, 10_000);
 
   it("preserves the draft, overrides, and summary after a save conflict", async () => {
@@ -487,23 +492,25 @@ describe("scenario-to-config dashboard workflow", () => {
     });
     render(<PlannerDashboard />);
     await waitForDashboard();
-    await overrideInflation();
-    fireEvent.click(screen.getByRole("button", { name: "Apply scenario to config" }));
-    expect(await screen.findByText("Applied config changes")).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Planner Config" }));
+    const drawer = within(screen.getByTestId("scenario-controls-overlay"));
+    fireEvent.change(drawer.getByLabelText("Inflation"), { target: { value: "2.5" } });
+    fireEvent.click(drawer.getByRole("button", { name: "Apply scenario to config" }));
+    expect(await drawer.findByText("Applied config changes")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Planner YAML"), {
+    fireEvent.change(drawer.getByLabelText("Planner YAML"), {
       target: {
-        value: `${(screen.getByLabelText("Planner YAML") as HTMLTextAreaElement).value}# invalid manual edit\n`,
+        value: `${(drawer.getByLabelText("Planner YAML") as HTMLTextAreaElement).value}# invalid manual edit\n`,
       },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Validate" }));
+    fireEvent.click(drawer.getByRole("button", { name: "Validate" }));
 
-    expect(await screen.findByText("Synthetic validation failure.")).toBeInTheDocument();
-    expect(screen.getByText("Applied config changes")).toBeInTheDocument();
-    expect(screen.getByText(
+    expect(await drawer.findByText("Synthetic validation failure.")).toBeInTheDocument();
+    expect(drawer.getByText("Applied config changes")).toBeInTheDocument();
+    expect(drawer.getByText(
       "The YAML draft has been edited since this scenario was applied. Review the YAML as the source of truth.",
     )).toBeInTheDocument();
-    expect(screen.getByLabelText("Planner YAML")).toHaveValue(
+    expect(drawer.getByLabelText("Planner YAML")).toHaveValue(
       "annualInflation: 0.025\nannualNetCashToday: live_baseline\n# invalid manual edit\n",
     );
   });
@@ -516,16 +523,16 @@ describe("scenario-to-config dashboard workflow", () => {
     render(<PlannerDashboard />);
     await waitForDashboard();
 
-    const launcher = screen.getByRole("button", { name: "Planner Config" });
+    const launcher = within(screen.getByRole("banner")).getByRole("button", { name: "Planner Config" });
     fireEvent.click(launcher);
-    let drawer = within(screen.getByRole("dialog", { name: "Planner Config" }));
+    let drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
     fireEvent.click(drawer.getByRole("button", { name: "Edit YAML" }));
     fireEvent.change(await drawer.findByLabelText("Planner YAML"), {
       target: { value: "annualInflation: [\n# keep this draft\n" },
     });
     fireEvent.click(drawer.getByRole("button", { name: "Close planner configuration" }));
     fireEvent.click(launcher);
-    drawer = within(screen.getByRole("dialog", { name: "Planner Config" }));
+    drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
     fireEvent.change(await drawer.findByLabelText("Inflation"), { target: { value: "2.5" } });
     const unifiedOverlay = screen.getByTestId("scenario-controls-overlay");
     fireEvent.click(drawer.getByRole("button", { name: "Apply scenario to config" }));
@@ -537,7 +544,7 @@ describe("scenario-to-config dashboard workflow", () => {
     );
     fireEvent.click(drawer.getByRole("button", { name: "Close planner configuration" }));
     fireEvent.click(launcher);
-    drawer = within(screen.getByRole("dialog", { name: "Planner Config" }));
+    drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
     expect(await drawer.findByLabelText("Inflation")).toHaveValue(2.5);
   });
 

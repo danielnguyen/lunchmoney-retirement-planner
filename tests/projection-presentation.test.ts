@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   annualPeriodLabel,
+  buildSpendingComparison,
   buildAnnualChartData,
   buildAnnualLedgerData,
   buildSavingsPolicyPreview,
   startingFinancialAssets,
 } from "@/src/domain/projection/presentation";
 import { calculateProjection } from "@/src/domain/projection/calculate";
-import { projectionFixture } from "./fixtures/projection";
+import { currentBaselineFixture, projectionFixture } from "./fixtures/projection";
 
 describe("projection presentation metadata", () => {
   it("sums all included non-debt opening balances as starting financial assets", () => {
@@ -233,5 +234,55 @@ describe("projection presentation metadata", () => {
       operatingCashIsReserveMember: true,
       unplannedCash: expect.stringContaining("personal investment order"),
     });
+  });
+});
+
+
+describe("monthly spending comparison", () => {
+  it.each([false, true])("reconciles displayed converted cents with an explicit adjustment (refund: %s)", refund => {
+    const baseline = structuredClone(currentBaselineFixture);
+    const amounts = Array.from({ length: 6 }, () => ({ essential: 1.004, discretionary: 2.004 }));
+    if (refund) amounts.push({ essential: -0.005, discretionary: -1.005 });
+    baseline.cashFlowAudit.spendingHistory = amounts.map((amount, index) => ({
+      month: `2026-0${index + 1}`, startDate: `2026-0${index + 1}-01`, endDate: `2026-0${index + 1}-28`,
+      ...amount, transactionCount: 2,
+    }));
+    for (const kind of ["essential", "discretionary"] as const) {
+      const total = Math.round((amounts.reduce((sum, row) => sum + row[kind], 0) + Number.EPSILON) * 100) / 100;
+      baseline.derived[`${kind}Spending`].trailingTotal = total;
+    }
+    const original = structuredClone(baseline);
+    const format = new Intl.NumberFormat("en-CA", { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const rows = buildSpendingComparison(baseline, calculateProjection(baseline.projectionInputs), "real");
+    const adjustment = rows.find(row => row.label === "Observed rounding adjustment");
+    expect(adjustment).toMatchObject({ essential: refund ? 0.03 : 0.02, discretionary: refund ? 0.03 : 0.02 });
+    for (const kind of ["essential", "discretionary"] as const) {
+      const cents = rows.filter(row => row.label.startsWith("Observed")).reduce((sum, row) => sum + Math.round(Number(format.format(row[kind])) * 100), 0);
+      expect(cents).toBe(Math.round(baseline.derived[`${kind}Spending`].trailingTotal * 100));
+    }
+    expect(baseline).toEqual(original);
+  });
+
+  it.each(["real", "nominal"] as const)("uses actual period months and active consumption in %s", mode => {
+    const baseline = structuredClone(currentBaselineFixture);
+    baseline.cashFlowAudit.spendingHistory = [{ month: "2026-07", startDate: "2026-07-01", endDate: "2026-07-14", essential: -25.01, discretionary: 90, transactionCount: 2 }];
+    baseline.derived.essentialSpending.trailingTotal = -25.01;
+    baseline.derived.discretionarySpending.trailingTotal = 90;
+    const inputs = structuredClone(baseline.projectionInputs);
+    inputs.startDate = "2026-07-14";
+    const result = calculateProjection(inputs);
+    const rows = buildSpendingComparison(baseline, result, mode);
+    expect(rows[0].essential).toBe(-25.01);
+    expect(rows[0].basis).toBe("Observed nominal CAD");
+    expect(rows[1].essential).toBe(baseline.derived.essentialSpending.monthlyAverage);
+    expect(rows[2]).toMatchObject({ months: 6, startDate: inputs.startDate, endDate: "2026-12-31", measure: "Period monthly average" });
+    expect(rows[2].essential).toBe(result.annual[0][mode].outflows.essential / 6);
+    expect(rows[3].months).toBe(12);
+    expect(rows[3].discretionary).toBe(result.annual[1][mode].outflows.discretionary / 12);
+    inputs.monthlyEssentialSpendingToday *= 1.5;
+    const changed = buildSpendingComparison(baseline, calculateProjection(inputs), mode);
+    expect(changed.slice(0, 2)).toEqual(rows.slice(0, 2));
+    expect(changed[2].essential).toBeCloseTo(rows[2].essential * 1.5, 2);
+    expect(rows[0].label).not.toBe(rows[2].label);
   });
 });

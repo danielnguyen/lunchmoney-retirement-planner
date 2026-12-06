@@ -45,6 +45,7 @@ import type {
   BaselineWarning,
   CurrentBaseline,
   IncomeHistoryRow,
+  ObservedSpendingMonth,
   RecurringExpense,
   TransactionAuditBreakdown,
   UnmappedAccount,
@@ -452,6 +453,17 @@ export function deriveCurrentBaseline(
   let debtPaymentCount = 0;
   const debtPaymentTotals = new Map<string, number>();
   const incomeAudit = new Map<string, AuditAccumulator>();
+  const spendingHistory = new Map<string, ObservedSpendingMonth>();
+  const firstMonth = new Date(`${window.startDate.slice(0, 7)}-01T00:00:00Z`);
+  for (const date = firstMonth; date.toISOString().slice(0, 7) <= window.endDate.slice(0, 7); date.setUTCMonth(date.getUTCMonth() + 1)) {
+    const month = date.toISOString().slice(0, 7);
+    const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
+    spendingHistory.set(month, {
+      month, startDate: month === window.startDate.slice(0, 7) ? window.startDate : `${month}-01`,
+      endDate: lastDay < window.endDate ? lastDay : window.endDate,
+      essential: 0, discretionary: 0, transactionCount: 0,
+    });
+  }
   const essentialAudit = new Map<string, AuditAccumulator>();
   const discretionaryAudit = new Map<string, AuditAccumulator>();
   const debtPaymentAudit = new Map<string, AuditAccumulator>();
@@ -716,6 +728,13 @@ export function deriveCurrentBaseline(
     if (!historicalSpendingOnly) recordIncomeHistory(transaction, details.classification === "income" ? "included_income"
       : details.classification === "transfer" ? "transfer"
       : details.classification === "exclude" ? "excluded_category" : "other_mapping");
+    if (details.classification === "essential" || details.classification === "discretionary") {
+      const month = spendingHistory.get(transaction.date.slice(0, 7));
+      if (month) {
+        month[details.classification] += amount;
+        month.transactionCount += 1;
+      }
+    }
     if (details.classification === "essential") {
       essentialTotal += amount;
       essentialCount += 1;
@@ -3249,6 +3268,8 @@ export function deriveCurrentBaseline(
       },
     },
     cashFlowAudit: {
+      // Preserve converted precision until display, as for income history.
+      spendingHistory: [...spendingHistory.values()],
       income: {
         // Keep converted aggregate precision until evidence presentation.
         history: [...incomeHistory.values()].sort((a, b) => a.month.localeCompare(b.month) || a.group - b.group),

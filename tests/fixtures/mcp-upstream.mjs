@@ -2,7 +2,7 @@
 import { readFileSync, appendFileSync } from "node:fs";
 // Pin the benchmark's calendar inputs without freezing Date.now(), which is
 // used by the real calculation deadlines. Ordinary MCP acceptance keeps its clock.
-if (process.env.BENCHMARK_EVIDENCE_DIR) {
+if (process.env.BENCHMARK_EVIDENCE_DIR || process.env.SYNTHETIC_SPENDING_ACCEPTANCE === "true") {
   const NativeDate = Date;
   globalThis.Date = class extends NativeDate {
     constructor(...args) { super(...(args.length ? args : ["2026-12-04T00:00:00.000Z"])); }

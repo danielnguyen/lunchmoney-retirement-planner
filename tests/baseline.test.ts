@@ -278,6 +278,35 @@ function lunchMoneyData(): LunchMoneyData {
 const window = { startDate: "2025-07-14", endDate: "2026-07-14", trailingMonths: 12 };
 
 describe("live baseline derivation", () => {
+  it("reconciles signed monthly spending across partial boundaries without changing the trailing divisor", () => {
+    const config = structuredClone(configFixture), data = lunchMoneyData();
+    config.accountMappings["manual:3"].includeHistoricalSpending = true;
+    config.contributionWaterfall!.routes = [];
+    data.transactions = [
+      transaction(101, 1200, 10, { manual: 3 }, { date: window.startDate }),
+      transaction(102, 1200, 13, { manual: 1 }, { date: window.startDate }),
+      transaction(103, -50.01, 10, { manual: 3 }, { date: "2025-09-01" }),
+      transaction(104, 300.12, 11, { manual: 1 }, { date: window.endDate }),
+      transaction(105, 999, 15, { manual: 1 }, { date: window.endDate }),
+    ];
+    const b = deriveCurrentBaseline(config, data, window, window.endDate);
+    const rows = b.cashFlowAudit.spendingHistory!;
+    expect(rows).toHaveLength(13);
+    expect(rows[0]).toMatchObject({ startDate: window.startDate, endDate: "2025-07-31", essential: 1200, transactionCount: 1 });
+    expect(rows[1]).toMatchObject({ essential: 0, discretionary: 0, transactionCount: 0 });
+    expect(rows[2].essential).toBe(-50.01);
+    expect(rows.at(-1)).toMatchObject({ endDate: window.endDate, discretionary: 300.12 });
+    expect(rows.reduce((sum, row) => sum + row.essential, 0)).toBeCloseTo(b.derived.essentialSpending.trailingTotal, 2);
+    expect(rows.reduce((sum, row) => sum + row.discretionary, 0)).toBeCloseTo(b.derived.discretionarySpending.trailingTotal, 2);
+    expect(b.derived.essentialSpending.monthlyAverage).toBe(95.83);
+    const projection = calculateProjection(b.projectionInputs);
+    const withoutHistory = structuredClone(b);
+    delete withoutHistory.cashFlowAudit.spendingHistory;
+    const generatedAt = "2026-07-14T00:00:00.000Z";
+    expect(createProjectionSnapshot(projection, b, {}, generatedAt))
+      .toEqual(createProjectionSnapshot(projection, withoutHistory, {}, generatedAt));
+  });
+
   it.each(["manual:3", "3"])("supports historical spending with advanced canonical and legacy mapping %s", (key) => {
     const config = structuredClone(configFixture), data = lunchMoneyData();
     delete config.accountMappings["manual:3"];

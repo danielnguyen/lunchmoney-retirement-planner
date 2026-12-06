@@ -1,3 +1,4 @@
+import type { CurrentBaseline } from "../baseline/types";
 import type {
   AnnualProjection,
   FinancialAccountInput,
@@ -1134,4 +1135,48 @@ export function closestAnnualPoint(
         : closest,
     undefined,
   );
+}
+
+/** Observed totals retain their nominal basis; projected values are period monthly averages. */
+export function buildSpendingComparison(baseline: CurrentBaseline, projection: ProjectionResult, mode: DisplayMode) {
+  const window = baseline.transactionWindow;
+  const history = baseline.cashFlowAudit.spendingHistory ?? [];
+  // Match the table/CSV currency formatter, including negative half-cent refunds.
+  const displayed = new Intl.NumberFormat("en-CA", { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const adjustment = (kind: "essential" | "discretionary") => monetaryValue(
+    monetaryCents(baseline.derived[`${kind}Spending`].trailingTotal)
+      - history.reduce((sum, row) => sum + monetaryCents(Number(displayed.format(row[kind]))), 0),
+  );
+  const essentialAdjustment = adjustment("essential"), discretionaryAdjustment = adjustment("discretionary");
+  return [
+    ...history.map(row => ({
+      label: `Observed ${row.month}`, startDate: row.startDate, endDate: row.endDate,
+      months: 1, basis: "Observed nominal CAD", measure: "Included monthly total",
+      essential: row.essential, discretionary: row.discretionary,
+      activity: `${row.transactionCount} included transactions`,
+    })),
+    ...(history.length && (essentialAdjustment !== 0 || discretionaryAdjustment !== 0) ? [{
+      label: "Observed rounding adjustment", startDate: window.startDate, endDate: window.endDate,
+      months: "—", basis: "Observed nominal CAD", measure: "Window rounding adjustment",
+      essential: essentialAdjustment, discretionary: discretionaryAdjustment,
+      activity: "Reconciles displayed cents to window totals",
+    }] : []),
+    {
+      label: "Baseline monthly average", startDate: window.startDate, endDate: window.endDate,
+      months: window.trailingMonths, basis: "Observed nominal CAD", measure: "Window total / trailing months",
+      essential: baseline.derived.essentialSpending.monthlyAverage,
+      discretionary: baseline.derived.discretionarySpending.monthlyAverage, activity: "Existing planner baseline",
+    },
+    ...projection.annual.map(point => {
+      const months = (Number(point.period.endDate.slice(0, 4)) - Number(point.period.startDate.slice(0, 4))) * 12
+        + Number(point.period.endDate.slice(5, 7)) - Number(point.period.startDate.slice(5, 7)) + 1;
+      return {
+        label: `Projected ${point.calendarYear}${point.period.status === "partial_period" ? " · partial period" : ""}`,
+        startDate: point.period.startDate, endDate: point.period.endDate, months,
+        basis: mode === "real" ? `Today's CAD (${baseline.projectionInputs.startDate})` : "Projected nominal CAD",
+        measure: "Period monthly average", essential: point[mode].outflows.essential / months,
+        discretionary: point[mode].outflows.discretionary / months, activity: "Active projection consumption",
+      };
+    }),
+  ];
 }

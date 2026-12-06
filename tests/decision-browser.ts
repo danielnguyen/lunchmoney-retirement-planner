@@ -56,6 +56,89 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
     await send("Page.navigate", { url: origin });
     await until(() => evaluate('window.projections.some(p => p.result.annual)'), Boolean);
     const click = async (selector: string, text: string) => evaluate(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(selector)})].find(b => b.textContent.trim() === ${JSON.stringify(text)}); if (!b || b.disabled) throw Error('Button unavailable: '+${JSON.stringify(text)}); b.click(); })()`);
+    if (variant === "spending") {
+      for (const width of [1440, 390]) {
+        await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width === 390 });
+        const geometry = await evaluate(`(() => {
+          const table = document.querySelector('#monthly-spending-comparison');
+          const disclosure = table.closest('details'), wrapper = table.parentElement;
+          disclosure.open = false;
+          const closedWidth = document.documentElement.scrollWidth;
+          disclosure.open = true;
+          const openWidth = document.documentElement.scrollWidth;
+          wrapper.scrollLeft = wrapper.scrollWidth;
+          const cell = table.tBodies[0].rows[0].cells[8].getBoundingClientRect(), area = wrapper.getBoundingClientRect();
+          const result = { closedWidth, openWidth, scrollLeft: wrapper.scrollLeft,
+            contained: area.width <= table.closest('article').getBoundingClientRect().width,
+            rightmostVisible: cell.left >= area.left && cell.right <= area.right + 1 };
+          wrapper.scrollLeft = 0;
+          return result;
+        })()`) as { closedWidth: number; openWidth: number; scrollLeft: number; contained: boolean; rightmostVisible: boolean };
+        assert.ok(geometry.openWidth <= geometry.closedWidth + 1, `Opening comparison must not widen page at ${width}px: ${JSON.stringify(geometry)}`);
+        assert.ok(geometry.contained && geometry.scrollLeft > 0 && geometry.rightmostVisible, `Rightmost columns reachable through local scrolling at ${width}px`);
+      }
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1200, deviceScaleFactor: 1, mobile: false });
+      const baseline = await evaluate(`fetch('/api/v1/baseline/current').then(r => r.json())`) as import("../src/domain/baseline/types").CurrentBaseline;
+      const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+      const check = async (mode: "real" | "nominal") => {
+        await evaluate(`document.querySelector('#monthly-spending-comparison').closest('details').open = true`);
+        const rows = await evaluate(`[...document.querySelector('#monthly-spending-comparison').tBodies[0].rows].map(r => [...r.cells].map(c => c.innerText))`) as string[][];
+        const history = rows.filter(r => r[0].startsWith('Observed'));
+        const number = (s: string) => Number(s.replace(/[^0-9.-]/g, ''));
+        assert.ok(Math.abs(history.reduce((sum, r) => sum + number(r[6]), 0) - 146.04) < .001, "Signed synthetic essential purchases and refund, no repayment or mortgage");
+        assert.ok(Math.abs(history.reduce((sum, r) => sum + number(r[7]), 0) - 36.03) < .001);
+        assert.ok(history.some(r => r[8] === '0 included transactions'));
+        const adjustment = history.find(r => r[0] === 'Observed rounding adjustment');
+        assert.ok(adjustment, 'Fractional converted cents need a visible rounding adjustment');
+        assert.equal(adjustment[6], '$0.03');
+        assert.equal(adjustment[7], '$0.03');
+        const refund = history.find(r => r[0] === 'Observed 2026-07')!;
+        assert.equal(refund[6], '-$0.01');
+        assert.equal(refund[7], '-$1.01');
+        assert.equal(baseline.cashFlowAudit.spendingHistory!.find(r => r.month === '2026-07')!.essential, -0.005, 'Source precision retained');
+
+        assert.equal(history[0][1], baseline.transactionWindow.startDate);
+        assert.equal(history.at(-1)![2], baseline.transactionWindow.endDate);
+        const average = rows.find(r => r[0] === 'Baseline monthly average')!;
+        assert.equal(average[3], String(baseline.transactionWindow.trailingMonths));
+        assert.equal(average[6], money.format(146.04 / baseline.transactionWindow.trailingMonths));
+        const projection = await evaluate(`window.projections.filter(p => p.result.annual).at(-1).result`) as import("../src/domain/projection/types").ProjectionResult;
+        const projected = rows.filter(r => r[0].startsWith('Projected'));
+        assert.equal(projected.length, projection.annual.length);
+        for (const [index, point] of projection.annual.entries()) {
+          const months = Number(point.period.endDate.slice(5, 7)) - Number(point.period.startDate.slice(5, 7)) + 1;
+          assert.equal(projected[index][3], String(months));
+          assert.equal(projected[index][6], money.format(point[mode].outflows.essential / months));
+          assert.equal(projected[index][7], money.format(point[mode].outflows.discretionary / months));
+          assert.equal(projected[index][5], 'Period monthly average');
+          assert.ok(projected[index][4].includes(mode === 'real' ? "Today's CAD" : 'nominal CAD'));
+        }
+        assert.ok(Number(projected[0][3]) < 12, 'Partial first simulated year');
+        assert.equal(projected[1][3], '12', 'Full following simulated year');
+        assert.ok(await evaluate(`document.body.innerText.includes('Zero included activity does not establish complete data')`));
+        return { history, average, projected };
+      };
+      const before = await check('real');
+      await click('.segmented button', 'Future dollar amounts');
+      const nominal = await check('nominal');
+      assert.deepEqual(nominal.history, before.history);
+      await click('.segmented button', 'Adjusted for inflation');
+      await click('button', 'Planner Config');
+      await evaluate(`(() => { const label = [...document.querySelectorAll('label')].find(l => l.textContent === 'Essential monthly spending'); const input = document.getElementById(label.htmlFor); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '250'); input.dispatchEvent(new Event('input', {bubbles:true})); input.dispatchEvent(new Event('change', {bubbles:true})); input.blur(); })()`);
+      await until(() => evaluate(`window.projections.filter(p => p.result.annual).at(-1)?.request.inputs.monthlyEssentialSpendingToday === 250`), Boolean);
+      await evaluate(`document.querySelector('[aria-label="Close planner configuration"]').click()`);
+      await evaluate(`document.querySelector('#monthly-spending-comparison').closest('details').open = true`);
+      await until(() => evaluate(`document.querySelector('#monthly-spending-comparison').innerText.includes('$250.00')`), Boolean);
+      const changed = await check('real');
+      assert.deepEqual(changed.history, before.history);
+      assert.deepEqual(changed.average, before.average);
+      assert.notEqual(changed.projected[0][6], before.projected[0][6]);
+      // The existing browser helper exercises real keyboard downloads and compares every cell.
+      csv = await tableCsvBrowser(send, evaluate, variant);
+      await csv.check('monthly-spending');
+      csv.assertCoverage(['monthly-spending-comparison']);
+      return;
+    }
     if (process.env.TABLE_CSV_EVIDENCE_DIR) {
       csv = await tableCsvBrowser(send, evaluate, variant);
       await csv.dashboard('saved-real');

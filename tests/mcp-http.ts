@@ -1,3 +1,4 @@
+import { decisionBrowser } from "./decision-browser";
 import { verifyDecisions } from "./decision-evidence-http";
 import { verifyRetirement } from "./retirement-evidence-http";
 import { verifyAssets } from "./asset-evidence-http";
@@ -29,6 +30,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 async function main() {
+const spendingOnly = process.argv.includes("--spending-only");
 const decisionOnly = process.argv.includes("--decision-only");
 const retirementOnly = process.argv.includes("--retirement-only");
 // Next discovers standalone static files at startup, before any browser visit.
@@ -71,6 +73,14 @@ transactions.push(...[
   { id: 108, category_id: "synthetic-transfer-category", to_base: 777, manual_account_id: "synthetic-excluded-account" },
 ].map(t => ({ date: "2026-11-15", manual_account_id: "synthetic-operating-cash", plaid_account_id: null,
   is_group_parent: false, is_pending: false, status: "reviewed", payee: "synthetic-private-payee", ...t })));
+if (spendingOnly) {
+  // Converted fractional cents in distinct months, including signed refunds.
+  transactions.push(...Array.from({ length: 7 }, (_, index) => [
+    { category_id: "synthetic-essential-category", to_base: index < 6 ? 1.004 : -0.005 },
+    { category_id: "synthetic-discretionary-category", to_base: index < 6 ? 2.004 : -1.005 },
+  ].map((amount, kind) => ({ ...transactions[0], ...amount, id: 200 + index * 2 + kind,
+    date: `2026-0${index + 1}-15`, manual_account_id: "synthetic-excluded-account" }))).flat());
+}
 const categories = ["synthetic-essential-category", "synthetic-discretionary-category", "synthetic-excluded-category", "synthetic-income-category", "synthetic-transfer-category"].map(id => ({ id, name: "synthetic-private-category", is_group: false, exclude_from_totals: false }));
 const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accounts, fail, transactions, categories }));
 await fixture();
@@ -82,7 +92,7 @@ async function withServer(enabled: boolean, run: (origin: string) => Promise<voi
   await new Promise<void>(done => listener.close(() => done()));
   const origin = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, ["--import", resolve("tests/fixtures/mcp-upstream.mjs"), resolve(".next/standalone/server.js")], {
-    env: { ...process.env, HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1", LUNCHMONEY_API_TOKEN: "synthetic-lunch-token", PLANNER_CONFIG_PATH: active, PLANNER_CONFIG_WRITE_ENABLED: "false", PLANNER_MCP_ENABLED: String(enabled), PLANNER_MCP_TOKEN: token, PLANNER_MCP_ORIGIN: "", PLANNER_EXPORT_TOKEN: exportToken, SYNTHETIC_MCP_FIXTURE: fixturePath, SYNTHETIC_MCP_READS: readsPath, SYNTHETIC_EXPIRE_MCP_CLOCK: String(expireCalculationClock) },
+    env: { ...process.env, HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1", LUNCHMONEY_API_TOKEN: "synthetic-lunch-token", PLANNER_CONFIG_PATH: active, PLANNER_CONFIG_WRITE_ENABLED: "false", PLANNER_MCP_ENABLED: String(enabled), PLANNER_MCP_TOKEN: token, PLANNER_MCP_ORIGIN: "", PLANNER_EXPORT_TOKEN: exportToken, SYNTHETIC_SPENDING_ACCEPTANCE: String(spendingOnly), SYNTHETIC_MCP_FIXTURE: fixturePath, SYNTHETIC_MCP_READS: readsPath, SYNTHETIC_EXPIRE_MCP_CLOCK: String(expireCalculationClock) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let logs = ""; child.stdout.on("data", d => { logs += String(d); }); child.stderr.on("data", d => { logs += String(d); });
@@ -119,6 +129,7 @@ try {
       while (list.nextCursor) { const page = await client.listTools({ cursor: list.nextCursor }); list.tools.push(...page.tools); list.nextCursor = page.nextCursor; }
       assert.equal(list.tools.length, 20);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
+      if (spendingOnly) { await decisionBrowser(origin, async () => {}, "spending"); return; }
       if (decisionOnly) { await verifyDecisions(origin, active, fixturePath, client); return; }
       if (retirementOnly) { await verifyRetirement(origin, active, fixturePath, client); return; }
       const summarize = async () => {
@@ -344,6 +355,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
+  if (spendingOnly) { console.log("PASS: production monthly spending comparison, both bases, temporary edit and CSV."); return; }
   if (decisionOnly) { console.log("PASS: focused production decision evidence capture."); return; }
   if (retirementOnly) { console.log("PASS: focused production retirement evidence capture."); return; }
   await fixture();
