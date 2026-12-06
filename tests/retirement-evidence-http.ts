@@ -66,14 +66,14 @@ export async function verifyRetirement(origin: string, active: string, fixturePa
       const rows = [...first.rows]; let next = first.nextOffset;
       while (next !== null) { const page = await read(client, { view: "readiness", path, offset: next, evidenceFingerprint: first.evidenceFingerprint }); assert.ok("rows" in page); rows.push(...page.rows); next = page.nextOffset; }
       assert.deepEqual(rows, expected ? readinessSpendingRows(expected) : []);
-      pages.push({ ...first, rows });
+      pages.push({ firstPage: first, collectedRows: rows });
       assert.equal((await client.callTool({ name: "saved_retirement_evidence", arguments: { view: "readiness", path: path === "active" ? "constant_returns" : "active", evidenceFingerprint: first.evidenceFingerprint } })).isError, true);
     }
     const before = await readFile(active, "utf8");
     const browser = await retirementBrowser(origin, p, readiness, outlooks, scenario, temporary);
     for (const o of outlooks) assert.deepEqual(await read(client, { view: "outlook", mode: o.mode }), o);
     const savedReady = await read(client, { view: "readiness" }); assert.ok("rows" in savedReady);
-    assert.deepEqual(savedReady.rows, pages[0].rows.slice(0, 4));
+    assert.deepEqual(savedReady, pages[0].firstPage);
     assert.equal(await readFile(active, "utf8"), before);
     observations.push({ scenario, outlooks, readiness: pages, browser, apiMatched: true, savedFileUnchanged: true });
     return { b, p, readiness, fingerprint: outlooks[0].evidenceFingerprint };
