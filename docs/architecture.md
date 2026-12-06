@@ -1150,7 +1150,7 @@ Check retirement budget button. It selects `path: active | constant_returns`
 funded/adjustment/blocked/unavailable card status, asset requirement/difference,
 extra assets and every displayed spending alternative. Readiness is always today's
 CAD; nominal requests are rejected. Spending amounts are CAD per month and ages
-are years. Constant-return comparison is explicitly unavailable without dated paths.
+are years; the monthly change is signed relative to planned spending. Constant-return comparison is explicitly unavailable without dated paths.
 Status labels and spending cells use shared browser presentation functions; raw
 solver reasons, failure messages, phase labels/IDs and account configuration never
 leave the adapter. Failure evidence contains only category, month and shortfall.
@@ -1168,7 +1168,7 @@ this saved-only query. The existing account, home/liability, funding, outflow,
 withdrawal, tax and reserve tools provide the detailed bridges. No formula, saved
 configuration, export or browser-control change is part of this adapter.
 
-Run `RETIREMENT_EVIDENCE_DIR=docs/screenshots/issue-128 node --import tsx tests/mcp-http.ts`
+Run `RETIREMENT_EVIDENCE_DIR=docs/screenshots/issue-128 node --import tsx tests/mcp-http.ts --retirement-only`
 after a production build to retain synthetic Chromium observations and comparisons.
 The harness checks both outlook bases, readiness cards/tables, configured paths,
 status cases, continuation/privacy and saved-state isolation after browser edits.

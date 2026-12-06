@@ -28,6 +28,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 async function main() {
+const retirementOnly = process.argv.includes("--retirement-only");
 // Next discovers standalone static files at startup, before any browser visit.
 await cp(resolve(".next/static"), resolve(".next/standalone/.next/static"), { recursive: true });
 const token = "synthetic-mcp-http-credential", exportToken = "synthetic-export-http-credential";
@@ -114,6 +115,7 @@ try {
     try {
       const list = await client.listTools(); assert.equal(list.tools.length, 20);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
+      if (retirementOnly) { await verifyRetirement(origin, active, fixturePath, client); return; }
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
         assert.ok(!response.isError, "Summary succeeds");
@@ -336,6 +338,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
+  if (retirementOnly) { console.log("PASS: focused production retirement evidence capture."); return; }
   await fixture();
   for (const tool of ["saved_retirement_evidence", "saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_rrif_evidence", "saved_reserve_evidence", "saved_home_liability_evidence"]) await withServer(true, async origin => {
     const response = await raw(origin, rpc("tools/call", { name: tool, arguments: { view: tool === "saved_retirement_evidence" ? "readiness" : tool === "saved_asset_evidence" ? "accounts" : "annual" } }));

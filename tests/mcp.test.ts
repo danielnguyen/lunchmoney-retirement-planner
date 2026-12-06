@@ -47,6 +47,13 @@ describe("MCP boundary", () => {
     const response = await POST(request(call(), { authorization }));
     expect(response.status).toBe(401); expect(response.headers.get("cache-control")).toBe("no-store"); expect(load).not.toHaveBeenCalled();
   });
+  it("protects both retirement views and rejects temporary inputs before any source read", async () => {
+    for (const view of ["outlook", "readiness"]) {
+      expect((await POST(request(call("saved_retirement_evidence", { view }), { authorization: "" }))).status).toBe(401);
+      expect((await POST(request(call("saved_retirement_evidence", { view, inputs: {} })))).status).toBe(400);
+    }
+    expect(load).not.toHaveBeenCalled();
+  });
   it.each(["https://evil.example", "null"])("validates Origin on POST and GET: %s", async origin => {
     for (const method of ["POST", "GET"]) expect((await POST(request(call(), { origin }, method))).status).toBe(403);
     expect(load).not.toHaveBeenCalled();
@@ -90,7 +97,7 @@ describe("MCP boundary", () => {
     } finally { vi.useRealTimers(); }
     expect((await POST(request(rpc("tools/list")))).status).toBe(200);
   });
-  it("initializes and discovers nineteen typed read-only tools without reading data", async () => {
+  it("initializes and discovers twenty typed read-only tools without reading data", async () => {
     const init = await result(rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "synthetic", version: "1" } }));
     expect(init.serverInfo.name).toBe("saved-retirement-planner");
     const list = await result(rpc("tools/list"));
