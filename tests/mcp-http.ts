@@ -1,3 +1,4 @@
+import { verifyAssets } from "./asset-evidence-http";
 import { verifyOutflow } from "./outflow-evidence-http";
 import { verifyFunding } from "./funding-evidence-http";
 import { verifyHomeLiability } from "./home-liability-evidence-http";
@@ -110,7 +111,7 @@ try {
     const client = new Client({ name: "synthetic-acceptance", version: "1.0" });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), { requestInit: { headers: { authorization: `Bearer ${token}` } } }));
     try {
-      const list = await client.listTools(); assert.equal(list.tools.length, 18);
+      const list = await client.listTools(); assert.equal(list.tools.length, 19);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
       const summarize = async () => {
         const response = await client.callTool({ name: "saved_plan_summary", arguments: {} });
@@ -320,6 +321,7 @@ try {
       await writeFile(active, original);
       assert.deepEqual(await summarize(), b, "Restored legacy terms retain summary parity");
       await verifyOutflow(origin, active, fixturePath, client);
+      await verifyAssets(origin, active, fixturePath, client);
       await verifyFunding(origin, active, fixturePath, client);
       await verifyHomeLiability(origin, active, fixturePath, client);
       await verifyTaxableEvidence(origin, active, fixturePath, client);
@@ -333,8 +335,8 @@ try {
     } finally { await client.close(); }
   });
   await fixture();
-  for (const tool of ["saved_outflow_evidence", "saved_funding_evidence", "saved_rrif_evidence", "saved_reserve_evidence", "saved_home_liability_evidence"]) await withServer(true, async origin => {
-    const response = await raw(origin, rpc("tools/call", { name: tool, arguments: { view: "annual" } }));
+  for (const tool of ["saved_asset_evidence", "saved_outflow_evidence", "saved_funding_evidence", "saved_rrif_evidence", "saved_reserve_evidence", "saved_home_liability_evidence"]) await withServer(true, async origin => {
+    const response = await raw(origin, rpc("tools/call", { name: tool, arguments: { view: tool === "saved_asset_evidence" ? "accounts" : "annual" } }));
     assert.equal(response.status, 200);
     const payload = await response.json();
     assert.equal(payload.result.isError, true);
@@ -342,7 +344,7 @@ try {
     assert.deepEqual(payload.result.content, [{ type: "text", text: "Calculation unavailable. Review the saved plan in the planner and retry with supported assumptions." }]);
   }, true);
   console.log("PASS: production outflow/funding/RRIF/reserve/home-liability MCP deadline exhaustion returns a sanitized whole-request error without partial evidence.");
-  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all eighteen tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
+  console.log("PASS: built MCP client initialize/list/call, authorization and protocol refusals before reads, fresh summary/export parity, all nineteen tools including paginated spending/income/funding/account/registered-room evidence in both bases and both FIRE modes, dated mortgage/config/export parity, three-salary comparison, one baseline, unchanged config/summary, sanitized failures, no-store and log privacy.");
 } finally { await rm(directory, { recursive: true, force: true }); }
 
 }

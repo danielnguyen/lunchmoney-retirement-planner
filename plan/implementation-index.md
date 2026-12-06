@@ -4,6 +4,57 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved account, allocation and annual ledger evidence (#126)
+
+- Started on `openhands/issue-126` from merged main
+  `f214fff2b4228bcf606dc54a3e3dab644937aaf4`, with a clean checkout and no open PRs.
+  Accepted issue SHA-256:
+  `953d997d2890b03af1f74f61dcaf0d0184e207048ba853d8e1de40553ee4c773`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target rules, roadmap/index,
+  architecture and #82/P1 and #124 prior art. The accepted brief resolves the
+  prior FIRE scope question: saved milestones remain available and browser-only
+  FIRE markers are explicitly unavailable.
+- Scope: shared existing presentation mappings, read-only MCP adapter/catalog,
+  synthetic tests/browser evidence, architecture and this index. No formula,
+  schema, private configuration, dependencies, workflows, deployment, integration,
+  CSV, #48 or #90 changes. Required checks: tests, typecheck, lint, production
+  build, Docker, Compose, Chromium/API/MCP and export privacy.
+- `saved_asset_evidence` exposes account balances/goal/milestones, selected-year
+  allocation, visible ledger and supporting ledger Explain cells. Shared ledger
+  columns preserve conditional TFSA-only fields. Account aliases retain duplicate
+  name identities; selectors/source fingerprints bind four-row pages. Missing
+  cells, zero assets, partial/stopped periods and FIRE unavailability are explicit.
+- Validation: all 1,204 tests across 74 files passed with two workers; typecheck,
+  lint, production build and Compose passed. The first full run had two existing
+  UI timeouts during concurrent heavy checks; the full rerun passed without
+  changing tests or timeout budgets. Production export privacy passed eight
+  export cases, six TFSA-only/savings cases, three fixed-expense cases and two
+  historical-spending cases.
+- Production Chromium compared every account tooltip, saved milestone and visible
+  ledger cell in both bases, two selected allocation years and Explain values,
+  conditional personal-saving columns, partial/stopped periods and zero assets.
+  API/shared-presentation/MCP comparisons cover every returned cell, pagination,
+  changed sources/selectors, safe aliases, limits and temporary FIRE/edit isolation.
+  Retained [comparison data](../docs/screenshots/issue-126/comparison.json) names
+  the implementation commit and build. Browser harness corrections preserved
+  Recharts' sorted tooltip order and waited for visible pie labels. The zero-asset
+  fixture clears both loan balance and its lump-sum schedule; normal validation
+  rejected the inconsistent earlier fixture.
+- Matched ordinary projection API responses are byte-identical to base
+  `f214fff2b4228bcf606dc54a3e3dab644937aaf4` for the existing projection fixture
+  and one- and 36-month simple-saving fixtures. Combined response payload:
+  1,005,040 bytes, SHA-256
+  `7130539a460b60c154c8eb1066e9a2b0c1d72d7aaa43ab0f547843bf291efd75`.
+- The complete production MCP harness passed all nineteen tools, existing
+  comparison/tax/RRIF/reserve/withdrawal regressions, authorization and sanitized
+  deadline failures, including the new asset tool. Delivery is
+  [draft PR #127](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/127).
+  Current-head hosted CI/Docker results and independent review are tracked there.
+  Hosted Docker passed on `f321e59`; local Docker was denied at the socket.
+  No bypass or mandatory-check waiver was attempted. Independent exact-head
+  review, owner merge/deployment and private financial acceptance remain separate.
+
 ## Saved annual cash-outflow chart and Explain evidence (#124)
 
 - Started from clean merged main `68520a7be2a38898b87d1c3b84b3917358f417c7`

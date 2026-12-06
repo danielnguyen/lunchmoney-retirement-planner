@@ -1,5 +1,7 @@
 "use client";
 
+import { hasPersonalSavingLedger, visibleLedgerColumns, allocationChartData } from "@/src/domain/projection/asset-evidence";
+
 import { rrifAmounts, rrifClosingValue } from "@/src/domain/projection/rrif-evidence";
 import { taxPayment } from "@/src/domain/projection/annual-tax-evidence";
 import { taxableAmounts } from "@/src/domain/projection/taxable-evidence";
@@ -1688,9 +1690,8 @@ export function PlannerDashboard() {
 
   const chartData = projection ? buildAnnualChartData(inputs, projection, mode) : [];
   const ledgerData = projection ? buildAnnualLedgerData(inputs, projection, mode) : [];
-  const showPersonalSavingLedger = inputs.accounts.some((account) =>
-    account.contributionPhases.some((phase) => phase.contributionRule === "tfsa_only"),
-  );
+  const showPersonalSavingLedger = hasPersonalSavingLedger(inputs);
+  const ledgerColumns = visibleLedgerColumns(inputs);
   const latestAnnualTax = projection?.taxation.annual.at(-1) ?? null;
   const latestCanadianTax =
     latestAnnualTax?.mode === "canadian_annual" ? latestAnnualTax : null;
@@ -1712,13 +1713,7 @@ export function PlannerDashboard() {
     ? closestAnnualPoint(projection.annual, allocationYear)
     : null;
   const selectedAllocationView = selectedAllocationPoint?.[mode];
-  const allocationData = selectedAllocationView
-    ? [
-        { name: "Cash", value: selectedAllocationView.allocation.cash },
-        { name: "Fixed income", value: selectedAllocationView.allocation.fixedIncome },
-        { name: "Equity", value: selectedAllocationView.allocation.equity },
-      ].filter((item) => item.value > 0)
-    : [];
+  const allocationData = allocationChartData(selectedAllocationView);
   const financialAccounts = inputs.accounts;
   const importedStartingFinancialAssets = startingFinancialAssets(
     baseline.projectionInputs.accounts,
@@ -2418,12 +2413,11 @@ export function PlannerDashboard() {
                 ) : null}
                 <div className="table-shell">
                   <table>
-                    <thead><tr><th>Year</th><th>Age</th><th>Income</th><th>Withdrawals</th><th>Tax</th><th>Spending</th><th>Liability payments</th><th>Actual contributions</th><th>Surplus funded</th>{showPersonalSavingLedger ? <><th>Personal planned</th><th>Personal invested</th><th>Personal retained cash</th></> : null}<th>Financial assets</th><th>Total net worth</th><th>Milestones</th></tr></thead>
+                    <thead><tr>{ledgerColumns.map(column => <th key={column.key}>{column.label}</th>)}</tr></thead>
                     <tbody>
                       {ledgerData.map((row) => (
                         <tr key={row.year}>
-                          <td>{row.periodLabel}</td><td>{row.age}</td><td>{currency.format(row.income)}</td><td>{currency.format(row.withdrawals)}</td><td>{currency.format(row.tax)}</td>
-                          <td>{currency.format(row.spending)}</td><td>{currency.format(row.liabilityCashPayment)}</td><td>{currency.format(row.actualContributions)}</td><td>{currency.format(row.surplusFundedContributions)}</td>{showPersonalSavingLedger ? <><td>{exactCurrency.format(row.personalPlanAmount)}</td><td>{exactCurrency.format(row.personalPlanAllowed)}</td><td>{exactCurrency.format(row.personalRetainedAsCash)}</td></> : null}<td>{currency.format(row.financialAssets)}</td><td>{currency.format(row.totalNetWorth)}</td><td>{row.milestones}</td>
+                          {ledgerColumns.map(column => <td key={column.key}>{column.format === "currency" ? currency.format(Number(row[column.key])) : column.format === "exactCurrency" ? exactCurrency.format(Number(row[column.key])) : row[column.key]}</td>)}
                         </tr>
                       ))}
                     </tbody>
