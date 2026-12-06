@@ -79,7 +79,7 @@ export async function verifyRetirement(origin: string, active: string, fixturePa
     return { b, p, readiness, fingerprint: outlooks[0].evidenceFingerprint };
   };
   try {
-    config.currentAge = 40; config.retirementAge = 42; config.projectionEndAge = 47;
+    config.currentAge = 40; config.retirementAge = 42; config.projectionEndAge = 47; config.retirementGoal = 500000;
     config.employmentIncomePhases = [{ id: "synthetic-private-income", label: "synthetic-private-income", startAge: 40, endAge: 42, annualNetCashToday: 100000, annualTaxableEmploymentIncomeToday: 130000, annualGrowth: 0, rrspRoom: { eligibleEarnedIncomeToday: 130000, pensionAdjustmentToday: 0, otherReductionToday: 0, annualGrowth: 0 } }];
     config.spendingPhases = Array.from({ length: 6 }, (_, i) => ({ id: `synthetic-private-period-${i}`, label: "synthetic-private-period", startAge: i === 0 ? 40 : 41 + i, endAge: 42 + i, essentialMultiplier: 1, discretionaryMultiplier: 1 }));
     config.savingsPolicy.personalInvesting.phases = []; config.savingsPolicy.workplaceRrsp.phases = []; config.savingsPolicy.reserveBuilding.phases = [];
