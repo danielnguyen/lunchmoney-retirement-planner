@@ -4,6 +4,44 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Observed and projected monthly spending (#135)
+
+- Started from clean main `6eefe1da641c09c1dade750c35f7316776a4e80e` on
+  `openhands/issue-135`, with no open implementation PR. The live issue matched
+  SHA-256 `a65b66ff7c407b8756bdb25eb9b58b502faeaba1cdd5475816ea630dcba49214`.
+  Read shared AGENTS, workflow, authority, engineering and OpenHands guidance at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; target AGENTS, relevant roadmap/index,
+  architecture, #133 and spending/funding/outflow/account prior art #102, #122,
+  #124, #126 and CSV dependency #134.
+- Scope: existing baseline model/derivation, dashboard and presentation, affected
+  synthetic tests/acceptance harness, architecture and this index. No financial
+  assumptions/formulas, configuration/schema migrations, integrations, dependencies,
+  MCP tools, private data, deployment, #48 acceptance or #90 work.
+- The Spending link opens a comparison of signed observed monthly consumption,
+  existing baseline averages and active projected period monthly averages. It
+  preserves window bounds, the trailing-month denominator, source precision and
+  zero included activity without claiming complete data. Projected rows divide
+  resolved consumption by actual simulated months and retain the selected dollar
+  basis. Cash funding/outflow and mortgage payments remain unchanged.
+- The existing Download table CSV control includes the comparison. A regression
+  proves adding monthly evidence leaves the share-safe projection snapshot equal
+  to the same baseline without that evidence; no export allowlist changed.
+- Validation: all 1,243 tests across 77 files passed (`npm test -- --maxWorkers=2`).
+  Final focused baseline/layout checks passed all 93 tests, including the added
+  export equality assertion. Typecheck, lint, production build and Compose passed.
+  Production browser acceptance (`node --import tsx tests/mcp-http.ts --spending-only`)
+  covers signed source totals, partial/full periods, both bases, a temporary
+  spending edit with fixed history, and keyboard CSV downloads at 1440/390px.
+  Production HTTP export/privacy and existing balanced-saving, fixed-expense and
+  historical-spending cases passed (`node --import tsx tests/export-http.ts`).
+- Initial test runs exposed a synthetic contribution-route setup error and the
+  expected table/chart inventory changes. Initial browser attempts exposed drawer
+  opening/visibility synchronization errors. Corrected the harness and assertions;
+  no financial behavior or validation budget was weakened.
+- Local Docker build was attempted and denied access to the Docker socket.
+  Hosted Docker/CI and automation-owned independent exact-head review remain
+  required before merge. No waiver, merge or deployment is claimed.
+
 ## Current-table CSV downloads (#132)
 
 - Draft [PR #134](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/134).

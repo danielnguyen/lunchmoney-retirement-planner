@@ -131,7 +131,17 @@ export type IncomeHistoryRow = {
   signedNetCash: number;
 };
 
+export type ObservedSpendingMonth = {
+  month: string;
+  startDate: string;
+  endDate: string;
+  essential: number;
+  discretionary: number;
+  transactionCount: number;
+};
+
 export type CashFlowAudit = {
+  spendingHistory?: ObservedSpendingMonth[];
   income: TransactionMetricAudit & { history?: IncomeHistoryRow[]; skippedRecords?: number };
   essentialSpending: TransactionMetricAudit;
   discretionarySpending: TransactionMetricAudit;

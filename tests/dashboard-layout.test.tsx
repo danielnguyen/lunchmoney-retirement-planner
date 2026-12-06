@@ -275,11 +275,11 @@ describe("unified planner configuration drawer", () => {
     ) ?? [];
     const headingIds = dashboard.match(/headingId="[^"]+"/g) ?? [];
 
-    expect(labelledFigures).toHaveLength(9);
+    expect(labelledFigures).toHaveLength(10);
     expect(headingIds).toHaveLength(9);
     for (const figure of labelledFigures) {
       const id = figure.match(/aria-labelledby="([^"]+)"/)?.[1];
-      expect(dashboard).toContain(`headingId="${id}"`);
+      expect(dashboard.includes(`headingId="${id}"`) || dashboard.includes(`<h2 id="${id}">`)).toBe(true);
     }
   });
 
