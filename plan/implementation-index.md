@@ -46,9 +46,14 @@ Public tracking must remain generic and must not contain private financial value
   and one- and 36-month simple-saving fixtures. Combined response payload:
   1,005,040 bytes, SHA-256
   `7130539a460b60c154c8eb1066e9a2b0c1d72d7aaa43ab0f547843bf291efd75`.
-- Hosted CI/Docker and independent exact-head review remain pending. Local Docker
-  build was denied at the socket; no bypass or mandatory-check waiver was
-  attempted. Owner merge/deployment and private financial acceptance remain separate.
+- The complete production MCP harness passed all nineteen tools, existing
+  comparison/tax/RRIF/reserve/withdrawal regressions, authorization and sanitized
+  deadline failures, including the new asset tool. Delivery is
+  [draft PR #127](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/127).
+  Current-head hosted CI/Docker results and independent review are tracked there.
+  Hosted Docker passed on `f321e59`; local Docker was denied at the socket.
+  No bypass or mandatory-check waiver was attempted. Independent exact-head
+  review, owner merge/deployment and private financial acceptance remain separate.
 
 ## Saved annual cash-outflow chart and Explain evidence (#124)
 
