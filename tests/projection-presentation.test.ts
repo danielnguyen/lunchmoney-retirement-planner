@@ -239,9 +239,35 @@ describe("projection presentation metadata", () => {
 
 
 describe("monthly spending comparison", () => {
+  it.each([false, true])("reconciles displayed converted cents with an explicit adjustment (refund: %s)", refund => {
+    const baseline = structuredClone(currentBaselineFixture);
+    const amounts = Array.from({ length: 6 }, () => ({ essential: 1.004, discretionary: 2.004 }));
+    if (refund) amounts.push({ essential: -0.005, discretionary: -1.005 });
+    baseline.cashFlowAudit.spendingHistory = amounts.map((amount, index) => ({
+      month: `2026-0${index + 1}`, startDate: `2026-0${index + 1}-01`, endDate: `2026-0${index + 1}-28`,
+      ...amount, transactionCount: 2,
+    }));
+    for (const kind of ["essential", "discretionary"] as const) {
+      const total = Math.round((amounts.reduce((sum, row) => sum + row[kind], 0) + Number.EPSILON) * 100) / 100;
+      baseline.derived[`${kind}Spending`].trailingTotal = total;
+    }
+    const original = structuredClone(baseline);
+    const format = new Intl.NumberFormat("en-CA", { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const rows = buildSpendingComparison(baseline, calculateProjection(baseline.projectionInputs), "real");
+    const adjustment = rows.find(row => row.label === "Observed rounding adjustment");
+    expect(adjustment).toMatchObject({ essential: refund ? 0.03 : 0.02, discretionary: refund ? 0.03 : 0.02 });
+    for (const kind of ["essential", "discretionary"] as const) {
+      const cents = rows.filter(row => row.label.startsWith("Observed")).reduce((sum, row) => sum + Math.round(Number(format.format(row[kind])) * 100), 0);
+      expect(cents).toBe(Math.round(baseline.derived[`${kind}Spending`].trailingTotal * 100));
+    }
+    expect(baseline).toEqual(original);
+  });
+
   it.each(["real", "nominal"] as const)("uses actual period months and active consumption in %s", mode => {
     const baseline = structuredClone(currentBaselineFixture);
     baseline.cashFlowAudit.spendingHistory = [{ month: "2026-07", startDate: "2026-07-01", endDate: "2026-07-14", essential: -25.01, discretionary: 90, transactionCount: 2 }];
+    baseline.derived.essentialSpending.trailingTotal = -25.01;
+    baseline.derived.discretionarySpending.trailingTotal = 90;
     const inputs = structuredClone(baseline.projectionInputs);
     inputs.startDate = "2026-07-14";
     const result = calculateProjection(inputs);

@@ -115,10 +115,18 @@ remain separate from the number of calendar rows.
 baseline averages to active annual consumption divided by each period's inclusive
 simulated month count. Projected rows retain the selected dollar basis and actual
 period dates; they are monthly averages, not a reconstructed monthly trajectory.
-The table uses the shared local CSV download; projection exports stay allowlisted.
+The table adds an explicit window rounding adjustment when displayed monthly cents
+would not sum to the existing signed baseline total, separately for essential and
+discretionary spending. The adjustment follows the currency formatter's rounding,
+including refunds, and is not plotted as a spending month. Source precision,
+baseline averages and projection calculations remain unchanged. The table uses
+the existing bounded scroll wrapper and shared local CSV download; projection
+exports stay allowlisted.
 After building, `node --import tsx tests/mcp-http.ts --spending-only` checks the
 normal dashboard, both bases, partial/full periods, a temporary spending edit and
 real keyboard CSV downloads at desktop and mobile widths using synthetic data.
+The browser check also verifies fractional-cent reconciliation, unchanged page
+width when expanding the table, and access to its rightmost columns by local scroll.
 
 `saved_projection_series` also accepts `surplusFundedContributions`, the existing
 **Surplus funded** dashboard/CSV measure, alongside `actualContributions` in

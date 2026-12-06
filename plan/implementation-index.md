@@ -42,6 +42,38 @@ Public tracking must remain generic and must not contain private financial value
   Hosted Docker/CI and automation-owned independent exact-head review remain
   required before merge. No waiver, merge or deployment is claimed.
 
+### PR #136 review corrections
+
+- Resumed the clean `openhands/issue-135` checkout at requested head
+  `29294d79e134b737fb716cdd6bc095858324a1ea`. Read current Issue #135,
+  PR reviews, both inline findings, coordinator discussion and checks directly
+  from GitHub. The reviewed head's hosted validation and Docker passed; neither
+  is evidence for the revised head. Shared policy remains at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; rechecked target instructions,
+  relevant roadmap/index, architecture and the affected code.
+- Reproduced the layout finding with a new production-browser assertion:
+  expanding the table increased desktop document width from 1,425px to 1,537px
+  with no local scroll. Reused the existing `table-shell` wrapper. The revised
+  browser check passes at 1,440px and 390px: expansion does not widen the page,
+  and the rightmost columns are reachable through the table's own scroll area.
+- Reproduced missing cent adjustments with six monthly converted purchases and
+  signed fractional refunds in both categories. The comparison now includes an
+  explicit per-category window rounding adjustment when necessary. It follows
+  displayed currency rounding, including negative half cents, and is excluded
+  from the spending chart. Source precision, existing baseline averages,
+  projection math and share-safe exports are unchanged.
+- Production browser acceptance passed with fractional-cent source rows,
+  partial/full years, both bases, a temporary edit and unchanged historical
+  values. The rendered observed rows plus adjustments reconcile exactly to
+  synthetic totals of CAD 146.04 essential and CAD 36.03 discretionary. Actual
+  keyboard CSV downloads match every rendered cell at both viewport widths.
+- Validation: focused presentation tests (12) passed, typecheck, lint, production
+  build, Compose, production spending browser/CSV and HTTP export/privacy checks
+  passed. All 1,245 tests across 77 files passed
+  (`npm test -- --maxWorkers=2`).
+- Local Docker build was attempted and denied socket access. Revised-head hosted
+  checks and independent acceptance remain required; no waiver or deployment.
+
 ## Current-table CSV downloads (#132)
 
 - Draft [PR #134](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/134).

@@ -73,6 +73,14 @@ transactions.push(...[
   { id: 108, category_id: "synthetic-transfer-category", to_base: 777, manual_account_id: "synthetic-excluded-account" },
 ].map(t => ({ date: "2026-11-15", manual_account_id: "synthetic-operating-cash", plaid_account_id: null,
   is_group_parent: false, is_pending: false, status: "reviewed", payee: "synthetic-private-payee", ...t })));
+if (spendingOnly) {
+  // Converted fractional cents in distinct months, including signed refunds.
+  transactions.push(...Array.from({ length: 7 }, (_, index) => [
+    { category_id: "synthetic-essential-category", to_base: index < 6 ? 1.004 : -0.005 },
+    { category_id: "synthetic-discretionary-category", to_base: index < 6 ? 2.004 : -1.005 },
+  ].map((amount, kind) => ({ ...transactions[0], ...amount, id: 200 + index * 2 + kind,
+    date: `2026-0${index + 1}-15`, manual_account_id: "synthetic-excluded-account" }))).flat());
+}
 const categories = ["synthetic-essential-category", "synthetic-discretionary-category", "synthetic-excluded-category", "synthetic-income-category", "synthetic-transfer-category"].map(id => ({ id, name: "synthetic-private-category", is_group: false, exclude_from_totals: false }));
 const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accounts, fail, transactions, categories }));
 await fixture();

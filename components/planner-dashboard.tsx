@@ -1990,7 +1990,7 @@ export function PlannerDashboard() {
                 {!baseline.cashFlowAudit.spendingHistory && <p>Monthly observed evidence is unavailable. Refresh the baseline to load it.</p>}
                 <figure className="chart-shell medium" aria-labelledby="spending-comparison-title">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={spendingComparison}>
+                    <BarChart data={spendingComparison.filter(row => row.measure !== "Window rounding adjustment")}>
                       <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="label" stroke={chartColors.axis} />
                       <YAxis stroke={chartColors.axis} tickFormatter={compactCurrency} width={72} />
@@ -2002,7 +2002,7 @@ export function PlannerDashboard() {
                   </ResponsiveContainer>
                 </figure>
                 <details><summary>Monthly spending comparison values</summary>
-                  <div className="table-scroll">
+                  <div className="table-shell">
                     <DownloadableTable name="Monthly spending comparison" filename="monthly-spending-comparison" id="monthly-spending-comparison">
                       <thead><tr><th>Period</th><th>Start</th><th>End</th><th>Months / divisor</th><th>Dollar basis</th><th>Measure</th><th>Essential</th><th>Discretionary</th><th>Activity</th></tr></thead>
                       <tbody>{spendingComparison.map(row => <tr key={row.label}>
