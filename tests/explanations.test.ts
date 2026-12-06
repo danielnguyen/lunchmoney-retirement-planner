@@ -724,6 +724,7 @@ describe("calculation explanations", () => {
       oneTime: row.oneTime,
       tax: row.tax,
       contributions: row.contributions,
+      totalCashOutflow: row.totalCashOutflow,
     })));
     expect(burndown).toEqual(plotted.map((row) => ({
       periodLabel: row.periodLabel,

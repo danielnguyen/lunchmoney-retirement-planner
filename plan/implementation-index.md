@@ -4,6 +4,49 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved annual cash-outflow chart and Explain evidence (#124)
+
+- Started from clean merged main `68520a7be2a38898b87d1c3b84b3917358f417c7`
+  on `openhands/issue-124`, with no competing open PR. Accepted issue SHA-256:
+  `421946ef8cae94b531ddfd7f7822a8bc0d5052c734c23b882a70d01eb8f15d33`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 evidence plan, #122 prior art and #48 boundaries.
+- Scope: existing outflow chart/Explain presentation, read-only MCP adapter and
+  catalog, focused synthetic unit and production browser/API/MCP tests,
+  architecture and this index. No formulas, schemas, configuration, chart design,
+  dependencies, workflows, integrations, deployment, #48 acceptance or #90 changes.
+  Required validation remains tests, typecheck, lint, build, Docker, Compose,
+  production Chromium/API/MCP and export privacy.
+- `saved_outflow_evidence` returns annual chart components, their displayed sum,
+  period dates/status, principal/interest and withheld-contribution distinctions,
+  or shared supporting Explain cells. Four-row pages bind source and selectors.
+  Account/event/phase aliases replace private labels before projection; IDs stay
+  internal. Scheduled bills retain both resolved dollar bases; phase evidence
+  preserves baseline funding type and start-inclusive/end-exclusive boundaries.
+  A shared cash-funded account table distinguishes those deposits from the
+  existing all-deposit table. Existing registered-room, reserve, liability and
+  tax evidence remain authoritative for their overlapping detailed bridges.
+- Validation: all 1,199 tests across 73 files, typecheck, lint, production build,
+  Compose and diff checks passed. Production Chromium outflow tooltip and every
+  Explain cell matched ordinary API/MCP in both dollar bases. HTTP evidence covers
+  recurring bills, one-time outflows, regular/lump-sum principal and interest,
+  both tax modes, cash-funded and withheld deposits, partial/stopped periods,
+  unavailable ranges, paging, changed selectors/sources, privacy and temporary
+  browser isolation. All eighteen tool contracts and existing production
+  regressions passed, including sanitized whole-request deadline failures with
+  no partial evidence. Production export checks passed eight privacy cases,
+  six savings cases, three fixed-expense and two historical-spending cases.
+- Initial checks caught an outdated Explain-column assertion and synthetic
+  fixtures that exhausted cash before a reported stopped period or left no cash
+  for planned investing. Corrected the expectations/fixtures without changing
+  application funding rules or weakening assertions or budgets.
+- Restored generated next-env output; dependency/build artifacts are ignored.
+  Exact tested head is recorded in the PR. Local Docker build was attempted and
+  denied at its socket; no bypass or waiver. Hosted exact-head Docker and
+  independent review remain required. Owner retains merge/deployment and #48
+  private acceptance; automation owns labels and independent-review dispatch.
+
 ## Saved annual cash funding chart and Explain evidence (#122)
 
 - Started from clean merged main `f40e3b9192e975041d7183f1d88aea1ae7f3846f`

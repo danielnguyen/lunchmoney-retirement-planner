@@ -621,6 +621,7 @@ export function buildBalanceSheetReconciliation(
 }
 
 export type AnnualChartRow = {
+  totalCashOutflow: number;
   grossCashInflow: number;
   netCashAvailable: number;
   [key: string]: string | number;
@@ -786,6 +787,7 @@ export function buildAnnualChartData(
         point.period,
       ),
       age: point.age,
+      totalCashOutflow: roundCurrency(view.outflows.essential + view.outflows.discretionary + view.outflows.liabilityCashPayment + view.outflows.oneTime + view.outflows.tax + view.outflows.contributions),
       essential: view.outflows.essential,
       discretionary: view.outflows.discretionary,
       oneTime: view.outflows.oneTime,

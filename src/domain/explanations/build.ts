@@ -1,3 +1,4 @@
+import { outflowExplainRow } from "@/src/domain/projection/outflow-evidence";
 import { fundingExplainRow } from "@/src/domain/projection/funding-evidence";
 import { liabilityExplainRow, liabilityTerms } from "@/src/domain/projection/home-liability-evidence";
 import { surplusExplainRows } from "../projection/surplus-evidence";
@@ -2053,28 +2054,9 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
           { key: "oneTime", label: "Dated events" },
           { key: "tax", label: taxLabel },
           { key: "contributions", label: "Cash-funded contributions" },
+          { key: "totalCashOutflow", label: "Total cash outflow" },
         ],
-        rows: rows.map(
-          ({
-            periodLabel,
-            contributionPhases,
-            essential,
-            discretionary,
-            liabilityCashPayment,
-            oneTime,
-            tax,
-            contributions,
-          }) => ({
-            periodLabel,
-            contributionPhases: contributionPhases || "No active contribution phase",
-            essential,
-            discretionary,
-            liabilityCashPayment,
-            oneTime,
-            tax,
-            contributions,
-          }),
-        ),
+        rows: rows.map(outflowExplainRow),
         initiallyExpanded: true,
       },
       ...scheduledExpenseSections(context),
@@ -2096,6 +2078,20 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
               row[`contribution:${account.id}`] ?? 0,
             ]),
           ),
+        })),
+      },
+      {
+        title: "Cash-funded contributions by period",
+        description: "Resolved cash-funded deposits by investment account; income-withheld deposits are excluded. Routing and reserve evidence remain in their dedicated explanations.",
+        columns: [
+          { key: "periodLabel", label: "Period" },
+          ...contributionAccounts.map((account, index) => ({ key: `account${index}`, label: account.label })),
+        ],
+        rows: context.projection.annual.map((point, i) => ({
+          periodLabel: rows[i].periodLabel,
+          ...Object.fromEntries(contributionAccounts.map((account, index) => [
+            `account${index}`, point[context.displayMode].accountContributionDetails[account.id]?.cashFunded ?? 0,
+          ])),
         })),
       },
       {
