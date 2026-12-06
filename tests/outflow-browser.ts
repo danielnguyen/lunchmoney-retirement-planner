@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -19,6 +19,9 @@ async function until<T>(read: () => Promise<T>, accepts: (v: T) => boolean): Pro
 }
 
 export async function outflowBrowser(origin: string, api: ProjectionResult) {
+  const captureDirectory = process.env.OUTFLOW_EVIDENCE_DIR;
+  const observations: Array<Record<string, unknown>> = [];
+  if (captureDirectory) await mkdir(captureDirectory, { recursive: true });
   const listener = createServer().listen(0, "127.0.0.1"); await once(listener, "listening");
   const port = (listener.address() as { port: number }).port;
   await new Promise<void>(done => listener.close(() => done()));
@@ -41,6 +44,12 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
       const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
       assert.ok(!r.exceptionDetails, "Browser evaluation succeeds"); return (r.result as { value: unknown }).value;
     };
+    const screenshot = async (name: string) => {
+      if (!captureDirectory) return;
+      const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+      await writeFile(join(captureDirectory, name), Buffer.from(shot.data as string, "base64"));
+    };
+    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     await send("Page.enable");
     await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.projections = []; const realFetch = window.fetch; window.fetch = async (...args) => { const r = await realFetch(...args); if (String(args[0]).endsWith('/api/v1/projections') && args[1]?.body) { window.projections.push({ request: JSON.parse(args[1].body), result: await r.clone().json() }); } return r; };` });
     await send("Page.navigate", { url: origin });
@@ -64,10 +73,13 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
       })()`), Boolean) as { label: string; values: string[][] };
       const chartRow = buildAnnualChartData(api.inputs, api, mode).find(r => r.periodLabel === tooltip.label)!;
       assert.ok(chartRow);
-      assert.deepEqual(Object.fromEntries(tooltip.values), Object.fromEntries([
+      const expectedTooltip = Object.fromEntries([
         ["Essential", chartRow.essential], ["Discretionary", chartRow.discretionary], ["Dated events", chartRow.oneTime],
         ["Liability payments", chartRow.liabilityCashPayment], ["Simplified retirement tax", chartRow.tax], ["Cash-funded contributions", chartRow.contributions],
-      ].map(([key, value]) => [key, money.format(Number(value))])));
+      ].map(([key, value]) => [key, money.format(Number(value))]));
+      assert.deepEqual(Object.fromEntries(tooltip.values), expectedTooltip);
+      await screenshot(`${mode}-tooltip.png`);
+      const sections: Array<Record<string, unknown>> = [];
       await evaluate(`[...document.querySelector('#annual-outflows-title').closest('article').querySelectorAll('button')].find(b => b.textContent === 'Explain').click()`);
       await until(() => evaluate('!!document.querySelector("[role=dialog]")'), Boolean);
       const baseline = await (await fetch(`${origin}/api/v1/baseline/current`)).json();
@@ -80,8 +92,20 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
           if (!section.open) section.querySelector('summary').click();
           return [...section.querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent));
         })()`);
-        assert.deepEqual(rows, section.rows.map(r => section.columns.map(c => typeof r[c.key] === "number" ? number.format(r[c.key] as number) : r[c.key])), `Every ${section.title} Explain cell matches normal API`);
+        const expected = section.rows.map(r => section.columns.map(c => typeof r[c.key] === "number" ? number.format(r[c.key] as number) : r[c.key]));
+        assert.deepEqual(rows, expected, `Every ${section.title} Explain cell matches normal API`);
+        sections.push({ title: section.title, columns: section.columns, browserRows: rows, apiRows: expected, matched: true });
+        if (captureDirectory && ["Data behind this chart", "Cash-funded contributions by period"].includes(section.title)) {
+          await evaluate(`(() => {
+            const section = [...document.querySelectorAll('.explanation-data-section')].find(e => e.querySelector('summary').textContent === ${JSON.stringify(section.title)});
+            section.scrollIntoView({ block: 'start', behavior: 'instant' });
+            const last = section.querySelector('thead th:last-child');
+            last.scrollIntoView({ block: 'nearest', inline: 'end', behavior: 'instant' });
+          })()`);
+          await screenshot(`${mode}-${section.title === "Data behind this chart" ? "total" : "cash-contributions"}.png`);
+        }
       }
+      observations.push({ mode, tooltip, apiTooltip: expectedTooltip, sections, matched: true });
       await evaluate(`document.querySelector('[aria-label="Close explanation"]').click()`);
     }
     await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Planner Config').click()`);
@@ -90,6 +114,7 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowUp", code: "ArrowUp", windowsVirtualKeyCode: 38 });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowUp", code: "ArrowUp", windowsVirtualKeyCode: 38 });
     await until(() => evaluate('window.projections.at(-1).result.annual'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.annual));
+    return { chromium: await send("Browser.getVersion"), viewport: { width: 1440, height: 1000 }, observations };
   } finally {
     ws?.close(); chrome.kill("SIGTERM"); await closed; await rm(profile, { recursive: true, force: true });
   }

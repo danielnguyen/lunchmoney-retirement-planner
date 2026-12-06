@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { buildExplanation } from "../src/domain/explanations/build";
 import type { CurrentBaseline } from "../src/domain/baseline/types";
 import assert from "node:assert/strict";
@@ -22,7 +24,7 @@ const sectionNames = { explain: "Data behind this chart", expense_rules: "Fixed 
   contributions: "Contribution phase amounts by period", cash_contributions: "Cash-funded contributions by period",
   active_funding: "Active contribution funding", contribution_phases: "Resolved contribution path" } as const;
 
-async function verify(client: Client, api: ProjectionResult, baseline: CurrentBaseline) {
+async function verify(client: Client, api: ProjectionResult, baseline: CurrentBaseline, observations?: Array<Record<string, unknown>>) {
   const safe = structuredClone(api);
   safe.inputs.accounts.forEach((account, i) => {
     account.label = `Account ${i + 1}`;
@@ -54,6 +56,7 @@ async function verify(client: Client, api: ProjectionResult, baseline: CurrentBa
         const section = doc.dataSections.find(s => s.title === sectionNames[view as keyof typeof sectionNames]);
         assert.deepEqual(rows.map(r => r.explain), section?.rows.map(r => Object.fromEntries(section.columns.map(c => [c.key, r[c.key]]))) ?? []);
       }
+      observations?.push({ view, mode, columns: first.columns, mcpRows: rows, apiMatched: true });
       if (!["expense_rules", "active_funding", "contribution_phases"].includes(view)) {
         const year = api.annual[0].calendarYear;
         assert.deepEqual((await read(client, { view, mode, fromYear: year, throughYear: year })).rows, rows.filter(r => r.year === year).slice(0, 4));
@@ -107,7 +110,8 @@ export async function verifyOutflow(origin: string, active: string, fixturePath:
       openingTaxYearBeforeProjectionMonth: { calendarYear: start.getUTCFullYear(), throughMonth: start.getUTCMonth(),
         income: { employment: 80000 * start.getUTCMonth() / 12, cpp: 0, oas: 0, pension: 0, rrspWithdrawals: 0, rrifWithdrawals: 0, otherTaxableIncome: 0 } } };
     await save();
-    const projection = await api(), first = await verify(client, projection, currentBaseline!);
+    const observations: Array<Record<string, unknown>> = [];
+    const projection = await api(), first = await verify(client, projection, currentBaseline!, observations);
     assert.ok(projection.annual.some(p => p.tax.mode === "canadian_annual" && p.tax.fullAnnualTax.totals.totalTax > p.nominal.outflows.tax));
     assert.ok(projection.annual.some(p => p.nominal.outflows.oneTime > 0));
     assert.ok(projection.annual.some(p => p.nominal.outflows.liabilityLumpSumPrincipal > 0));
@@ -117,7 +121,7 @@ export async function verifyOutflow(origin: string, active: string, fixturePath:
     assert.ok(projection.annual.some(p => p.nominal.withdrawals.total > 0 && p.nominal.outflows.tax > 0));
     assert.ok(projection.annual.some(p => p.employmentPhaseLabels.length === 2));
     assert.ok(first.nextOffset);
-    await outflowBrowser(origin, projection);
+    const browser = await outflowBrowser(origin, projection);
     assert.deepEqual(await read(client, { view: "annual" }), first, "Temporary browser edits leave saved MCP unchanged");
     assert.equal(await readFile(active, "utf8"), stringify(config));
     config.transactionTrailingMonths = 6; await save();
@@ -134,6 +138,17 @@ export async function verifyOutflow(origin: string, active: string, fixturePath:
     const stopped = await verify(client, await api(), currentBaseline!);
     assert.equal(stopped.completion, "stopped_unfunded_liability");
     assert.equal(stopped.rows.at(-1)?.periodStatus, "stopped_incomplete");
+    if (process.env.OUTFLOW_EVIDENCE_DIR) {
+      await writeFile(join(process.env.OUTFLOW_EVIDENCE_DIR, "comparison.json"), JSON.stringify({
+        dataset: "Synthetic fixture from tests/outflow-evidence-http.ts; no personal inputs",
+        sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+        buildId: (await readFile(".next/BUILD_ID", "utf8")).trim(),
+        capturedAt: new Date().toISOString(),
+        browserMatchesOrdinaryApi: true, temporaryBrowserChangesLeaveSavedMcpAndFileUnchanged: true,
+        flatAndAnnualTaxPassed: true, stoppedPeriodPassed: true,
+        browser, mcp: observations,
+      }, null, 2) + "\n");
+    }
     console.log("PASS: outflow production Chromium tooltip/Explain and API/MCP parity in both bases; scheduled bills, dated outflow, principal/interest/lump sums, both contribution funding types and tax modes, partial/stopped periods, pagination, changed source/selectors, privacy and browser isolation.");
   } finally { await writeFile(active, original); await writeFile(fixturePath, originalFixture); }
 }
