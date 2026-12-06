@@ -58,6 +58,8 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
     for (const mode of ["real", "nominal"] as const) {
       await evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent.trim() === '${mode === "real" ? "Adjusted for inflation" : "Future dollar amounts"}').click()`);
       await until(() => evaluate(`document.querySelector('[aria-label="Dollar display"] button:nth-child(${mode === "real" ? 1 : 2})').getAttribute('aria-pressed')`), v => v === "true");
+      // Let Recharts finish its 1.5-second transition before retaining a frame.
+      if (captureDirectory) await new Promise(resolve => setTimeout(resolve, 1800));
       await evaluate(`document.querySelector('[aria-labelledby="annual-outflows-title"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
       const point = await evaluate(`(() => {
         const chart = document.querySelector('[aria-labelledby="annual-outflows-title"]');
@@ -99,8 +101,8 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
           await evaluate(`(() => {
             const section = [...document.querySelectorAll('.explanation-data-section')].find(e => e.querySelector('summary').textContent === ${JSON.stringify(section.title)});
             section.scrollIntoView({ block: 'start', behavior: 'instant' });
-            const last = section.querySelector('thead th:last-child');
-            last.scrollIntoView({ block: 'nearest', inline: 'end', behavior: 'instant' });
+            const cell = section.querySelector(${JSON.stringify(section.title === 'Data behind this chart' ? 'thead th:last-child' : 'thead th:first-child')});
+            cell.scrollIntoView({ block: 'nearest', inline: ${JSON.stringify(section.title === 'Data behind this chart' ? 'end' : 'start')}, behavior: 'instant' });
           })()`);
           await screenshot(`${mode}-${section.title === "Data behind this chart" ? "total" : "cash-contributions"}.png`);
         }
