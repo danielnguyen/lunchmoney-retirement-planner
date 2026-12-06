@@ -6,6 +6,7 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Current-table CSV downloads (#132)
 
+- Draft [PR #134](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/134).
 - Implementation on `openhands/issue-132`, based on `d3774e9fe02b7eec7c5c5da238f5d77e524e6ef7`.
 - One shared client-side component supplies a native CSV action at all 16 table
   render sites, including every Explain data section. Downloads read current
