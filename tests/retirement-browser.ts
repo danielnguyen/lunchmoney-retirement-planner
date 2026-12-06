@@ -106,8 +106,14 @@ export async function retirementBrowser(origin: string, api: ProjectionResult, r
     observations.push({ view: "readiness", cards });
     if (temporary) {
       await until(() => evaluate(`!![...document.querySelectorAll('button')].find(b => b.textContent === 'Use Synthetic temporary career across planner views' && !b.disabled)`), Boolean);
+      const beforeEdit = await evaluate('window.projections.filter(p => p.request.scenarioComparison).length');
+      await evaluate(`(() => { document.querySelector('.comparison-panel details').open = true; const input = [...document.querySelectorAll('.comparison-cards > fieldset label')].find(l => l.textContent.startsWith('Annual net cash after payroll')).querySelector('input'); input.focus(); input.select(); })()`);
+      await send("Input.insertText", { text: "47213" });
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+      await until(() => evaluate(`window.projections.filter(p => p.request.scenarioComparison).length > ${beforeEdit} && !![...document.querySelectorAll('button')].find(b => b.textContent === 'Use Synthetic temporary career across planner views' && !b.disabled)`), Boolean);
       await click("Use Synthetic temporary career across planner views");
-      await until(() => evaluate(`!!document.querySelector('[aria-label="Temporary plan"]')`), Boolean);
+      await until(() => evaluate(`document.querySelector('[aria-label="Temporary plan"]')?.textContent.includes('Temporary browser edits')`), Boolean);
       await until(() => evaluate('window.projections.findLast(p => !p.request.retirementReadiness && !p.request.scenarioComparison)?.result.annual'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.annual));
       await evaluate(`document.querySelector('[aria-label="Temporary plan"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
       await screenshot(`${scenario}-temporary-career.png`);
@@ -120,7 +126,7 @@ export async function retirementBrowser(origin: string, api: ProjectionResult, r
       await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowUp", code: "ArrowUp", windowsVirtualKeyCode: 38 });
       await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowUp", code: "ArrowUp", windowsVirtualKeyCode: 38 });
       await until(() => evaluate('window.projections.at(-1).result.annual'), v => !!v && JSON.stringify(v) !== JSON.stringify(api.annual));
-      observations.push({ temporaryCareerAndControlChangedBrowser: true });
+      observations.push({ unsavedCareerEditAndControlChangedBrowser: true });
     }
     return { chromium: await send("Browser.getVersion"), viewport: { width: 1440, height: 1200 }, observations };
   } finally {
