@@ -54,6 +54,9 @@ Public tracking must remain generic and must not contain private financial value
   review dispatch and labels; merge/deployment and #48 acceptance remain
   owner-controlled.
 
+- Delivery: [draft PR #129](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/129).
+  Current-head hosted checks and independent review are tracked on that PR.
+
 | Synthetic browser evidence | Capture |
 |---|---|
 | Saved outlook, today's dollars | [Outlook](../docs/screenshots/issue-128/funded-real-outlook.png) |
