@@ -30,6 +30,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 async function main() {
+const outflowOnly = process.argv.includes("--outflow-only");
 const spendingOnly = process.argv.includes("--spending-only");
 const decisionOnly = process.argv.includes("--decision-only");
 const retirementOnly = process.argv.includes("--retirement-only");
@@ -129,6 +130,7 @@ try {
       while (list.nextCursor) { const page = await client.listTools({ cursor: list.nextCursor }); list.tools.push(...page.tools); list.nextCursor = page.nextCursor; }
       assert.equal(list.tools.length, 20);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
+      if (outflowOnly) { await verifyOutflow(origin, active, fixturePath, client); return; }
       if (spendingOnly) { await decisionBrowser(origin, async () => {}, "spending"); return; }
       if (decisionOnly) { await verifyDecisions(origin, active, fixturePath, client); return; }
       if (retirementOnly) { await verifyRetirement(origin, active, fixturePath, client); return; }
@@ -355,6 +357,7 @@ try {
       assert.equal(failed.isError, true); assert.ok(JSON.stringify(failed).includes("Lunch Money connection")); assert.ok(!JSON.stringify(failed).includes("synthetic-private"));
     } finally { await client.close(); }
   });
+  if (outflowOnly) { console.log("PASS: focused production cash sources/uses, browser, CSV and MCP regression."); return; }
   if (spendingOnly) { console.log("PASS: production monthly spending comparison, both bases, temporary edit and CSV."); return; }
   if (decisionOnly) { console.log("PASS: focused production decision evidence capture."); return; }
   if (retirementOnly) { console.log("PASS: focused production retirement evidence capture."); return; }

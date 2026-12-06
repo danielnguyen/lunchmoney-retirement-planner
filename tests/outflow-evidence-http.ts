@@ -101,6 +101,11 @@ export async function verifyOutflow(origin: string, active: string, fixturePath:
     config.futureEvents = [{ id: "synthetic-private-receipt", label: "synthetic-private-receipt", calendarYear: 2028, month: 9, amountToday: 1234, direction: "outflow" }, { id: "synthetic-private-bill", label: "synthetic-private-bill", direction: "outflow", amountNominal: 100, schedule: { cadence: "monthly", firstDate: "2026-12-31", endDate: "2030-02-28" } }];
     config.accountMappings["manual:synthetic-primary-mortgage"].liability.lumpSumPayments = [{ date: "2028-02-01", amount: 1000 }];
     fixture.accounts.forEach((a: { id: string; to_base: number }) => { a.to_base = a.id === "synthetic-primary-mortgage" ? 200000 : 100000; });
+    config.accountMappings["manual:synthetic-other-loan"] = {
+      ...structuredClone(config.accountMappings["manual:synthetic-primary-mortgage"]), roles: [],
+      liability: { mode: "payoff_at_projection_start", historicalPayment: { mode: "already_excluded_or_transfer" } },
+    };
+    fixture.accounts.push({ ...fixture.accounts.find((a: { id: string }) => a.id === "synthetic-primary-mortgage"), id: "synthetic-other-loan", to_base: 2000 });
     fixture.transactions.find((t: { id: number }) => t.id === 101).to_base = 72000;
     await save();
     const flat = await api();
@@ -129,6 +134,8 @@ export async function verifyOutflow(origin: string, active: string, fixturePath:
     config.transactionTrailingMonths = 12;
     fixture.accounts[0].to_base += 1; await save();
     assert.equal((await client.callTool({ name: "saved_outflow_evidence", arguments: { view: "annual", offset: 4, evidenceFingerprint: first.evidenceFingerprint } })).isError, true);
+    delete config.accountMappings["manual:synthetic-other-loan"];
+    fixture.accounts = fixture.accounts.filter((a: { id: string }) => a.id !== "synthetic-other-loan");
     config.savingsPolicy.personalInvesting.phases = [];
     config.savingsPolicy.workplaceRrsp.phases = [];
     config.retirementAge = 64 + 1 / 12;

@@ -4,6 +4,38 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Aligned annual cash sources and essential needs (#137)
+
+- Started from clean main `6abff514590a4faabc072999ab6102d9ace2192a` on
+  `openhands/issue-137`, with no competing open PR. Verified live issue SHA-256
+  `88c7fda17f46f32b767dab99b1668fa51e2e89eb6460937e8d248ed5c08fbb1c`.
+  Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and OpenHands integration
+  at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; planner AGENTS, roadmap,
+  implementation index, architecture, #133 and #122/#124/#126 prior art.
+- Scope: existing dashboard/presentation/Explain, relevant synthetic tests and
+  acceptance harness, architecture and this index. No forecast formulas, schemas,
+  configuration, dependencies, integrations, MCP tools or export allowlist changes.
+  #48, #90, private financial acceptance and owner deployment remain separate.
+- The funding and outflow views share a selectable period, exact dates, partial
+  status and dollar basis from the active projection. Summary CSVs retain rendered
+  cells. Deposited pay, withdrawals, additional tax and income-withheld saving are
+  distinct. The essential subtotal includes required primary-mortgage cash; its
+  interest/principal, voluntary principal and other debt are separate included
+  details, not additional outflows. Explain reuses the same labels and values.
+- Supported-value limitation: annual per-loan real schedules use period-end
+  conversion, while real cash totals use monthly conversion. With inflation and
+  mortgage payments, the mortgage cash breakdown/essential subtotal is explicitly
+  unavailable in today's dollars; nominal values reconcile to the schedules.
+  Absent/paid-off mortgages still show consumption alone. Existing aggregate
+  liability payments and cash totals remain available in both bases.
+- Validation: all 1,250 tests across 77 files passed (`npm test -- --maxWorkers=2`),
+  along with typecheck, lint, build, Compose and production export/privacy. The first focused
+  Chromium/API/MCP run passed both bases, temporary edits, CSV and regression
+  checks. Mobile capture inspection prompted scoped summary wrapping; final
+  capture results follow below. Local Docker build was attempted
+  and denied socket access; hosted exact-head Docker and independent review remain
+  required. No waiver, merge or deployment is claimed.
+
 ## Observed and projected monthly spending (#135)
 
 - Started from clean main `6eefe1da641c09c1dade750c35f7316776a4e80e` on

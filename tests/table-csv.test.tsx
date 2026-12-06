@@ -71,6 +71,6 @@ describe("table CSV", () => {
       const count = (text.match(/<DownloadableTable\b/g) ?? []).length;
       if (count) counts[file] = count;
     }
-    expect(counts).toEqual({ "career-fire.tsx": 1, "employment-income.tsx": 1, "explanations.tsx": 1, "fire-milestones.tsx": 2, "planner-dashboard.tsx": 5, "risk-resilience.tsx": 3, "scenario-comparison.tsx": 3, "spending-capacity.tsx": 1 });
+    expect(counts).toEqual({ "career-fire.tsx": 1, "employment-income.tsx": 1, "explanations.tsx": 1, "fire-milestones.tsx": 2, "planner-dashboard.tsx": 7, "risk-resilience.tsx": 3, "scenario-comparison.tsx": 3, "spending-capacity.tsx": 1 });
   });
 });

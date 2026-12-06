@@ -1,4 +1,4 @@
-import { outflowExplainRow } from "@/src/domain/projection/outflow-evidence";
+import { cashNeedsColumns, cashNeedsExplainRow, outflowExplainRow } from "@/src/domain/projection/outflow-evidence";
 import { fundingExplainRow } from "@/src/domain/projection/funding-evidence";
 import { liabilityExplainRow, liabilityTerms } from "@/src/domain/projection/home-liability-evidence";
 import { surplusExplainRows } from "../projection/surplus-evidence";
@@ -2058,6 +2058,12 @@ function outflowChartDocument(context: ExplanationContext): ExplanationDocument 
         ],
         rows: rows.map(outflowExplainRow),
         initiallyExpanded: true,
+      },
+      {
+        title: "Essential cash needs and other uses",
+        description: "Required primary-mortgage interest and principal come from its resolved schedule. Included amounts and the essential subtotal are not additional outflows. Other liability payments include their regular and lump-sum payments. With inflation, today-dollar mortgage breakdowns are unavailable because per-loan schedules use period-end conversion and cash flows use monthly conversion; select nominal dollars.",
+        columns: [{ key: "periodLabel", label: "Period" }, ...cashNeedsColumns],
+        rows: rows.map(cashNeedsExplainRow),
       },
       ...scheduledExpenseSections(context),
       {

@@ -1,5 +1,7 @@
 "use client";
 
+import { cashNeedsColumns } from "@/src/domain/projection/outflow-evidence";
+
 import { DownloadableTable } from "./downloadable-table";
 
 import { formatOverviewDate, formatOverviewMonth, wholeDollarComparison, formatPersonalTargetComparison, formatCalculatedMinimumComparison, retirementSavingsDurationLabel, formatProjectedAge } from "@/src/domain/projection/outlook-presentation";
@@ -1152,6 +1154,7 @@ export function PlannerDashboard() {
   } | null>(null);
   const [overrides, setOverrides] = useState<Overrides>({});
   const [mode, setMode] = useState<DisplayMode>("real");
+  const [cashFlowYear, setCashFlowYear] = useState<number | null>(null);
   const [allocationYear, setAllocationYear] = useState<number | null>(null);
   const [exportStatus, setExportStatus] = useState("");
   const [fireResult, setFireResult] = useState<{ key: string; result: FireMilestoneResult | null } | null>(null);
@@ -1603,6 +1606,9 @@ export function PlannerDashboard() {
 
   const spendingComparison = projection ? buildSpendingComparison(baseline, projection, mode) : [];
   const chartData = projection ? buildAnnualChartData(inputs, projection, mode) : [];
+  const cashFlowRow = chartData.find((row) => row.year === cashFlowYear) ?? chartData[0];
+  const cashFlowPoint = projection?.annual.find((point) => point.calendarYear === cashFlowRow?.year);
+  const cashFlowPeriod = cashFlowPoint ? `${cashFlowPoint.period.startDate} to ${cashFlowPoint.period.endDate}${cashFlowPoint.period.status === "partial_period" ? " · partial period" : ""}${cashFlowPoint.rrif.periodStatus === "stopped_incomplete" ? " · projection stopped" : ""}` : "";
   const ledgerData = projection ? buildAnnualLedgerData(inputs, projection, mode) : [];
   const showPersonalSavingLedger = hasPersonalSavingLedger(inputs);
   const ledgerColumns = visibleLedgerColumns(inputs);
@@ -2124,7 +2130,26 @@ export function PlannerDashboard() {
                   title="How each year is funded"
                   onExplain={openExplanation}
                 />
-                <p>Gross inflow includes withdrawals of existing savings and net deposited employment cash. Net available deducts modeled taxes, including OAS recovery; debt payments, events and contributions still need funding. Mandatory RRIF payouts may exceed consumption and leave retained or reinvested cash.</p>
+                <p>Compare total cash sources with total cash outflow for the same period below. Employment is deposited pay: embedded payroll tax and income-withheld saving have already been removed. Additional cash tax appears once in outflow; the after-tax line is a separate reference. Withdrawals move existing assets into the cash budget.</p>
+                {cashFlowRow && <>
+                  <label>Cash-flow period <select aria-label="Cash-flow period" value={cashFlowRow.year} onChange={(event) => setCashFlowYear(Number(event.target.value))}>
+                    {chartData.map((row) => <option key={row.year} value={row.year}>{row.periodLabel}</option>)}
+                  </select></label>
+                  <div className="table-shell cash-flow-summary">
+                    <DownloadableTable id="cash-sources-summary" name="Selected period cash sources" filename="cash-sources" className="plan-detail-table">
+                      <caption>Cash sources · {cashFlowPeriod} · {mode === "real" ? "today’s dollars" : "nominal dollars"} · active scenario</caption>
+                      <thead><tr><th>Source</th><th>Amount</th></tr></thead>
+                      <tbody>{[
+                        ["Deposited employment income", cashFlowRow.employmentNetCash],
+                        ["CPP", cashFlowRow.cpp], ["OAS", cashFlowRow.oas], ["Pension", cashFlowRow.pension],
+                        ["Other external inflows", cashFlowRow.otherIncome],
+                        ["Cash withdrawals", cashFlowRow.cashWithdrawal], ["Non-registered withdrawals", cashFlowRow.nonRegisteredWithdrawal],
+                        ["RRSP / RRIF withdrawals", cashFlowRow.rrspWithdrawal], ["TFSA withdrawals", cashFlowRow.tfsaWithdrawal],
+                        ["Total cash sources", cashFlowRow.grossCashInflow],
+                      ].map(([label, amount]) => <tr key={label}><th>{label}</th><td>{exactCurrency.format(Number(amount))}</td></tr>)}</tbody>
+                    </DownloadableTable>
+                  </div>
+                </>}
                 {projection.drawdownComparison && <div className="plan-detail-table-shell">
                   <p>{projection.drawdownComparison.description}</p>
                   <DownloadableTable filename="withdrawal-comparison" name="Retirement withdrawal comparison" className="plan-detail-table"><caption>Retirement withdrawal comparison (today’s dollars)</caption>
@@ -2181,6 +2206,16 @@ export function PlannerDashboard() {
                   title="Spending, liability payments, taxes, and contributions"
                   onExplain={openExplanation}
                 />
+                <p>Essential cash needs include consumption and the required primary-mortgage payment. The subtotal and its interest/principal detail are included in total outflow, not added again. Principal repays debt; saving and transfers are not consumption. Other liability payments include regular and lump-sum payments.</p>
+                {mode === "real" && inputs.annualInflation !== 0 && inputs.liabilities.some((liability) => liability.role === "primary_mortgage") && <p>Mortgage cash breakdowns are unavailable in today’s dollars while payments remain: per-loan schedules use period-end conversion, while cash flows use monthly conversion. Select Future dollar amounts for the mortgage subtotal. Total liability payments and cash outflow remain available below.</p>}
+                {cashFlowRow && <div className="table-shell cash-flow-summary">
+                  <DownloadableTable id="cash-uses-summary" name="Selected period cash uses" filename="cash-uses" className="plan-detail-table">
+                    <caption>Cash uses · {cashFlowPeriod} · {mode === "real" ? "today’s dollars" : "nominal dollars"} · active scenario</caption>
+                    <thead><tr><th>Use or included subtotal</th><th>Amount</th></tr></thead>
+                    <tbody>{cashNeedsColumns.map(({ key, label }) => <tr key={key}><th>{label}</th><td>{typeof cashFlowRow[key] === "number" ? exactCurrency.format(cashFlowRow[key]) : cashFlowRow[key]}</td></tr>)}</tbody>
+                  </DownloadableTable>
+                  <p>Income-withheld saving: {exactCurrency.format(cashFlowRow.incomeWithheldContributions)} (already excluded from deposited pay; not an additional cash use). Cash sources less outflow: {exactCurrency.format(cashFlowRow.grossCashInflow - cashFlowRow.totalCashOutflow)}. Retained cash stays in accounts; it is not consumption.</p>
+                </div>}
                 <figure className="chart-shell medium" aria-labelledby="annual-outflows-title">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
@@ -2198,7 +2233,7 @@ export function PlannerDashboard() {
                       <Bar dataKey="discretionary" name="Discretionary" stackId="outflow" fill={chartColors.violet} />
                       <Bar dataKey="oneTime" name="Dated events" stackId="outflow" fill={chartColors.coral} />
                       <Bar dataKey="liabilityCashPayment" name="Liability payments" stackId="outflow" fill={chartColors.slate} />
-                      <Bar dataKey="tax" name="Simplified retirement tax" stackId="outflow" fill={chartColors.red} />
+                      <Bar dataKey="tax" name="Additional cash tax" stackId="outflow" fill={chartColors.red} />
                       <Bar dataKey="contributions" name="Cash-funded contributions" stackId="outflow" fill={chartColors.mint} />
                     </BarChart>
                   </ResponsiveContainer>

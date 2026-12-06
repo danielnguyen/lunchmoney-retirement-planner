@@ -633,6 +633,12 @@ export type AnnualChartRow = {
   discretionary: number;
   oneTime: number;
   tax: number;
+  requiredMortgagePayment: number | string;
+  requiredMortgageInterest: number | string;
+  requiredMortgagePrincipal: number | string;
+  mortgageLumpSumPrincipal: number | string;
+  otherLiabilityCashPayment: number | string;
+  essentialCashNeeds: number | string;
   liabilityCashPayment: number;
   liabilityInterest: number;
   liabilityPrincipal: number;
@@ -778,7 +784,24 @@ export function buildAnnualChartData(
 ): AnnualChartRow[] {
   return projection.annual.map((point) => {
     const view = point[mode];
+    const mortgage = inputs.liabilities.find((liability) => liability.role === "primary_mortgage");
+    const mortgageSchedule = mortgage ? view.liabilitySchedules[mortgage.id] : undefined;
+    // Annual per-loan real schedules are period-end conversions, whereas real
+    // cash flows are converted monthly. Do not allocate that difference to another loan.
+    const mortgageHasNoPayment = !mortgage || (mortgageSchedule !== undefined &&
+      mortgageSchedule.regularPayment === 0 && mortgageSchedule.lumpSumPrincipal === 0);
+    const mortgageCashAvailable = mortgageHasNoPayment || (mortgageSchedule !== undefined &&
+      (mode === "nominal" || inputs.annualInflation === 0));
+    const unavailable = "Unavailable — use nominal dollars";
+    const requiredMortgagePayment = mortgageSchedule?.regularPayment ?? 0;
+    const mortgageLumpSumPrincipal = mortgageSchedule?.lumpSumPrincipal ?? 0;
     return {
+      requiredMortgagePayment: mortgageCashAvailable ? requiredMortgagePayment : unavailable,
+      requiredMortgageInterest: mortgageCashAvailable ? (mortgageSchedule?.interest ?? 0) : unavailable,
+      requiredMortgagePrincipal: mortgageCashAvailable ? (mortgageSchedule?.principal ?? 0) : unavailable,
+      mortgageLumpSumPrincipal: mortgageCashAvailable ? mortgageLumpSumPrincipal : unavailable,
+      otherLiabilityCashPayment: mortgageCashAvailable ? roundCurrency(view.outflows.liabilityCashPayment - requiredMortgagePayment - mortgageLumpSumPrincipal) : unavailable,
+      essentialCashNeeds: mortgageCashAvailable ? roundCurrency(view.outflows.essential + requiredMortgagePayment) : unavailable,
       grossCashInflow: roundCurrency(view.income.total + view.withdrawals.total),
       netCashAvailable: roundCurrency(view.income.total + view.withdrawals.total - view.outflows.tax),
       year: point.calendarYear,
