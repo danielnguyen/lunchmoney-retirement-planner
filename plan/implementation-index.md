@@ -4,6 +4,102 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved annual cash-outflow chart and Explain evidence (#124)
+
+- Started from clean merged main `68520a7be2a38898b87d1c3b84b3917358f417c7`
+  on `openhands/issue-124`, with no competing open PR. Accepted issue SHA-256:
+  `421946ef8cae94b531ddfd7f7822a8bc0d5052c734c23b882a70d01eb8f15d33`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 evidence plan, #122 prior art and #48 boundaries.
+- Scope: existing outflow chart/Explain presentation, read-only MCP adapter and
+  catalog, focused synthetic unit and production browser/API/MCP tests,
+  architecture and this index. No formulas, schemas, configuration, chart design,
+  dependencies, workflows, integrations, deployment, #48 acceptance or #90 changes.
+  Required validation remains tests, typecheck, lint, build, Docker, Compose,
+  production Chromium/API/MCP and export privacy.
+- `saved_outflow_evidence` returns annual chart components, their displayed sum,
+  period dates/status, principal/interest and withheld-contribution distinctions,
+  or shared supporting Explain cells. Four-row pages bind source and selectors.
+  Account/event/phase aliases replace private labels before projection; IDs stay
+  internal. Scheduled bills retain both resolved dollar bases; phase evidence
+  preserves baseline funding type and start-inclusive/end-exclusive boundaries.
+  A shared cash-funded account table distinguishes those deposits from the
+  existing all-deposit table. Existing registered-room, reserve, liability and
+  tax evidence remain authoritative for their overlapping detailed bridges.
+- Validation: all 1,199 tests across 73 files, typecheck, lint, production build,
+  Compose and diff checks passed. Production Chromium outflow tooltip and every
+  Explain cell matched ordinary API/MCP in both dollar bases. HTTP evidence covers
+  recurring bills, one-time outflows, regular/lump-sum principal and interest,
+  both tax modes, cash-funded and withheld deposits, partial/stopped periods,
+  unavailable ranges, paging, changed selectors/sources, privacy and temporary
+  browser isolation. All eighteen tool contracts and existing production
+  regressions passed, including sanitized whole-request deadline failures with
+  no partial evidence. Production export checks passed eight privacy cases,
+  six savings cases, three fixed-expense and two historical-spending cases.
+- Initial checks caught an outdated Explain-column assertion and synthetic
+  fixtures that exhausted cash before a reported stopped period or left no cash
+  for planned investing. Corrected the expectations/fixtures without changing
+  application funding rules or weakening assertions or budgets.
+- Restored generated next-env output; dependency/build artifacts are ignored.
+  Exact tested head is recorded in the PR. Local Docker build was attempted and
+  denied at its socket; no bypass or waiver. Hosted exact-head Docker and
+  independent review remain required. Owner retains merge/deployment and #48
+  private acceptance; automation owns labels and independent-review dispatch.
+
+### PR #125 retained browser evidence
+
+- Recovered clean `990495543abf79f6b59f4a4909bd5dc1210bd76a` and read the current
+  review, discussion, inline comments and checks. Review `6207674558` found no
+  demonstrated code defect; its outstanding finding was missing retained live
+  evidence. There were no inline comments or failing checks. Hosted CI
+  `47593672693` and Docker `47593672608` passed on that reviewed head. Shared
+  policy remains at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`.
+- Extended only the existing outflow test harness to retain opt-in production
+  Chromium screenshots and observed browser/API/MCP data. No application,
+  financial, privacy-boundary or workflow change. The capture waits for chart
+  animation, scrolls to the total column and preserves the cash table's period
+  column. Existing assertions and time budgets remain unchanged.
+- Reproduce after `npm run build` with
+  `OUTFLOW_EVIDENCE_DIR=docs/screenshots/issue-124 node --import tsx tests/mcp-http.ts`.
+  The JSON records the source commit, build ID, Chromium version, viewport,
+  rendered tooltip/cells, API expectations and paginated MCP rows. Synthetic
+  `synthetic-private-*` labels deliberately exercise MCP redaction; they are
+  artificial fixture labels, not personal data. No full configuration or
+  credentials are retained.
+
+| Live capture | Today's dollars | Nominal dollars |
+|---|---|---|
+| Outflow tooltip | [Capture](../docs/screenshots/issue-124/real-tooltip.png) | [Capture](../docs/screenshots/issue-124/nominal-tooltip.png) |
+| Explain total column | [Capture](../docs/screenshots/issue-124/real-total.png) | [Capture](../docs/screenshots/issue-124/nominal-total.png) |
+| Cash-funded account table | [Capture](../docs/screenshots/issue-124/real-cash-contributions.png) | [Capture](../docs/screenshots/issue-124/nominal-cash-contributions.png) |
+
+[Observed browser/API/MCP comparisons](../docs/screenshots/issue-124/comparison.json)
+retain every cell, including columns outside the horizontally scrolled captures.
+Captures were generated at `46fb333893e0ce2f33d48033e6b49b6eaf25719e`;
+application code is identical to reviewed `9904955`. The following commit only
+retains these artifacts and this index. All six screenshots were visually checked.
+The 2028 total is 134,134.34 in today's dollars and 138,624.84 nominal;
+the JSON reconciles the tooltip, complete Explain cells and all 16 MCP view/basis
+comparisons, with private synthetic labels absent from MCP rows.
+
+Revision validation:
+
+- `npm test`: all 1,199 tests in 73 files passed in isolation. An earlier run
+  overlapping build/browser work timed out in one existing dashboard test;
+  no assertions or test timeout were changed.
+- Typecheck, lint, production build, Compose configuration and diff checks passed.
+- Full production MCP/Chromium HTTP suite passed at `c8294ca`, including all
+  eighteen tools and sanitized deadline failures. After the screenshot-only
+  timing/scroll refinement, the capture run at `46fb333` passed outflow, funding
+  and home/liability checks, then was terminated with exit 143 before the
+  remaining regressions finished. It is not recorded as a second full-suite pass.
+- Export HTTP passed eight privacy, six savings, three fixed-expense and two
+  historical-spending cases.
+- Local Docker build was denied socket access; no bypass or waiver. Original-head
+  hosted Docker and CI passed; hosted checks and independent review must evaluate
+  the revised head before merge. Automation retains review dispatch and labels.
+
 ## Saved annual cash funding chart and Explain evidence (#122)
 
 - Started from clean merged main `f40e3b9192e975041d7183f1d88aea1ae7f3846f`

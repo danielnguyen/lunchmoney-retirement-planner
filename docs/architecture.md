@@ -1133,6 +1133,46 @@ with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
 
+### Saved annual cash outflow evidence (#124)
+
+`saved_outflow_evidence` exposes the six existing annual chart components and
+shared Explain cells, with `totalCashOutflow` summing those displayed components.
+It preserves non-debt consumption, full liability cash payment, dated events,
+recognized chart tax and cash-funded deposits. Annual rows also expose regular
+principal, interest, lump-sum principal and income-withheld deposits separately;
+none is added again to the total. Required outflow and unmet amounts come from
+the projection. Component rounding can differ from the independently rounded
+required total; the existing full-projection reconciliation is returned unchanged.
+No financial calculation, chart design or schema is changed.
+
+Views `annual`, `explain`, `expense_payments`, `contributions` and
+`cash_contributions` accept inclusive year bounds and real/default or nominal CAD.
+`contributions` retains the existing Explain table of all account deposits;
+`cash_contributions` shares a new Explain table of resolved cash-funded account
+amounts. Income-withheld deposits remain excluded from outflow. `expense_rules`,
+`active_funding` and `contribution_phases` describe configuration and reject year
+filters. Rules use nominal amounts, payments retain both engine-resolved dollar
+bases, and phase amounts are monthly today's dollars with formatted annual
+indexing. Active funding describes the baseline age, and resolved phase boundaries
+are start-inclusive/end-exclusive. These units do not change with the display mode.
+Scheduled occurrences describe modeled obligations, not observed payments.
+
+The adapter selects only visible columns from the normal explanation builder.
+Cloned labels become ordered account/event and per-account phase aliases before
+projection, including duplicate labels. Raw IDs stay internal. Four-row pages
+bind saved inputs, source window, view, basis and year selectors with the existing
+fingerprint convention. Period dates and partial/stopped statuses are preserved;
+missing evidence returns no rows. The HTTP boundary retains authorization,
+deadline and response-size checks. Temporary browser overrides are excluded.
+Use existing registered-room, reserve, liability and annual-tax tools for their
+respective detailed bridges; this tool does not reconstruct them.
+
+Synthetic tests compare ordinary API/chart/Explain with MCP in both bases and
+production Chromium tooltip and every Explain cell. HTTP cases exercise both tax
+modes, dated recurring and one-time costs, debt principal/interest/lump sums,
+contribution funding types, partial/stopped periods, unavailable ranges,
+continuation/source/selector changes, privacy, deadlines and browser isolation.
+
 ### Saved annual cash funding evidence (#122)
 
 `saved_funding_evidence` exposes `annual` chart flows or `explain` cells from

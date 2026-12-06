@@ -1,0 +1,5073 @@
+{
+  "dataset": "Synthetic fixture from tests/outflow-evidence-http.ts; no personal inputs",
+  "sourceCommit": "46fb333893e0ce2f33d48033e6b49b6eaf25719e",
+  "buildId": "PD_gwNsypuXVWM6CQTy1Z",
+  "capturedAt": "2026-12-06T02:29:33.845Z",
+  "browserMatchesOrdinaryApi": true,
+  "temporaryBrowserChangesLeaveSavedMcpAndFileUnchanged": true,
+  "flatAndAnnualTaxPassed": true,
+  "stoppedPeriodPassed": true,
+  "browser": {
+    "chromium": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/155.0.8059.79",
+      "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "jsVersion": "15.5.35.23"
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "observations": [
+      {
+        "mode": "real",
+        "tooltip": {
+          "label": "2028",
+          "values": [
+            [
+              "Cash-funded contributions",
+              "$18,515"
+            ],
+            [
+              "Dated events",
+              "$2,394"
+            ],
+            [
+              "Discretionary",
+              "$25"
+            ],
+            [
+              "Essential",
+              "$72,040"
+            ],
+            [
+              "Liability payments",
+              "$31,137"
+            ],
+            [
+              "Simplified retirement tax",
+              "$10,024"
+            ]
+          ]
+        },
+        "apiTooltip": {
+          "Essential": "$72,040",
+          "Discretionary": "$25",
+          "Dated events": "$2,394",
+          "Liability payments": "$31,137",
+          "Simplified retirement tax": "$10,024",
+          "Cash-funded contributions": "$18,515"
+        },
+        "sections": [
+          {
+            "title": "Series calculations",
+            "columns": [
+              {
+                "key": "series",
+                "label": "Series"
+              },
+              {
+                "key": "calculation",
+                "label": "How it is calculated"
+              }
+            ],
+            "browserRows": [
+              [
+                "Essential spending",
+                "Active monthly essential spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Discretionary spending",
+                "Active monthly discretionary spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Dated events",
+                "Configured outflow events assigned to the period containing their date."
+              ],
+              [
+                "Liability payments",
+                "Regular principal-and-interest payments plus dated lump-sum principal from the resolved liability schedules."
+              ],
+              [
+                "Projection-funded annual tax",
+                "Monthly increments in the annual federal/Ontario liability created by projection-modelled benefits, pensions, and taxable registered withdrawals."
+              ],
+              [
+                "Cash-funded contributions",
+                "Cash-funded monthly contributions prorated for the period; income-withheld contributions are excluded."
+              ]
+            ],
+            "apiRows": [
+              [
+                "Essential spending",
+                "Active monthly essential spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Discretionary spending",
+                "Active monthly discretionary spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Dated events",
+                "Configured outflow events assigned to the period containing their date."
+              ],
+              [
+                "Liability payments",
+                "Regular principal-and-interest payments plus dated lump-sum principal from the resolved liability schedules."
+              ],
+              [
+                "Projection-funded annual tax",
+                "Monthly increments in the annual federal/Ontario liability created by projection-modelled benefits, pensions, and taxable registered withdrawals."
+              ],
+              [
+                "Cash-funded contributions",
+                "Cash-funded monthly contributions prorated for the period; income-withheld contributions are excluded."
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Data behind this chart",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "contributionPhases",
+                "label": "Active contribution phases"
+              },
+              {
+                "key": "essential",
+                "label": "Essential"
+              },
+              {
+                "key": "discretionary",
+                "label": "Discretionary"
+              },
+              {
+                "key": "liabilityCashPayment",
+                "label": "Liability payments"
+              },
+              {
+                "key": "oneTime",
+                "label": "Dated events"
+              },
+              {
+                "key": "tax",
+                "label": "Projection-funded annual tax"
+              },
+              {
+                "key": "contributions",
+                "label": "Cash-funded contributions"
+              },
+              {
+                "key": "totalCashOutflow",
+                "label": "Total cash outflow"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "12,006.66",
+                "4.16",
+                "5,187.15",
+                "99.67",
+                "0",
+                "9,369.03",
+                "26,666.67"
+              ],
+              [
+                "2027",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "72,039.96",
+                "24.96",
+                "30,765.92",
+                "1,183.3",
+                "5,646.39",
+                "44,893.08",
+                "154,553.61"
+              ],
+              [
+                "2028",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "72,039.96",
+                "24.96",
+                "31,136.6",
+                "2,394.1",
+                "10,024.04",
+                "18,514.68",
+                "134,134.34"
+              ],
+              [
+                "2029",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "29,571.24",
+                "1,137.36",
+                "1,250.62",
+                "0",
+                "104,024.14"
+              ],
+              [
+                "2030",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "28,991.41",
+                "187.38",
+                "1,249.12",
+                "0",
+                "102,492.83"
+              ],
+              [
+                "2031",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "28,422.95",
+                "0",
+                "1,249.79",
+                "0",
+                "101,737.66"
+              ],
+              [
+                "2032",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "27,865.64",
+                "0",
+                "1,248.6",
+                "0",
+                "101,179.16"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "No active contribution phase",
+                "6,003.33",
+                "2.08",
+                "2,297.32",
+                "0",
+                "0",
+                "0",
+                "8,302.73"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "12,006.66",
+                "4.16",
+                "5,187.15",
+                "99.67",
+                "0",
+                "9,369.03",
+                "26,666.67"
+              ],
+              [
+                "2027",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "72,039.96",
+                "24.96",
+                "30,765.92",
+                "1,183.3",
+                "5,646.39",
+                "44,893.08",
+                "154,553.61"
+              ],
+              [
+                "2028",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "72,039.96",
+                "24.96",
+                "31,136.6",
+                "2,394.1",
+                "10,024.04",
+                "18,514.68",
+                "134,134.34"
+              ],
+              [
+                "2029",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "29,571.24",
+                "1,137.36",
+                "1,250.62",
+                "0",
+                "104,024.14"
+              ],
+              [
+                "2030",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "28,991.41",
+                "187.38",
+                "1,249.12",
+                "0",
+                "102,492.83"
+              ],
+              [
+                "2031",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "28,422.95",
+                "0",
+                "1,249.79",
+                "0",
+                "101,737.66"
+              ],
+              [
+                "2032",
+                "No active contribution phase",
+                "72,039.96",
+                "24.96",
+                "27,865.64",
+                "0",
+                "1,248.6",
+                "0",
+                "101,179.16"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "No active contribution phase",
+                "6,003.33",
+                "2.08",
+                "2,297.32",
+                "0",
+                "0",
+                "0",
+                "8,302.73"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Fixed expense rules",
+            "columns": [
+              {
+                "key": "event",
+                "label": "Expense"
+              },
+              {
+                "key": "amountNominal",
+                "label": "Nominal payment"
+              },
+              {
+                "key": "cadence",
+                "label": "Cadence"
+              },
+              {
+                "key": "firstDate",
+                "label": "First date"
+              },
+              {
+                "key": "endDate",
+                "label": "End date"
+              },
+              {
+                "key": "source",
+                "label": "Source"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-bill",
+                "100",
+                "monthly",
+                "2026-12-31",
+                "2030-02-28",
+                "Resolved configuration"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-bill",
+                "100",
+                "monthly",
+                "2026-12-31",
+                "2030-02-28",
+                "Resolved configuration"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Scheduled expense payments",
+            "columns": [
+              {
+                "key": "event",
+                "label": "Expense"
+              },
+              {
+                "key": "dueDate",
+                "label": "Due date"
+              },
+              {
+                "key": "amountNominal",
+                "label": "Nominal amount"
+              },
+              {
+                "key": "amountToday",
+                "label": "Today’s-dollar amount"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-bill",
+                "2026-12-31",
+                "100",
+                "99.67"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-01-31",
+                "100",
+                "99.51"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-02-28",
+                "100",
+                "99.34"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-03-31",
+                "100",
+                "99.18"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-04-30",
+                "100",
+                "99.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-05-31",
+                "100",
+                "98.85"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-06-30",
+                "100",
+                "98.69"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-07-31",
+                "100",
+                "98.53"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-08-31",
+                "100",
+                "98.36"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-09-30",
+                "100",
+                "98.2"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-10-31",
+                "100",
+                "98.04"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-11-30",
+                "100",
+                "97.88"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-12-31",
+                "100",
+                "97.72"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-01-31",
+                "100",
+                "97.56"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-02-29",
+                "100",
+                "97.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-03-31",
+                "100",
+                "97.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-04-30",
+                "100",
+                "97.07"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-05-31",
+                "100",
+                "96.91"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-06-30",
+                "100",
+                "96.75"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-07-31",
+                "100",
+                "96.59"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-08-31",
+                "100",
+                "96.43"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-09-30",
+                "100",
+                "96.28"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-10-31",
+                "100",
+                "96.12"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-11-30",
+                "100",
+                "95.96"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-12-31",
+                "100",
+                "95.8"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-01-31",
+                "100",
+                "95.64"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-02-28",
+                "100",
+                "95.48"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-03-31",
+                "100",
+                "95.33"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-04-30",
+                "100",
+                "95.17"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-05-31",
+                "100",
+                "95.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-06-30",
+                "100",
+                "94.86"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-07-31",
+                "100",
+                "94.7"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-08-31",
+                "100",
+                "94.54"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-09-30",
+                "100",
+                "94.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-10-31",
+                "100",
+                "94.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-11-30",
+                "100",
+                "94.08"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-12-31",
+                "100",
+                "93.92"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-01-31",
+                "100",
+                "93.77"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-02-28",
+                "100",
+                "93.61"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-bill",
+                "2026-12-31",
+                "100",
+                "99.67"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-01-31",
+                "100",
+                "99.51"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-02-28",
+                "100",
+                "99.34"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-03-31",
+                "100",
+                "99.18"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-04-30",
+                "100",
+                "99.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-05-31",
+                "100",
+                "98.85"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-06-30",
+                "100",
+                "98.69"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-07-31",
+                "100",
+                "98.53"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-08-31",
+                "100",
+                "98.36"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-09-30",
+                "100",
+                "98.2"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-10-31",
+                "100",
+                "98.04"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-11-30",
+                "100",
+                "97.88"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-12-31",
+                "100",
+                "97.72"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-01-31",
+                "100",
+                "97.56"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-02-29",
+                "100",
+                "97.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-03-31",
+                "100",
+                "97.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-04-30",
+                "100",
+                "97.07"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-05-31",
+                "100",
+                "96.91"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-06-30",
+                "100",
+                "96.75"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-07-31",
+                "100",
+                "96.59"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-08-31",
+                "100",
+                "96.43"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-09-30",
+                "100",
+                "96.28"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-10-31",
+                "100",
+                "96.12"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-11-30",
+                "100",
+                "95.96"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-12-31",
+                "100",
+                "95.8"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-01-31",
+                "100",
+                "95.64"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-02-28",
+                "100",
+                "95.48"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-03-31",
+                "100",
+                "95.33"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-04-30",
+                "100",
+                "95.17"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-05-31",
+                "100",
+                "95.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-06-30",
+                "100",
+                "94.86"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-07-31",
+                "100",
+                "94.7"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-08-31",
+                "100",
+                "94.54"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-09-30",
+                "100",
+                "94.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-10-31",
+                "100",
+                "94.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-11-30",
+                "100",
+                "94.08"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-12-31",
+                "100",
+                "93.92"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-01-31",
+                "100",
+                "93.77"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-02-28",
+                "100",
+                "93.61"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Contribution phase amounts by period",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "account0",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account1",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account2",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account3",
+                "label": "Future taxable investment account"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,369.03",
+                "0",
+                "400",
+                "0"
+              ],
+              [
+                "2027",
+                "9,551.83",
+                "22,897.76",
+                "1,800",
+                "12,443.49"
+              ],
+              [
+                "2028",
+                "7,313.89",
+                "11,200.79",
+                "800",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,369.03",
+                "0",
+                "400",
+                "0"
+              ],
+              [
+                "2027",
+                "9,551.83",
+                "22,897.76",
+                "1,800",
+                "12,443.49"
+              ],
+              [
+                "2028",
+                "7,313.89",
+                "11,200.79",
+                "800",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Cash-funded contributions by period",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "account0",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account1",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account2",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account3",
+                "label": "Future taxable investment account"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,369.03",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2027",
+                "9,551.83",
+                "22,897.76",
+                "0",
+                "12,443.49"
+              ],
+              [
+                "2028",
+                "7,313.89",
+                "11,200.79",
+                "0",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,369.03",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2027",
+                "9,551.83",
+                "22,897.76",
+                "0",
+                "12,443.49"
+              ],
+              [
+                "2028",
+                "7,313.89",
+                "11,200.79",
+                "0",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Active contribution funding",
+            "columns": [
+              {
+                "key": "account",
+                "label": "Account"
+              },
+              {
+                "key": "phase",
+                "label": "Active phase"
+              },
+              {
+                "key": "monthlyContribution",
+                "label": "Active monthly contribution"
+              },
+              {
+                "key": "funding",
+                "label": "Funding"
+              },
+              {
+                "key": "contributionRule",
+                "label": "Contribution rule"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "100",
+                "Cash-funded",
+                "Configured waterfall"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "200",
+                "Income-withheld",
+                "Configured waterfall"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "100",
+                "Cash-funded",
+                "Configured waterfall"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "200",
+                "Income-withheld",
+                "Configured waterfall"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Resolved contribution path",
+            "columns": [
+              {
+                "key": "account",
+                "label": "Account"
+              },
+              {
+                "key": "phase",
+                "label": "Phase"
+              },
+              {
+                "key": "startAge",
+                "label": "Start age"
+              },
+              {
+                "key": "endAge",
+                "label": "End age"
+              },
+              {
+                "key": "monthlyAmount",
+                "label": "Monthly amount"
+              },
+              {
+                "key": "funding",
+                "label": "Funding"
+              },
+              {
+                "key": "contributionRule",
+                "label": "Contribution rule"
+              },
+              {
+                "key": "indexing",
+                "label": "Indexing"
+              },
+              {
+                "key": "source",
+                "label": "Source"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "64",
+                "65.5",
+                "100",
+                "Cash-funded",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "64",
+                "65.5",
+                "200",
+                "Income-withheld",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "64",
+                "65.5",
+                "100",
+                "Cash-funded",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "64",
+                "65.5",
+                "200",
+                "Income-withheld",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ]
+            ],
+            "matched": true
+          }
+        ],
+        "matched": true
+      },
+      {
+        "mode": "nominal",
+        "tooltip": {
+          "label": "2028",
+          "values": [
+            [
+              "Cash-funded contributions",
+              "$19,022"
+            ],
+            [
+              "Dated events",
+              "$2,482"
+            ],
+            [
+              "Discretionary",
+              "$26"
+            ],
+            [
+              "Essential",
+              "$74,520"
+            ],
+            [
+              "Liability payments",
+              "$32,200"
+            ],
+            [
+              "Simplified retirement tax",
+              "$10,375"
+            ]
+          ]
+        },
+        "apiTooltip": {
+          "Essential": "$74,520",
+          "Discretionary": "$26",
+          "Dated events": "$2,482",
+          "Liability payments": "$32,200",
+          "Simplified retirement tax": "$10,375",
+          "Cash-funded contributions": "$19,022"
+        },
+        "sections": [
+          {
+            "title": "Series calculations",
+            "columns": [
+              {
+                "key": "series",
+                "label": "Series"
+              },
+              {
+                "key": "calculation",
+                "label": "How it is calculated"
+              }
+            ],
+            "browserRows": [
+              [
+                "Essential spending",
+                "Active monthly essential spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Discretionary spending",
+                "Active monthly discretionary spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Dated events",
+                "Configured outflow events assigned to the period containing their date."
+              ],
+              [
+                "Liability payments",
+                "Regular principal-and-interest payments plus dated lump-sum principal from the resolved liability schedules."
+              ],
+              [
+                "Projection-funded annual tax",
+                "Monthly increments in the annual federal/Ontario liability created by projection-modelled benefits, pensions, and taxable registered withdrawals."
+              ],
+              [
+                "Cash-funded contributions",
+                "Cash-funded monthly contributions prorated for the period; income-withheld contributions are excluded."
+              ]
+            ],
+            "apiRows": [
+              [
+                "Essential spending",
+                "Active monthly essential spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Discretionary spending",
+                "Active monthly discretionary spending multiplied by months in the period and indexed in future dollars."
+              ],
+              [
+                "Dated events",
+                "Configured outflow events assigned to the period containing their date."
+              ],
+              [
+                "Liability payments",
+                "Regular principal-and-interest payments plus dated lump-sum principal from the resolved liability schedules."
+              ],
+              [
+                "Projection-funded annual tax",
+                "Monthly increments in the annual federal/Ontario liability created by projection-modelled benefits, pensions, and taxable registered withdrawals."
+              ],
+              [
+                "Cash-funded contributions",
+                "Cash-funded monthly contributions prorated for the period; income-withheld contributions are excluded."
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Data behind this chart",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "contributionPhases",
+                "label": "Active contribution phases"
+              },
+              {
+                "key": "essential",
+                "label": "Essential"
+              },
+              {
+                "key": "discretionary",
+                "label": "Discretionary"
+              },
+              {
+                "key": "liabilityCashPayment",
+                "label": "Liability payments"
+              },
+              {
+                "key": "oneTime",
+                "label": "Dated events"
+              },
+              {
+                "key": "tax",
+                "label": "Projection-funded annual tax"
+              },
+              {
+                "key": "contributions",
+                "label": "Cash-funded contributions"
+              },
+              {
+                "key": "totalCashOutflow",
+                "label": "Total cash outflow"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "12,036.42",
+                "4.17",
+                "5,200",
+                "100",
+                "0",
+                "9,392.17",
+                "26,732.76"
+              ],
+              [
+                "2027",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "73,058.76",
+                "25.31",
+                "31,200",
+                "1,200",
+                "5,769.64",
+                "45,500.53",
+                "156,754.24"
+              ],
+              [
+                "2028",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "74,519.94",
+                "25.82",
+                "32,200",
+                "2,481.74",
+                "10,375.06",
+                "19,022.28",
+                "138,624.84"
+              ],
+              [
+                "2029",
+                "No active contribution phase",
+                "76,010.33",
+                "26.34",
+                "31,200",
+                "1,200",
+                "1,329.28",
+                "0",
+                "109,765.95"
+              ],
+              [
+                "2030",
+                "No active contribution phase",
+                "77,530.54",
+                "26.86",
+                "31,200",
+                "200",
+                "1,354.21",
+                "0",
+                "110,311.61"
+              ],
+              [
+                "2031",
+                "No active contribution phase",
+                "79,081.15",
+                "27.4",
+                "31,200",
+                "0",
+                "1,382",
+                "0",
+                "111,690.55"
+              ],
+              [
+                "2032",
+                "No active contribution phase",
+                "80,662.77",
+                "27.95",
+                "31,200",
+                "0",
+                "1,408.24",
+                "0",
+                "113,298.96"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "No active contribution phase",
+                "6,794.28",
+                "2.35",
+                "2,600",
+                "0",
+                "0",
+                "0",
+                "9,396.63"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "12,036.42",
+                "4.17",
+                "5,200",
+                "100",
+                "0",
+                "9,392.17",
+                "26,732.76"
+              ],
+              [
+                "2027",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "73,058.76",
+                "25.31",
+                "31,200",
+                "1,200",
+                "5,769.64",
+                "45,500.53",
+                "156,754.24"
+              ],
+              [
+                "2028",
+                "synthetic-private-withheld · synthetic-private-saving",
+                "74,519.94",
+                "25.82",
+                "32,200",
+                "2,481.74",
+                "10,375.06",
+                "19,022.28",
+                "138,624.84"
+              ],
+              [
+                "2029",
+                "No active contribution phase",
+                "76,010.33",
+                "26.34",
+                "31,200",
+                "1,200",
+                "1,329.28",
+                "0",
+                "109,765.95"
+              ],
+              [
+                "2030",
+                "No active contribution phase",
+                "77,530.54",
+                "26.86",
+                "31,200",
+                "200",
+                "1,354.21",
+                "0",
+                "110,311.61"
+              ],
+              [
+                "2031",
+                "No active contribution phase",
+                "79,081.15",
+                "27.4",
+                "31,200",
+                "0",
+                "1,382",
+                "0",
+                "111,690.55"
+              ],
+              [
+                "2032",
+                "No active contribution phase",
+                "80,662.77",
+                "27.95",
+                "31,200",
+                "0",
+                "1,408.24",
+                "0",
+                "113,298.96"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "No active contribution phase",
+                "6,794.28",
+                "2.35",
+                "2,600",
+                "0",
+                "0",
+                "0",
+                "9,396.63"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Fixed expense rules",
+            "columns": [
+              {
+                "key": "event",
+                "label": "Expense"
+              },
+              {
+                "key": "amountNominal",
+                "label": "Nominal payment"
+              },
+              {
+                "key": "cadence",
+                "label": "Cadence"
+              },
+              {
+                "key": "firstDate",
+                "label": "First date"
+              },
+              {
+                "key": "endDate",
+                "label": "End date"
+              },
+              {
+                "key": "source",
+                "label": "Source"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-bill",
+                "100",
+                "monthly",
+                "2026-12-31",
+                "2030-02-28",
+                "Resolved configuration"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-bill",
+                "100",
+                "monthly",
+                "2026-12-31",
+                "2030-02-28",
+                "Resolved configuration"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Scheduled expense payments",
+            "columns": [
+              {
+                "key": "event",
+                "label": "Expense"
+              },
+              {
+                "key": "dueDate",
+                "label": "Due date"
+              },
+              {
+                "key": "amountNominal",
+                "label": "Nominal amount"
+              },
+              {
+                "key": "amountToday",
+                "label": "Today’s-dollar amount"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-bill",
+                "2026-12-31",
+                "100",
+                "99.67"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-01-31",
+                "100",
+                "99.51"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-02-28",
+                "100",
+                "99.34"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-03-31",
+                "100",
+                "99.18"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-04-30",
+                "100",
+                "99.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-05-31",
+                "100",
+                "98.85"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-06-30",
+                "100",
+                "98.69"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-07-31",
+                "100",
+                "98.53"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-08-31",
+                "100",
+                "98.36"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-09-30",
+                "100",
+                "98.2"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-10-31",
+                "100",
+                "98.04"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-11-30",
+                "100",
+                "97.88"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-12-31",
+                "100",
+                "97.72"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-01-31",
+                "100",
+                "97.56"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-02-29",
+                "100",
+                "97.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-03-31",
+                "100",
+                "97.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-04-30",
+                "100",
+                "97.07"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-05-31",
+                "100",
+                "96.91"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-06-30",
+                "100",
+                "96.75"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-07-31",
+                "100",
+                "96.59"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-08-31",
+                "100",
+                "96.43"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-09-30",
+                "100",
+                "96.28"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-10-31",
+                "100",
+                "96.12"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-11-30",
+                "100",
+                "95.96"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-12-31",
+                "100",
+                "95.8"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-01-31",
+                "100",
+                "95.64"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-02-28",
+                "100",
+                "95.48"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-03-31",
+                "100",
+                "95.33"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-04-30",
+                "100",
+                "95.17"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-05-31",
+                "100",
+                "95.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-06-30",
+                "100",
+                "94.86"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-07-31",
+                "100",
+                "94.7"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-08-31",
+                "100",
+                "94.54"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-09-30",
+                "100",
+                "94.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-10-31",
+                "100",
+                "94.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-11-30",
+                "100",
+                "94.08"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-12-31",
+                "100",
+                "93.92"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-01-31",
+                "100",
+                "93.77"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-02-28",
+                "100",
+                "93.61"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-bill",
+                "2026-12-31",
+                "100",
+                "99.67"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-01-31",
+                "100",
+                "99.51"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-02-28",
+                "100",
+                "99.34"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-03-31",
+                "100",
+                "99.18"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-04-30",
+                "100",
+                "99.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-05-31",
+                "100",
+                "98.85"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-06-30",
+                "100",
+                "98.69"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-07-31",
+                "100",
+                "98.53"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-08-31",
+                "100",
+                "98.36"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-09-30",
+                "100",
+                "98.2"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-10-31",
+                "100",
+                "98.04"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-11-30",
+                "100",
+                "97.88"
+              ],
+              [
+                "synthetic-private-bill",
+                "2027-12-31",
+                "100",
+                "97.72"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-01-31",
+                "100",
+                "97.56"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-02-29",
+                "100",
+                "97.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-03-31",
+                "100",
+                "97.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-04-30",
+                "100",
+                "97.07"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-05-31",
+                "100",
+                "96.91"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-06-30",
+                "100",
+                "96.75"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-07-31",
+                "100",
+                "96.59"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-08-31",
+                "100",
+                "96.43"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-09-30",
+                "100",
+                "96.28"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-10-31",
+                "100",
+                "96.12"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-11-30",
+                "100",
+                "95.96"
+              ],
+              [
+                "synthetic-private-bill",
+                "2028-12-31",
+                "100",
+                "95.8"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-01-31",
+                "100",
+                "95.64"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-02-28",
+                "100",
+                "95.48"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-03-31",
+                "100",
+                "95.33"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-04-30",
+                "100",
+                "95.17"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-05-31",
+                "100",
+                "95.01"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-06-30",
+                "100",
+                "94.86"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-07-31",
+                "100",
+                "94.7"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-08-31",
+                "100",
+                "94.54"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-09-30",
+                "100",
+                "94.39"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-10-31",
+                "100",
+                "94.23"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-11-30",
+                "100",
+                "94.08"
+              ],
+              [
+                "synthetic-private-bill",
+                "2029-12-31",
+                "100",
+                "93.92"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-01-31",
+                "100",
+                "93.77"
+              ],
+              [
+                "synthetic-private-bill",
+                "2030-02-28",
+                "100",
+                "93.61"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Contribution phase amounts by period",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "account0",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account1",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account2",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account3",
+                "label": "Future taxable investment account"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,392.17",
+                "0",
+                "400.99",
+                "0"
+              ],
+              [
+                "2027",
+                "9,607.83",
+                "23,184.03",
+                "1,820.93",
+                "12,708.68"
+              ],
+              [
+                "2028",
+                "7,500",
+                "11,522.28",
+                "822.08",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,392.17",
+                "0",
+                "400.99",
+                "0"
+              ],
+              [
+                "2027",
+                "9,607.83",
+                "23,184.03",
+                "1,820.93",
+                "12,708.68"
+              ],
+              [
+                "2028",
+                "7,500",
+                "11,522.28",
+                "822.08",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Cash-funded contributions by period",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "account0",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account1",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account2",
+                "label": "synthetic-private-account-marker"
+              },
+              {
+                "key": "account3",
+                "label": "Future taxable investment account"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,392.17",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2027",
+                "9,607.83",
+                "23,184.03",
+                "0",
+                "12,708.68"
+              ],
+              [
+                "2028",
+                "7,500",
+                "11,522.28",
+                "0",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov–Dec) · partial period",
+                "9,392.17",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2027",
+                "9,607.83",
+                "23,184.03",
+                "0",
+                "12,708.68"
+              ],
+              [
+                "2028",
+                "7,500",
+                "11,522.28",
+                "0",
+                "0"
+              ],
+              [
+                "2029",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2030",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2031",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2032",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "2033 (Jan) · partial period",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Active contribution funding",
+            "columns": [
+              {
+                "key": "account",
+                "label": "Account"
+              },
+              {
+                "key": "phase",
+                "label": "Active phase"
+              },
+              {
+                "key": "monthlyContribution",
+                "label": "Active monthly contribution"
+              },
+              {
+                "key": "funding",
+                "label": "Funding"
+              },
+              {
+                "key": "contributionRule",
+                "label": "Contribution rule"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "100",
+                "Cash-funded",
+                "Configured waterfall"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "200",
+                "Income-withheld",
+                "Configured waterfall"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "100",
+                "Cash-funded",
+                "Configured waterfall"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "200",
+                "Income-withheld",
+                "Configured waterfall"
+              ]
+            ],
+            "matched": true
+          },
+          {
+            "title": "Resolved contribution path",
+            "columns": [
+              {
+                "key": "account",
+                "label": "Account"
+              },
+              {
+                "key": "phase",
+                "label": "Phase"
+              },
+              {
+                "key": "startAge",
+                "label": "Start age"
+              },
+              {
+                "key": "endAge",
+                "label": "End age"
+              },
+              {
+                "key": "monthlyAmount",
+                "label": "Monthly amount"
+              },
+              {
+                "key": "funding",
+                "label": "Funding"
+              },
+              {
+                "key": "contributionRule",
+                "label": "Contribution rule"
+              },
+              {
+                "key": "indexing",
+                "label": "Indexing"
+              },
+              {
+                "key": "source",
+                "label": "Source"
+              }
+            ],
+            "browserRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "64",
+                "65.5",
+                "100",
+                "Cash-funded",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "64",
+                "65.5",
+                "200",
+                "Income-withheld",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ]
+            ],
+            "apiRows": [
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-saving",
+                "64",
+                "65.5",
+                "100",
+                "Cash-funded",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ],
+              [
+                "synthetic-private-account-marker",
+                "synthetic-private-withheld",
+                "64",
+                "65.5",
+                "200",
+                "Income-withheld",
+                "Configured waterfall",
+                "2%",
+                "Local configuration"
+              ]
+            ],
+            "matched": true
+          }
+        ],
+        "matched": true
+      }
+    ]
+  },
+  "mcp": [
+    {
+      "view": "annual",
+      "mode": "real",
+      "columns": [],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "outflow": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 12006.66,
+            "discretionary": 4.16,
+            "liabilityCashPayment": 5187.15,
+            "oneTime": 99.67,
+            "tax": 0,
+            "contributions": 9369.03,
+            "totalCashOutflow": 26666.67
+          },
+          "liabilityInterest": 1312.7,
+          "liabilityPrincipal": 3874.45,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 400,
+          "requiredOutflow": 26666.67,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2027",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 30765.92,
+            "oneTime": 1183.3,
+            "tax": 5646.39,
+            "contributions": 44893.08,
+            "totalCashOutflow": 154553.61
+          },
+          "liabilityInterest": 7248.77,
+          "liabilityPrincipal": 23517.15,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 1800,
+          "requiredOutflow": 154553.61,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2028",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 31136.6,
+            "oneTime": 2394.1,
+            "tax": 10024.04,
+            "contributions": 18514.68,
+            "totalCashOutflow": 134134.34
+          },
+          "liabilityInterest": 6142.79,
+          "liabilityPrincipal": 24019.87,
+          "liabilityLumpSumPrincipal": 973.94,
+          "incomeWithheldContributions": 800,
+          "requiredOutflow": 134134.35,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2029",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 29571.24,
+            "oneTime": 1137.36,
+            "tax": 1250.62,
+            "contributions": 0,
+            "totalCashOutflow": 104024.14
+          },
+          "liabilityInterest": 5064.42,
+          "liabilityPrincipal": 24506.81,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 104024.13,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2030",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 28991.41,
+            "oneTime": 187.38,
+            "tax": 1249.12,
+            "contributions": 0,
+            "totalCashOutflow": 102492.83
+          },
+          "liabilityInterest": 3994.46,
+          "liabilityPrincipal": 24996.95,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 102492.83,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2031",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 28422.95,
+            "oneTime": 0,
+            "tax": 1249.79,
+            "contributions": 0,
+            "totalCashOutflow": 101737.66
+          },
+          "liabilityInterest": 2926.06,
+          "liabilityPrincipal": 25496.89,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 101737.66,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2032",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 27865.64,
+            "oneTime": 0,
+            "tax": 1248.6,
+            "contributions": 0,
+            "totalCashOutflow": 101179.16
+          },
+          "liabilityInterest": 1858.81,
+          "liabilityPrincipal": 26006.83,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 101179.16,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "outflow": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "contributionPhases": "No active contribution phase",
+            "essential": 6003.33,
+            "discretionary": 2.08,
+            "liabilityCashPayment": 2297.32,
+            "oneTime": 0,
+            "tax": 0,
+            "contributions": 0,
+            "totalCashOutflow": 8302.73
+          },
+          "liabilityInterest": 106.75,
+          "liabilityPrincipal": 2190.57,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 8302.73,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "explain",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "contributionPhases",
+          "label": "Active contribution phases"
+        },
+        {
+          "key": "essential",
+          "label": "Essential"
+        },
+        {
+          "key": "discretionary",
+          "label": "Discretionary"
+        },
+        {
+          "key": "liabilityCashPayment",
+          "label": "Liability payments"
+        },
+        {
+          "key": "oneTime",
+          "label": "Dated events"
+        },
+        {
+          "key": "tax",
+          "label": "Projection-funded annual tax"
+        },
+        {
+          "key": "contributions",
+          "label": "Cash-funded contributions"
+        },
+        {
+          "key": "totalCashOutflow",
+          "label": "Total cash outflow"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 12006.66,
+            "discretionary": 4.16,
+            "liabilityCashPayment": 5187.15,
+            "oneTime": 99.67,
+            "tax": 0,
+            "contributions": 9369.03,
+            "totalCashOutflow": 26666.67
+          }
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2027",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 30765.92,
+            "oneTime": 1183.3,
+            "tax": 5646.39,
+            "contributions": 44893.08,
+            "totalCashOutflow": 154553.61
+          }
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2028",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 31136.6,
+            "oneTime": 2394.1,
+            "tax": 10024.04,
+            "contributions": 18514.68,
+            "totalCashOutflow": 134134.34
+          }
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2029",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 29571.24,
+            "oneTime": 1137.36,
+            "tax": 1250.62,
+            "contributions": 0,
+            "totalCashOutflow": 104024.14
+          }
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2030",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 28991.41,
+            "oneTime": 187.38,
+            "tax": 1249.12,
+            "contributions": 0,
+            "totalCashOutflow": 102492.83
+          }
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2031",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 28422.95,
+            "oneTime": 0,
+            "tax": 1249.79,
+            "contributions": 0,
+            "totalCashOutflow": 101737.66
+          }
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2032",
+            "contributionPhases": "No active contribution phase",
+            "essential": 72039.96,
+            "discretionary": 24.96,
+            "liabilityCashPayment": 27865.64,
+            "oneTime": 0,
+            "tax": 1248.6,
+            "contributions": 0,
+            "totalCashOutflow": 101179.16
+          }
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "contributionPhases": "No active contribution phase",
+            "essential": 6003.33,
+            "discretionary": 2.08,
+            "liabilityCashPayment": 2297.32,
+            "oneTime": 0,
+            "tax": 0,
+            "contributions": 0,
+            "totalCashOutflow": 8302.73
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "expense_rules",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "event",
+          "label": "Expense"
+        },
+        {
+          "key": "amountNominal",
+          "label": "Nominal payment"
+        },
+        {
+          "key": "cadence",
+          "label": "Cadence"
+        },
+        {
+          "key": "firstDate",
+          "label": "First date"
+        },
+        {
+          "key": "endDate",
+          "label": "End date"
+        },
+        {
+          "key": "source",
+          "label": "Source"
+        }
+      ],
+      "mcpRows": [
+        {
+          "explain": {
+            "event": "Event 2",
+            "amountNominal": 100,
+            "cadence": "monthly",
+            "firstDate": "2026-12-31",
+            "endDate": "2030-02-28",
+            "source": "Resolved configuration"
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "expense_payments",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "event",
+          "label": "Expense"
+        },
+        {
+          "key": "dueDate",
+          "label": "Due date"
+        },
+        {
+          "key": "amountNominal",
+          "label": "Nominal amount"
+        },
+        {
+          "key": "amountToday",
+          "label": "Today’s-dollar amount"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2026-12-31",
+            "amountNominal": 100,
+            "amountToday": 99.67050025754682
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-01-31",
+            "amountNominal": 100,
+            "amountToday": 99.50615774798433
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-02-28",
+            "amountNominal": 100,
+            "amountToday": 99.34208621589642
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-03-31",
+            "amountNominal": 100,
+            "amountToday": 99.17828521447969
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-04-30",
+            "amountNominal": 100,
+            "amountToday": 99.01475429766742
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-05-31",
+            "amountNominal": 100,
+            "amountToday": 98.85149302012849
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-06-30",
+            "amountNominal": 100,
+            "amountToday": 98.68850093726597
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-07-31",
+            "amountNominal": 100,
+            "amountToday": 98.52577760521605
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-08-31",
+            "amountNominal": 100,
+            "amountToday": 98.36332258084678
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-09-30",
+            "amountNominal": 100,
+            "amountToday": 98.20113542175687
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-10-31",
+            "amountNominal": 100,
+            "amountToday": 98.0392156862745
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-11-30",
+            "amountNominal": 100,
+            "amountToday": 97.87756293345609
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-12-31",
+            "amountNominal": 100,
+            "amountToday": 97.71617672308513
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-01-31",
+            "amountNominal": 100,
+            "amountToday": 97.5550566156709
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-02-29",
+            "amountNominal": 100,
+            "amountToday": 97.39420217244746
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-03-31",
+            "amountNominal": 100,
+            "amountToday": 97.23361295537222
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-04-30",
+            "amountNominal": 100,
+            "amountToday": 97.07328852712493
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-05-31",
+            "amountNominal": 100,
+            "amountToday": 96.91322845110635
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-06-30",
+            "amountNominal": 100,
+            "amountToday": 96.75343229143724
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-07-31",
+            "amountNominal": 100,
+            "amountToday": 96.59389961295692
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-08-31",
+            "amountNominal": 100,
+            "amountToday": 96.43462998122233
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-09-30",
+            "amountNominal": 100,
+            "amountToday": 96.27562296250673
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-10-31",
+            "amountNominal": 100,
+            "amountToday": 96.11687812379854
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-11-30",
+            "amountNominal": 100,
+            "amountToday": 95.9583950328001
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-12-31",
+            "amountNominal": 100,
+            "amountToday": 95.80017325792659
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-01-31",
+            "amountNominal": 100,
+            "amountToday": 95.64221236830483
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-02-28",
+            "amountNominal": 100,
+            "amountToday": 95.48451193377203
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-03-31",
+            "amountNominal": 100,
+            "amountToday": 95.32707152487473
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-04-30",
+            "amountNominal": 100,
+            "amountToday": 95.16989071286758
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-05-31",
+            "amountNominal": 100,
+            "amountToday": 95.01296906971211
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-06-30",
+            "amountNominal": 100,
+            "amountToday": 94.85630616807572
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-07-31",
+            "amountNominal": 100,
+            "amountToday": 94.69990158133031
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-08-31",
+            "amountNominal": 100,
+            "amountToday": 94.5437548835513
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-09-30",
+            "amountNominal": 100,
+            "amountToday": 94.38786564951641
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-10-31",
+            "amountNominal": 100,
+            "amountToday": 94.23223345470444
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-11-30",
+            "amountNominal": 100,
+            "amountToday": 94.07685787529421
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-12-31",
+            "amountNominal": 100,
+            "amountToday": 93.92173848816331
+          }
+        },
+        {
+          "year": 2030,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2030-01-31",
+            "amountNominal": 100,
+            "amountToday": 93.76687487088707
+          }
+        },
+        {
+          "year": 2030,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2030-02-28",
+            "amountNominal": 100,
+            "amountToday": 93.61226660173728
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "contributions",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "account0",
+          "label": "Account 3"
+        },
+        {
+          "key": "account1",
+          "label": "Account 4"
+        },
+        {
+          "key": "account2",
+          "label": "Account 5"
+        },
+        {
+          "key": "account3",
+          "label": "Account 6"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "account0": 9369.03,
+            "account1": 0,
+            "account2": 400,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2027",
+            "account0": 9551.83,
+            "account1": 22897.76,
+            "account2": 1800,
+            "account3": 12443.49
+          }
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2028",
+            "account0": 7313.89,
+            "account1": 11200.79,
+            "account2": 800,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2029",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2030",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2031",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2032",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "cash_contributions",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "account0",
+          "label": "Account 3"
+        },
+        {
+          "key": "account1",
+          "label": "Account 4"
+        },
+        {
+          "key": "account2",
+          "label": "Account 5"
+        },
+        {
+          "key": "account3",
+          "label": "Account 6"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "account0": 9369.03,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2027",
+            "account0": 9551.83,
+            "account1": 22897.76,
+            "account2": 0,
+            "account3": 12443.49
+          }
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2028",
+            "account0": 7313.89,
+            "account1": 11200.79,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2029",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2030",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2031",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2032",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "active_funding",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "account",
+          "label": "Account"
+        },
+        {
+          "key": "phase",
+          "label": "Active phase"
+        },
+        {
+          "key": "monthlyContribution",
+          "label": "Active monthly contribution"
+        },
+        {
+          "key": "funding",
+          "label": "Funding"
+        },
+        {
+          "key": "contributionRule",
+          "label": "Contribution rule"
+        }
+      ],
+      "mcpRows": [
+        {
+          "explain": {
+            "account": "Account 3",
+            "phase": "Account 3 contribution phase 1",
+            "monthlyContribution": 100,
+            "funding": "Cash-funded",
+            "contributionRule": "Configured waterfall"
+          }
+        },
+        {
+          "explain": {
+            "account": "Account 5",
+            "phase": "Account 5 contribution phase 1",
+            "monthlyContribution": 200,
+            "funding": "Income-withheld",
+            "contributionRule": "Configured waterfall"
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "contribution_phases",
+      "mode": "real",
+      "columns": [
+        {
+          "key": "account",
+          "label": "Account"
+        },
+        {
+          "key": "phase",
+          "label": "Phase"
+        },
+        {
+          "key": "startAge",
+          "label": "Start age"
+        },
+        {
+          "key": "endAge",
+          "label": "End age"
+        },
+        {
+          "key": "monthlyAmount",
+          "label": "Monthly amount"
+        },
+        {
+          "key": "funding",
+          "label": "Funding"
+        },
+        {
+          "key": "contributionRule",
+          "label": "Contribution rule"
+        },
+        {
+          "key": "indexing",
+          "label": "Indexing"
+        },
+        {
+          "key": "source",
+          "label": "Source"
+        }
+      ],
+      "mcpRows": [
+        {
+          "explain": {
+            "account": "Account 3",
+            "phase": "Account 3 contribution phase 1",
+            "startAge": 64,
+            "endAge": 65.5,
+            "monthlyAmount": 100,
+            "funding": "Cash-funded",
+            "contributionRule": "Configured waterfall",
+            "indexing": "2%",
+            "source": "Local configuration"
+          }
+        },
+        {
+          "explain": {
+            "account": "Account 5",
+            "phase": "Account 5 contribution phase 1",
+            "startAge": 64,
+            "endAge": 65.5,
+            "monthlyAmount": 200,
+            "funding": "Income-withheld",
+            "contributionRule": "Configured waterfall",
+            "indexing": "2%",
+            "source": "Local configuration"
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "annual",
+      "mode": "nominal",
+      "columns": [],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "outflow": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 12036.42,
+            "discretionary": 4.17,
+            "liabilityCashPayment": 5200,
+            "oneTime": 100,
+            "tax": 0,
+            "contributions": 9392.17,
+            "totalCashOutflow": 26732.76
+          },
+          "liabilityInterest": 1315.95,
+          "liabilityPrincipal": 3884.05,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 400.99,
+          "requiredOutflow": 26732.77,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2027",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 73058.76,
+            "discretionary": 25.31,
+            "liabilityCashPayment": 31200,
+            "oneTime": 1200,
+            "tax": 5769.64,
+            "contributions": 45500.53,
+            "totalCashOutflow": 156754.24
+          },
+          "liabilityInterest": 7349.5,
+          "liabilityPrincipal": 23850.5,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 1820.93,
+          "requiredOutflow": 156754.24,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2028",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 74519.94,
+            "discretionary": 25.82,
+            "liabilityCashPayment": 32200,
+            "oneTime": 2481.74,
+            "tax": 10375.06,
+            "contributions": 19022.28,
+            "totalCashOutflow": 138624.84
+          },
+          "liabilityInterest": 6352.38,
+          "liabilityPrincipal": 24847.62,
+          "liabilityLumpSumPrincipal": 1000,
+          "incomeWithheldContributions": 822.08,
+          "requiredOutflow": 138624.83,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2029",
+            "contributionPhases": "No active contribution phase",
+            "essential": 76010.33,
+            "discretionary": 26.34,
+            "liabilityCashPayment": 31200,
+            "oneTime": 1200,
+            "tax": 1329.28,
+            "contributions": 0,
+            "totalCashOutflow": 109765.95
+          },
+          "liabilityInterest": 5341.69,
+          "liabilityPrincipal": 25858.31,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 109765.95,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2030",
+            "contributionPhases": "No active contribution phase",
+            "essential": 77530.54,
+            "discretionary": 26.86,
+            "liabilityCashPayment": 31200,
+            "oneTime": 200,
+            "tax": 1354.21,
+            "contributions": 0,
+            "totalCashOutflow": 110311.61
+          },
+          "liabilityInterest": 4297.02,
+          "liabilityPrincipal": 26902.98,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 110311.61,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2031",
+            "contributionPhases": "No active contribution phase",
+            "essential": 79081.15,
+            "discretionary": 27.4,
+            "liabilityCashPayment": 31200,
+            "oneTime": 0,
+            "tax": 1382,
+            "contributions": 0,
+            "totalCashOutflow": 111690.55
+          },
+          "liabilityInterest": 3210.13,
+          "liabilityPrincipal": 27989.87,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 111690.55,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "outflow": {
+            "periodLabel": "2032",
+            "contributionPhases": "No active contribution phase",
+            "essential": 80662.77,
+            "discretionary": 27.95,
+            "liabilityCashPayment": 31200,
+            "oneTime": 0,
+            "tax": 1408.24,
+            "contributions": 0,
+            "totalCashOutflow": 113298.96
+          },
+          "liabilityInterest": 2079.34,
+          "liabilityPrincipal": 29120.66,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 113298.96,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "outflow": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "contributionPhases": "No active contribution phase",
+            "essential": 6794.28,
+            "discretionary": 2.35,
+            "liabilityCashPayment": 2600,
+            "oneTime": 0,
+            "tax": 0,
+            "contributions": 0,
+            "totalCashOutflow": 9396.63
+          },
+          "liabilityInterest": 120.82,
+          "liabilityPrincipal": 2479.18,
+          "liabilityLumpSumPrincipal": 0,
+          "incomeWithheldContributions": 0,
+          "requiredOutflow": 9396.63,
+          "unmetRequiredOutflow": 0,
+          "unmetSpending": 0
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "explain",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "contributionPhases",
+          "label": "Active contribution phases"
+        },
+        {
+          "key": "essential",
+          "label": "Essential"
+        },
+        {
+          "key": "discretionary",
+          "label": "Discretionary"
+        },
+        {
+          "key": "liabilityCashPayment",
+          "label": "Liability payments"
+        },
+        {
+          "key": "oneTime",
+          "label": "Dated events"
+        },
+        {
+          "key": "tax",
+          "label": "Projection-funded annual tax"
+        },
+        {
+          "key": "contributions",
+          "label": "Cash-funded contributions"
+        },
+        {
+          "key": "totalCashOutflow",
+          "label": "Total cash outflow"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 12036.42,
+            "discretionary": 4.17,
+            "liabilityCashPayment": 5200,
+            "oneTime": 100,
+            "tax": 0,
+            "contributions": 9392.17,
+            "totalCashOutflow": 26732.76
+          }
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2027",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 73058.76,
+            "discretionary": 25.31,
+            "liabilityCashPayment": 31200,
+            "oneTime": 1200,
+            "tax": 5769.64,
+            "contributions": 45500.53,
+            "totalCashOutflow": 156754.24
+          }
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2028",
+            "contributionPhases": "Account 5 contribution phase 1 · Account 3 contribution phase 1",
+            "essential": 74519.94,
+            "discretionary": 25.82,
+            "liabilityCashPayment": 32200,
+            "oneTime": 2481.74,
+            "tax": 10375.06,
+            "contributions": 19022.28,
+            "totalCashOutflow": 138624.84
+          }
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2029",
+            "contributionPhases": "No active contribution phase",
+            "essential": 76010.33,
+            "discretionary": 26.34,
+            "liabilityCashPayment": 31200,
+            "oneTime": 1200,
+            "tax": 1329.28,
+            "contributions": 0,
+            "totalCashOutflow": 109765.95
+          }
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2030",
+            "contributionPhases": "No active contribution phase",
+            "essential": 77530.54,
+            "discretionary": 26.86,
+            "liabilityCashPayment": 31200,
+            "oneTime": 200,
+            "tax": 1354.21,
+            "contributions": 0,
+            "totalCashOutflow": 110311.61
+          }
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2031",
+            "contributionPhases": "No active contribution phase",
+            "essential": 79081.15,
+            "discretionary": 27.4,
+            "liabilityCashPayment": 31200,
+            "oneTime": 0,
+            "tax": 1382,
+            "contributions": 0,
+            "totalCashOutflow": 111690.55
+          }
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2032",
+            "contributionPhases": "No active contribution phase",
+            "essential": 80662.77,
+            "discretionary": 27.95,
+            "liabilityCashPayment": 31200,
+            "oneTime": 0,
+            "tax": 1408.24,
+            "contributions": 0,
+            "totalCashOutflow": 113298.96
+          }
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "contributionPhases": "No active contribution phase",
+            "essential": 6794.28,
+            "discretionary": 2.35,
+            "liabilityCashPayment": 2600,
+            "oneTime": 0,
+            "tax": 0,
+            "contributions": 0,
+            "totalCashOutflow": 9396.63
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "expense_rules",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "event",
+          "label": "Expense"
+        },
+        {
+          "key": "amountNominal",
+          "label": "Nominal payment"
+        },
+        {
+          "key": "cadence",
+          "label": "Cadence"
+        },
+        {
+          "key": "firstDate",
+          "label": "First date"
+        },
+        {
+          "key": "endDate",
+          "label": "End date"
+        },
+        {
+          "key": "source",
+          "label": "Source"
+        }
+      ],
+      "mcpRows": [
+        {
+          "explain": {
+            "event": "Event 2",
+            "amountNominal": 100,
+            "cadence": "monthly",
+            "firstDate": "2026-12-31",
+            "endDate": "2030-02-28",
+            "source": "Resolved configuration"
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "expense_payments",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "event",
+          "label": "Expense"
+        },
+        {
+          "key": "dueDate",
+          "label": "Due date"
+        },
+        {
+          "key": "amountNominal",
+          "label": "Nominal amount"
+        },
+        {
+          "key": "amountToday",
+          "label": "Today’s-dollar amount"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2026-12-31",
+            "amountNominal": 100,
+            "amountToday": 99.67050025754682
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-01-31",
+            "amountNominal": 100,
+            "amountToday": 99.50615774798433
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-02-28",
+            "amountNominal": 100,
+            "amountToday": 99.34208621589642
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-03-31",
+            "amountNominal": 100,
+            "amountToday": 99.17828521447969
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-04-30",
+            "amountNominal": 100,
+            "amountToday": 99.01475429766742
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-05-31",
+            "amountNominal": 100,
+            "amountToday": 98.85149302012849
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-06-30",
+            "amountNominal": 100,
+            "amountToday": 98.68850093726597
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-07-31",
+            "amountNominal": 100,
+            "amountToday": 98.52577760521605
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-08-31",
+            "amountNominal": 100,
+            "amountToday": 98.36332258084678
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-09-30",
+            "amountNominal": 100,
+            "amountToday": 98.20113542175687
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-10-31",
+            "amountNominal": 100,
+            "amountToday": 98.0392156862745
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-11-30",
+            "amountNominal": 100,
+            "amountToday": 97.87756293345609
+          }
+        },
+        {
+          "year": 2027,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2027-12-31",
+            "amountNominal": 100,
+            "amountToday": 97.71617672308513
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-01-31",
+            "amountNominal": 100,
+            "amountToday": 97.5550566156709
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-02-29",
+            "amountNominal": 100,
+            "amountToday": 97.39420217244746
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-03-31",
+            "amountNominal": 100,
+            "amountToday": 97.23361295537222
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-04-30",
+            "amountNominal": 100,
+            "amountToday": 97.07328852712493
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-05-31",
+            "amountNominal": 100,
+            "amountToday": 96.91322845110635
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-06-30",
+            "amountNominal": 100,
+            "amountToday": 96.75343229143724
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-07-31",
+            "amountNominal": 100,
+            "amountToday": 96.59389961295692
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-08-31",
+            "amountNominal": 100,
+            "amountToday": 96.43462998122233
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-09-30",
+            "amountNominal": 100,
+            "amountToday": 96.27562296250673
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-10-31",
+            "amountNominal": 100,
+            "amountToday": 96.11687812379854
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-11-30",
+            "amountNominal": 100,
+            "amountToday": 95.9583950328001
+          }
+        },
+        {
+          "year": 2028,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2028-12-31",
+            "amountNominal": 100,
+            "amountToday": 95.80017325792659
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-01-31",
+            "amountNominal": 100,
+            "amountToday": 95.64221236830483
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-02-28",
+            "amountNominal": 100,
+            "amountToday": 95.48451193377203
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-03-31",
+            "amountNominal": 100,
+            "amountToday": 95.32707152487473
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-04-30",
+            "amountNominal": 100,
+            "amountToday": 95.16989071286758
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-05-31",
+            "amountNominal": 100,
+            "amountToday": 95.01296906971211
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-06-30",
+            "amountNominal": 100,
+            "amountToday": 94.85630616807572
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-07-31",
+            "amountNominal": 100,
+            "amountToday": 94.69990158133031
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-08-31",
+            "amountNominal": 100,
+            "amountToday": 94.5437548835513
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-09-30",
+            "amountNominal": 100,
+            "amountToday": 94.38786564951641
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-10-31",
+            "amountNominal": 100,
+            "amountToday": 94.23223345470444
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-11-30",
+            "amountNominal": 100,
+            "amountToday": 94.07685787529421
+          }
+        },
+        {
+          "year": 2029,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2029-12-31",
+            "amountNominal": 100,
+            "amountToday": 93.92173848816331
+          }
+        },
+        {
+          "year": 2030,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2030-01-31",
+            "amountNominal": 100,
+            "amountToday": 93.76687487088707
+          }
+        },
+        {
+          "year": 2030,
+          "explain": {
+            "event": "Event 2",
+            "dueDate": "2030-02-28",
+            "amountNominal": 100,
+            "amountToday": 93.61226660173728
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "contributions",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "account0",
+          "label": "Account 3"
+        },
+        {
+          "key": "account1",
+          "label": "Account 4"
+        },
+        {
+          "key": "account2",
+          "label": "Account 5"
+        },
+        {
+          "key": "account3",
+          "label": "Account 6"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "account0": 9392.17,
+            "account1": 0,
+            "account2": 400.99,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2027",
+            "account0": 9607.83,
+            "account1": 23184.03,
+            "account2": 1820.93,
+            "account3": 12708.68
+          }
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2028",
+            "account0": 7500,
+            "account1": 11522.28,
+            "account2": 822.08,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2029",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2030",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2031",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2032",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "cash_contributions",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "periodLabel",
+          "label": "Period"
+        },
+        {
+          "key": "account0",
+          "label": "Account 3"
+        },
+        {
+          "key": "account1",
+          "label": "Account 4"
+        },
+        {
+          "key": "account2",
+          "label": "Account 5"
+        },
+        {
+          "key": "account3",
+          "label": "Account 6"
+        }
+      ],
+      "mcpRows": [
+        {
+          "year": 2026,
+          "periodLabel": "2026 (Nov–Dec) · partial period",
+          "startDate": "2026-11-15",
+          "endDate": "2026-12-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2026 (Nov–Dec) · partial period",
+            "account0": 9392.17,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2027,
+          "periodLabel": "2027",
+          "startDate": "2027-01-01",
+          "endDate": "2027-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2027",
+            "account0": 9607.83,
+            "account1": 23184.03,
+            "account2": 0,
+            "account3": 12708.68
+          }
+        },
+        {
+          "year": 2028,
+          "periodLabel": "2028",
+          "startDate": "2028-01-01",
+          "endDate": "2028-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2028",
+            "account0": 7500,
+            "account1": 11522.28,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2029,
+          "periodLabel": "2029",
+          "startDate": "2029-01-01",
+          "endDate": "2029-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2029",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2030,
+          "periodLabel": "2030",
+          "startDate": "2030-01-01",
+          "endDate": "2030-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2030",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2031,
+          "periodLabel": "2031",
+          "startDate": "2031-01-01",
+          "endDate": "2031-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2031",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2032,
+          "periodLabel": "2032",
+          "startDate": "2032-01-01",
+          "endDate": "2032-12-31",
+          "periodStatus": "complete_calendar_year",
+          "explain": {
+            "periodLabel": "2032",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        },
+        {
+          "year": 2033,
+          "periodLabel": "2033 (Jan) · partial period",
+          "startDate": "2033-01-01",
+          "endDate": "2033-01-31",
+          "periodStatus": "partial_period",
+          "explain": {
+            "periodLabel": "2033 (Jan) · partial period",
+            "account0": 0,
+            "account1": 0,
+            "account2": 0,
+            "account3": 0
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "active_funding",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "account",
+          "label": "Account"
+        },
+        {
+          "key": "phase",
+          "label": "Active phase"
+        },
+        {
+          "key": "monthlyContribution",
+          "label": "Active monthly contribution"
+        },
+        {
+          "key": "funding",
+          "label": "Funding"
+        },
+        {
+          "key": "contributionRule",
+          "label": "Contribution rule"
+        }
+      ],
+      "mcpRows": [
+        {
+          "explain": {
+            "account": "Account 3",
+            "phase": "Account 3 contribution phase 1",
+            "monthlyContribution": 100,
+            "funding": "Cash-funded",
+            "contributionRule": "Configured waterfall"
+          }
+        },
+        {
+          "explain": {
+            "account": "Account 5",
+            "phase": "Account 5 contribution phase 1",
+            "monthlyContribution": 200,
+            "funding": "Income-withheld",
+            "contributionRule": "Configured waterfall"
+          }
+        }
+      ],
+      "apiMatched": true
+    },
+    {
+      "view": "contribution_phases",
+      "mode": "nominal",
+      "columns": [
+        {
+          "key": "account",
+          "label": "Account"
+        },
+        {
+          "key": "phase",
+          "label": "Phase"
+        },
+        {
+          "key": "startAge",
+          "label": "Start age"
+        },
+        {
+          "key": "endAge",
+          "label": "End age"
+        },
+        {
+          "key": "monthlyAmount",
+          "label": "Monthly amount"
+        },
+        {
+          "key": "funding",
+          "label": "Funding"
+        },
+        {
+          "key": "contributionRule",
+          "label": "Contribution rule"
+        },
+        {
+          "key": "indexing",
+          "label": "Indexing"
+        },
+        {
+          "key": "source",
+          "label": "Source"
+        }
+      ],
+      "mcpRows": [
+        {
+          "explain": {
+            "account": "Account 3",
+            "phase": "Account 3 contribution phase 1",
+            "startAge": 64,
+            "endAge": 65.5,
+            "monthlyAmount": 100,
+            "funding": "Cash-funded",
+            "contributionRule": "Configured waterfall",
+            "indexing": "2%",
+            "source": "Local configuration"
+          }
+        },
+        {
+          "explain": {
+            "account": "Account 5",
+            "phase": "Account 5 contribution phase 1",
+            "startAge": 64,
+            "endAge": 65.5,
+            "monthlyAmount": 200,
+            "funding": "Income-withheld",
+            "contributionRule": "Configured waterfall",
+            "indexing": "2%",
+            "source": "Local configuration"
+          }
+        }
+      ],
+      "apiMatched": true
+    }
+  ]
+}
