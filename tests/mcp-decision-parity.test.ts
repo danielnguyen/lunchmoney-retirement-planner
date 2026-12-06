@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { careerIndependence, spendingCapacity, fireMilestones, riskResilience, riskInput } from "@/src/mcp/analysis";
 import { decisionContext, resolveCareer } from "@/src/mcp/decision-context";
 import { calculateEmploymentIncome, calculateJobEvaluation } from "@/src/domain/projection/employment-income";
@@ -21,26 +21,36 @@ describe("decision evidence parity", () => {
     expect(riskInput.safeParse({ ...risk, postEmployment: { mode: "gross_estimate", annualGrossToday: 2000000 } }).success).toBe(true);
     expect(riskInput.safeParse({ ...risk, postEmployment: { mode: "gross_estimate", annualGrossToday: 2000001 } }).success).toBe(false);
   });
-  it("reproduces the entire monthly income curve with bound selector continuation", () => {
-    const b = baseline(), career = careerPreset(b.projectionInputs, "reduced_income").careerTransition!;
-    career.phases.forEach(p => { p.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
-    const expected = calculateEmploymentIncome(b.projectionInputs, { retirementAge: 42, stepMonths: 1, maxAnnualGrossToday: 500000, resolutionAnnualGrossToday: 100, career });
+  describe("monthly income curve continuation", () => {
     const args = { view: "curve", jobChangeAge: 40, retirementAge: 42, stepMonths: 1 };
-    const first = careerIndependence(b, args), rows = [...first.points]; safe(first);
-    let next = first.nextOffset;
-    while (next !== null) {
-      const page = careerIndependence(b, { ...args, offset: next, evidenceFingerprint: first.evidenceFingerprint });
-      safe(page); rows.push(...page.points); next = page.nextOffset;
-    }
-    expect(rows).toHaveLength(expected.points.length);
-    rows.forEach((x, i) => {
-      const y = expected.points[i];
-      expect([x.age, x.date, x.path, x.wholePlan.status, x.wholePlan.annualGrossToday, x.livingCosts.annualNetCashToday]).toEqual([y.age, y.date, y.path, y.required.status, y.required.annualGrossToday, y.livingCosts.annualNetCashToday]);
+    let b: ReturnType<typeof baseline>;
+    let expected: ReturnType<typeof calculateEmploymentIncome>;
+    let first: ReturnType<typeof careerIndependence>;
+    beforeAll(() => {
+      b = baseline();
+      const career = careerPreset(b.projectionInputs, "reduced_income").careerTransition!;
+      career.phases.forEach(p => { p.employment = { mode: "gross_estimate", annualGrossToday: 0 }; });
+      expected = calculateEmploymentIncome(b.projectionInputs, { retirementAge: 42, stepMonths: 1, maxAnnualGrossToday: 500000, resolutionAnnualGrossToday: 100, career });
+      first = careerIndependence(b, args);
     });
-    expect(() => careerIndependence(b, { ...args, offset: 4 })).toThrow(/Restart/);
-    expect(() => careerIndependence(b, { ...args, stepMonths: 3, evidenceFingerprint: first.evidenceFingerprint })).toThrow(/changed/);
-    b.projectionInputs.accounts[0].openingBalance++;
-    expect(() => careerIndependence(b, { ...args, evidenceFingerprint: first.evidenceFingerprint })).toThrow(/changed/);
+    it.each([0, 4, 8, 12, 16, 20])("matches every monthly boundary on page starting at %i", offset => {
+      const page = offset === 0 ? first : careerIndependence(b, { ...args, offset, evidenceFingerprint: first.evidenceFingerprint });
+      safe(page);
+      expect(expected.points).toHaveLength(24);
+      expect(page.points).toHaveLength(4);
+      expect(page.nextOffset).toBe(offset === 20 ? null : offset + 4);
+      page.points.forEach((x, i) => {
+        const y = expected.points[offset + i];
+        expect([x.age, x.date, x.path, x.wholePlan.status, x.wholePlan.annualGrossToday, x.livingCosts.annualNetCashToday]).toEqual([y.age, y.date, y.path, y.required.status, y.required.annualGrossToday, y.livingCosts.annualNetCashToday]);
+      });
+    });
+    it("rejects missing fingerprints and changed controls or inputs", () => {
+      expect(() => careerIndependence(b, { ...args, offset: 4 })).toThrow(/Restart/);
+      expect(() => careerIndependence(b, { ...args, stepMonths: 3, evidenceFingerprint: first.evidenceFingerprint })).toThrow(/changed/);
+      const changed = structuredClone(b);
+      changed.projectionInputs.accounts[0].openingBalance++;
+      expect(() => careerIndependence(changed, { ...args, evidenceFingerprint: first.evidenceFingerprint })).toThrow(/changed/);
+    });
   });
   it("reconstructs the browser temporary job selection and keeps the saved baseline intact", () => {
     const b = baseline(), original = structuredClone(b);

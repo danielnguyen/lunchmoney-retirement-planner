@@ -6,6 +6,8 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Decision-tool browser/API/MCP parity (#130)
 
+- Draft [PR #131](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/131).
+
 - Started from merged main `ea42828528987cdd9f9d2fd1b56abe30e43a69c0`
   on `openhands/issue-130`, with no open implementation PR. The live issue matched
   the approved SHA-256 `5ec7afbda729eacff6e11b2afc393021039ceb03d728e83885cc6003e5373b56`.
@@ -47,8 +49,12 @@ Public tracking must remain generic and must not contain private financial value
   authorization, continuation, saved isolation, privacy and budget exhaustion.
   Local Docker build was
   attempted and denied at the daemon socket.
-  No access bypass or test waiver. Hosted exact-head CI/Docker and independent
-  review remain required. Automation owns review dispatch and labels;
+  No access bypass or test waiver. Hosted Docker passed the first published head.
+  CI exposed the aggregate monthly-curve test exceeding its five-second timeout;
+  split it into six independently checked pages and a fingerprint case without
+  changing the timeout or coverage. All 13 focused cases, typecheck and lint
+  pass; the full suite and hosted checks are rerunning. Exact-head CI/Docker
+  and independent review remain required. Automation owns review dispatch and labels;
   merge/deployment and #48 financial acceptance remain owner-controlled.
 
 ## Saved retirement outlook and readiness evidence (#128)
