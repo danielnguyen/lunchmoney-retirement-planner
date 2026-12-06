@@ -1,0 +1,3323 @@
+{
+  "sourceCommit": "e832aa31f125724f0fb504bf0d3f92e59a4f4c06",
+  "buildId": "MFP06Tu3tDFeTqVP9OvmW",
+  "observations": [
+    {
+      "scenario": "funded",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "feb7aa7b3c6d568d435f581bdff6310a2a4243c70ad376b6dc0c51225a6902d6",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 673486.25,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": 173486.24768560287,
+          "personalTargetComparison": "$173,486 above your $500,000 target",
+          "depletionAge": null,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings remain at age 47.",
+          "importedStartingFinancialAssetsToday": 500000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 100000,
+            "liabilities": 0,
+            "totalNetWorth": 773486.25
+          },
+          "mortgagePayoffDate": "2027-06-30",
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 61815.14,
+            "fundingMarginToday": 611671.1076856029,
+            "comparison": "$611,671 above the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "f27a64a59e92d3b4b37e4cf8ab322bdf60aee6d9b2c1eddc1c31bec3d7a49f39",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 673486.25,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": 173486.24768560287,
+          "personalTargetComparison": "$173,486 above your $500,000 target",
+          "depletionAge": null,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings remain at age 47.",
+          "importedStartingFinancialAssetsToday": 500000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 104040,
+            "liabilities": 0,
+            "totalNetWorth": 804735.09
+          },
+          "mortgagePayoffDate": "2027-06-30",
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 61815.14,
+            "fundingMarginToday": 611671.1076856029,
+            "comparison": "$611,671 above the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "a052b178237fe6da8d39110908c479bc39fc5ddb2bdd977cbf079a987008f742",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "funded",
+            "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "available",
+              "projectedAssetsToday": 673486.2476856029,
+              "requiredAssetsToday": 61815.14,
+              "differenceToday": 611671.1076856029
+            },
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "available",
+            "rows": [
+              {
+                "period": 1,
+                "startAge": 42,
+                "endAge": 43,
+                "ages": "42–43",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              },
+              {
+                "period": 2,
+                "startAge": 43,
+                "endAge": 44,
+                "ages": "43–44",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              },
+              {
+                "period": 3,
+                "startAge": 44,
+                "endAge": 45,
+                "ages": "44–45",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              },
+              {
+                "period": 4,
+                "startAge": 45,
+                "endAge": 46,
+                "ages": "45–46",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              }
+            ],
+            "totalRows": 5,
+            "offset": 0,
+            "nextOffset": 4,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": [
+            {
+              "period": 1,
+              "startAge": 42,
+              "endAge": 43,
+              "ages": "42–43",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 2,
+              "startAge": 43,
+              "endAge": 44,
+              "ages": "43–44",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 3,
+              "startAge": 44,
+              "endAge": 45,
+              "ages": "44–45",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 4,
+              "startAge": 45,
+              "endAge": 46,
+              "ages": "45–46",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 5,
+              "startAge": 46,
+              "endAge": 47,
+              "ages": "46–47",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            }
+          ]
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "b77f446d9d4642d282bf92a814cb653309c80c292f535c243fe3624fd37c0b26",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "unavailable",
+            "statusLabel": "No configured dated paths; a separate constant-return comparison is unavailable.",
+            "retirementAge": 42,
+            "retirementMonth": null,
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$673,486",
+              "$173,486 above your $500,000 target",
+              "$500,000",
+              "$500,000",
+              "$100,000",
+              "$0",
+              "$773,486",
+              "$61,815",
+              "$611,671 above the minimum needed for this plan"
+            ],
+            "duration": "Savings remain at age 47."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$673,486",
+              "$173,486 above your $500,000 target",
+              "$500,000",
+              "$500,000",
+              "$104,040",
+              "$0",
+              "$804,735",
+              "$61,815",
+              "$611,671 above the minimum needed for this plan"
+            ],
+            "duration": "Savings remain at age 47."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "Your planned retirement spending is funded under these assumptions.",
+                "text": "Active plan\n\nYour planned retirement spending is funded under these assumptions.\n\n$611,671.11 above the assets needed: $673,486.25 expected versus $61,815.14 needed with this account mix, in today’s dollars.\n\nChoose the monthly lifestyle below as an alternative to changing retirement assets. These periods work together through age 47.\n\nAges\tPlanned / month\tFunded budget / month\tBills and needs / month\tChange / month\n42–43\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n43–44\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n44–45\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n45–46\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n46–47\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\nCalculation details — Active plan",
+                "rows": [
+                  [
+                    "42–43",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "43–44",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "44–45",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "45–46",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "46–47",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "unsavedCareerEditAndControlChangedBrowser": true
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    },
+    {
+      "scenario": "configured-path",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "e93ad73bd2e3e70208fb6e4cbbd4f1d8ebcbceed245842486e95178a6ade1e34",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 666783.38,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": 166783.38323007675,
+          "personalTargetComparison": "$166,783 above your $500,000 target",
+          "depletionAge": null,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings remain at age 47.",
+          "importedStartingFinancialAssetsToday": 500000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 99029.13,
+            "liabilities": 0,
+            "totalNetWorth": 765812.51
+          },
+          "mortgagePayoffDate": "2027-06-30",
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 61816.8,
+            "fundingMarginToday": 604966.5832300767,
+            "comparison": "$604,967 above the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "d47b53a00fd8c0cb9fb5099f2b2edb9b85f0b4e6f3c457c599460c349f13616f",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 666783.38,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": 166783.38323007675,
+          "personalTargetComparison": "$166,783 above your $500,000 target",
+          "depletionAge": null,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings remain at age 47.",
+          "importedStartingFinancialAssetsToday": 500000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 104040,
+            "liabilities": 0,
+            "totalNetWorth": 804562.63
+          },
+          "mortgagePayoffDate": "2027-06-30",
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 61816.8,
+            "fundingMarginToday": 604966.5832300767,
+            "comparison": "$604,967 above the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "a2d8589c5ced8ba72b7fcff84203dfdab678abed7fe287809eabea3a09cdd34f",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "configured_dated_paths",
+            "constantReturnsAvailable": true,
+            "status": "funded",
+            "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "available",
+              "projectedAssetsToday": 666783.3832300768,
+              "requiredAssetsToday": 61816.8,
+              "differenceToday": 604966.5832300767
+            },
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "available",
+            "rows": [
+              {
+                "period": 1,
+                "startAge": 42,
+                "endAge": 43,
+                "ages": "42–43",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10844.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9838.92
+              },
+              {
+                "period": 2,
+                "startAge": 43,
+                "endAge": 44,
+                "ages": "43–44",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10844.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9838.92
+              },
+              {
+                "period": 3,
+                "startAge": 44,
+                "endAge": 45,
+                "ages": "44–45",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10844.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9838.92
+              },
+              {
+                "period": 4,
+                "startAge": 45,
+                "endAge": 46,
+                "ages": "45–46",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10844.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9838.92
+              }
+            ],
+            "totalRows": 5,
+            "offset": 0,
+            "nextOffset": 4,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": [
+            {
+              "period": 1,
+              "startAge": 42,
+              "endAge": 43,
+              "ages": "42–43",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10844.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9838.92
+            },
+            {
+              "period": 2,
+              "startAge": 43,
+              "endAge": 44,
+              "ages": "43–44",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10844.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9838.92
+            },
+            {
+              "period": 3,
+              "startAge": 44,
+              "endAge": 45,
+              "ages": "44–45",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10844.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9838.92
+            },
+            {
+              "period": 4,
+              "startAge": 45,
+              "endAge": 46,
+              "ages": "45–46",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10844.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9838.92
+            },
+            {
+              "period": 5,
+              "startAge": 46,
+              "endAge": 47,
+              "ages": "46–47",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10844.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9838.92
+            }
+          ]
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "62aa04e2d4b22cb370c981bcd658d86d8f1f45e36caab9d6eb8a6d42901709e4",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "configured_dated_paths",
+            "constantReturnsAvailable": true,
+            "status": "funded",
+            "statusLabel": "Your planned retirement spending is funded under these assumptions.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "available",
+              "projectedAssetsToday": 673486.2476856029,
+              "requiredAssetsToday": 61815.14,
+              "differenceToday": 611671.1076856029
+            },
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "available",
+            "rows": [
+              {
+                "period": 1,
+                "startAge": 42,
+                "endAge": 43,
+                "ages": "42–43",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              },
+              {
+                "period": 2,
+                "startAge": 43,
+                "endAge": 44,
+                "ages": "43–44",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              },
+              {
+                "period": 3,
+                "startAge": 44,
+                "endAge": 45,
+                "ages": "44–45",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              },
+              {
+                "period": 4,
+                "startAge": 45,
+                "endAge": 46,
+                "ages": "45–46",
+                "plannedMonthlyToday": 1005.4100000000001,
+                "fundedMonthlyToday": 10953.33,
+                "essentialMonthlyToday": 1003.33,
+                "changeMonthlyToday": 9947.92
+              }
+            ],
+            "totalRows": 5,
+            "offset": 0,
+            "nextOffset": 4,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": [
+            {
+              "period": 1,
+              "startAge": 42,
+              "endAge": 43,
+              "ages": "42–43",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 2,
+              "startAge": 43,
+              "endAge": 44,
+              "ages": "43–44",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 3,
+              "startAge": 44,
+              "endAge": 45,
+              "ages": "44–45",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 4,
+              "startAge": 45,
+              "endAge": 46,
+              "ages": "45–46",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            },
+            {
+              "period": 5,
+              "startAge": 46,
+              "endAge": 47,
+              "ages": "46–47",
+              "plannedMonthlyToday": 1005.4100000000001,
+              "fundedMonthlyToday": 10953.33,
+              "essentialMonthlyToday": 1003.33,
+              "changeMonthlyToday": 9947.92
+            }
+          ]
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$666,783",
+              "$166,783 above your $500,000 target",
+              "$500,000",
+              "$500,000",
+              "$99,029",
+              "$0",
+              "$765,813",
+              "$61,817",
+              "$604,967 above the minimum needed for this plan"
+            ],
+            "duration": "Savings remain at age 47."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$666,783",
+              "$166,783 above your $500,000 target",
+              "$500,000",
+              "$500,000",
+              "$104,040",
+              "$0",
+              "$804,563",
+              "$61,817",
+              "$604,967 above the minimum needed for this plan"
+            ],
+            "duration": "Savings remain at age 47."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "Your planned retirement spending is funded under these assumptions.",
+                "text": "Active plan\n\nYour planned retirement spending is funded under these assumptions.\n\n$604,966.58 above the assets needed: $666,783.38 expected versus $61,816.80 needed with this account mix, in today’s dollars.\n\nChoose the monthly lifestyle below as an alternative to changing retirement assets. These periods work together through age 47.\n\nAges\tPlanned / month\tFunded budget / month\tBills and needs / month\tChange / month\n42–43\t$1,005.41\t$10,844.33\t$1,003.33\t$9,838.92 more\n43–44\t$1,005.41\t$10,844.33\t$1,003.33\t$9,838.92 more\n44–45\t$1,005.41\t$10,844.33\t$1,003.33\t$9,838.92 more\n45–46\t$1,005.41\t$10,844.33\t$1,003.33\t$9,838.92 more\n46–47\t$1,005.41\t$10,844.33\t$1,003.33\t$9,838.92 more\nCalculation details — Active plan",
+                "rows": [
+                  [
+                    "42–43",
+                    "$1,005.41",
+                    "$10,844.33",
+                    "$1,003.33",
+                    "$9,838.92 more"
+                  ],
+                  [
+                    "43–44",
+                    "$1,005.41",
+                    "$10,844.33",
+                    "$1,003.33",
+                    "$9,838.92 more"
+                  ],
+                  [
+                    "44–45",
+                    "$1,005.41",
+                    "$10,844.33",
+                    "$1,003.33",
+                    "$9,838.92 more"
+                  ],
+                  [
+                    "45–46",
+                    "$1,005.41",
+                    "$10,844.33",
+                    "$1,003.33",
+                    "$9,838.92 more"
+                  ],
+                  [
+                    "46–47",
+                    "$1,005.41",
+                    "$10,844.33",
+                    "$1,003.33",
+                    "$9,838.92 more"
+                  ]
+                ]
+              },
+              {
+                "label": "Comparison with constant returns and inflation",
+                "status": "Your planned retirement spending is funded under these assumptions.",
+                "text": "Comparison with constant returns and inflation\n\nYour planned retirement spending is funded under these assumptions.\n\n$611,671.11 above the assets needed: $673,486.25 expected versus $61,815.14 needed with this account mix, in today’s dollars.\n\nChoose the monthly lifestyle below as an alternative to changing retirement assets. These periods work together through age 47.\n\nAges\tPlanned / month\tFunded budget / month\tBills and needs / month\tChange / month\n42–43\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n43–44\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n44–45\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n45–46\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\n46–47\t$1,005.41\t$10,953.33\t$1,003.33\t$9,947.92 more\nCalculation details — Comparison with constant returns and inflation",
+                "rows": [
+                  [
+                    "42–43",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "43–44",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "44–45",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "45–46",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ],
+                  [
+                    "46–47",
+                    "$1,005.41",
+                    "$10,953.33",
+                    "$1,003.33",
+                    "$9,947.92 more"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    },
+    {
+      "scenario": "adjustment",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "6f0a0e6912e1c6c5ed5d9087c733a7d4ccc56af86b9189e548577b80aa957a0a",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 673486.25,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": 173486.24768560287,
+          "personalTargetComparison": "$173,486 above your $500,000 target",
+          "depletionAge": null,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings remain at age 47.",
+          "importedStartingFinancialAssetsToday": 500000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 100000,
+            "liabilities": 0,
+            "totalNetWorth": 773486.25
+          },
+          "mortgagePayoffDate": "2027-06-30",
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 682498.09,
+            "fundingMarginToday": -9011.842314397101,
+            "comparison": "$9,012 below the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 697010.12,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "ad3cdb6160bb9209a4468ca0dbcda0bcd159cbb3f1c83915c039a6e0846764a2",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 673486.25,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": 173486.24768560287,
+          "personalTargetComparison": "$173,486 above your $500,000 target",
+          "depletionAge": null,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings remain at age 47.",
+          "importedStartingFinancialAssetsToday": 500000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 104040,
+            "liabilities": 0,
+            "totalNetWorth": 804735.09
+          },
+          "mortgagePayoffDate": "2027-06-30",
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 682498.09,
+            "fundingMarginToday": -9011.842314397101,
+            "comparison": "$9,012 below the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 697010.12,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "41e8014067bf96b26eab3f819b2f4113130931a887973c31928089029954a4e9",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "adjustment",
+            "statusLabel": "Retirement at age 42 needs a change to assets or spending.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "available",
+              "projectedAssetsToday": 673486.2476856029,
+              "requiredAssetsToday": 682498.09,
+              "differenceToday": -9011.842314397101
+            },
+            "extraAssetsAtRetirementToday": 9011.842314397101,
+            "failure": {
+              "category": "terminal_floor",
+              "month": "2033-10",
+              "shortfallToday": 9999.990271003102
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "d702280754a2abe1b0ac412b6bd9bed3069ac984fb33f250cb9aea66f12dd2fb",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "unavailable",
+            "statusLabel": "No configured dated paths; a separate constant-return comparison is unavailable.",
+            "retirementAge": 42,
+            "retirementMonth": null,
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$673,486",
+              "$173,486 above your $500,000 target",
+              "$500,000",
+              "$500,000",
+              "$100,000",
+              "$0",
+              "$773,486",
+              "$682,498",
+              "$9,012 below the minimum needed for this plan"
+            ],
+            "duration": "Savings remain at age 47."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$673,486",
+              "$173,486 above your $500,000 target",
+              "$500,000",
+              "$500,000",
+              "$104,040",
+              "$0",
+              "$804,735",
+              "$682,498",
+              "$9,012 below the minimum needed for this plan"
+            ],
+            "duration": "Savings remain at age 47."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "Retirement at age 42 needs a change to assets or spending.",
+                "text": "Active plan\n\nRetirement at age 42 needs a change to assets or spending.\n\n$9,011.84 short of the assets needed: $673,486.25 expected versus $682,498.09 needed with this account mix, in today’s dollars.\n\nAdd $9,011.84 at retirement with the projected account mix.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Active plan",
+                "rows": []
+              }
+            ]
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    },
+    {
+      "scenario": "stopped",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "63702749193b51506fd60f884fbb794a090197d7eb8f45f39a2fad934d45d5d9",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 40.083333333333336,
+          "retirementDate": "2026-11-30",
+          "expectedRetirementSavingsToday": 6398.88,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -493601.12296899525,
+          "personalTargetComparison": "$493,601 below your $500,000 target",
+          "depletionAge": 40.25,
+          "completion": "stopped_unfunded_liability",
+          "completedThroughDate": "2027-01-31",
+          "completedThroughAge": 40.25,
+          "savingsDuration": "Savings reached zero around age 40.3. The planner stopped after January 31, 2027, at age 40.3, so the full plan was not calculated.",
+          "importedStartingFinancialAssetsToday": 10000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2026-11-30",
+            "age": 40.08,
+            "homeEquity": -197734.6,
+            "liabilities": 197734.6,
+            "totalNetWorth": -191335.72
+          },
+          "mortgagePayoffDate": null,
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 284623.81,
+            "fundingMarginToday": -278224.93296899524,
+            "comparison": "$278,225 below the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "liability_payment_mismatch",
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "9134a0d037685a7d0096764627e124f460e03447ad2df25a39bd402a721f1a0e",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 40.083333333333336,
+          "retirementDate": "2026-11-30",
+          "expectedRetirementSavingsToday": 6398.88,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -493601.12296899525,
+          "personalTargetComparison": "$493,601 below your $500,000 target",
+          "depletionAge": 40.25,
+          "completion": "stopped_unfunded_liability",
+          "completedThroughDate": "2027-01-31",
+          "completedThroughAge": 40.25,
+          "savingsDuration": "Savings reached zero around age 40.3. The planner stopped after January 31, 2027, at age 40.3, so the full plan was not calculated.",
+          "importedStartingFinancialAssetsToday": 10000,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2026-11-30",
+            "age": 40.08,
+            "homeEquity": -198061.18,
+            "liabilities": 198061.18,
+            "totalNetWorth": -191651.73
+          },
+          "mortgagePayoffDate": null,
+          "minimum": {
+            "status": "available",
+            "requiredAssetsToday": 284623.81,
+            "fundingMarginToday": -278224.93296899524,
+            "comparison": "$278,225 below the minimum needed for this plan",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "96a17e3814af2a937b3c77a84e13ef57e1649efe4078f98966c06b587c0e6968",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "adjustment",
+            "statusLabel": "Retirement at age 40 years, 1 month needs a change to assets or spending.",
+            "retirementAge": 40.083333333333336,
+            "retirementMonth": "2026-12",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "available",
+              "projectedAssetsToday": 6398.877031004745,
+              "requiredAssetsToday": 284623.81,
+              "differenceToday": -278224.93296899524
+            },
+            "extraAssetsAtRetirementToday": 278224.93296899524,
+            "failure": {
+              "category": "required_outflow",
+              "month": "2027-01",
+              "shortfallToday": 790.5360771390647
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "liability_payment_mismatch",
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "bf0d06b669bb1b063e3a03fe15c57507225d8378204a446c8cafb7f40c1b25d5",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "unavailable",
+            "statusLabel": "No configured dated paths; a separate constant-return comparison is unavailable.",
+            "retirementAge": 40.083333333333336,
+            "retirementMonth": null,
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$6,399",
+              "$493,601 below your $500,000 target",
+              "$500,000",
+              "$10,000",
+              "-$197,735",
+              "$197,735",
+              "-$191,336",
+              "$284,624",
+              "$278,225 below the minimum needed for this plan"
+            ],
+            "duration": "Savings reached zero around age 40.3. The planner stopped after January 31, 2027, at age 40.3, so the full plan was not calculated."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$6,399",
+              "$493,601 below your $500,000 target",
+              "$500,000",
+              "$10,000",
+              "-$198,061",
+              "$198,061",
+              "-$191,652",
+              "$284,624",
+              "$278,225 below the minimum needed for this plan"
+            ],
+            "duration": "Savings reached zero around age 40.3. The planner stopped after January 31, 2027, at age 40.3, so the full plan was not calculated."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "Retirement at age 40 years, 1 month needs a change to assets or spending.",
+                "text": "Active plan\n\nRetirement at age 40 years, 1 month needs a change to assets or spending.\n\n$278,224.93 short of the assets needed: $6,398.88 expected versus $284,623.81 needed with this account mix, in today’s dollars.\n\nAdd $278,224.93 at retirement with the projected account mix.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Active plan",
+                "rows": []
+              }
+            ]
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    },
+    {
+      "scenario": "depleted-blocked",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "ac1e6fbed3dcea2b342d9c612e27a9b7491f2dd96bc4059cb26d8cbc37cd0bef",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 0,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -500000,
+          "personalTargetComparison": "$500,000 below your $500,000 target",
+          "depletionAge": 40.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 40.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 0
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "unavailable",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "68d064351c0d9df957f460f05d21ccee01911f0d299a62048855e1301aa61e29",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 0,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -500000,
+          "personalTargetComparison": "$500,000 below your $500,000 target",
+          "depletionAge": 40.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 40.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 0
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "unavailable",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "58eab9ac0d4bb585f7a10131f5137a44b767ed80a508a6f01c2195c6c741fa1c",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "blocked",
+            "statusLabel": "An earlier funding gap must be resolved before relying on this retirement plan.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": {
+              "category": "required_outflow",
+              "month": "2026-11",
+              "shortfallToday": 1005.4100000000001
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "85fcfd55f43bdf089647124b8bc9daeea28885600101d438c13d76108075c312",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "unavailable",
+            "statusLabel": "No configured dated paths; a separate constant-return comparison is unavailable.",
+            "retirementAge": 42,
+            "retirementMonth": null,
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$0",
+              "$500,000 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 40.1, before your planned final age of 47."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$0",
+              "$500,000 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 40.1, before your planned final age of 47."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "An earlier funding gap must be resolved before relying on this retirement plan.",
+                "text": "Active plan\n\nAn earlier funding gap must be resolved before relying on this retirement plan.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Active plan\n\nSpending, tax or debt runs short by $1,005.41 (2026-11). This is a monthly gap, not the total savings needed. Review spending and the plan’s funding before retirement.",
+                "rows": []
+              }
+            ]
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    },
+    {
+      "scenario": "blocked-configured-path",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "0a483472d33d73894b001c079bcb60140218426aa1ad878c7cd1b886dbd71658",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 0,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -500000,
+          "personalTargetComparison": "$500,000 below your $500,000 target",
+          "depletionAge": 40.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 40.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 0
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "unavailable",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "5664bf072d59d1be65dc762a3907682005fe1a68234863593ff0ca9848063dc3",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 0,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -500000,
+          "personalTargetComparison": "$500,000 below your $500,000 target",
+          "depletionAge": 40.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 40.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 0
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "unavailable",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "1fe45830b969b4eb63ea65bf0ae23cfee14d4003e7cd9835ea3beaf503aa6cc3",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "configured_dated_paths",
+            "constantReturnsAvailable": true,
+            "status": "blocked",
+            "statusLabel": "An earlier funding gap must be resolved before relying on this retirement plan.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": {
+              "category": "required_outflow",
+              "month": "2026-11",
+              "shortfallToday": 1005.4100000000001
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "2e3b0289b65e0dc33236fe7cdcad3efdd9c2e3f167edb92ce38993daf909cdce",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "configured_dated_paths",
+            "constantReturnsAvailable": true,
+            "status": "blocked",
+            "statusLabel": "An earlier funding gap must be resolved before relying on this retirement plan.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": {
+              "category": "required_outflow",
+              "month": "2026-11",
+              "shortfallToday": 1005.4100000000001
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$0",
+              "$500,000 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 40.1, before your planned final age of 47."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$0",
+              "$500,000 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$0",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 40.1, before your planned final age of 47."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "An earlier funding gap must be resolved before relying on this retirement plan.",
+                "text": "Active plan\n\nAn earlier funding gap must be resolved before relying on this retirement plan.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Active plan\n\nSpending, tax or debt runs short by $1,005.41 (2026-11). This is a monthly gap, not the total savings needed. Review spending and the plan’s funding before retirement.",
+                "rows": []
+              },
+              {
+                "label": "Comparison with constant returns and inflation",
+                "status": "An earlier funding gap must be resolved before relying on this retirement plan.",
+                "text": "Comparison with constant returns and inflation\n\nAn earlier funding gap must be resolved before relying on this retirement plan.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Comparison with constant returns and inflation\n\nSpending, tax or debt runs short by $1,005.41 (2026-11). This is a monthly gap, not the total savings needed. Review spending and the plan’s funding before retirement.",
+                "rows": []
+              }
+            ]
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    },
+    {
+      "scenario": "unavailable",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "9b411725db1750d5e8e76d56dbac258a485f3883bc6158390ec80aff8272685e",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 176702.29,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -323297.71223120054,
+          "personalTargetComparison": "$323,298 below your $500,000 target",
+          "depletionAge": 42.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 42.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 176702.29
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "infeasible",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "5a0a030b4c1c705a9968bc7fde5ef9240c18bf9cfb642190346b4d6e98120714",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 176702.29,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -323297.71223120054,
+          "personalTargetComparison": "$323,298 below your $500,000 target",
+          "depletionAge": 42.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 42.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 183841.06
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "infeasible",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "233a70f388d70cb71d025918d453124cfe0f3e9f04ef81ceabe7159451501ee5",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "unavailable",
+            "statusLabel": "Retirement funding could not be determined for this plan.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "infeasible",
+              "projectedAssetsToday": 176702.2877687995,
+              "requiredAssetsToday": null,
+              "differenceToday": null
+            },
+            "extraAssetsAtRetirementToday": null,
+            "failure": {
+              "category": "required_outflow",
+              "month": "2028-11",
+              "shortfallToday": 83333333167468.12
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "4d4c550437d1d7c3dd6de3ac745fda10d35c868e15290b64845d0d21fbb372bd",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "constant_returns_and_inflation",
+            "constantReturnsAvailable": false,
+            "status": "unavailable",
+            "statusLabel": "No configured dated paths; a separate constant-return comparison is unavailable.",
+            "retirementAge": 42,
+            "retirementMonth": null,
+            "terminalAge": 47,
+            "requirement": null,
+            "extraAssetsAtRetirementToday": null,
+            "failure": null,
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$176,702",
+              "$323,298 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$176,702",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 42.1, before your planned final age of 47."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$176,702",
+              "$323,298 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$183,841",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 42.1, before your planned final age of 47."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "Retirement funding could not be determined for this plan.",
+                "text": "Active plan\n\nRetirement funding could not be determined for this plan.\n\nThe assets needed at this date could not be determined.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Active plan",
+                "rows": []
+              }
+            ]
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    },
+    {
+      "scenario": "unavailable-configured-path",
+      "outlooks": [
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "ee956bdef2c05bc5bdc4f1fa7fb7e24550962b1f6f215779005b4c5d9201462d",
+          "view": "outlook",
+          "mode": "real",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 174822.57,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -325177.4314448151,
+          "personalTargetComparison": "$325,177 below your $500,000 target",
+          "depletionAge": 42.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 42.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "today_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 174822.57
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "infeasible",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        },
+        {
+          "source": "saved_configuration_and_fresh_lunch_money",
+          "dataThrough": "2026-11-15",
+          "analysisDate": "2026-12-06",
+          "transactionWindow": {
+            "startDate": "2025-12-06",
+            "endDate": "2026-12-06"
+          },
+          "projectionStartDate": "2026-11-15",
+          "currency": "CAD",
+          "amounts": "today_dollars_except_supporting_snapshot",
+          "warnings": [
+            "flat_tax_compatibility_active",
+            "cpp_canadian_reference_in_use",
+            "oas_canadian_reference_in_use",
+            "non_registered_tax_not_modelled",
+            "rrif_statutory_minimums_active"
+          ],
+          "caveats": [
+            "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+          ],
+          "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+          "evidenceFingerprint": "ce38c26a30bd00122d139c33a09859dbe72f7f9dced70513c136818470c36555",
+          "view": "outlook",
+          "mode": "nominal",
+          "temporaryActiveView": {
+            "status": "unavailable",
+            "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+          },
+          "units": {
+            "amounts": "CAD",
+            "age": "years",
+            "spending": "CAD_per_month_today"
+          },
+          "detailTools": [
+            "saved_asset_evidence",
+            "saved_home_liability_evidence",
+            "saved_funding_evidence",
+            "saved_outflow_evidence",
+            "saved_withdrawal_evidence",
+            "saved_annual_tax_evidence",
+            "saved_reserve_evidence"
+          ],
+          "status": "available",
+          "retirementAge": 42,
+          "retirementDate": "2028-10-31",
+          "expectedRetirementSavingsToday": 174822.57,
+          "personalTargetToday": 500000,
+          "personalTargetDifferenceToday": -325177.4314448151,
+          "personalTargetComparison": "$325,177 below your $500,000 target",
+          "depletionAge": 42.08,
+          "completion": "complete",
+          "completedThroughDate": "2033-10-31",
+          "completedThroughAge": 47,
+          "savingsDuration": "Savings are projected to run out at age 42.1, before your planned final age of 47.",
+          "importedStartingFinancialAssetsToday": 0,
+          "importedAsOf": "2026-11-15",
+          "supportingSnapshot": {
+            "amounts": "nominal_dollars",
+            "date": "2028-10-31",
+            "age": 42,
+            "homeEquity": 0,
+            "liabilities": 0,
+            "totalNetWorth": 183668.6
+          },
+          "mortgagePayoffDate": "2026-11-15",
+          "minimum": {
+            "status": "infeasible",
+            "requiredAssetsToday": null,
+            "fundingMarginToday": null,
+            "comparison": "No model comparison is available",
+            "terminalAge": 47,
+            "endingBalanceToday": 0,
+            "baselineSource": "explicit_configuration",
+            "activeValueSource": "explicit_configuration"
+          },
+          "missingEvidence": "Null payoff means no later mortgage payoff is projected. Unavailable minimums are not zero; private solver reasons are omitted."
+        }
+      ],
+      "readiness": [
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "ca5396ac4d96ec0a1cbee8f2739ef88c1d367f9d2207f8dd1acd7335ddeee8f5",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "active",
+            "activePath": "configured_dated_paths",
+            "constantReturnsAvailable": true,
+            "status": "unavailable",
+            "statusLabel": "Retirement funding could not be determined for this plan.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "infeasible",
+              "projectedAssetsToday": 174822.5685551849,
+              "requiredAssetsToday": null,
+              "differenceToday": null
+            },
+            "extraAssetsAtRetirementToday": null,
+            "failure": {
+              "category": "required_outflow",
+              "month": "2028-11",
+              "shortfallToday": 83333333169242.94
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        },
+        {
+          "firstPage": {
+            "source": "saved_configuration_and_fresh_lunch_money",
+            "dataThrough": "2026-11-15",
+            "analysisDate": "2026-12-06",
+            "transactionWindow": {
+              "startDate": "2025-12-06",
+              "endDate": "2026-12-06"
+            },
+            "projectionStartDate": "2026-11-15",
+            "currency": "CAD",
+            "amounts": "today_dollars",
+            "warnings": [
+              "flat_tax_compatibility_active",
+              "cpp_canadian_reference_in_use",
+              "oas_canadian_reference_in_use",
+              "non_registered_tax_not_modelled",
+              "rrif_statutory_minimums_active"
+            ],
+            "caveats": [
+              "Model estimates, not a guarantee. Review saved assumptions and data coverage in the planner."
+            ],
+            "identity": "saved_plan_with_fresh_source_reads_no_temporary_overrides",
+            "evidenceFingerprint": "4ee20b77b87d0940e157b68abda99447b4686f7f1f1b4ea1123d3bd7aaee8eab",
+            "view": "readiness",
+            "mode": "real",
+            "temporaryActiveView": {
+              "status": "unavailable",
+              "reason": "Unsaved browser career scenarios and temporary controls are not represented. This query reads only the fresh saved plan."
+            },
+            "units": {
+              "amounts": "CAD",
+              "age": "years",
+              "spending": "CAD_per_month_today"
+            },
+            "detailTools": [
+              "saved_asset_evidence",
+              "saved_home_liability_evidence",
+              "saved_funding_evidence",
+              "saved_outflow_evidence",
+              "saved_withdrawal_evidence",
+              "saved_annual_tax_evidence",
+              "saved_reserve_evidence"
+            ],
+            "path": "constant_returns",
+            "activePath": "configured_dated_paths",
+            "constantReturnsAvailable": true,
+            "status": "unavailable",
+            "statusLabel": "Retirement funding could not be determined for this plan.",
+            "retirementAge": 42,
+            "retirementMonth": "2028-11",
+            "terminalAge": 47,
+            "requirement": {
+              "status": "infeasible",
+              "projectedAssetsToday": 176702.2877687995,
+              "requiredAssetsToday": null,
+              "differenceToday": null
+            },
+            "extraAssetsAtRetirementToday": null,
+            "failure": {
+              "category": "required_outflow",
+              "month": "2028-11",
+              "shortfallToday": 83333333167468.12
+            },
+            "spendingStatus": "unavailable",
+            "rows": [],
+            "totalRows": 0,
+            "offset": 0,
+            "nextOffset": null,
+            "continuation": "Repeat view, path and basis with nextOffset and evidenceFingerprint. Restart after changing the path, saved inputs or source window.",
+            "missingEvidence": "Null requirement or spending means no verified result. Private failure text and solver reasons are omitted; use the displayed status and structured failure evidence."
+          },
+          "collectedRows": []
+        }
+      ],
+      "browser": {
+        "chromium": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/155.0.8059.79",
+          "revision": "@a49e2e3d4addfd84e765b52afe230bedb81096db",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+          "jsVersion": "15.5.35.23"
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1200
+        },
+        "observations": [
+          {
+            "view": "outlook",
+            "mode": "real",
+            "values": [
+              "$174,823",
+              "$325,177 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$174,823",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 42.1, before your planned final age of 47."
+          },
+          {
+            "view": "outlook",
+            "mode": "nominal",
+            "values": [
+              "$174,823",
+              "$325,177 below your $500,000 target",
+              "$500,000",
+              "$0",
+              "$0",
+              "$0",
+              "$183,669",
+              "Unavailable",
+              "No model comparison is available"
+            ],
+            "duration": "Savings are projected to run out at age 42.1, before your planned final age of 47."
+          },
+          {
+            "view": "readiness",
+            "cards": [
+              {
+                "label": "Active plan",
+                "status": "Retirement funding could not be determined for this plan.",
+                "text": "Active plan\n\nRetirement funding could not be determined for this plan.\n\nThe assets needed at this date could not be determined.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Active plan",
+                "rows": []
+              },
+              {
+                "label": "Comparison with constant returns and inflation",
+                "status": "Retirement funding could not be determined for this plan.",
+                "text": "Comparison with constant returns and inflation\n\nRetirement funding could not be determined for this plan.\n\nThe assets needed at this date could not be determined.\n\nA joint monthly budget could not be verified for the configured spending periods.\n\nCalculation details — Comparison with constant returns and inflation",
+                "rows": []
+              }
+            ]
+          }
+        ]
+      },
+      "apiMatched": true,
+      "savedFileUnchanged": true
+    }
+  ]
+}

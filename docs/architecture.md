@@ -1111,7 +1111,7 @@ chart markers; career comparison rows describe separate paths in their own table
 
 `app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
 exact Origin validation, bounded request reading and a stateless SDK Streamable
-HTTP transport. Seventeen typed read-only tools are registered. `src/mcp/planner.ts`
+HTTP transport. Twenty typed read-only tools are registered. `src/mcp/planner.ts`
 loads one fresh server baseline per call. The adapters in `src/mcp/analysis.ts`
 clone resolved inputs before invoking existing projection and analysis engines. The output is a separate
 small allowlist, never the full export, inputs, domain error text or source labels.
@@ -1132,6 +1132,46 @@ Series and risk detail retain partial/incomplete periods and continuation marker
 with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
+
+### Saved retirement outlook and readiness evidence (#128)
+
+`saved_retirement_evidence` reads the fresh saved plan at its configured retirement
+age. The `outlook` view returns the ordinary projection summary, imported starting
+financial assets, retirement balance sheet, personal target comparison, savings
+duration/completion and minimum-required-assets comparison. Savings, targets,
+minimum requirements and ending balance always use today's CAD. Only the supporting
+home equity, liabilities and net worth honor `mode: real | nominal`, as in Overview.
+Snapshot dates, source dates, terminal age and minimum-rule provenance are explicit.
+Unavailable requirements and missing payoff dates remain null, never inferred zeros.
+
+The `readiness` view runs the same retirement-readiness calculation as the browser's
+Check retirement budget button. It selects `path: active | constant_returns`
+(default active), reports whether dated paths are configured and returns the
+funded/adjustment/blocked/unavailable card status, asset requirement/difference,
+extra assets and every displayed spending alternative. Readiness is always today's
+CAD; nominal requests are rejected. Spending amounts are CAD per month and ages
+are years; the monthly change is signed relative to planned spending. Constant-return comparison is explicitly unavailable without dated paths.
+Status labels and spending cells use shared browser presentation functions; raw
+solver reasons, failure messages, phase labels/IDs and account configuration never
+leave the adapter. Failure evidence contains only category, month and shortfall.
+
+Four-row readiness pages bind saved inputs, source window, view, basis and path.
+A positive offset requires the matching fingerprint. Changing paths or source
+inputs requires restarting the query. The normal MCP authentication and 16 KiB
+result/32 KiB protocol limits apply. An optional simulation callback lets the
+adapter enforce its existing whole-request budget through the readiness engine's
+domain-error catches; exhaustion discards partial results. Ordinary API calls
+retain their existing budget and response shape.
+
+Temporary browser career scenarios and controls are explicitly unavailable from
+this saved-only query. The existing account, home/liability, funding, outflow,
+withdrawal, tax and reserve tools provide the detailed bridges. No formula, saved
+configuration, export or browser-control change is part of this adapter.
+
+Run `RETIREMENT_EVIDENCE_DIR=docs/screenshots/issue-128 node --import tsx tests/mcp-http.ts --retirement-only`
+after a production build to retain synthetic Chromium observations and comparisons.
+The harness checks both outlook bases, readiness cards/tables, configured paths,
+status cases, continuation/privacy and saved-state isolation after browser edits.
 
 ### Saved account, allocation and annual ledger evidence (#126)
 

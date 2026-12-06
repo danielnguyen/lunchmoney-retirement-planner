@@ -4,6 +4,70 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved retirement outlook and readiness evidence (#128)
+
+- Started from merged main `3f2883d65795f5a47d998c6269e7a47906d299e5`
+  on `openhands/issue-128`, with no open implementation PR or uncommitted work.
+  Live issue SHA-256 matched
+  `9671edf896c04c9e6ee574a7e730b7b78acfe78fc2d01760439b60dc2da8f120`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 and #126/PR #127 prior art.
+- Scope: shared overview/readiness presentation, read-only MCP adapter/catalog,
+  synthetic unit/production Chromium/API/MCP tests, architecture and this index.
+  No formula, schema, private configuration, dependencies, workflow, deployment,
+  integration, CSV, #48 or #90 changes. Required validation: tests, typecheck,
+  lint, build, Docker, Compose, production browser parity and export privacy.
+- `saved_retirement_evidence` returns exact saved outlook fields and readiness
+  cards/spending alternatives with units, dates and source identity. Snapshot
+  values honor display basis; savings/targets/minimum/readiness stay today's CAD.
+  Four-row readiness pages bind inputs, source window and selectors. Temporary
+  browser scenarios/controls are explicitly unavailable, and private solver text
+  and raw IDs stay internal. Existing detailed evidence tools remain authoritative.
+- Validation: all 1,213 tests across 75 files passed with two workers. Typecheck,
+  lint, production build, Compose configuration and diff checks passed. The full
+  production MCP harness passed all twenty tools, including authorization,
+  source/selector invalidation, sanitized deadline exhaustion and existing
+  funding, outflow, assets, liability, tax, RRIF, reserve, withdrawal and scenario
+  regressions. Export privacy passed eight HTTP cases, six TFSA-only/savings
+  cases, three fixed-expense cases and two historical-spending cases.
+- Eight ordinary projection/readiness API responses across four matched synthetic
+  fixtures were byte-identical to merged base: 324,551 bytes, SHA-256
+  `63669005d29c4e8d680c19569e9114c3b2fb65815ac954f7041c03828952b141`.
+  [Compatibility record](../docs/screenshots/issue-128/api-compatibility.json).
+- Production Chromium/API/MCP comparisons cover every outlook figure in both
+  bases, readiness cards and every spending cell (including five rows across
+  pages), configured and constant-return paths, funded/adjustment/blocked/
+  unavailable cases, depleted/stopped projections and nonzero personal targets.
+  An unsaved career salary edit/selection and a mortgage control edit change the browser but
+  leave the complete saved MCP responses and saved file unchanged. Retained
+  [comparison data](../docs/screenshots/issue-128/comparison.json) records the
+  source commit and build, actual first pages and separately collected rows.
+  Application code is unchanged since `bea5cfb`; the final capture uses `e832aa3`.
+- Synthetic fixture corrections preserved the normal configuration constraints
+  (employment room inputs, strictly later retirement and funded working-life
+  liability payments). Browser capture now distinguishes scenario-comparison
+  requests from ordinary projections and retries only Chromium profile cleanup.
+  No financial behavior, assertion or timeout budget was relaxed.
+- Local Docker build was denied at its socket; no bypass or waiver. Hosted
+  exact-head CI/Docker and independent review remain required. Automation owns
+  review dispatch and labels; merge/deployment and #48 acceptance remain
+  owner-controlled.
+
+- Delivery: [draft PR #129](https://github.com/danielnguyen/lunchmoney-retirement-planner/pull/129).
+  Current-head hosted checks and independent review are tracked on that PR.
+
+| Synthetic browser evidence | Capture |
+|---|---|
+| Saved outlook, today's dollars | [Outlook](../docs/screenshots/issue-128/funded-real-outlook.png) |
+| Saved outlook, nominal supporting figures | [Nominal](../docs/screenshots/issue-128/funded-nominal-outlook.png) |
+| Five spending alternatives | [Readiness](../docs/screenshots/issue-128/funded-readiness.png) |
+| Constant-return comparison | [Comparison](../docs/screenshots/issue-128/configured-path-constant-readiness.png) |
+| Stopped projection | [Stopped](../docs/screenshots/issue-128/stopped-real-outlook.png) |
+| Blocked funding | [Blocked](../docs/screenshots/issue-128/blocked-configured-path-readiness.png) |
+| Unavailable comparison | [Unavailable](../docs/screenshots/issue-128/unavailable-configured-path-constant-readiness.png) |
+| Temporary career selection | [Temporary](../docs/screenshots/issue-128/funded-temporary-career.png) |
+
 ## Saved account, allocation and annual ledger evidence (#126)
 
 - Started on `openhands/issue-126` from merged main

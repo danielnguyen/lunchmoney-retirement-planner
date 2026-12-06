@@ -1,0 +1,19 @@
+{
+  "baseCommit": "3f2883d65795f5a47d998c6269e7a47906d299e5",
+  "implementationCommit": "bea5cfb",
+  "method": "Ordinary projection route POST responses serialized as returned, compared byte for byte between base and implementation.",
+  "fixtures": [
+    "short funded FIRE fixture with explicit retirement spending",
+    "same fixture with configured dated account return path",
+    "early working-life funding gap",
+    "36-month simple savings fixture"
+  ],
+  "requestsPerFixture": [
+    "ordinary projection",
+    "retirementReadiness: true"
+  ],
+  "responses": 8,
+  "bytes": 324551,
+  "sha256": "63669005d29c4e8d680c19569e9114c3b2fb65815ac954f7041c03828952b141",
+  "byteIdentical": true
+}

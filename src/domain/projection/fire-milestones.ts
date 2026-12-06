@@ -434,10 +434,11 @@ export function calculateFireMilestones(inputs: ProjectionInputsWithReturnPaths,
 }
 
 /** Overview uses the exact effective inputs, without changing the employment or spending plan. */
-export function calculateRetirementReadiness(inputs: ProjectionInputsWithReturnPaths) {
+export function calculateRetirementReadiness(inputs: ProjectionInputsWithReturnPaths, beforeSimulation?: () => void) {
   const deadline = Date.now() + 30000;
   let months = 0;
   const budget = () => {
+    beforeSimulation?.();
     months += Math.round((inputs.endAge - inputs.person.currentAge) * 12);
     if (Date.now() > deadline || months > 2000000) throw new Error("Calculation limit reached; remaining results are unavailable.");
   };
