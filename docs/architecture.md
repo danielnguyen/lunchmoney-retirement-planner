@@ -1111,7 +1111,7 @@ chart markers; career comparison rows describe separate paths in their own table
 
 `app/mcp/route.ts` delegates to `src/mcp/http.ts`: dedicated opt-in authentication,
 exact Origin validation, bounded request reading and a stateless SDK Streamable
-HTTP transport. Fourteen typed read-only tools are registered. `src/mcp/planner.ts`
+HTTP transport. Seventeen typed read-only tools are registered. `src/mcp/planner.ts`
 loads one fresh server baseline per call. The adapters in `src/mcp/analysis.ts`
 clone resolved inputs before invoking existing projection and analysis engines. The output is a separate
 small allowlist, never the full export, inputs, domain error text or source labels.
@@ -1132,6 +1132,31 @@ Series and risk detail retain partial/incomplete periods and continuation marker
 with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
+
+### Saved annual cash funding evidence (#122)
+
+`saved_funding_evidence` exposes `annual` chart flows or `explain` cells from
+`buildAnnualChartData` and the shared `fundingExplainRow`. Explain now includes
+other external inflows and the chart's gross/net totals. Employment is net cash
+already deposited; CPP, OAS, pension and dated receipts are external income.
+Cash, TFSA, RRSP/RRIF and non-registered withdrawals are asset funding. The tax
+line is the existing modeled projection-funded amount, not full annual tax or
+necessarily funded cash tax; `saved_annual_tax_evidence` retains that separate
+calculation. No financial formulas or chart rendering change.
+
+Four-row pages accept inclusive year bounds and real (default) or nominal CAD.
+Dates, partial/stopped status and full-projection balance/flow reconciliation
+come from the resolved projection. Fingerprints bind saved inputs, source window,
+view, dollar basis and year bounds. Neutral employment labels are assigned on a
+clone before projection, preserving distinct phases even when private labels
+are identical; aliases follow saved phase order. No raw label or identifier is
+returned. The existing read-only authentication, deadlines and size limits apply.
+Temporary browser overrides remain separate from fresh saved reads.
+
+Synthetic unit and production Chromium/API/MCP tests compare funding tooltips
+and Explain cells in both bases, receipts, benefit starts, employment transitions,
+withdrawals, tax, partial/stopped periods, unavailable years, bounded pagination,
+changed selectors/sources, browser isolation and sanitized deadline failure.
 
 ### Saved home equity and liability evidence (#120)
 

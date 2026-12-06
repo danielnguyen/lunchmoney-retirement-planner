@@ -4,6 +4,46 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved annual cash funding chart and Explain evidence (#122)
+
+- Started from clean merged main `f40e3b9192e975041d7183f1d88aea1ae7f3846f`
+  on `openhands/issue-122`, with no competing open PR. Accepted issue SHA-256:
+  `d0dfc24b0ae36d0a791d8815a5c8794bbf35421424d488125f02a90f51b66d36`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target AGENTS, roadmap/index,
+  architecture, #82/P1 evidence plan and the #92/#108/#114/#48 boundaries.
+- Scope: shared funding Explain presentation, read-only MCP adapter/catalog,
+  focused synthetic unit and production browser/API/MCP tests, architecture and
+  this index. No formulas, chart redesign, schemas, private inputs, dependencies,
+  workflows, integrations, deployment or #90 changes. Validation is the required
+  full suite, typecheck, lint, build, Docker, Compose and production export/MCP.
+- `saved_funding_evidence` returns the annual chart breakdown and shared Explain
+  in both dollar bases, including other external inflows and gross/net totals.
+  Four-row pages preserve dates and partial/stopped status; fingerprints bind
+  saved inputs, source window and selectors. Employment aliases preserve distinct
+  phases without private labels. External income, asset withdrawals and the
+  chart tax line retain their existing distinct meanings.
+- Validation: 1,195 tests across 72 files, typecheck, lint, production build,
+  Compose and diff checks passed. Production Chromium funding tooltip and every
+  Explain cell matched ordinary API/MCP in both bases. Flat and annual tax,
+  dated receipts, benefits, employment transitions, funded withdrawals, partial
+  and stopped periods, unavailable ranges, paging, changed selectors/sources,
+  privacy and temporary browser isolation passed. All seventeen tool contracts
+  and existing production regressions passed; deadline exhaustion returns a
+  sanitized whole-request error without partial evidence. Production export
+  checks passed eight privacy cases, six savings cases, three fixed-expense and
+  two historical-spending cases.
+- Initial checks caught a union-type test access, contribution phases extending
+  beyond the shortened fixture, the expanded Explain/catalog expectations,
+  invalid-argument HTTP rejection handling, and an unfunded first working month
+  in the stopped fixture. Corrected tests without relaxing application validation,
+  assertions or budgets. The final full suite and production HTTP run passed.
+- Restored generated next-env output; dependency/build artifacts are ignored.
+  Exact tested head is recorded in the PR. Local Docker build was attempted and
+  denied at the socket; no bypass or waiver. Hosted exact-head Docker and
+  independent review remain required. Owner retains merge, deployment and #48
+  private acceptance; automation owns labels and review dispatch.
+
 ## Saved home equity and liability schedule evidence (#120)
 
 - Started from clean merged main `de37a663010a6f145d63039958b5806bf12040c6`

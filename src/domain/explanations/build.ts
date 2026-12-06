@@ -1,3 +1,4 @@
+import { fundingExplainRow } from "@/src/domain/projection/funding-evidence";
 import { liabilityExplainRow, liabilityTerms } from "@/src/domain/projection/home-liability-evidence";
 import { surplusExplainRows } from "../projection/surplus-evidence";
 import { rrifExplainRows } from "@/src/domain/projection/rrif-evidence";
@@ -1857,7 +1858,7 @@ function fundingChartDocument(context: ExplanationContext): ExplanationDocument 
       period: period(context),
     },
     formula:
-      `Employment + CPP + OAS + pension + account withdrawals; ${taxLabel.toLowerCase()} is shown as the line`,
+      `Employment + CPP + OAS + pension + other external inflows + account withdrawals; ${taxLabel.toLowerCase()} is shown as the line`,
     steps: context.inputs.accounts
       .sort((left, right) => left.withdrawalPriority - right.withdrawalPriority)
       .map((account): ExplanationStep => ({
@@ -1919,25 +1920,16 @@ function fundingChartDocument(context: ExplanationContext): ExplanationDocument 
           { key: "cpp", label: "CPP" },
           { key: "oas", label: "OAS" },
           { key: "pension", label: "Pension" },
+          { key: "otherIncome", label: "Other external inflows" },
           { key: "cashWithdrawal", label: "Cash" },
           { key: "nonRegisteredWithdrawal", label: "Non-registered" },
           { key: "rrspWithdrawal", label: "RRSP / RRIF" },
           { key: "tfsaWithdrawal", label: "TFSA" },
+          { key: "grossCashInflow", label: "Gross cash inflow (employment net deposited)" },
           { key: "tax", label: taxLabel },
+          { key: "netCashAvailable", label: "Net cash available after modeled taxes" },
         ],
-        rows: rows.map((row) => ({
-          periodLabel: row.periodLabel,
-          employmentPhase: row.employmentPhase || "Retired",
-          employmentNetCash: row.employmentNetCash,
-          cpp: row.cpp,
-          oas: row.oas,
-          pension: row.pension,
-          cashWithdrawal: row.cashWithdrawal,
-          nonRegisteredWithdrawal: row.nonRegisteredWithdrawal,
-          rrspWithdrawal: row.rrspWithdrawal,
-          tfsaWithdrawal: row.tfsaWithdrawal,
-          tax: row.tax,
-        })),
+        rows: rows.map(fundingExplainRow),
         initiallyExpanded: true,
       },
     ],
