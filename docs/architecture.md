@@ -1133,6 +1133,40 @@ with the same 16 KiB tool and 32 KiB protocol limits. All existing admission,
 authentication, upstream deadlines and calculation budgets remain in place.
 
 
+### Saved account, allocation and annual ledger evidence (#126)
+
+`saved_asset_evidence` reads the fresh saved projection. `accounts` returns the
+account-burndown Explain cells (every account balance, financial-assets total and
+goal), period dates/status and saved milestones. Account labels become ordered
+`Account N` aliases before building the presentation; raw identifiers stay inside
+the calculation. The first ten milestone periods have chart reference lines; all
+milestone periods appear in the browser list and returned rows. Browser FIRE
+markers are explicitly unavailable because they require unsaved analysis inputs.
+
+`allocation` requires `selectedYear` and resolves the closest available annual
+point exactly as the browser does. It returns all three shared Explain components,
+values and percentages, including zero components. `chartVisible` and
+`chartPercentage` describe the positive slices and whole-percent pie labels.
+Explain percentages retain their two-decimal precision and financial-assets
+denominator. A zero financial-assets result is explicit and has no visible slices.
+Requested and resolved years are both returned.
+
+`ledger` uses the same column list and formatting metadata as the visible browser
+table. Personal-saving columns appear only when a TFSA-only contribution phase
+exists. `ledger_explain` returns the larger existing Explain table, rather than
+claiming every supporting column is visible in the main ledger. Missing cells
+are null. Monetary amounts use the requested real/default or nominal CAD basis;
+percentages and ages have separate units. Flows cover the reported period and
+balances are end-of-period snapshots, including partial or stopped periods.
+
+Four-row pages bind saved inputs, source window, view, basis and year selectors.
+Non-allocation views accept inclusive year bounds; allocation rejects those
+bounds and other views reject `selectedYear`. Continuation requires the same
+fingerprint and selectors. Existing MCP authorization, deadlines and response
+limits remain in force. Temporary browser edits and FIRE analysis never enter
+this saved-only calculation. Existing detailed funding, outflow, room, reserve,
+withdrawal, tax and liability tools remain authoritative for their bridges.
+
 ### Saved annual cash outflow evidence (#124)
 
 `saved_outflow_evidence` exposes the six existing annual chart components and

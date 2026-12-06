@@ -4,6 +4,31 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Saved account, allocation and annual ledger evidence (#126)
+
+- Started on `openhands/issue-126` from merged main
+  `f214fff2b4228bcf606dc54a3e3dab644937aaf4`, with a clean checkout and no open PRs.
+  Accepted issue SHA-256:
+  `953d997d2890b03af1f74f61dcaf0d0184e207048ba853d8e1de40553ee4c773`.
+  Read shared AGENTS/workflow/authority/engineering/OpenHands at
+  `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`, target rules, roadmap/index,
+  architecture and #82/P1 and #124 prior art. The accepted brief resolves the
+  prior FIRE scope question: saved milestones remain available and browser-only
+  FIRE markers are explicitly unavailable.
+- Scope: shared existing presentation mappings, read-only MCP adapter/catalog,
+  synthetic tests/browser evidence, architecture and this index. No formula,
+  schema, private configuration, dependencies, workflows, deployment, integration,
+  CSV, #48 or #90 changes. Required checks: tests, typecheck, lint, production
+  build, Docker, Compose, Chromium/API/MCP and export privacy.
+- `saved_asset_evidence` exposes account balances/goal/milestones, selected-year
+  allocation, visible ledger and supporting ledger Explain cells. Shared ledger
+  columns preserve conditional TFSA-only fields. Account aliases retain duplicate
+  name identities; selectors/source fingerprints bind four-row pages. Missing
+  cells, zero assets, partial/stopped periods and FIRE unavailability are explicit.
+- Validation in progress; hosted CI/Docker and independent exact-head review
+  remain pending. Local Docker build was denied at the socket; no bypass or
+  mandatory-check waiver was attempted. Owner merge/deployment remain separate.
+
 ## Saved annual cash-outflow chart and Explain evidence (#124)
 
 - Started from clean merged main `68520a7be2a38898b87d1c3b84b3917358f417c7`
