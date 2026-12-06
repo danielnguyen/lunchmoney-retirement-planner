@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { careerIndependence, spendingCapacity, fireMilestones, riskResilience, riskInput } from "@/src/mcp/analysis";
+import { careerIndependence, spendingCapacity, fireMilestones, riskResilience, riskInput, fireInput } from "@/src/mcp/analysis";
 import { decisionContext, resolveCareer } from "@/src/mcp/decision-context";
 import { calculateEmploymentIncome, calculateJobEvaluation } from "@/src/domain/projection/employment-income";
+import { readinessSpendingRows } from "@/src/domain/projection/readiness-presentation";
 import { calculateFireMilestones } from "@/src/domain/projection/fire-milestones";
 import { calculateRiskResilience } from "@/src/domain/projection/risk-resilience";
 import { calculateSpendingCapacity } from "@/src/domain/projection/calculate";
@@ -100,6 +101,60 @@ describe("decision evidence parity", () => {
       expect(page.totalRows).toBe(expected.results.find(x => x.kind === kind)!.tested.length);
     }
     safe(fireMilestones(b, { ...args, view: "funding" }));
+  });
+  it("bounds FIRE spending offsets and limits them to nested spending views", () => {
+    for (const spendingOffset of [-1, 1.5, 100001]) expect(fireInput.safeParse({ mode: "goal", view: "progress", spendingOffset }).success).toBe(false);
+    for (const view of ["summary", "tested"]) expect(fireInput.safeParse({ mode: "goal", view, spendingOffset: 0 }).success).toBe(false);
+    expect(fireInput.safeParse({ mode: "career", view: "progress", jobChangeAge: 40, annualGrossSalaries: [60000], spendingOffset: 0 }).success).toBe(false);
+  });
+  it.each(["progress", "funding"])("retrieves every nested spending page without changing the %s retirement rows", view => {
+    const b = baseline(), p = b.projectionInputs;
+    p.endAge = 48; p.monthlyDiscretionarySpendingToday = 10000;
+    p.returnScenario = { label: "Synthetic constant path", source: "explicit_configuration" };
+    p.accounts[1].returnPath = { mode: "annual", source: "explicit_configuration", entries: [{ calendarYear: 2026, annualReturn: 0 }] };
+    p.spendingPhases = [{ ...p.spendingPhases[0], endAge: 42, discretionaryMultiplier: 0 }, ...Array.from({ length: 6 }, (_, i) => ({ ...p.spendingPhases[0], id: `private-marker-${i}`, startAge: 42 + i, endAge: 43 + i, source: "explicit_configuration" as const }))];
+    const original = structuredClone(b);
+    const expected = calculateFireMilestones(p, { retirementAge: 42, stepMonths: 12, fullCppBenefitMultiplier: 1, coast: null, barista: null, solveCoastIncome: false });
+    const adjustments = (view === "progress" ? expected.progress : expected.fundingAdjustments)!;
+    expect(adjustments).toHaveLength(view === "progress" ? 6 : 2);
+    const args = { mode: "goal", view }, first = fireMilestones(b, args);
+    if (!("rows" in first)) throw Error("adjustment page");
+    safe(first);
+    let offset: number | null = 0;
+    const observed: unknown[] = [];
+    do {
+      const outer: ReturnType<typeof fireMilestones> = offset === 0 ? first : fireMilestones(b, { ...args, offset, evidenceFingerprint: first.evidenceFingerprint });
+      if (!("rows" in outer) || !("nextOffset" in outer)) throw Error("outer page");
+      safe(outer);
+      for (const [i, row] of outer.rows.entries()) {
+        if (!row || !("spending" in row)) throw Error("spending evidence");
+        const spending = [...row.spending.rows];
+        let next = row.spending.nextOffset;
+        expect(next).toBe(4);
+        while (next !== null) {
+          const page = fireMilestones(b, { ...args, offset, spendingOffset: next, evidenceFingerprint: first.evidenceFingerprint });
+          if (!("rows" in page)) throw Error("nested page");
+          const continued = page.rows[i];
+          if (!continued || !("spending" in continued)) throw Error("same retirement row");
+          safe(page);
+          expect(page.evidenceFingerprint).toBe(first.evidenceFingerprint);
+          expect([continued.path, continued.retirementAge, continued.date]).toEqual([row.path, row.retirementAge, row.date]);
+          expect(continued.spending.offset).toBe(next);
+          spending.push(...continued.spending.rows);
+          next = continued.spending.nextOffset;
+        }
+        expect(spending).toHaveLength(6);
+        expect(spending).toEqual(readinessSpendingRows(adjustments[offset + i]));
+        observed.push([row.path, row.retirementAge, row.date]);
+      }
+      offset = outer.nextOffset;
+    } while (offset !== null);
+    expect(observed).toEqual(adjustments.map(x => [x.path, x.retirementAge, x.date]));
+    expect(() => fireMilestones(b, { ...args, spendingOffset: 4 })).toThrow(/Restart/);
+    expect(() => fireMilestones(b, { ...args, spendingOffset: 4, stepMonths: 3, evidenceFingerprint: first.evidenceFingerprint })).toThrow(/changed/);
+    const changed = structuredClone(b); changed.projectionInputs.accounts[0].openingBalance++;
+    expect(() => fireMilestones(changed, { ...args, spendingOffset: 4, evidenceFingerprint: first.evidenceFingerprint })).toThrow(/changed/);
+    expect(b).toEqual(original);
   });
   it("returns all selected spending periods and constraints across pages", () => {
     const b = baseline(), p = b.projectionInputs;

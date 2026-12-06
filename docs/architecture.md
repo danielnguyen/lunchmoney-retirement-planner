@@ -1654,7 +1654,15 @@ fingerprint, which binds source dates/window, resolved inputs, saved definitions
 scenario and all controls. Changing any selection requires a fresh first page.
 Four rows are returned per page; monthly risk detail uses twelve, and larger
 career-risk trials and risk boundaries use one. Nested job plans and FIRE funding
-spending rows carry their own continuation markers.
+spending rows carry their own continuation markers. FIRE `progress` and `funding`
+use independent dimensions: `offset` selects retirement rows; `spendingOffset`
+selects spending rows within those same retirement rows. Follow an outer
+`nextOffset` with `offset`, and a nested `spending.nextOffset` with
+`spendingOffset`, keeping the outer offset unchanged. Both offsets are excluded
+from the fingerprint, and a positive value in either requires it. Reset
+`spendingOffset` to zero when beginning another retirement page. Other FIRE views
+reject `spendingOffset`. The unit and production HTTP regressions traverse both
+dimensions and compare every spending row with shared browser presentation.
 
 Optional simulation callbacks compose temporary-job reconstruction and the
 requested decision under the existing 30-second/two-million-month request budget.

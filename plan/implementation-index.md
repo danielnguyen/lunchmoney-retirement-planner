@@ -43,7 +43,7 @@ Public tracking must remain generic and must not contain private financial value
   saved-file isolation. The 27 observations identify source commit
   `13a863d80bf1652a9fb03cf747a4ce0c86bab6a2`. These
   panels display today's CAD; none offers a nominal-basis control.
-- Validation: all 1,224 tests across 76 files, typecheck, lint, production
+- Initial delivery validation: all 1,230 tests across 76 files, typecheck, lint, production
   build, production export/privacy checks and Compose configuration passed.
   The full production MCP harness passed all twenty tools, browser/API parity,
   authorization, continuation, saved isolation, privacy and budget exhaustion.
@@ -52,10 +52,23 @@ Public tracking must remain generic and must not contain private financial value
   No access bypass or test waiver. Hosted Docker passed the first published head.
   CI exposed the aggregate monthly-curve test exceeding its five-second timeout;
   split it into six independently checked pages and a fingerprint case without
-  changing the timeout or coverage. All 13 focused cases, typecheck and lint
-  pass; the full suite and hosted checks are rerunning. Exact-head CI/Docker
-  and independent review remain required. Automation owns review dispatch and labels;
+  changing the timeout or coverage. All 13 focused cases, the complete suite, typecheck, lint and hosted CI/Docker
+  passed on `ff57572`. Independent review then identified unreachable nested
+  FIRE spending pages because the two dimensions shared one offset. Automation owns review dispatch and labels;
   merge/deployment and #48 financial acceptance remain owner-controlled.
+
+- Review correction: `offset` now pages retirement rows in both FIRE progress and
+  funding; `spendingOffset` independently pages their spending evidence. Either
+  positive offset requires the original fingerprint. The catalog and architecture
+  document the continuation contract. No calculation, browser, saved-config,
+  ordinary API, workflow or deployment changes.
+- The regression traverses six retirement rows and six spending periods with
+  baseline/stress paths, preserves row identity, compares every spending cell,
+  rejects stale/missing fingerprints and verifies saved isolation. The production
+  harness now follows nested pages in both views. All 108 focused tests,
+  typecheck, lint, build and Compose passed; full tests and refreshed production
+  evidence are running. Local Docker remains denied at its socket. Final hosted
+  checks and independent exact-head review remain separate gates.
 
 ## Saved retirement outlook and readiness evidence (#128)
 

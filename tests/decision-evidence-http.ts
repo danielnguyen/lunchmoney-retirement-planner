@@ -11,6 +11,7 @@ import type { FireMilestoneRequest, FireMilestoneResult } from "../src/domain/pr
 import type { CareerFireRequest, CareerFireResult } from "../src/domain/projection/career-fire";
 import type { RiskRequest, RiskResult, RiskOutcome } from "../src/domain/projection/risk-resilience";
 import type { SpendingCapacityResult } from "../src/domain/projection/spending-capacity";
+import { readinessSpendingRows } from "../src/domain/projection/readiness-presentation";
 import { careerPreset } from "../src/domain/scenario/career";
 import { decisionBrowser, type BrowserDecision } from "./decision-browser";
 
@@ -75,14 +76,38 @@ export async function verifyDecisions(origin: string, active: string, fixturePat
         const tested = await pages("fire_milestones", { ...args, view: "tested", kind: x.kind, path: x.path });
         assert.deepEqual(tested.rows.map(y => [y.age, y.date, y.passes, y.terminalFinancialAssetsToday]), x.tested.map(y => [y.age, y.date, y.passes, y.terminalFinancialAssetsToday]));
       }
-      const progress = await pages("fire_milestones", { ...args, view: "progress" });
-      assert.equal(progress.rows.length, expected.progress?.length ?? 0);
-      for (const [i, x] of progress.rows.entries()) {
-        const requirement = x.requirement as Record<string, unknown> | null, y = expected.progress![i];
-        assert.equal(requirement?.requiredFinancialAssetsToday, y.requirement?.requiredFinancialAssetsToday);
-        if (y.requirement) assert.ok(rendered.text.includes(cents.format(y.requirement.projectedFinancialAssetsToday)));
-      }
-      observations.push({ fixture: variant, view: "fire", temporary, summary, progress, browser: rendered });
+      const adjustments = async (view: "progress" | "funding", expectedRows: NonNullable<FireMilestoneResult["progress"]>) => {
+        const actual = await pages("fire_milestones", { ...args, view });
+        assert.equal(actual.rows.length, expectedRows.length);
+        const nestedSpending = [];
+        for (const [i, x] of actual.rows.entries()) {
+          const requirement = x.requirement as Record<string, unknown> | null, y = expectedRows[i];
+          assert.equal(requirement?.requiredFinancialAssetsToday, y.requirement?.requiredFinancialAssetsToday);
+          if (view === "progress" && y.requirement) assert.ok(rendered.text.includes(cents.format(y.requirement.projectedFinancialAssetsToday)));
+          type SpendingPage = { rows: Record<string, unknown>[]; offset: number; nextOffset: number | null; totalRows: number };
+          const first = x.spending as SpendingPage, spendingPages = [first], rows = [...first.rows];
+          let next = first.nextOffset;
+          while (next !== null) {
+            const page = await read("fire_milestones", { ...args, view, offset: Math.floor(i / 4) * 4, spendingOffset: next, evidenceFingerprint: actual.first.evidenceFingerprint });
+            const continued = (page.rows as Record<string, unknown>[])[i % 4];
+            assert.deepEqual([continued.path, continued.retirementAge, continued.date], [x.path, x.retirementAge, x.date]);
+            assert.equal(page.evidenceFingerprint, actual.first.evidenceFingerprint);
+            const spending = continued.spending as SpendingPage;
+            assert.equal(spending.offset, next);
+            assert.ok(spending.nextOffset === null || spending.nextOffset > next);
+            rows.push(...spending.rows); spendingPages.push(spending); next = spending.nextOffset;
+          }
+          assert.equal(rows.length, first.totalRows);
+          assert.deepEqual(rows, readinessSpendingRows(y));
+          nestedSpending.push({ path: x.path, retirementAge: x.retirementAge, date: x.date, pages: spendingPages });
+        }
+        assert.equal((await client.callTool({ name: "fire_milestones", arguments: { ...args, view, spendingOffset: 4 } })).isError, true);
+        assert.equal((await client.callTool({ name: "fire_milestones", arguments: { ...args, view, spendingOffset: 4, stepMonths: selected.stepMonths === 1 ? 3 : 1, evidenceFingerprint: actual.first.evidenceFingerprint } })).isError, true);
+        return { ...actual, nestedSpending };
+      };
+      const progress = await adjustments("progress", expected.progress ?? []);
+      const funding = await adjustments("funding", expected.fundingAdjustments ?? []);
+      observations.push({ fixture: variant, view: "fire", temporary, summary, progress, funding, browser: rendered });
     }
     if (request.careerFire) {
       const selected = request.careerFire as CareerFireRequest, expected = result as unknown as CareerFireResult;

@@ -59,13 +59,13 @@ export const decisionFields = {
 };
 
 export function decisionContext(b: CurrentBaseline, selectors: Record<string, unknown>) {
-  const { offset = 0, evidenceFingerprint: expected, ...controls } = selectors;
+  const { offset = 0, spendingOffset = 0, evidenceFingerprint: expected, ...controls } = selectors;
   const scenario = decisionScenario.parse(selectors.scenario ?? { kind: "saved" });
   const evidenceFingerprint = createHash("sha256").update(JSON.stringify({
     inputs: b.projectionInputs, definitions: b.scenarioComparison, dataThrough: b.dataThrough,
     window: b.transactionWindow, controls,
   })).digest("hex");
-  if ((offset !== 0 && !expected) || (expected && expected !== evidenceFingerprint)) {
+  if (((offset !== 0 || spendingOffset !== 0) && !expected) || (expected && expected !== evidenceFingerprint)) {
     throw new McpPlannerError("Decision inputs or controls changed. Restart at offset zero and use the returned evidenceFingerprint for continuation.");
   }
   const budget = calculationBudget(b);
