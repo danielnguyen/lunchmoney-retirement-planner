@@ -1,4 +1,18 @@
-import type { FixedExpenseEventInput } from "./types";
+import type { FixedExpenseEventInput, ProjectionInputs, SpendingPhase } from "./types";
+
+/** Keep observed spending intact; exceptions reduce only future ordinary consumption. */
+export function spendingBeforeMultipliers(inputs: ProjectionInputs, phase: SpendingPhase) {
+  return {
+    essential: Math.max(0, inputs.monthlyEssentialSpendingToday - (phase.monthlyEssentialExceptionToday ?? 0)),
+    discretionary: Math.max(0, inputs.monthlyDiscretionarySpendingToday - (phase.monthlyDiscretionaryExceptionToday ?? 0)),
+  };
+}
+
+export function projectedPhaseSpending(inputs: ProjectionInputs, phase: SpendingPhase) {
+  const base = spendingBeforeMultipliers(inputs, phase);
+  return { essential: base.essential * phase.essentialMultiplier,
+    discretionary: base.discretionary * phase.discretionaryMultiplier };
+}
 
 function validDate(value: unknown): value is string {
   if (typeof value !== "string" || !/^(19|20|21|22|23)\d{2}-\d{2}-\d{2}$/.test(value)) return false;

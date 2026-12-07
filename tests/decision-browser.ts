@@ -1,3 +1,5 @@
+import { careerPreset } from "../src/domain/scenario/career";
+import { materializeComparisonInputs } from "../src/domain/scenario/comparison";
 import { tableCsvBrowser } from "./table-csv-browser";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -56,6 +58,29 @@ export async function decisionBrowser(origin: string, verify: (record: BrowserDe
     await send("Page.navigate", { url: origin });
     await until(() => evaluate('window.projections.some(p => p.result.annual)'), Boolean);
     const click = async (selector: string, text: string) => evaluate(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(selector)})].find(b => b.textContent.trim() === ${JSON.stringify(text)}); if (!b || b.disabled) throw Error('Button unavailable: '+${JSON.stringify(text)}); b.click(); })()`);
+    if (variant === "exceptions") {
+      const baseline = await (await fetch(`${origin}/api/v1/baseline/current`)).json() as import("../src/domain/baseline/types").CurrentBaseline;
+      assert.equal(baseline.derived.essentialSpending.trailingTotal, 1800);
+      assert.equal(baseline.derived.essentialSpending.monthlyAverage, 150);
+      const saved = await evaluate(`window.projections.find(p => p.result.annual)`) as unknown as { request: { inputs: ProjectionInputs }; result: import("../src/domain/projection/types").ProjectionResult };
+      assert.equal(saved.result.annual[0].nominal.outflows.essential, 300, "December before boundary");
+      assert.equal(saved.result.annual[1].nominal.outflows.essential / 12, 25, "January onward after boundary");
+      await evaluate(`document.querySelector('#monthly-spending-comparison').closest('details').open = true`);
+      const rows = await evaluate(`[...document.querySelector('#monthly-spending-comparison').tBodies[0].rows].map(r => [...r.cells].map(c => c.innerText))`) as string[][];
+      assert.equal(rows.find(r => r[0] === 'Baseline monthly average')![6], '$150.00');
+      assert.equal(rows.filter(r => r[0].startsWith('Projected'))[0][6], '$300.00');
+      assert.equal(rows.filter(r => r[0].startsWith('Projected'))[1][6], '$25.00');
+      const scenario = careerPreset(saved.request.inputs, "reduced_income");
+      const career = scenario.careerTransition!;
+      career.phases = [{ ...career.phases[0], endAge: career.retirementAge }];
+      const changed = materializeComparisonInputs(saved.request.inputs, scenario);
+      const result = await evaluate(`(async () => { const r = await fetch('/api/v1/projections', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({inputs:${JSON.stringify(changed)}})}); if (!r.ok) throw Error('Projection failed'); return r.json(); })()`) as import("../src/domain/projection/types").ProjectionResult;
+      assert.equal(result.annual[0].nominal.outflows.essential, 300, "Earlier pay change retains before treatment");
+      assert.equal(result.annual[1].nominal.outflows.essential / 12, 100, "Career multiplier applies after saved deduction");
+      assert.deepEqual(changed.events, saved.request.inputs.events);
+      assert.deepEqual((await (await fetch(`${origin}/api/v1/baseline/current`)).json()).cashFlowAudit, baseline.cashFlowAudit);
+      return;
+    }
     if (variant === "spending") {
       for (const width of [1440, 390]) {
         await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width === 390 });

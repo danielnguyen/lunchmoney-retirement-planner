@@ -1,3 +1,4 @@
+import { projectedPhaseSpending, spendingBeforeMultipliers } from "@/src/domain/projection/expense-schedule";
 import { applyCareerTransition } from "./career";
 import { payrollProvenance, estimateOntarioEmployment } from "./payroll";
 import type { ComparisonScenarioConfig } from "@/src/config/types";
@@ -71,11 +72,12 @@ export function materializeComparisonInputs(baseline: ProjectionInputs, scenario
       phase.essentialMultiplier = adjustment.essentialMultiplier;
       phase.discretionaryMultiplier = adjustment.discretionaryMultiplier;
     } else {
-      const essential = inputs.monthlyEssentialSpendingToday * phase.essentialMultiplier;
+      const essential = projectedPhaseSpending(inputs, phase).essential;
+      const discretionaryBase = spendingBeforeMultipliers(inputs, phase).discretionary;
       const discretionary = adjustment.annualAmountToday / 12 - essential;
       if (discretionary < 0) throw new Error("Annual lifestyle budget is below protected essential spending.");
-      if (inputs.monthlyDiscretionarySpendingToday === 0 && discretionary > 0) throw new Error("A positive discretionary budget cannot scale a zero discretionary baseline.");
-      phase.discretionaryMultiplier = inputs.monthlyDiscretionarySpendingToday === 0 ? 0 : discretionary / inputs.monthlyDiscretionarySpendingToday;
+      if (discretionaryBase === 0 && discretionary > 0) throw new Error("A positive discretionary budget cannot scale a zero discretionary baseline.");
+      phase.discretionaryMultiplier = discretionaryBase === 0 ? 0 : discretionary / discretionaryBase;
     }
   }
   for (const selection of scenario.personalContributions) {
@@ -130,8 +132,8 @@ export function calculateComparison(baseline: ProjectionInputs, scenarios: Compa
         operatingCashTargetToday: inputs.savingsPolicy.mode === "simple" ? inputs.savingsPolicy.operatingCashTarget?.targetToday ?? null : null,
         spending: inputs.spendingPhases.map((phase) => ({
           phaseId: phase.id, label: phase.label, startAge: phase.startAge, endAge: phase.endAge,
-          annualEssentialToday: inputs.monthlyEssentialSpendingToday * phase.essentialMultiplier * 12,
-          annualDiscretionaryToday: inputs.monthlyDiscretionarySpendingToday * phase.discretionaryMultiplier * 12,
+          annualEssentialToday: projectedPhaseSpending(inputs, phase).essential * 12,
+          annualDiscretionaryToday: projectedPhaseSpending(inputs, phase).discretionary * 12,
           source: definition.spending.some((entry) => entry.phaseId === phase.id) ? "Comparison override of active baseline" : phase.source,
         })),
         personalContributions: inputs.accounts.flatMap((account) => account.contributionPhases.filter((phase) => phase.funding === "cash").map((phase) => ({

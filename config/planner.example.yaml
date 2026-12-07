@@ -114,6 +114,15 @@ spendingPhases:
     essentialMultiplier: 1
     discretionaryMultiplier: 0.60
 
+# Optional projection-only omission of one included historical purchase (synthetic ID).
+# The purchase stays in observed spending. Its contribution is divided by the
+# selected history window and removed before phase multipliers, floored at zero.
+# Omit spendingPhaseIds to apply to all phases; remove the rule to undo it.
+# Duplicate transaction IDs are rejected. No credit or reimbursement is created.
+# historicalSpendingExceptions:
+#   - transactionId: 139001
+#     spendingPhaseIds: [retirement-lifestyle]
+
 # Choose when CPP and OAS begin and how their payments grow each year.
 # canadian_reference uses the dated public amount bundled with the planner.
 # For CPP, replace it with your own Service Canada estimate when available;

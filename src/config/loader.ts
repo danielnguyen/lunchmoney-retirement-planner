@@ -2037,6 +2037,29 @@ function employmentIncomePhases(
   });
 }
 
+function historicalSpendingExceptions(value: unknown): NonNullable<PlannerConfig["historicalSpendingExceptions"]> {
+  if (!Array.isArray(value)) throw new PlannerRuntimeError("invalid_planner_config", "historicalSpendingExceptions must be an array.", 422);
+  const seen = new Set<number>();
+  return value.map((raw, index) => {
+    const field = `historicalSpendingExceptions[${index}]`;
+    const item = record(raw, field);
+    const transactionId = number(item.transactionId, `${field}.transactionId`, { min: 1 });
+    if (!Number.isSafeInteger(transactionId) || seen.has(transactionId)) {
+      throw new PlannerRuntimeError("invalid_planner_config", "Historical spending exception transaction IDs must be unique positive safe integers.", 422);
+    }
+    seen.add(transactionId);
+    if (item.spendingPhaseIds === undefined) return { transactionId };
+    if (!Array.isArray(item.spendingPhaseIds) || !item.spendingPhaseIds.length) {
+      throw new PlannerRuntimeError("invalid_planner_config", `${field}.spendingPhaseIds must be a nonempty array.`, 422);
+    }
+    const spendingPhaseIds = item.spendingPhaseIds.map((id, i) => nonEmptyString(id, `${field}.spendingPhaseIds[${i}]`));
+    if (new Set(spendingPhaseIds).size !== spendingPhaseIds.length) {
+      throw new PlannerRuntimeError("invalid_planner_config", "Historical spending exception phase IDs must be unique.", 422);
+    }
+    return { transactionId, spendingPhaseIds };
+  });
+}
+
 function spendingPhases(value: unknown): SpendingPhaseConfig[] {
   if (!Array.isArray(value) || value.length === 0) {
     throw new PlannerRuntimeError(
@@ -2865,6 +2888,9 @@ export function validatePlannerConfig(value: unknown): PlannerConfig {
             mode,
           ),
         }),
+    ...(item.historicalSpendingExceptions === undefined ? {} : {
+      historicalSpendingExceptions: historicalSpendingExceptions(item.historicalSpendingExceptions),
+    }),
     ...(item.spendingPhases === undefined
       ? {}
       : { spendingPhases: spendingPhases(item.spendingPhases) }),
@@ -3071,6 +3097,11 @@ export function validatePlannerConfig(value: unknown): PlannerConfig {
   }
   validateEmploymentPhaseRanges(config);
   validateSpendingPhaseRanges(config);
+  for (const rule of config.historicalSpendingExceptions ?? []) {
+    if (rule.spendingPhaseIds?.some(id => !config.spendingPhases?.some(phase => phase.id === id))) {
+      throw new PlannerRuntimeError("invalid_planner_config", "Historical spending exceptions must select configured spending phase IDs.", 422);
+    }
+  }
   validateContributionPhaseRanges(config);
   validateSavingsPlanPhaseRanges(config);
   validateSimpleAccountRoles(config);

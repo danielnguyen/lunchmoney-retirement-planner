@@ -1734,7 +1734,7 @@ function spendingChartDocument(context: ExplanationContext): ExplanationDocument
       period: period(context),
     },
     formula:
-      "Live monthly baseline × active lifestyle multiplier × inflation factor",
+      "max(0, live monthly baseline − selected historical exception/month) × active lifestyle multiplier × inflation factor",
     steps: [
       {
         label: "Active essential monthly spending",
@@ -1781,6 +1781,8 @@ function spendingChartDocument(context: ExplanationContext): ExplanationDocument
           { key: "startAge", label: "Start age (included)" },
           { key: "endAge", label: "End age (excluded)" },
           { key: "essentialMultiplier", label: "Essential multiplier" },
+          { key: "essentialException", label: "Essential exception/month before multiplier" },
+          { key: "discretionaryException", label: "Discretionary exception/month before multiplier" },
           {
             key: "discretionaryMultiplier",
             label: "Discretionary multiplier",
@@ -1793,6 +1795,8 @@ function spendingChartDocument(context: ExplanationContext): ExplanationDocument
           endAge: phase.endAge,
           essentialMultiplier: phase.essentialMultiplier,
           discretionaryMultiplier: phase.discretionaryMultiplier,
+          essentialException: exactCurrency.format(phase.monthlyEssentialExceptionToday ?? 0),
+          discretionaryException: exactCurrency.format(phase.monthlyDiscretionaryExceptionToday ?? 0),
           source:
             phase.source === "explicit_configuration"
               ? "Configured lifestyle phase"

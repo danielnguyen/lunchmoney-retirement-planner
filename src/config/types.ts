@@ -503,6 +503,11 @@ export type PlannerConfig = {
   transactionTrailingMonths: number;
   employmentIncomePhases?: EmploymentIncomePhaseConfig[];
   spendingPhases?: SpendingPhaseConfig[];
+  historicalSpendingExceptions?: Array<{
+    transactionId: number;
+    /** Omitted means every spending phase. */
+    spendingPhaseIds?: string[];
+  }>;
   returnScenario?: ReturnScenarioConfig;
   accountMappings: Record<string, AccountMapping>;
   registeredRoom?: RegisteredRoomConfig;

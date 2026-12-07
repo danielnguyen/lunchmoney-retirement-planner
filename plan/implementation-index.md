@@ -4,6 +4,41 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Selected historical spending exceptions (#139)
+
+- Started from clean main `07b8bae9b357aad8c4f2fb0fb0d8b082c3c5205c` on
+  `openhands/issue-139`; no open implementation PR. Live issue SHA-256 matched
+  `519dae6f2fa1357145278dceb8ed7d4e7593b63ac40013f5991623ceb1a2f593` at intake
+  and before publication. Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING,
+  ChatGPT and OpenHands integration at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`,
+  target AGENTS, roadmap/index, architecture, #16, #96, #135 and #133.
+- Scope: optional private configuration, existing spending resolution and dependent
+  projection/scenario calculations, Explain, typed export, synthetic tests and
+  existing documentation. No new dependencies, integrations, MCP tools, private
+  data, deployment, #48 or #90 work.
+- Exact transaction selectors resolve to aggregate monthly deductions only for
+  included positive purchases in the current window. Deductions precede spending
+  multipliers; duplicate selectors fail validation. Historical totals, income,
+  balances and events stay intact. Career pay changes preserve spending boundaries.
+- Synthetic production dashboard/API: history remains 150/month; saved projected
+  consumption changes from 300 to 25/month. An earlier career pay change retains
+  the deduction boundary and applies its multiplier to the remaining 50/month.
+  Export checks retain aggregates and exclude selectors and raw records.
+- Validation: 1,259 tests across 78 files passed with `npm test`; typecheck, lint,
+  build, Compose and diff checks passed. Production acceptance passed with
+  `node --import tsx tests/mcp-http.ts --exceptions-only` and
+  `node --import tsx tests/export-http.ts`. Focused tests cover all-phase and
+  phase-specific monthly outputs, expiry, six-month normalization, compatibility,
+  ineligible records, duplicate rules and saved YAML/API/export behavior.
+- Initial validation exposed an overly broad date filter and an Explain formatter
+  error; corrected without changing historical derivation. A formula assertion
+  and production fixture date/JSON-whitespace assertions were updated. Three
+  dashboard tests timed out during the overlapping first validation run; the
+  final full suite passed without changing their assertions or time limits.
+- Docker build was attempted and denied access to the local socket. Hosted
+  exact-head CI/Docker and automation-owned independent review remain required.
+  No mandatory-check waiver, merge, readiness or deployment is claimed.
+
 ## Aligned annual cash sources and essential needs (#137)
 
 - PR #138 follow-up starts at `6453e61592d7b06d0c8ab6fce92310f93624c2a6`.

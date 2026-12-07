@@ -1754,3 +1754,30 @@ assigned to other debt. Zero payments and absent mortgages retain a zero mortgag
 amount. Effective zero inflation remains supported even if a path overrides a
 nonzero fallback. Dashboard guidance follows the shared row availability used by
 tables and Explain. Aggregate liability cash and total outflow remain available in both bases.
+
+### Selected historical spending exceptions
+
+Private YAML may contain `historicalSpendingExceptions`, each selecting one positive
+integer `transactionId` and optionally a nonempty `spendingPhaseIds` list. Omitted
+phase IDs apply to every phase, including the compatibility phase. Explicit IDs
+must name configured spending phases. Duplicate transaction selectors and duplicate
+phase IDs are rejected; a selector cannot subtract a purchase twice.
+
+Resolution reuses posted, deduplicated transactions, the selected date window and
+ordinary essential/discretionary classification. Excluded accounts/categories,
+transfers, refunds and liability replacements cannot produce a deduction. Missing
+or rolled-out purchases resolve to zero. No new source request is made. Observed
+monthly totals, trailing averages, balances, income and events stay unchanged.
+
+Only aggregate `monthlyEssentialExceptionToday` and
+`monthlyDiscretionaryExceptionToday` amounts enter resolved spending phases. They
+use the existing trailing-month divisor and cent rounding. The common spending
+resolver subtracts each amount from its observed baseline, floors the result at
+zero, then applies the phase multiplier and existing inflation. Fixed retirement
+spendable-cash targets retain their existing override semantics. Removing the YAML
+rules restores the original projection on the same data.
+
+Career scenarios retain exception treatment at the saved spending boundaries even
+when a pay phase starts earlier or spans a boundary. Temporary phase multipliers
+apply after the deduction. Export allows aggregate amounts and anonymized phase
+provenance only; transaction selectors and raw observations remain private.

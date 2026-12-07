@@ -278,6 +278,8 @@ const EMPLOYMENT_PHASE_PROVENANCE_FIELDS = new Set([
   "annualGrowth",
 ]);
 const SPENDING_PHASE_PROVENANCE_FIELDS = new Set([
+  "monthlyEssentialExceptionToday",
+  "monthlyDiscretionaryExceptionToday",
   "label",
   "startAge",
   "endAge",
@@ -1020,6 +1022,8 @@ function safeProjectionInputs(
         endAge: phase.endAge,
         essentialMultiplier: phase.essentialMultiplier,
         discretionaryMultiplier: phase.discretionaryMultiplier,
+        ...(phase.monthlyEssentialExceptionToday === undefined ? {} : { monthlyEssentialExceptionToday: phase.monthlyEssentialExceptionToday }),
+        ...(phase.monthlyDiscretionaryExceptionToday === undefined ? {} : { monthlyDiscretionaryExceptionToday: phase.monthlyDiscretionaryExceptionToday }),
         source: phase.source,
       };
     }),
