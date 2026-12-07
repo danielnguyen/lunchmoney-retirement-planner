@@ -6,6 +6,33 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Selected historical spending exceptions (#139)
 
+### PR #140 remaining hosted dashboard timeout
+
+- Continued from clean `5a87b7dd158ad395c4833a41fe9b9b443dd7d7ff` on the existing
+  branch/PR. Reverified Issue/PR/repository identities, body hash, owner label
+  event and head. Shared policy remains `9dcd0db`; reread AGENTS, WORKFLOW,
+  AUTHORITY, ENGINEERING and both integration guides, plus applicable project rules.
+  PR #140 remains the only open implementation PR.
+- Hosted validation `47780173912` reported 1,258 passing tests and one
+  five-second timeout in malformed-YAML draft/override preservation. Hosted
+  Docker `47780174078` passed. The previous two dashboard timeouts no longer
+  failed; the earlier-career correction remains unchanged.
+- Local profiling found about one second in the two Inflation label searches.
+  Testing Library resolves labels across every element even with a selector.
+  The test now follows the native label/control association and asserts role,
+  accessible name and visibility directly; YAML queries use the textbox role.
+  All draft, override, preview-error and drawer-identity assertions remain,
+  as do the existing timeout, suite configuration and CI gates. No production
+  code, workflow, dependency or financial fixture changes.
+
+- Validation: all 1,259 tests in 78 files passed (89.98s). The isolated failing
+  case improved from 2.24s to 1.30s locally. Removed an unsupported query option
+  caught by typecheck, then reran the focused test and typecheck successfully.
+  Lint, build, Compose and diff checks passed. Production exception dashboard/API
+  comparison and existing export/Explain acceptance passed. Local Docker build
+  was attempted but denied socket access; new-head hosted CI/Docker and independent
+  review remain required. No timeout, assertion or mandatory gate was waived.
+
 ### PR #140 earlier career transition correction
 
 - Recovered clean `openhands/issue-139` at `f8795b5033d7eebece5f1fc4ef15528c7bc999f1`.
