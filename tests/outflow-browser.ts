@@ -20,7 +20,7 @@ async function until<T>(read: () => Promise<T>, accepts: (v: T) => boolean): Pro
   throw new Error("Synthetic outflow browser timed out");
 }
 
-export async function outflowBrowser(origin: string, api: ProjectionResult) {
+export async function outflowBrowser(origin: string, api: ProjectionResult, inflationPathYear?: number) {
   const captureDirectory = process.env.OUTFLOW_EVIDENCE_DIR;
   const observations: Array<Record<string, unknown>> = [];
   if (captureDirectory) await mkdir(captureDirectory, { recursive: true });
@@ -76,9 +76,21 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
           ["Other external inflows", row.otherIncome], ["Cash withdrawals", row.cashWithdrawal], ["Non-registered withdrawals", row.nonRegisteredWithdrawal],
           ["RRSP / RRIF withdrawals", row.rrspWithdrawal], ["TFSA withdrawals", row.tfsaWithdrawal], ["Total cash sources", row.grossCashInflow],
         ].map(([label, amount]) => [label, exact.format(Number(amount))]));
+        if (row.year === inflationPathYear) {
+          const cells = Object.fromEntries(uses as string[][]);
+          const unavailable = "Unavailable — use nominal dollars";
+          const mortgage = point.nominal.liabilitySchedules[projection.inputs.liabilities[0].id];
+          for (const key of ["requiredMortgagePayment", "essentialCashNeeds", "otherLiabilityCashPayment"]) {
+            const label = cashNeedsColumns.find(column => column.key === key)!.label;
+            const nominal = key === "otherLiabilityCashPayment" ? 0 : key === "essentialCashNeeds"
+              ? point.nominal.outflows.essential + mortgage.regularPayment : mortgage.regularPayment;
+            assert.equal(cells[label], mode === "real" ? unavailable : exact.format(nominal), `Independent ${key} path expectation`);
+          }
+          assert.equal(await evaluate(`document.body.innerText.includes('Mortgage cash breakdowns are unavailable')`), mode === "real");
+        }
         observations.push({ stage, mode, year: row.year, sources, uses, matched: true });
       }
-      const evidenceYear = projection.annual.find(point => point.nominal.outflows.liabilityLumpSumPrincipal > 0)?.calendarYear ?? projection.annual[0].calendarYear;
+      const evidenceYear = inflationPathYear ?? projection.annual.find(point => point.nominal.outflows.liabilityLumpSumPrincipal > 0)?.calendarYear ?? projection.annual[0].calendarYear;
       await evaluate(`(() => { const select = document.querySelector('[aria-label="Cash-flow period"]'); select.value = '${evidenceYear}'; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
       await until(() => evaluate(`document.querySelector('#cash-uses-summary caption').textContent`), value => String(value).includes(String(evidenceYear)));
       for (const width of [1440, 390]) {
@@ -133,7 +145,15 @@ export async function outflowBrowser(origin: string, api: ProjectionResult) {
           return [...section.querySelectorAll('tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent));
         })()`);
         const expected = section.rows.map(r => section.columns.map(c => typeof r[c.key] === "number" ? number.format(r[c.key] as number) : r[c.key]));
-        assert.deepEqual(rows, expected, `Every ${section.title} Explain cell matches normal API`);
+        assert.deepEqual(rows, expected.length ? expected : [["No records were available."]], `Every ${section.title} Explain cell matches normal API`);
+        if (inflationPathYear && section.title === "Essential cash needs and other uses") {
+          const pathRow = (rows as string[][]).find(row => row[0].includes(String(inflationPathYear)))!;
+          assert.ok(pathRow, "Inflation-path period is shown in Explain");
+          const otherIndex = section.columns.findIndex(column => column.key === "otherLiabilityCashPayment");
+          assert.equal(pathRow[otherIndex], mode === "real" ? "Unavailable — use nominal dollars" : "0");
+          const needsIndex = section.columns.findIndex(column => column.key === "essentialCashNeeds");
+          if (mode === "real") assert.equal(pathRow[needsIndex], "Unavailable — use nominal dollars");
+        }
         sections.push({ title: section.title, columns: section.columns, browserRows: rows, apiRows: expected, matched: true });
         if (captureDirectory && ["Data behind this chart", "Cash-funded contributions by period"].includes(section.title)) {
           await evaluate(`(() => {

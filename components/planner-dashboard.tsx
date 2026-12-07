@@ -2207,7 +2207,7 @@ export function PlannerDashboard() {
                   onExplain={openExplanation}
                 />
                 <p>Essential cash needs include consumption and the required primary-mortgage payment. The subtotal and its interest/principal detail are included in total outflow, not added again. Principal repays debt; saving and transfers are not consumption. Other liability payments include regular and lump-sum payments.</p>
-                {mode === "real" && inputs.annualInflation !== 0 && inputs.liabilities.some((liability) => liability.role === "primary_mortgage") && <p>Mortgage cash breakdowns are unavailable in today’s dollars while payments remain: per-loan schedules use period-end conversion, while cash flows use monthly conversion. Select Future dollar amounts for the mortgage subtotal. Total liability payments and cash outflow remain available below.</p>}
+                {mode === "real" && typeof cashFlowRow?.essentialCashNeeds === "string" && <p>Mortgage cash breakdowns are unavailable in today’s dollars when effective inflation factors vary within this period: per-loan schedules use period-end conversion, while cash flows use monthly conversion. Select Future dollar amounts for the mortgage subtotal. Total liability payments and cash outflow remain available below.</p>}
                 {cashFlowRow && <div className="table-shell cash-flow-summary">
                   <DownloadableTable id="cash-uses-summary" name="Selected period cash uses" filename="cash-uses" className="plan-detail-table">
                     <caption>Cash uses · {cashFlowPeriod} · {mode === "real" ? "today’s dollars" : "nominal dollars"} · active scenario</caption>

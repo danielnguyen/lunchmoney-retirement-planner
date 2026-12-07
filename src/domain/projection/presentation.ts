@@ -1,3 +1,5 @@
+import { buildInflationFactors } from "./return-path";
+import type { ProjectionInputsWithReturnPaths } from "./return-path-model";
 import type { CurrentBaseline } from "../baseline/types";
 import type {
   AnnualProjection,
@@ -782,6 +784,17 @@ export function buildAnnualChartData(
   projection: ProjectionResult,
   mode: DisplayMode,
 ): AnnualChartRow[] {
+  const startYear = Number(inputs.startDate.slice(0, 4));
+  const startMonth = Number(inputs.startDate.slice(5, 7));
+  const inflationFactors = buildInflationFactors({
+    fallbackAnnualInflation: inputs.annualInflation,
+    path: (inputs as ProjectionInputsWithReturnPaths).returnScenario?.inflationPath,
+    startYear,
+    startMonth,
+    totalMonths: Math.round((inputs.endAge - inputs.person.currentAge) * 12),
+  });
+  const projectionMonth = (date: string) =>
+    (Number(date.slice(0, 4)) - startYear) * 12 + Number(date.slice(5, 7)) - startMonth + 1;
   return projection.annual.map((point) => {
     const view = point[mode];
     const mortgage = inputs.liabilities.find((liability) => liability.role === "primary_mortgage");
@@ -790,8 +803,13 @@ export function buildAnnualChartData(
     // cash flows are converted monthly. Do not allocate that difference to another loan.
     const mortgageHasNoPayment = !mortgage || (mortgageSchedule !== undefined &&
       mortgageSchedule.regularPayment === 0 && mortgageSchedule.lumpSumPrincipal === 0);
+    const firstMonth = projectionMonth(point.period.startDate);
+    const lastMonth = projectionMonth(point.period.endDate);
+    const periodFactors = inflationFactors.slice(firstMonth, lastMonth + 1);
+    const compatibleRealCash = periodFactors.length === lastMonth - firstMonth + 1 &&
+      periodFactors.every(factor => factor === inflationFactors[lastMonth]);
     const mortgageCashAvailable = mortgageHasNoPayment || (mortgageSchedule !== undefined &&
-      (mode === "nominal" || inputs.annualInflation === 0));
+      (mode === "nominal" || compatibleRealCash));
     const unavailable = "Unavailable — use nominal dollars";
     const requiredMortgagePayment = mortgageSchedule?.regularPayment ?? 0;
     const mortgageLumpSumPrincipal = mortgageSchedule?.lumpSumPrincipal ?? 0;

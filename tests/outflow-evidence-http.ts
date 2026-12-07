@@ -145,6 +145,30 @@ export async function verifyOutflow(origin: string, active: string, fixturePath:
     const stopped = await verify(client, await api(), currentBaseline!);
     assert.equal(stopped.completion, "stopped_unfunded_liability");
     assert.equal(stopped.rows.at(-1)?.periodStatus, "stopped_incomplete");
+    // One mortgage, zero fallback, and effective path inflation: no other debt
+    // may be fabricated from incompatible real conversion bases.
+    config.retirementAge = 65.5;
+    config.employmentIncomePhases = [phase, { ...phase, id: "synthetic-later", startAge: 64.5, endAge: 65.5 }];
+    fixture.accounts.forEach((a: { id: string; to_base: number }) => { a.to_base = a.id === "synthetic-primary-mortgage" ? 200000 : 100000; });
+    config.assumptions.inflation = 0;
+    config.accountMappings["manual:synthetic-primary-mortgage"].liability.lumpSumPayments = [];
+    const pathBrowser: Array<Record<string, unknown>> = [];
+    const evidenceRoot = process.env.OUTFLOW_EVIDENCE_DIR;
+    const csvRoot = process.env.TABLE_CSV_EVIDENCE_DIR;
+    for (const mode of ["annual", "monthly"] as const) {
+      config.returnScenario = { label: "Synthetic inflation path", inflationPath: mode === "annual"
+        ? { mode, entries: [{ calendarYear: 2027, annualInflation: .05 }] }
+        : { mode, entries: [{ calendarMonth: "2027-06", monthlyInflation: .05 }] } };
+      await save();
+      const pathProjection = await api();
+      assert.equal(pathProjection.inputs.annualInflation, 0);
+      assert.equal(pathProjection.inputs.liabilities.length, 1);
+      if (evidenceRoot) process.env.OUTFLOW_EVIDENCE_DIR = join(evidenceRoot, mode);
+      if (csvRoot) process.env.TABLE_CSV_EVIDENCE_DIR = join(csvRoot, mode);
+      pathBrowser.push({ pathMode: mode, ...await outflowBrowser(origin, pathProjection, 2027) });
+    }
+    if (evidenceRoot) process.env.OUTFLOW_EVIDENCE_DIR = evidenceRoot;
+    if (csvRoot) process.env.TABLE_CSV_EVIDENCE_DIR = csvRoot;
     if (process.env.OUTFLOW_EVIDENCE_DIR) {
       await writeFile(join(process.env.OUTFLOW_EVIDENCE_DIR, "comparison.json"), JSON.stringify({
         dataset: "Synthetic fixture from tests/outflow-evidence-http.ts; no personal inputs",
@@ -153,7 +177,7 @@ export async function verifyOutflow(origin: string, active: string, fixturePath:
         capturedAt: new Date().toISOString(),
         browserMatchesOrdinaryApi: true, temporaryBrowserChangesLeaveSavedMcpAndFileUnchanged: true,
         flatAndAnnualTaxPassed: true, stoppedPeriodPassed: true,
-        browser, mcp: observations,
+        browser, pathBrowser, mcp: observations,
       }, null, 2) + "\n");
     }
     console.log("PASS: outflow production Chromium tooltip/Explain and API/MCP parity in both bases; scheduled bills, dated outflow, principal/interest/lump sums, both contribution funding types and tax modes, partial/stopped periods, pagination, changed source/selectors, privacy and browser isolation.");

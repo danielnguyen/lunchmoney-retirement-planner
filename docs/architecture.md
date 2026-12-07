@@ -1745,8 +1745,12 @@ remain distinct. Included detail and subtotals do not increase total cash outflo
 No forecast calculation or export allowlist changes.
 
 The resolved annual per-loan real schedules use period-end inflation conversion;
-real cash-flow totals use monthly conversion. With nonzero inflation and mortgage
-payments, the real mortgage cash breakdown and essential subtotal therefore say
+real cash-flow totals use monthly conversion. Presentation reuses the engine’s
+resolved inflation factors, including configured annual/monthly paths and fallback
+rates. When those factors vary within the actual displayed period and mortgage
+payments remain, the real mortgage cash breakdown and essential subtotal therefore say
 unavailable and direct the reader to nominal dollars. No conversion difference is
 assigned to other debt. Zero payments and absent mortgages retain a zero mortgage
-amount. Aggregate liability cash and total outflow remain available in both bases.
+amount. Effective zero inflation remains supported even if a path overrides a
+nonzero fallback. Dashboard guidance follows the shared row availability used by
+tables and Explain. Aggregate liability cash and total outflow remain available in both bases.

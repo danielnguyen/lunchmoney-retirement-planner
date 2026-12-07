@@ -1,3 +1,4 @@
+import type { ProjectionInputsWithReturnPaths } from "../src/domain/projection/return-path-model";
 import { mortgageRenewalInputs } from "./fixtures/mortgage-renewals";
 import { describe, expect, it } from "vitest";
 import {
@@ -335,6 +336,46 @@ describe("annual cash sources and essential needs", () => {
     const changed = buildAnnualChartData(edited, calculateProjection(edited), mode);
     if (mode === "nominal") expect(changed[0].essentialCashNeeds).toBeGreaterThan(Number(rows[0].essentialCashNeeds));
     expect(changed[0].liabilityCashPayment).toBeGreaterThan(rows[0].liabilityCashPayment);
+  });
+
+  it.each(["annual", "monthly"] as const)("does not invent debt with a %s inflation path and zero fallback", mode => {
+    const inputs: ProjectionInputsWithReturnPaths = mortgageRenewalInputs();
+    inputs.returnScenario = { label: "Synthetic inflation", source: "explicit_configuration", inflationPath: mode === "annual"
+      ? { mode, source: "explicit_configuration", entries: [{ calendarYear: 2026, annualInflation: .05 }] }
+      : { mode, source: "explicit_configuration", entries: [{ calendarMonth: "2026-06", monthlyInflation: .05 }] } };
+    const projection = calculateProjection(inputs);
+    const real = buildAnnualChartData(inputs, projection, "real")[0];
+    if (mode === "annual") {
+      expect(real.liabilityCashPayment).toBe(13441.39);
+      expect(projection.annual[0].real.liabilitySchedules[inputs.liabilities[0].id].regularPayment).toBe(13142.86);
+    }
+    for (const key of ["requiredMortgagePayment", "requiredMortgageInterest", "requiredMortgagePrincipal", "mortgageLumpSumPrincipal", "essentialCashNeeds", "otherLiabilityCashPayment"])
+      expect(real[key]).toBe("Unavailable — use nominal dollars");
+    const nominal = buildAnnualChartData(inputs, projection, "nominal")[0];
+    expect(nominal.requiredMortgagePayment).toBe(13800);
+    expect(nominal.essentialCashNeeds).toBe(13800);
+    expect(nominal.otherLiabilityCashPayment).toBe(0);
+    // A later period with constant effective factors remains compatible.
+    expect(typeof buildAnnualChartData(inputs, projection, "real")[1].essentialCashNeeds).toBe("number");
+    for (const state of ["absent", "paid off"]) {
+      const noMortgage = structuredClone(inputs);
+      if (state === "absent") noMortgage.liabilities = [];
+      else { noMortgage.liabilities[0].openingBalance = 0; noMortgage.liabilities[0].treatment = { mode: "zero_balance" }; }
+      const row = buildAnnualChartData(noMortgage, calculateProjection(noMortgage), "real")[0];
+      expect(row.essentialCashNeeds).toBe(row.essential);
+      expect(row.otherLiabilityCashPayment).toBe(0);
+    }
+  });
+
+  it("uses effective zero inflation even when the fallback is nonzero", () => {
+    const inputs: ProjectionInputsWithReturnPaths = mortgageRenewalInputs();
+    inputs.annualInflation = .05;
+    inputs.returnScenario = { label: "Synthetic zero inflation", source: "explicit_configuration", inflationPath: {
+      mode: "annual", source: "explicit_configuration", entries: [{ calendarYear: 2026, annualInflation: 0 }],
+    } };
+    const row = buildAnnualChartData(inputs, calculateProjection(inputs), "real")[0];
+    expect(row.essentialCashNeeds).toBe(13800);
+    expect(row.otherLiabilityCashPayment).toBe(0);
   });
 
   it("supports real mortgage cash details when inflation is zero", () => {
