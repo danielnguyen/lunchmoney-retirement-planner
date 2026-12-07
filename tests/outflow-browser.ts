@@ -186,6 +186,6 @@ export async function outflowBrowser(origin: string, api: ProjectionResult, infl
     return { chromium: await send("Browser.getVersion"), viewport: { width: 1440, height: 1000 }, observations };
   } finally {
     await csv?.close();
-    ws?.close(); chrome.kill("SIGTERM"); await closed; await rm(profile, { recursive: true, force: true });
+    ws?.close(); chrome.kill("SIGTERM"); await closed; await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   }
 }
