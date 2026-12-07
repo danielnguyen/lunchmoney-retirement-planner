@@ -6,6 +6,39 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Selected historical spending exceptions (#139)
 
+### PR #140 earlier career transition correction
+
+- Recovered clean `openhands/issue-139` at `f8795b5033d7eebece5f1fc4ef15528c7bc999f1`.
+  Verified repository/Issue/PR identities, current label event `38457622442`,
+  trusted body hash `59eb5bb350026f217dae1f0574add098e835ece38f153f5b44ebb6ed6866fdd3`
+  and exact starting head before editing. Re-read shared AGENTS, WORKFLOW,
+  AUTHORITY, ENGINEERING and both integrations at `9dcd0db`, plus target rules,
+  roadmap/index, architecture, PR review comment 7475875812 and hosted checks.
+- Reproduced the review's first lower-pay month: 300 instead of 100. An optional
+  career-phase `spendingExceptionPhaseId` now selects an existing saved spending
+  phase's aggregate deductions from the career phase start. The scenario keeps its
+  own multipliers. Omission retains saved dates; invalid references are rejected.
+  Ordinary saved projections, historical records and private export boundaries
+  remain unchanged. No UI editor or automatic inference of a phase selection.
+- Synthetic saved-YAML/API regression: months 0–5 consume 300; selected career
+  treatment consumes 100 starting at month 6. Saved consumption remains 300 until
+  month 12, then 25. Observed history stays at 1,800 total / 150 monthly. Ordinary
+  comparison results match the materialized projection, including annual flows.
+- Hosted CI run `47776366092` failed only three five-second dashboard budgets:
+  terminal override provenance, blocking reload/repair, and malformed YAML draft
+  preservation. They passed locally before correction (1.90s, 2.36s, 2.43s).
+  Scoped controls to the open drawer and queried named sections directly instead
+  of traversing the report accessibility tree. Dialog name/visibility, engine,
+  save/reload assertions and existing time limits remain intact. This addresses
+  avoidable query work; hosted validation still must assess the revised head.
+- Final validation: all 1,259 tests across 78 files passed with plain `npm test`
+  (96.40 seconds), including the three dashboard cases. Typecheck, lint, production
+  build, Compose and diff checks passed. Production browser/API exception comparison
+  and existing HTTP/export regressions passed. Local Docker build was attempted and denied at its socket;
+  the starting head's hosted Docker passed, but cannot validate this correction.
+  No waiver, merge or deployment is claimed.
+
+
 - Started from clean main `07b8bae9b357aad8c4f2fb0fb0d8b082c3c5205c` on
   `openhands/issue-139`; no open implementation PR. Live issue SHA-256 matched
   `519dae6f2fa1357145278dceb8ed7d4e7593b63ac40013f5991623ceb1a2f593` at intake

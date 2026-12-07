@@ -431,6 +431,8 @@ export type GovernmentBenefitsConfig = {
 };
 
 export type CareerPhaseConfig = {
+  /** Use this saved phase's historical spending deductions throughout this career phase. */
+  spendingExceptionPhaseId?: string;
   id: string;
   label: string;
   kind: "accumulation" | "coast" | "barista";

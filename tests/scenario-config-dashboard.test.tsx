@@ -521,18 +521,26 @@ describe("scenario-to-config dashboard workflow", () => {
       message: "Synthetic YAML is malformed.",
     }, 422));
     render(<PlannerDashboard />);
-    await waitForDashboard();
+    // Query the named section directly; avoid walking the full report's
+    // accessibility tree while retaining its region/name assertion.
+    expect(await screen.findByLabelText("Retirement outlook", { selector: "section" })).toHaveRole("region");
 
     const launcher = within(screen.getByRole("banner")).getByRole("button", { name: "Planner Config" });
     fireEvent.click(launcher);
-    let drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
+    const openDrawer = () => {
+      const dialog = screen.getByTestId("scenario-controls-overlay").querySelector('[role="dialog"]')!;
+      expect(dialog).toHaveAccessibleName("Planner Config");
+      expect(dialog).toBeVisible();
+      return within(dialog as HTMLElement);
+    };
+    let drawer = openDrawer();
     fireEvent.click(drawer.getByRole("button", { name: "Edit YAML" }));
     fireEvent.change(await drawer.findByLabelText("Planner YAML"), {
       target: { value: "annualInflation: [\n# keep this draft\n" },
     });
     fireEvent.click(drawer.getByRole("button", { name: "Close planner configuration" }));
     fireEvent.click(launcher);
-    drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
+    drawer = openDrawer();
     fireEvent.change(await drawer.findByLabelText("Inflation"), { target: { value: "2.5" } });
     const unifiedOverlay = screen.getByTestId("scenario-controls-overlay");
     fireEvent.click(drawer.getByRole("button", { name: "Apply scenario to config" }));
@@ -544,7 +552,7 @@ describe("scenario-to-config dashboard workflow", () => {
     );
     fireEvent.click(drawer.getByRole("button", { name: "Close planner configuration" }));
     fireEvent.click(launcher);
-    drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
+    drawer = openDrawer();
     expect(await drawer.findByLabelText("Inflation")).toHaveValue(2.5);
   });
 

@@ -578,10 +578,11 @@ describe("dashboard config-save baseline transitions", () => {
       ),
     ).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: "Planner Config" }),
+      within(screen.getByRole("banner")).getByRole("button", { name: "Planner Config" }),
     );
+    const drawer = within(screen.getByTestId("scenario-controls-overlay"));
     fireEvent.change(
-      await screen.findByLabelText(
+      await drawer.findByLabelText(
         "Minimum financial assets at terminal age",
       ),
       { target: { value: "12345.67" } },
@@ -820,17 +821,18 @@ describe("dashboard config-save baseline transitions", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<PlannerDashboard />);
 
-    expect(await screen.findByRole("region", { name: "Retirement outlook" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    fireEvent.change(await screen.findByLabelText("Essential monthly spending"), {
+    expect(await screen.findByLabelText("Retirement outlook", { selector: "section" })).toHaveRole("region");
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Planner Config" }));
+    const drawer = () => within(screen.getByTestId("scenario-controls-overlay"));
+    fireEvent.change(await drawer().findByLabelText("Essential monthly spending"), {
       target: { value: "4321.67" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Close planner configuration" }));
-    fireEvent.click(screen.getByRole("button", { name: "Planner Config" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit YAML" }));
-    const editor = await screen.findByLabelText("Planner YAML");
+    fireEvent.click(drawer().getByRole("button", { name: "Close planner configuration" }));
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Planner Config" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Edit YAML" }));
+    const editor = await drawer().findByLabelText("Planner YAML");
     fireEvent.change(editor, { target: { value: "currentAge: 39\n" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save config" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Save config" }));
 
     expect(await screen.findByText("Live baseline required.")).toBeInTheDocument();
     expect(screen.getByText("Synthetic mappings need correction.")).toBeInTheDocument();
@@ -841,20 +843,20 @@ describe("dashboard config-save baseline transitions", () => {
       "scenario-controls-drawer",
     );
     expect(screen.queryByRole("button", { name: "Back to plan controls" })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Planner YAML")).toHaveValue("currentAge: 39\n");
+    expect(drawer().getByLabelText("Planner YAML")).toHaveValue("currentAge: 39\n");
     expect(screen.getByText("Configuration saved to disk.")).toHaveAttribute("role", "status");
     expect(screen.getByText(
       "Configuration saved, but the active baseline could not be loaded. Fix the configuration and save again.",
     )).toHaveAttribute("role", "alert");
     expect(configReads).toBe(1);
 
-    fireEvent.change(screen.getByLabelText("Planner YAML"), {
+    fireEvent.change(drawer().getByLabelText("Planner YAML"), {
       target: { value: "currentAge: 40\n" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save config" }));
+    fireEvent.click(drawer().getByRole("button", { name: "Save config" }));
 
     expect(await screen.findByText("Configuration saved and the active baseline was reloaded.")).toBeInTheDocument();
-    expect(await screen.findByRole("region", { name: "Retirement outlook" })).toBeInTheDocument();
+    expect(await screen.findByLabelText("Retirement outlook", { selector: "section" })).toHaveRole("region");
     expect(projectionInputs.at(-1)?.monthlyEssentialSpendingToday).toBe(3700.5);
     expect(configReads).toBe(1);
   });

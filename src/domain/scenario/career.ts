@@ -55,14 +55,17 @@ export function applyCareerTransition(inputs: ProjectionInputs, raw: CareerTrans
       annualGrowth: p.annualGrowth, phaseLocalIndexing: true,
       rrspRoomGeneration: { annualEligibleEarnedIncomeToday: employment.annualEligibleEarnedIncomeToday,
         annualPensionAdjustmentToday: p.annualPensionAdjustmentToday, annualOtherRoomReductionToday: p.annualOtherRoomReductionToday, annualGrowth: p.annualGrowth } });
-    // Pay can change before a saved spending boundary. Retain exception treatment
-    // from the spending phase active in each interval, even across one career phase.
-    const hasExceptions = originalSpending.some(phase => phase.monthlyEssentialExceptionToday !== undefined || phase.monthlyDiscretionaryExceptionToday !== undefined);
-    const boundaries = hasExceptions ? [...new Set([p.startAge, p.endAge,
+    // An explicit selection moves only the deduction treatment to this career
+    // phase's start. Without a selection, retain the saved spending dates.
+    const selectedSpending = p.spendingExceptionPhaseId === undefined ? undefined
+      : originalSpending.find(phase => phase.id === p.spendingExceptionPhaseId);
+    if (p.spendingExceptionPhaseId !== undefined && !selectedSpending) throw new Error("Career spending exception selection must reference an existing spending phase.");
+    const hasExceptions = selectedSpending !== undefined || originalSpending.some(phase => phase.monthlyEssentialExceptionToday !== undefined || phase.monthlyDiscretionaryExceptionToday !== undefined);
+    const boundaries = hasExceptions && !selectedSpending ? [...new Set([p.startAge, p.endAge,
       ...originalSpending.flatMap(phase => [phase.startAge, phase.endAge]).filter(age => age > p.startAge && age < p.endAge),
     ])].sort((a, b) => a - b) : [p.startAge, p.endAge];
     for (let i = 0; i < boundaries.length - 1; i++) {
-      const original = originalSpending.find(phase => phase.startAge <= boundaries[i] && phase.endAge > boundaries[i]);
+      const original = selectedSpending ?? originalSpending.find(phase => phase.startAge <= boundaries[i] && phase.endAge > boundaries[i]);
       inputs.spendingPhases.push({ id: `career:${p.id}${i ? `:${i}` : ""}`, label: p.label,
         startAge: boundaries[i], endAge: boundaries[i + 1],
         essentialMultiplier: p.essentialMultiplier, discretionaryMultiplier: p.discretionaryMultiplier, source: "explicit_configuration",

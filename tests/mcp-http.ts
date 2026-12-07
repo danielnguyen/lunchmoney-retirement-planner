@@ -87,11 +87,11 @@ const categories = ["synthetic-essential-category", "synthetic-discretionary-cat
 if (exceptionsOnly) {
   config.assumptions.inflation = 0;
   config.spendingPhases = [
-    { id: "before", label: "Synthetic before", startAge: 38, endAge: 38 + 1 / 12, essentialMultiplier: 2, discretionaryMultiplier: 1 },
-    { id: "after", label: "Synthetic after", startAge: 38 + 1 / 12, endAge: 95, essentialMultiplier: 0.5, discretionaryMultiplier: 1 },
+    { id: "before", label: "Synthetic before", startAge: 38, endAge: 39, essentialMultiplier: 2, discretionaryMultiplier: 1 },
+    { id: "after", label: "Synthetic after", startAge: 39, endAge: 95, essentialMultiplier: 0.5, discretionaryMultiplier: 1 },
   ];
   config.historicalSpendingExceptions = [{ transactionId: 139001, spendingPhaseIds: ["after"] }];
-  const source = { ...transactions[0], date: "2026-12-04" };
+  const source = { ...transactions[0], date: "2026-07-01" };
   transactions.splice(0, transactions.length,
     { ...source, id: 139001, to_base: 1200 }, { ...source, id: 139002, to_base: 600 });
   original = stringify(config);

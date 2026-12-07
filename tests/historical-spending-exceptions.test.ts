@@ -141,18 +141,45 @@ it("carries saved YAML through baseline and projection APIs, career boundaries, 
     const career = scenario.careerTransition!;
     career.transitionAge = 38.5;
     career.phases = [{ ...career.phases[0], startAge: 38.5, endAge: 62 }];
+    const unchangedDates = materializeComparisonInputs(inputs, scenario);
+    const oldValues: number[] = [];
+    evaluateMilestoneFunding(unchangedDates, { onMonth: month => { oldValues.push(month.flow.outflows.essential / month.inflationFactor); } });
+    expect(oldValues[6]).toBeCloseTo(300, 8);
+    career.phases[0].spendingExceptionPhaseId = "after";
+    config.scenarioComparison = [scenario];
+    await writeFile(path, stringify(config));
+    expect((await loadPlannerConfig(path)).scenarioComparison![0].careerTransition!.phases[0].spendingExceptionPhaseId).toBe("after");
+    const comparisonResponse = await POST(new Request("http://localhost/api/v1/projections", {
+      method: "POST", body: JSON.stringify({ inputs, scenarioComparison: [scenario] }),
+    }));
+    expect(comparisonResponse.status).toBe(200);
+    const comparison = (await comparisonResponse.json())[0];
+    expect(comparison.status).not.toBe("unavailable");
     const changed = materializeComparisonInputs(inputs, scenario);
     const changedProjection = await project(changed);
-    expect(changedProjection.annual).toBeDefined();
+    expect(changedProjection.summary).toEqual(comparison.summary);
+    expect(changedProjection.annual.map((row: { real: { outflows: { essential: number } } }) => row.real.outflows.essential)).toEqual(
+      comparison.annual.map((row: { lifestyle: number }) => row.lifestyle));
     const values: number[] = [];
     evaluateMilestoneFunding(changed, { onMonth: month => { values.push(month.flow.outflows.essential / month.inflationFactor); } });
     expect(values[5]).toBeCloseTo(300, 8);
-    expect(values[6]).toBeCloseTo(300, 8); // earlier pay change keeps the before treatment
-    expect(values[11]).toBeCloseTo(300, 8);
+    expect(values[6]).toBeCloseTo(100, 8); // changed career starts the selected treatment
+    expect(values[11]).toBeCloseTo(100, 8);
     expect(values[12]).toBeCloseTo(100, 8); // 50 remaining * career multiplier 2
     expect(changed.events).toEqual(inputs.events);
+    expect(changed.accounts).toEqual(unchangedDates.accounts);
+    expect((await (await GET()).json()).cashFlowAudit).toEqual(baseline.cashFlowAudit);
+    expect(await project()).toEqual(projection);
+    for (const selection of ["missing", "", null, 42]) {
+      const invalid = structuredClone(scenario);
+      Object.assign(invalid.careerTransition!.phases[0], { spendingExceptionPhaseId: selection });
+      expect(() => materializeComparisonInputs(inputs, invalid)).toThrow();
+      expect(() => validatePlannerConfig({ ...config, scenarioComparison: [invalid] })).toThrow();
+    }
     const exported = JSON.stringify(createProjectionSnapshot(projection, baseline, {}));
     for (const marker of ["139001", "transactionId", "historicalSpendingExceptions", "Synthetic private payee marker", "manual:96"]) expect(exported).not.toContain(marker);
     expect(exported).toContain('"monthlyEssentialExceptionToday":100');
+    const changedExport = JSON.stringify(createProjectionSnapshot(changedProjection, baseline, {}));
+    for (const marker of ["spendingExceptionPhaseId", "139001", "transactionId", "historicalSpendingExceptions", "Synthetic private payee marker", "manual:96"]) expect(changedExport).not.toContain(marker);
   } finally { await rm(directory, { recursive: true, force: true }); }
 }, 30000);

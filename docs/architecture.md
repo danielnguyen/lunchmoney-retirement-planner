@@ -1777,7 +1777,13 @@ zero, then applies the phase multiplier and existing inflation. Fixed retirement
 spendable-cash targets retain their existing override semantics. Removing the YAML
 rules restores the original projection on the same data.
 
-Career scenarios retain exception treatment at the saved spending boundaries even
-when a pay phase starts earlier or spans a boundary. Temporary phase multipliers
-apply after the deduction. Export allows aggregate amounts and anonymized phase
+Career phases may specify `spendingExceptionPhaseId: <saved spending phase id>`
+to use that saved phase's aggregate deductions from the career phase's inclusive
+start through its exclusive end. This selects only historical-exception treatment;
+the career phase still supplies its own multipliers. Unknown IDs are rejected.
+For example, selecting `after` for a career phase starting at age 38.5 applies
+that deduction immediately, even if the saved `after` phase starts at 39. The
+ordinary saved projection still changes at 39. Omitting the selection retains
+the saved spending dates, including boundaries within a career phase. Temporary
+phase multipliers apply after the deduction. Export allows aggregate amounts and anonymized phase
 provenance only; transaction selectors and raw observations remain private.

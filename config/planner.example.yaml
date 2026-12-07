@@ -119,6 +119,9 @@ spendingPhases:
 # selected history window and removed before phase multipliers, floored at zero.
 # Omit spendingPhaseIds to apply to all phases; remove the rule to undo it.
 # Duplicate transaction IDs are rejected. No credit or reimbursement is created.
+# In a scenarioComparison careerTransition phase, optional spendingExceptionPhaseId
+# selects a saved spending phase's deductions from that career phase's start.
+# Omitting it retains the saved spending dates. Career multipliers still apply.
 # historicalSpendingExceptions:
 #   - transactionId: 139001
 #     spendingPhaseIds: [retirement-lifestyle]
