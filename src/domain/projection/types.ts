@@ -66,6 +66,8 @@ export type EmploymentIncomePhase = {
 };
 
 export type SpendingPhase = {
+  monthlyEssentialExceptionToday?: number;
+  monthlyDiscretionaryExceptionToday?: number;
   id: string;
   label: string;
   startAge: number;
@@ -1498,6 +1500,9 @@ export function validateProjectionInputs(value: unknown): ProjectionInputs {
       throw new Error(`Spending phase ids must be unique: ${phase.id}`);
     }
     spendingIds.add(phase.id);
+    for (const key of ["monthlyEssentialExceptionToday", "monthlyDiscretionaryExceptionToday"] as const) {
+      if (phase[key] !== undefined) assertNonNegative(`${field}.${key}`, phase[key]);
+    }
     assertNonNegative(`${field}.essentialMultiplier`, phase.essentialMultiplier);
     assertNonNegative(
       `${field}.discretionaryMultiplier`,

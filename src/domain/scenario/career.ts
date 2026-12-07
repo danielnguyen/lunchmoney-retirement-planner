@@ -30,6 +30,7 @@ export function applyCareerTransition(inputs: ProjectionInputs, raw: CareerTrans
   const retired = inputs.spendingPhases.filter(p => p.endAge > Math.max(oldRetirementAge, career.retirementAge)).map(p => ({ ...p,
     id: `${p.id}:career-retirement`, startAge: Math.max(career.retirementAge, p.startAge) }));
   if (retired.length) retired[0].startAge = career.retirementAge;
+  const originalSpending = inputs.spendingPhases;
   inputs.spendingPhases = prefix(inputs.spendingPhases);
   const fundingByAccount = new Map(inputs.accounts.map(a => [a.id, a.contributionPhases[0]?.funding ??
     (inputs.savingsPolicy.mode === "simple" && a.id === inputs.savingsPolicy.workplaceRrspAccountId ? "income_withheld" : "cash")]));
@@ -54,8 +55,24 @@ export function applyCareerTransition(inputs: ProjectionInputs, raw: CareerTrans
       annualGrowth: p.annualGrowth, phaseLocalIndexing: true,
       rrspRoomGeneration: { annualEligibleEarnedIncomeToday: employment.annualEligibleEarnedIncomeToday,
         annualPensionAdjustmentToday: p.annualPensionAdjustmentToday, annualOtherRoomReductionToday: p.annualOtherRoomReductionToday, annualGrowth: p.annualGrowth } });
-    inputs.spendingPhases.push({ id: `career:${p.id}`, label: p.label, startAge: p.startAge, endAge: p.endAge,
-      essentialMultiplier: p.essentialMultiplier, discretionaryMultiplier: p.discretionaryMultiplier, source: "explicit_configuration" });
+    // An explicit selection moves only the deduction treatment to this career
+    // phase's start. Without a selection, retain the saved spending dates.
+    const selectedSpending = p.spendingExceptionPhaseId === undefined ? undefined
+      : originalSpending.find(phase => phase.id === p.spendingExceptionPhaseId);
+    if (p.spendingExceptionPhaseId !== undefined && !selectedSpending) throw new Error("Career spending exception selection must reference an existing spending phase.");
+    const hasExceptions = selectedSpending !== undefined || originalSpending.some(phase => phase.monthlyEssentialExceptionToday !== undefined || phase.monthlyDiscretionaryExceptionToday !== undefined);
+    const boundaries = hasExceptions && !selectedSpending ? [...new Set([p.startAge, p.endAge,
+      ...originalSpending.flatMap(phase => [phase.startAge, phase.endAge]).filter(age => age > p.startAge && age < p.endAge),
+    ])].sort((a, b) => a - b) : [p.startAge, p.endAge];
+    for (let i = 0; i < boundaries.length - 1; i++) {
+      const original = selectedSpending ?? originalSpending.find(phase => phase.startAge <= boundaries[i] && phase.endAge > boundaries[i]);
+      inputs.spendingPhases.push({ id: `career:${p.id}${i ? `:${i}` : ""}`, label: p.label,
+        startAge: boundaries[i], endAge: boundaries[i + 1],
+        essentialMultiplier: p.essentialMultiplier, discretionaryMultiplier: p.discretionaryMultiplier, source: "explicit_configuration",
+        ...(hasExceptions ? { monthlyEssentialExceptionToday: original?.monthlyEssentialExceptionToday ?? 0,
+          monthlyDiscretionaryExceptionToday: original?.monthlyDiscretionaryExceptionToday ?? 0 } : {}),
+      });
+    }
     if (p.kind !== "coast" && inputs.savingsPolicy.mode === "simple") {
       for (const original of reservePlans) {
         const startAge = Math.max(p.startAge, original.startAge), endAge = Math.min(p.endAge, original.endAge);

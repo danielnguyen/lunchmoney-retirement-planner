@@ -31,6 +31,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 
 async function main() {
 const outflowOnly = process.argv.includes("--outflow-only");
+const exceptionsOnly = process.argv.includes("--exceptions-only");
 const spendingOnly = process.argv.includes("--spending-only");
 const decisionOnly = process.argv.includes("--decision-only");
 const retirementOnly = process.argv.includes("--retirement-only");
@@ -83,6 +84,19 @@ if (spendingOnly) {
     date: `2026-0${index + 1}-15`, manual_account_id: "synthetic-excluded-account" }))).flat());
 }
 const categories = ["synthetic-essential-category", "synthetic-discretionary-category", "synthetic-excluded-category", "synthetic-income-category", "synthetic-transfer-category"].map(id => ({ id, name: "synthetic-private-category", is_group: false, exclude_from_totals: false }));
+if (exceptionsOnly) {
+  config.assumptions.inflation = 0;
+  config.spendingPhases = [
+    { id: "before", label: "Synthetic before", startAge: 38, endAge: 39, essentialMultiplier: 2, discretionaryMultiplier: 1 },
+    { id: "after", label: "Synthetic after", startAge: 39, endAge: 95, essentialMultiplier: 0.5, discretionaryMultiplier: 1 },
+  ];
+  config.historicalSpendingExceptions = [{ transactionId: 139001, spendingPhaseIds: ["after"] }];
+  const source = { ...transactions[0], date: "2026-07-01" };
+  transactions.splice(0, transactions.length,
+    { ...source, id: 139001, to_base: 1200 }, { ...source, id: 139002, to_base: 600 });
+  original = stringify(config);
+  await writeFile(active, original);
+}
 const fixture = (fail = false) => writeFile(fixturePath, JSON.stringify({ accounts, fail, transactions, categories }));
 await fixture();
 const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, params });
@@ -93,7 +107,7 @@ async function withServer(enabled: boolean, run: (origin: string) => Promise<voi
   await new Promise<void>(done => listener.close(() => done()));
   const origin = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, ["--import", resolve("tests/fixtures/mcp-upstream.mjs"), resolve(".next/standalone/server.js")], {
-    env: { ...process.env, HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1", LUNCHMONEY_API_TOKEN: "synthetic-lunch-token", PLANNER_CONFIG_PATH: active, PLANNER_CONFIG_WRITE_ENABLED: "false", PLANNER_MCP_ENABLED: String(enabled), PLANNER_MCP_TOKEN: token, PLANNER_MCP_ORIGIN: "", PLANNER_EXPORT_TOKEN: exportToken, SYNTHETIC_SPENDING_ACCEPTANCE: String(spendingOnly), SYNTHETIC_MCP_FIXTURE: fixturePath, SYNTHETIC_MCP_READS: readsPath, SYNTHETIC_EXPIRE_MCP_CLOCK: String(expireCalculationClock) },
+    env: { ...process.env, HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1", LUNCHMONEY_API_TOKEN: "synthetic-lunch-token", PLANNER_CONFIG_PATH: active, PLANNER_CONFIG_WRITE_ENABLED: "false", PLANNER_MCP_ENABLED: String(enabled), PLANNER_MCP_TOKEN: token, PLANNER_MCP_ORIGIN: "", PLANNER_EXPORT_TOKEN: exportToken, SYNTHETIC_SPENDING_ACCEPTANCE: String(spendingOnly || exceptionsOnly), SYNTHETIC_MCP_FIXTURE: fixturePath, SYNTHETIC_MCP_READS: readsPath, SYNTHETIC_EXPIRE_MCP_CLOCK: String(expireCalculationClock) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let logs = ""; child.stdout.on("data", d => { logs += String(d); }); child.stderr.on("data", d => { logs += String(d); });
@@ -131,6 +145,15 @@ try {
       assert.equal(list.tools.length, 20);
       assert.equal(await readFile(readsPath, "utf8"), "", "Initialize and discovery do not read data");
       if (outflowOnly) { await verifyOutflow(origin, active, fixturePath, client); return; }
+      if (exceptionsOnly) {
+        await decisionBrowser(origin, async () => {}, "exceptions");
+        const response = await fetch(`${origin}/api/v1/exports/projection`, { headers: { authorization: `Bearer ${exportToken}` } });
+        assert.equal(response.status, 200);
+        const text = await response.text();
+        for (const marker of ["139001", "transactionId", "historicalSpendingExceptions", "synthetic-private"]) assert.ok(!text.includes(marker));
+        assert.ok(JSON.stringify(JSON.parse(text)).includes('"monthlyEssentialExceptionToday":100'));
+        return;
+      }
       if (spendingOnly) { await decisionBrowser(origin, async () => {}, "spending"); return; }
       if (decisionOnly) { await verifyDecisions(origin, active, fixturePath, client); return; }
       if (retirementOnly) { await verifyRetirement(origin, active, fixturePath, client); return; }
@@ -358,6 +381,7 @@ try {
     } finally { await client.close(); }
   });
   if (outflowOnly) { console.log("PASS: focused production cash sources/uses, browser, CSV and MCP regression."); return; }
+  if (exceptionsOnly) { console.log("PASS: saved exceptions through production dashboard/API, career boundary and export privacy."); return; }
   if (spendingOnly) { console.log("PASS: production monthly spending comparison, both bases, temporary edit and CSV."); return; }
   if (decisionOnly) { console.log("PASS: focused production decision evidence capture."); return; }
   if (retirementOnly) { console.log("PASS: focused production retirement evidence capture."); return; }

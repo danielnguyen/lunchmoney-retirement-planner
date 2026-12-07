@@ -1,3 +1,4 @@
+import { projectedPhaseSpending } from "@/src/domain/projection/expense-schedule";
 import type { DeterministicInflationPath, DeterministicReturnPath } from "./return-path";
 import type { ProjectionInputs } from "./types";
 import type { RetirementCandidateEvaluation } from "./retirement-requirement";
@@ -78,7 +79,7 @@ export function solveSpendingCapacity(
 ): SpendingCapacityResult {
   const selected = inputs.spendingPhases.filter((p) => request.phaseIds.includes(p.id));
   const reference = Math.max(0, ...selected.map((p) =>
-    inputs.monthlyDiscretionarySpendingToday * p.discretionaryMultiplier));
+    projectedPhaseSpending(inputs, p).discretionary));
   const result: SpendingCapacityResult = {
     status: "unavailable", reason: null, scale: null,
     referenceMonthlyDiscretionaryToday: null, precisionMonthlyToday: 0.01,
@@ -86,8 +87,8 @@ export function solveSpendingCapacity(
     nextCentFails: null, effectiveInputs,
     phases: selected.map((p) => ({
       phaseId: p.id, startAge: p.startAge, endAge: p.endAge, source: p.source,
-      monthlyEssentialToday: inputs.monthlyEssentialSpendingToday * p.essentialMultiplier,
-      configuredMonthlyDiscretionaryToday: inputs.monthlyDiscretionarySpendingToday * p.discretionaryMultiplier,
+      monthlyEssentialToday: projectedPhaseSpending(inputs, p).essential,
+      configuredMonthlyDiscretionaryToday: projectedPhaseSpending(inputs, p).discretionary,
       monthlyDiscretionaryCapacityToday: null, monthlyLifestyleCapacityToday: null,
       monthlyDifferenceToday: null,
     })),

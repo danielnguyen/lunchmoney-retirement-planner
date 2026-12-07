@@ -431,6 +431,8 @@ export type GovernmentBenefitsConfig = {
 };
 
 export type CareerPhaseConfig = {
+  /** Use this saved phase's historical spending deductions throughout this career phase. */
+  spendingExceptionPhaseId?: string;
   id: string;
   label: string;
   kind: "accumulation" | "coast" | "barista";
@@ -503,6 +505,11 @@ export type PlannerConfig = {
   transactionTrailingMonths: number;
   employmentIncomePhases?: EmploymentIncomePhaseConfig[];
   spendingPhases?: SpendingPhaseConfig[];
+  historicalSpendingExceptions?: Array<{
+    transactionId: number;
+    /** Omitted means every spending phase. */
+    spendingPhaseIds?: string[];
+  }>;
   returnScenario?: ReturnScenarioConfig;
   accountMappings: Record<string, AccountMapping>;
   registeredRoom?: RegisteredRoomConfig;

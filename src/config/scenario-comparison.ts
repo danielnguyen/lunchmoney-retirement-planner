@@ -67,6 +67,7 @@ export function validateComparisonReferences(scenarios: ComparisonScenarioConfig
     if (career) {
       if (career.transitionAge < config.currentAge || career.transitionAge > config.retirementAge || career.retirementAge > config.projectionEndAge) invalid("career ages must stay within the baseline working life and projection horizon");
       for (const phase of career.phases) {
+        if (phase.spendingExceptionPhaseId !== undefined && !config.spendingPhases?.some(p => p.id === phase.spendingExceptionPhaseId)) invalid("career spending exception selection must reference an explicit existing spending phase");
         for (const age of [phase.startAge, phase.endAge]) if (Math.abs((age - config.currentAge) * 12 - Math.round((age - config.currentAge) * 12)) > 1e-7) invalid("career ages must align to projection months");
         for (const contribution of phase.contributions) if (!config.accountMappings[contribution.accountId]?.include && !config.projectionAccounts?.[contribution.accountId]) invalid("career contribution must reference an included or projection account");
       }
@@ -97,7 +98,7 @@ export function parseCareerTransition(value: unknown): CareerTransitionConfig {
   if (cppBenefitMultiplier > 1) invalid("CPP lower-benefit multiplier must be between zero and one");
   const phases = array(item.phases).map((raw): CareerPhaseConfig => {
     const p = object(raw);
-    keys(p, ["id", "label", "kind", "startAge", "endAge", "annualGrowth", "employment", "annualPensionAdjustmentToday", "annualOtherRoomReductionToday", "essentialMultiplier", "discretionaryMultiplier", "surplusInvesting", "contributions"]);
+    keys(p, ["id", "label", "kind", "startAge", "endAge", "annualGrowth", "employment", "annualPensionAdjustmentToday", "annualOtherRoomReductionToday", "essentialMultiplier", "discretionaryMultiplier", "surplusInvesting", "contributions", "spendingExceptionPhaseId"]);
     if (!["accumulation", "coast", "barista"].includes(String(p.kind))) invalid("unknown career phase kind");
     if (!["retain_as_cash", "configured"].includes(String(p.surplusInvesting))) invalid("choose surplus investing policy");
     if (typeof p.annualGrowth !== "number" || !Number.isFinite(p.annualGrowth) || p.annualGrowth < -.2 || p.annualGrowth > .5) invalid("career growth must be between -0.2 and 0.5");
@@ -115,7 +116,8 @@ export function parseCareerTransition(value: unknown): CareerTransitionConfig {
       return { accountId: label(c.accountId), monthlyAmountToday: amount(c.monthlyAmountToday), funding: c.funding, employerMonthlyAmountToday: amount(c.employerMonthlyAmountToday), requirement: c.requirement, sourceDescription: label(c.sourceDescription) };
     });
     unique(contributions.map(c => c.accountId));
-    return { id: label(p.id), label: label(p.label), kind: p.kind as CareerPhaseConfig["kind"], startAge: amount(p.startAge), endAge: amount(p.endAge), annualGrowth: p.annualGrowth,
+    return { ...(p.spendingExceptionPhaseId === undefined ? {} : { spendingExceptionPhaseId: label(p.spendingExceptionPhaseId) }),
+      id: label(p.id), label: label(p.label), kind: p.kind as CareerPhaseConfig["kind"], startAge: amount(p.startAge), endAge: amount(p.endAge), annualGrowth: p.annualGrowth,
       employment, annualPensionAdjustmentToday: amount(p.annualPensionAdjustmentToday), annualOtherRoomReductionToday: amount(p.annualOtherRoomReductionToday),
       essentialMultiplier: amount(p.essentialMultiplier), discretionaryMultiplier: amount(p.discretionaryMultiplier), surplusInvesting: p.surplusInvesting as CareerPhaseConfig["surplusInvesting"], contributions };
   });

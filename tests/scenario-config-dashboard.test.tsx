@@ -521,31 +521,48 @@ describe("scenario-to-config dashboard workflow", () => {
       message: "Synthetic YAML is malformed.",
     }, 422));
     render(<PlannerDashboard />);
-    await waitForDashboard();
+    // Query the named section directly; avoid walking the full report's
+    // accessibility tree while retaining its region/name assertion.
+    expect(await screen.findByLabelText("Retirement outlook", { selector: "section" })).toHaveRole("region");
 
     const launcher = within(screen.getByRole("banner")).getByRole("button", { name: "Planner Config" });
     fireEvent.click(launcher);
-    let drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
+    const openDrawer = () => {
+      const dialog = screen.getByTestId("scenario-controls-overlay").querySelector('[role="dialog"]')!;
+      expect(dialog).toHaveAccessibleName("Planner Config");
+      expect(dialog).toBeVisible();
+      return within(dialog as HTMLElement);
+    };
+    // Resolve the explicit label/control association without scanning every element's labels.
+    const inflationInput = () => {
+      const label = drawer.getByText("Inflation", { selector: "label" }) as HTMLLabelElement;
+      const input = label.control!;
+      expect(input).toHaveRole("spinbutton");
+      expect(input).toHaveAccessibleName("Inflation");
+      expect(input).toBeVisible();
+      return input;
+    };
+    let drawer = openDrawer();
     fireEvent.click(drawer.getByRole("button", { name: "Edit YAML" }));
-    fireEvent.change(await drawer.findByLabelText("Planner YAML"), {
+    fireEvent.change(await drawer.findByRole("textbox", { name: "Planner YAML" }), {
       target: { value: "annualInflation: [\n# keep this draft\n" },
     });
     fireEvent.click(drawer.getByRole("button", { name: "Close planner configuration" }));
     fireEvent.click(launcher);
-    drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
-    fireEvent.change(await drawer.findByLabelText("Inflation"), { target: { value: "2.5" } });
+    drawer = openDrawer();
+    fireEvent.change(inflationInput(), { target: { value: "2.5" } });
     const unifiedOverlay = screen.getByTestId("scenario-controls-overlay");
     fireEvent.click(drawer.getByRole("button", { name: "Apply scenario to config" }));
 
     expect(await drawer.findByText("Synthetic YAML is malformed.")).toBeInTheDocument();
     expect(screen.getByTestId("scenario-controls-overlay")).toBe(unifiedOverlay);
-    expect(drawer.getByLabelText("Planner YAML")).toHaveValue(
+    expect(drawer.getByRole("textbox", { name: "Planner YAML" })).toHaveValue(
       "annualInflation: [\n# keep this draft\n",
     );
     fireEvent.click(drawer.getByRole("button", { name: "Close planner configuration" }));
     fireEvent.click(launcher);
-    drawer = within(within(screen.getByTestId("scenario-controls-overlay")).getByRole("dialog", { name: "Planner Config" }));
-    expect(await drawer.findByLabelText("Inflation")).toHaveValue(2.5);
+    drawer = openDrawer();
+    expect(inflationInput()).toHaveValue(2.5);
   });
 
   it("retains repair context but removes stale projections after a saved draft cannot reload", async () => {

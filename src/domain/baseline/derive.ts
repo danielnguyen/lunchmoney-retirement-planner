@@ -377,6 +377,8 @@ export function deriveCurrentBaseline(
 ): CurrentBaseline {
   const warnings: BaselineWarning[] = [];
   const transactions = uniqueTransactions(data.transactions);
+  const exceptionRules = new Map((config.historicalSpendingExceptions ?? []).map(rule => [rule.transactionId, rule]));
+  const exceptionPurchases: Array<{ amount: number; classification: "essential" | "discretionary"; phaseIds?: string[] }> = [];
   const skippedTransactions = data.transactions.length - transactions.length;
   if (skippedTransactions > 0) {
     warnings.push({
@@ -729,6 +731,8 @@ export function deriveCurrentBaseline(
       : details.classification === "transfer" ? "transfer"
       : details.classification === "exclude" ? "excluded_category" : "other_mapping");
     if (details.classification === "essential" || details.classification === "discretionary") {
+      const exception = exceptionRules.get(transaction.id);
+      if (exception && amount > 0 && transaction.date >= window.startDate && transaction.date <= window.endDate) exceptionPurchases.push({ amount, classification: details.classification, phaseIds: exception.spendingPhaseIds });
       const month = spendingHistory.get(transaction.date.slice(0, 7));
       if (month) {
         month[details.classification] += amount;
@@ -2103,6 +2107,15 @@ export function deriveCurrentBaseline(
       },
     ];
   for (const phase of spendingPhases) {
+    if (config.historicalSpendingExceptions?.length) {
+      const selected = exceptionPurchases.filter(purchase => !purchase.phaseIds || purchase.phaseIds.includes(phase.id));
+      phase.monthlyEssentialExceptionToday = round(selected.filter(p => p.classification === "essential").reduce((sum, p) => sum + p.amount, 0) / window.trailingMonths);
+      phase.monthlyDiscretionaryExceptionToday = round(selected.filter(p => p.classification === "discretionary").reduce((sum, p) => sum + p.amount, 0) / window.trailingMonths);
+      for (const key of ["monthlyEssentialExceptionToday", "monthlyDiscretionaryExceptionToday"] as const) {
+        provenance[`spendingPhases.${phase.id}.${key}`] = derivedValue(phase[key],
+          `Projection-only selected positive purchases in the trailing ${window.trailingMonths}-month window; applied before the phase multiplier`, window.endDate);
+      }
+    }
     const prefix = `spendingPhases.${phase.id}`;
     const configured = phase.source === "explicit_configuration";
     const description = configured

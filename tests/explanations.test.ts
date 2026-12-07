@@ -655,7 +655,8 @@ describe("calculation explanations", () => {
     const document = buildExplanation("annual-spending", explicit);
     const phaseRows = section(document, "Lifestyle spending phases").rows;
 
-    expect(document.formula).toContain("Live monthly baseline");
+    expect(document.formula).toContain("live monthly baseline");
+    expect(document.formula).toContain("selected historical exception/month");
     expect(document.formula).toContain("lifestyle multiplier");
     expect(document.formula).toContain("inflation factor");
     expect(phaseRows).toEqual(

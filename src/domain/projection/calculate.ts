@@ -1,4 +1,4 @@
-import { expenseDueDates } from "./expense-schedule";
+import { expenseDueDates, projectedPhaseSpending } from "./expense-schedule";
 import type { ScheduledExpensePayment } from "./types";
 import { parseSpendingCapacityRequest, scaleRetirementSpending, solveSpendingCapacity, type SpendingEvaluation } from "./spending-capacity";
 import type {
@@ -2366,15 +2366,13 @@ function simulateProjection(
         `No spending phase resolves for projection month ${month}`,
       );
     }
-    const essential =
-      inputs.monthlyEssentialSpendingToday *
-      spendingPhase.essentialMultiplier *
-      factor;
+    const phaseSpending = projectedPhaseSpending(inputs, spendingPhase);
+    const essential = phaseSpending.essential * factor;
     const spendingTarget = month > retirementMonth
       ? inputs.retirementDrawdown?.annualSpendableCashTargetToday
       : undefined;
     let discretionary = spendingTarget === undefined
-      ? inputs.monthlyDiscretionarySpendingToday * spendingPhase.discretionaryMultiplier * factor
+      ? phaseSpending.discretionary * factor
       : Math.max(0, spendingTarget * factor / MONTHS_PER_YEAR - essential);
     monthlyFlow.outflows.essential += essential;
     monthlyFlow.outflows.discretionary += discretionary;
