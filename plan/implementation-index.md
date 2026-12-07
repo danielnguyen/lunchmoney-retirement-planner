@@ -4,6 +4,79 @@ This document is the operational handoff for roadmap delivery. Detailed capabili
 
 Public tracking must remain generic and must not contain private financial values, account details, employer information, identifying dates, private configuration, credentials, or real exported data.
 
+## Aligned annual cash sources and essential needs (#137)
+
+- PR #138 follow-up starts at `6453e61592d7b06d0c8ab6fce92310f93624c2a6`.
+  Verified the saved request, issue body, label event and exact PR head; shared
+  policy remains at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`.
+  The correction uses resolved inflation factors, including annual/monthly paths,
+  to gate the existing real mortgage breakdown. Guidance follows row availability.
+  The single-mortgage regression reproduces $13,441.39 aggregate real cash versus
+  $13,142.86 period-end mortgage cash: the difference is no longer shown as debt.
+  Nominal, absent/paid-off and effective zero-inflation cases remain supported.
+- Follow-up validation: 1,253 tests across 77 files passed, plus typecheck,
+  lint, production build, Compose and production export/privacy checks. The
+  focused production browser/API/Explain/CSV harness passed annual and monthly
+  inflation paths with zero fallback, both dollar bases, desktop/mobile widths,
+  and temporary mortgage edits. Each path retained 32 matching CSV downloads.
+  [Path evidence](../docs/screenshots/issue-137/inflation-paths/comparison.json)
+  records rendered values and Explain cells at implementation `ba2b463`;
+  adjacent captures show unavailable real details and nominal zero other debt.
+  The harness also checks guidance visibility from the selected period’s result.
+  An empty-table expectation and a Chromium profile cleanup race were corrected
+  before the passing rerun. Docker build remains blocked by local socket access;
+  no waiver, deployment or merge is claimed. Independent review and current-head
+  hosted CI remain owned by automation.
+- Started from clean main `6abff514590a4faabc072999ab6102d9ace2192a` on
+  `openhands/issue-137`, with no competing open PR. Verified live issue SHA-256
+  `88c7fda17f46f32b767dab99b1668fa51e2e89eb6460937e8d248ed5c08fbb1c`.
+  Read shared AGENTS, WORKFLOW, AUTHORITY, ENGINEERING and OpenHands integration
+  at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`; planner AGENTS, roadmap,
+  implementation index, architecture, #133 and #122/#124/#126 prior art.
+- Scope: existing dashboard/presentation/Explain, relevant synthetic tests and
+  acceptance harness, architecture and this index. No forecast formulas, schemas,
+  configuration, dependencies, integrations, MCP tools or export allowlist changes.
+  #48, #90, private financial acceptance and owner deployment remain separate.
+- The funding and outflow views share a selectable period, exact dates, partial
+  status and dollar basis from the active projection. Summary CSVs retain rendered
+  cells. Deposited pay, withdrawals, additional tax and income-withheld saving are
+  distinct. The essential subtotal includes required primary-mortgage cash; its
+  interest/principal, voluntary principal and other debt are separate included
+  details, not additional outflows. Explain reuses the same labels and values.
+- Supported-value limitation: annual per-loan real schedules use period-end
+  conversion, while real cash totals use monthly conversion. With varying effective
+  inflation factors within the displayed period and
+  mortgage payments, the mortgage cash breakdown/essential subtotal is explicitly
+  unavailable in today's dollars; nominal values reconcile to the schedules.
+  Absent/paid-off mortgages still show consumption alone. Existing aggregate
+  liability payments and cash totals remain available in both bases.
+- Validation: all 1,250 tests across 77 files passed (`npm test -- --maxWorkers=2`),
+  along with final typecheck/lint, production build, Compose and production
+  export/privacy (`node --import tsx tests/export-http.ts`). The focused production
+  run (`node --import tsx tests/mcp-http.ts --outflow-only`) passed at implementation
+  commit `96ed2cc23d07379ef7f5704b5953a84f1e7a7c7f`. It verifies every summary
+  row/period and both bases against the API, a temporary mortgage edit in both
+  bases, all Explain cells, existing MCP contracts, flat/annual tax, withheld and
+  cash-funded saving, two liabilities, lump sums, partial/stopped periods and
+  saved-plan isolation. All 32 real keyboard CSV downloads matched rendered cells.
+- Inspected the retained desktop/mobile captures. The summary tables wrap labels
+  and keep amounts visible at 390px and 1440px without horizontal page overflow.
+  [Desktop nominal uses](../docs/screenshots/issue-137/saved-nominal-1440-cash-uses-summary.png),
+  [mobile nominal uses](../docs/screenshots/issue-137/saved-nominal-390-cash-uses-summary.png),
+  [today-dollar availability](../docs/screenshots/issue-137/saved-real-390-cash-uses-summary.png),
+  [temporary sources](../docs/screenshots/issue-137/temporary-nominal-390-cash-sources-summary.png),
+  [API/browser/MCP comparisons](../docs/screenshots/issue-137/comparison.json), and
+  [CSV evidence](../docs/screenshots/issue-137/cash-flow-csv.json) are synthetic.
+- The first suite found two stale expectations (funding prose and table inventory);
+  both were updated before the passing full rerun. The new real schedule test
+  exposed the conversion limitation above; no financial formula was changed.
+  The initial two-loan HTTP fixture needed its explicit historical-payment source;
+  that fixture was corrected without relaxing validation. Mobile capture inspection
+  prompted scoped label wrapping before the final passing production run.
+- Local Docker build was attempted and denied access to the Docker socket.
+  Hosted exact-head Docker/CI and automation-owned independent review remain
+  required before merge. No waiver, merge or deployment is claimed.
+
 ## Observed and projected monthly spending (#135)
 
 - Started from clean main `6eefe1da641c09c1dade750c35f7316776a4e80e` on

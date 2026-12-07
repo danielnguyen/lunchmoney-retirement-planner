@@ -233,6 +233,13 @@ main { width: min(1540px, calc(100% - 32px)); margin: 0 auto; padding: var(--spa
 table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 th { position: sticky; top: 0; z-index: 1; text-align: left; background: #13243a; color: var(--muted); }
 th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.cash-flow-summary { max-height: none; }
+.cash-flow-summary table { min-width: 0; table-layout: fixed; }
+.cash-flow-summary th, .cash-flow-summary td { white-space: normal; overflow-wrap: anywhere; }
+.cash-flow-summary th:first-child { width: 60%; }
+.cash-flow-summary tbody th { position: static; }
+.cash-flow-summary caption { padding: 12px; text-align: left; color: var(--muted); }
+
 tbody tr:hover { background: rgba(112, 214, 178, 0.04); }
 
 .assumptions { margin-top: 18px; }

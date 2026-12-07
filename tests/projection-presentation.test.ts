@@ -1,3 +1,5 @@
+import type { ProjectionInputsWithReturnPaths } from "../src/domain/projection/return-path-model";
+import { mortgageRenewalInputs } from "./fixtures/mortgage-renewals";
 import { describe, expect, it } from "vitest";
 import {
   annualPeriodLabel,
@@ -284,5 +286,121 @@ describe("monthly spending comparison", () => {
     expect(changed.slice(0, 2)).toEqual(rows.slice(0, 2));
     expect(changed[2].essential).toBeCloseTo(rows[2].essential * 1.5, 2);
     expect(rows[0].label).not.toBe(rows[2].label);
+  });
+});
+
+describe("annual cash sources and essential needs", () => {
+  it.each(["real", "nominal"] as const)("uses resolved schedules and cash identities in %s dollars", (mode) => {
+    const inputs = mortgageRenewalInputs();
+    inputs.startDate = "2026-07-15";
+    inputs.annualInflation = 0.02;
+    inputs.monthlyEssentialSpendingToday = 400;
+    inputs.monthlyDiscretionarySpendingToday = 100;
+    inputs.person.employmentIncomePhases[0].annualNetCashToday = 24000;
+    const mortgage = inputs.liabilities[0];
+    if (mortgage.treatment.mode !== "amortizing") throw new Error("Expected mortgage");
+    mortgage.treatment.lumpSumPayments = [{ date: "2027-02-01", amount: 1000 }];
+    inputs.liabilities.push({ ...structuredClone(mortgage), id: "other-debt", role: null,
+      openingBalance: 2000, treatment: { mode: "payoff_at_projection_start" } });
+    const projection = calculateProjection(inputs);
+    const before = JSON.stringify(projection);
+    const rows = buildAnnualChartData(inputs, projection, mode);
+    expect(rows[0].periodLabel).toContain("partial period");
+    expect(rows.some(row => row.employmentNetCash > 0)).toBe(true);
+    expect(rows.some(row => row.employmentNetCash === 0 && row.cashWithdrawal > 0)).toBe(true);
+    if (mode === "nominal") expect(rows.some(row => Number(row.mortgageLumpSumPrincipal) > 0)).toBe(true);
+    for (const [index, row] of rows.entries()) {
+      const view = projection.annual[index][mode];
+      const schedule = view.liabilitySchedules[mortgage.id];
+      const other = view.liabilitySchedules["other-debt"];
+      if (mode === "nominal") {
+        expect(row.requiredMortgagePayment).toBe(schedule.regularPayment);
+        expect(row.requiredMortgageInterest).toBe(schedule.interest);
+        expect(row.requiredMortgagePrincipal).toBe(schedule.principal);
+        expect(row.mortgageLumpSumPrincipal).toBe(schedule.lumpSumPrincipal);
+        expect(row.otherLiabilityCashPayment).toBeCloseTo(other.regularPayment + other.lumpSumPrincipal, 2);
+        expect(row.essentialCashNeeds).toBeCloseTo(view.outflows.essential + schedule.regularPayment, 2);
+        expect(row.totalCashOutflow).toBeCloseTo(Number(row.essentialCashNeeds) + Number(row.mortgageLumpSumPrincipal) + Number(row.otherLiabilityCashPayment) + row.discretionary + row.oneTime + row.tax + row.contributions, 2);
+      } else {
+        expect(row.essentialCashNeeds).toBe("Unavailable — use nominal dollars");
+        expect(row.otherLiabilityCashPayment).toBe("Unavailable — use nominal dollars");
+      }
+      expect(row.grossCashInflow).toBeCloseTo(view.income.total + view.withdrawals.total, 2);
+      expect(row.netCashAvailable).toBeCloseTo(row.grossCashInflow - row.tax, 2);
+      expect(row.totalCashOutflow).toBeCloseTo(view.outflows.total - view.outflows.unmetRequiredOutflow - view.outflows.unmetSpending, 2);
+    }
+    expect(JSON.stringify(projection)).toBe(before);
+    const edited = structuredClone(inputs);
+    if (edited.liabilities[0].treatment.mode !== "amortizing") throw new Error("Expected mortgage");
+    edited.liabilities[0].treatment.regularPayment = { amount: 1200, frequency: "monthly", monthlyEquivalent: 1200 };
+    const changed = buildAnnualChartData(edited, calculateProjection(edited), mode);
+    if (mode === "nominal") expect(changed[0].essentialCashNeeds).toBeGreaterThan(Number(rows[0].essentialCashNeeds));
+    expect(changed[0].liabilityCashPayment).toBeGreaterThan(rows[0].liabilityCashPayment);
+  });
+
+  it.each(["annual", "monthly"] as const)("does not invent debt with a %s inflation path and zero fallback", mode => {
+    const inputs: ProjectionInputsWithReturnPaths = mortgageRenewalInputs();
+    inputs.returnScenario = { label: "Synthetic inflation", source: "explicit_configuration", inflationPath: mode === "annual"
+      ? { mode, source: "explicit_configuration", entries: [{ calendarYear: 2026, annualInflation: .05 }] }
+      : { mode, source: "explicit_configuration", entries: [{ calendarMonth: "2026-06", monthlyInflation: .05 }] } };
+    const projection = calculateProjection(inputs);
+    const real = buildAnnualChartData(inputs, projection, "real")[0];
+    if (mode === "annual") {
+      expect(real.liabilityCashPayment).toBe(13441.39);
+      expect(projection.annual[0].real.liabilitySchedules[inputs.liabilities[0].id].regularPayment).toBe(13142.86);
+    }
+    for (const key of ["requiredMortgagePayment", "requiredMortgageInterest", "requiredMortgagePrincipal", "mortgageLumpSumPrincipal", "essentialCashNeeds", "otherLiabilityCashPayment"])
+      expect(real[key]).toBe("Unavailable — use nominal dollars");
+    const nominal = buildAnnualChartData(inputs, projection, "nominal")[0];
+    expect(nominal.requiredMortgagePayment).toBe(13800);
+    expect(nominal.essentialCashNeeds).toBe(13800);
+    expect(nominal.otherLiabilityCashPayment).toBe(0);
+    // A later period with constant effective factors remains compatible.
+    expect(typeof buildAnnualChartData(inputs, projection, "real")[1].essentialCashNeeds).toBe("number");
+    for (const state of ["absent", "paid off"]) {
+      const noMortgage = structuredClone(inputs);
+      if (state === "absent") noMortgage.liabilities = [];
+      else { noMortgage.liabilities[0].openingBalance = 0; noMortgage.liabilities[0].treatment = { mode: "zero_balance" }; }
+      const row = buildAnnualChartData(noMortgage, calculateProjection(noMortgage), "real")[0];
+      expect(row.essentialCashNeeds).toBe(row.essential);
+      expect(row.otherLiabilityCashPayment).toBe(0);
+    }
+  });
+
+  it("uses effective zero inflation even when the fallback is nonzero", () => {
+    const inputs: ProjectionInputsWithReturnPaths = mortgageRenewalInputs();
+    inputs.annualInflation = .05;
+    inputs.returnScenario = { label: "Synthetic zero inflation", source: "explicit_configuration", inflationPath: {
+      mode: "annual", source: "explicit_configuration", entries: [{ calendarYear: 2026, annualInflation: 0 }],
+    } };
+    const row = buildAnnualChartData(inputs, calculateProjection(inputs), "real")[0];
+    expect(row.essentialCashNeeds).toBe(13800);
+    expect(row.otherLiabilityCashPayment).toBe(0);
+  });
+
+  it("supports real mortgage cash details when inflation is zero", () => {
+    const inputs = mortgageRenewalInputs();
+    const projection = calculateProjection(inputs);
+    const real = buildAnnualChartData(inputs, projection, "real");
+    const nominal = buildAnnualChartData(inputs, projection, "nominal");
+    for (const [index, row] of real.entries()) {
+      expect(row.requiredMortgagePayment).toBe(nominal[index].requiredMortgagePayment);
+      expect(row.essentialCashNeeds).toBe(nominal[index].essentialCashNeeds);
+      expect(typeof row.essentialCashNeeds).toBe("number");
+    }
+  });
+
+  it.each(["absent", "paid off"])("shows consumption alone with an %s mortgage", (state) => {
+    const inputs = mortgageRenewalInputs();
+    inputs.monthlyEssentialSpendingToday = 100;
+    if (state === "absent") inputs.liabilities = [];
+    else { inputs.liabilities[0].openingBalance = 0; inputs.liabilities[0].treatment = { mode: "zero_balance" }; }
+    const projection = calculateProjection(inputs);
+    for (const mode of ["real", "nominal"] as const) {
+      for (const row of buildAnnualChartData(inputs, projection, mode)) {
+        expect(row.requiredMortgagePayment).toBe(0);
+        expect(row.essentialCashNeeds).toBe(row.essential);
+      }
+    }
   });
 });

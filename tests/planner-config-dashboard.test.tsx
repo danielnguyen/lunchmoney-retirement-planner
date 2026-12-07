@@ -81,7 +81,7 @@ describe("dashboard config-save baseline transitions", () => {
     }));
     render(<PlannerDashboard />);
     expect(await screen.findByText(/Annual spendable cash ledger/)).toBeInTheDocument();
-    expect(screen.getByText(/Gross inflow includes withdrawals/)).toBeInTheDocument();
+    expect(screen.getByText(/Compare total cash sources with total cash outflow/)).toBeInTheDocument();
     expect(screen.getByText(/The spendable-cash target is infeasible/)).toBeInTheDocument();
     fireEvent.click(screen.getByText(/Annual spendable cash ledger/));
     expect(screen.getByRole("columnheader", { name: "Retained / reinvested" })).toBeInTheDocument();

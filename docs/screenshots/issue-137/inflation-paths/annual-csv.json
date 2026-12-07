@@ -1,0 +1,261 @@
+{
+  "synthetic": true,
+  "downloads": [
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "5bb5ec03ef9e6897b733879ce323fe485c5f63de5dd974ef1af571fc2cf5aca7"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "d7cbb40ca38442a1799b4987b6687e103e9dd066e4eca4b45a7b298b79bb7451"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "54ec6db973a18ce71809d68a8559348aea6a00e363e035143d3ec96af6a55f10"
+    },
+    {
+      "stage": "saved-real",
+      "width": 1440,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "37c9ee347b33dfa4ba8dbec8279eb6ee1987459f509154213794b9f0fe3e17b5"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "5bb5ec03ef9e6897b733879ce323fe485c5f63de5dd974ef1af571fc2cf5aca7"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "d7cbb40ca38442a1799b4987b6687e103e9dd066e4eca4b45a7b298b79bb7451"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "54ec6db973a18ce71809d68a8559348aea6a00e363e035143d3ec96af6a55f10"
+    },
+    {
+      "stage": "saved-real",
+      "width": 390,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "37c9ee347b33dfa4ba8dbec8279eb6ee1987459f509154213794b9f0fe3e17b5"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "f5cfdedeee83cd283b350b9350cbdb149d571ffabed9a1e06cb0e345b0c9d612"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "6f46cd9a400909a07ba7d394c45fa8fa037b0aeef911eaf1dcdae6db32ebd1dd"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "ac7e105547178d05087763c96d266aa0aac0d1504d1a2633c2df2e242a0ca744"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "ee1341a3ec51dfbfecebec430f7de22ca2885f078de05379fa4cafd8dc5f5e12"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 390,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "f5cfdedeee83cd283b350b9350cbdb149d571ffabed9a1e06cb0e345b0c9d612"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "6f46cd9a400909a07ba7d394c45fa8fa037b0aeef911eaf1dcdae6db32ebd1dd"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "ac7e105547178d05087763c96d266aa0aac0d1504d1a2633c2df2e242a0ca744"
+    },
+    {
+      "stage": "saved-nominal",
+      "width": 390,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "ee1341a3ec51dfbfecebec430f7de22ca2885f078de05379fa4cafd8dc5f5e12"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 1440,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "5bb5ec03ef9e6897b733879ce323fe485c5f63de5dd974ef1af571fc2cf5aca7"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "d7cbb40ca38442a1799b4987b6687e103e9dd066e4eca4b45a7b298b79bb7451"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "85075be75417f80b10e54065659e909327be1d253822765600717e79df34a51c"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 1440,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "73f7ad229f059f2fe06d410722a99045b46214d877678e14e8a091a341d9ed96"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 390,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "5bb5ec03ef9e6897b733879ce323fe485c5f63de5dd974ef1af571fc2cf5aca7"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "d7cbb40ca38442a1799b4987b6687e103e9dd066e4eca4b45a7b298b79bb7451"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "85075be75417f80b10e54065659e909327be1d253822765600717e79df34a51c"
+    },
+    {
+      "stage": "temporary-real",
+      "width": 390,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "73f7ad229f059f2fe06d410722a99045b46214d877678e14e8a091a341d9ed96"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "f5cfdedeee83cd283b350b9350cbdb149d571ffabed9a1e06cb0e345b0c9d612"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "6f46cd9a400909a07ba7d394c45fa8fa037b0aeef911eaf1dcdae6db32ebd1dd"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "51799ea1ca99e6ee4af2f7d55a8b2c312a81708eb50c6547a0292e53fb519872"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 1440,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "2ce8527baf7cafaa342a9b86061eef0b0f6ad431ca477c1a74ce11ce5088c1bd"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 390,
+      "name": "Download table CSV: Monthly spending comparison",
+      "filename": "retirement-monthly-spending-comparison-2026-12-07.csv",
+      "rows": 22,
+      "sha256": "f5cfdedeee83cd283b350b9350cbdb149d571ffabed9a1e06cb0e345b0c9d612"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash sources",
+      "filename": "retirement-cash-sources-2026-12-07.csv",
+      "rows": 10,
+      "sha256": "6f46cd9a400909a07ba7d394c45fa8fa037b0aeef911eaf1dcdae6db32ebd1dd"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 390,
+      "name": "Download table CSV: Selected period cash uses",
+      "filename": "retirement-cash-uses-2026-12-07.csv",
+      "rows": 13,
+      "sha256": "51799ea1ca99e6ee4af2f7d55a8b2c312a81708eb50c6547a0292e53fb519872"
+    },
+    {
+      "stage": "temporary-nominal",
+      "width": 390,
+      "name": "Download table CSV: Projection ledger",
+      "filename": "retirement-projection-ledger-2026-12-07.csv",
+      "rows": 8,
+      "sha256": "2ce8527baf7cafaa342a9b86061eef0b0f6ad431ca477c1a74ce11ce5088c1bd"
+    }
+  ]
+}

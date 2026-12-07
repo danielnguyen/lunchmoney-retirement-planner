@@ -1728,3 +1728,29 @@ desktop and mobile widths and parsed CSV/cell comparisons. Run with
 `TABLE_CSV_EVIDENCE_DIR=docs/screenshots/issue-132 node --import tsx tests/mcp-http.ts --decision-only`.
 `tests/export-compatibility.ts` captures fixed-date synthetic existing export
 responses for byte comparison between base and head.
+
+## Aligned annual cash sources and uses (#137)
+
+The existing funding and outflow reports share a selected annual period and use
+`buildAnnualChartData` from the active resolved projection in the current dollar
+basis. Their summary tables retain exact dates, partial/stopped status and CSV
+controls. Sources include deposited employment pay and withdrawals; uses include
+only additional cash tax, not the tax already embedded in deposited pay.
+Income-withheld contributions are disclosed separately and are not deducted again.
+
+`cashNeedsColumns` shares the use labels between the summary and Explain table.
+The essential subtotal adds consumption to the primary mortgage's resolved regular
+payment. Interest, principal, voluntary mortgage lump sums and other liabilities
+remain distinct. Included detail and subtotals do not increase total cash outflow.
+No forecast calculation or export allowlist changes.
+
+The resolved annual per-loan real schedules use period-end inflation conversion;
+real cash-flow totals use monthly conversion. Presentation reuses the engine’s
+resolved inflation factors, including configured annual/monthly paths and fallback
+rates. When those factors vary within the actual displayed period and mortgage
+payments remain, the real mortgage cash breakdown and essential subtotal therefore say
+unavailable and direct the reader to nominal dollars. No conversion difference is
+assigned to other debt. Zero payments and absent mortgages retain a zero mortgage
+amount. Effective zero inflation remains supported even if a path overrides a
+nonzero fallback. Dashboard guidance follows the shared row availability used by
+tables and Explain. Aggregate liability cash and total outflow remain available in both bases.
