@@ -6,6 +6,27 @@ Public tracking must remain generic and must not contain private financial value
 
 ## Aligned annual cash sources and essential needs (#137)
 
+- PR #138 follow-up starts at `6453e61592d7b06d0c8ab6fce92310f93624c2a6`.
+  Verified the saved request, issue body, label event and exact PR head; shared
+  policy remains at `9dcd0db96b69cf8f9db7a32314d50e0c8bcd05e3`.
+  The correction uses resolved inflation factors, including annual/monthly paths,
+  to gate the existing real mortgage breakdown. Guidance follows row availability.
+  The single-mortgage regression reproduces $13,441.39 aggregate real cash versus
+  $13,142.86 period-end mortgage cash: the difference is no longer shown as debt.
+  Nominal, absent/paid-off and effective zero-inflation cases remain supported.
+- Follow-up validation: 1,253 tests across 77 files passed, plus typecheck,
+  lint, production build, Compose and production export/privacy checks. The
+  focused production browser/API/Explain/CSV harness passed annual and monthly
+  inflation paths with zero fallback, both dollar bases, desktop/mobile widths,
+  and temporary mortgage edits. Each path retained 32 matching CSV downloads.
+  [Path evidence](../docs/screenshots/issue-137/inflation-paths/comparison.json)
+  records rendered values and Explain cells at implementation `ba2b463`;
+  adjacent captures show unavailable real details and nominal zero other debt.
+  The harness also checks guidance visibility from the selected period’s result.
+  An empty-table expectation and a Chromium profile cleanup race were corrected
+  before the passing rerun. Docker build remains blocked by local socket access;
+  no waiver, deployment or merge is claimed. Independent review and current-head
+  hosted CI remain owned by automation.
 - Started from clean main `6abff514590a4faabc072999ab6102d9ace2192a` on
   `openhands/issue-137`, with no competing open PR. Verified live issue SHA-256
   `88c7fda17f46f32b767dab99b1668fa51e2e89eb6460937e8d248ed5c08fbb1c`.
@@ -23,7 +44,8 @@ Public tracking must remain generic and must not contain private financial value
   interest/principal, voluntary principal and other debt are separate included
   details, not additional outflows. Explain reuses the same labels and values.
 - Supported-value limitation: annual per-loan real schedules use period-end
-  conversion, while real cash totals use monthly conversion. With inflation and
+  conversion, while real cash totals use monthly conversion. With varying effective
+  inflation factors within the displayed period and
   mortgage payments, the mortgage cash breakdown/essential subtotal is explicitly
   unavailable in today's dollars; nominal values reconcile to the schedules.
   Absent/paid-off mortgages still show consumption alone. Existing aggregate

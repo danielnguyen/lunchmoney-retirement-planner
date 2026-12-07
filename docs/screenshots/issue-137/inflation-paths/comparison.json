@@ -1,0 +1,2138 @@
+{
+  "dataset": "Synthetic fixture from tests/outflow-evidence-http.ts; no personal inputs",
+  "sourceCommit": "ba2b463370aacceddbdb41bdfb7c731abd11ba53",
+  "buildId": "Am7qTqu9RZTeXNsFQtuQ1",
+  "capturedAt": "2026-12-07T01:42:37.893Z",
+  "paths": [
+    {
+      "pathMode": "annual",
+      "dashboard": [
+        {
+          "stage": "saved",
+          "mode": "real",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$158,033.56"
+            ],
+            [
+              "CPP",
+              "$2,570.51"
+            ],
+            [
+              "OAS",
+              "$2,204.02"
+            ],
+            [
+              "Pension",
+              "$2,931.00"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$165,739.10"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$72,039.96"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage interest",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "All liability payments (included total)",
+              "$30,389.24"
+            ],
+            [
+              "Other liability payments",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Discretionary consumption",
+              "$24.96"
+            ],
+            [
+              "Dated events",
+              "$1,168.82"
+            ],
+            [
+              "Additional cash tax",
+              "$5,516.07"
+            ],
+            [
+              "Cash-funded saving",
+              "$56,600.05"
+            ],
+            [
+              "Total cash outflow",
+              "$165,739.10"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "stage": "saved",
+          "mode": "nominal",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$162,262.74"
+            ],
+            [
+              "CPP",
+              "$2,688.09"
+            ],
+            [
+              "OAS",
+              "$2,304.83"
+            ],
+            [
+              "Pension",
+              "$3,065.06"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$170,320.72"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$73,976.50"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "$31,200.00"
+            ],
+            [
+              "Included mortgage interest",
+              "$7,349.50"
+            ],
+            [
+              "Included mortgage principal",
+              "$23,850.50"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "$105,176.50"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "$0.00"
+            ],
+            [
+              "All liability payments (included total)",
+              "$31,200.00"
+            ],
+            [
+              "Other liability payments",
+              "$0.00"
+            ],
+            [
+              "Discretionary consumption",
+              "$25.63"
+            ],
+            [
+              "Dated events",
+              "$1,200.00"
+            ],
+            [
+              "Additional cash tax",
+              "$5,769.64"
+            ],
+            [
+              "Cash-funded saving",
+              "$58,148.95"
+            ],
+            [
+              "Total cash outflow",
+              "$170,320.72"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "stage": "temporary",
+          "mode": "real",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$158,033.56"
+            ],
+            [
+              "CPP",
+              "$2,570.51"
+            ],
+            [
+              "OAS",
+              "$2,204.02"
+            ],
+            [
+              "Pension",
+              "$2,931.00"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$165,739.10"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$72,039.96"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage interest",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "All liability payments (included total)",
+              "$30,389.49"
+            ],
+            [
+              "Other liability payments",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Discretionary consumption",
+              "$24.96"
+            ],
+            [
+              "Dated events",
+              "$1,168.82"
+            ],
+            [
+              "Additional cash tax",
+              "$5,516.07"
+            ],
+            [
+              "Cash-funded saving",
+              "$56,599.79"
+            ],
+            [
+              "Total cash outflow",
+              "$165,739.09"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "stage": "temporary",
+          "mode": "nominal",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$162,262.74"
+            ],
+            [
+              "CPP",
+              "$2,688.09"
+            ],
+            [
+              "OAS",
+              "$2,304.83"
+            ],
+            [
+              "Pension",
+              "$3,065.06"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$170,320.72"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$73,976.50"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "$31,200.26"
+            ],
+            [
+              "Included mortgage interest",
+              "$7,349.49"
+            ],
+            [
+              "Included mortgage principal",
+              "$23,850.77"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "$105,176.76"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "$0.00"
+            ],
+            [
+              "All liability payments (included total)",
+              "$31,200.26"
+            ],
+            [
+              "Other liability payments",
+              "$0.00"
+            ],
+            [
+              "Discretionary consumption",
+              "$25.63"
+            ],
+            [
+              "Dated events",
+              "$1,200.00"
+            ],
+            [
+              "Additional cash tax",
+              "$5,769.64"
+            ],
+            [
+              "Cash-funded saving",
+              "$58,148.69"
+            ],
+            [
+              "Total cash outflow",
+              "$170,320.72"
+            ]
+          ],
+          "matched": true
+        }
+      ],
+      "explain": [
+        {
+          "mode": "real",
+          "section": {
+            "title": "Essential cash needs and other uses",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "essential",
+                "label": "Essential consumption"
+              },
+              {
+                "key": "requiredMortgagePayment",
+                "label": "Required primary-mortgage payment"
+              },
+              {
+                "key": "requiredMortgageInterest",
+                "label": "Included mortgage interest"
+              },
+              {
+                "key": "requiredMortgagePrincipal",
+                "label": "Included mortgage principal"
+              },
+              {
+                "key": "essentialCashNeeds",
+                "label": "Essential cash needs (consumption + required mortgage)"
+              },
+              {
+                "key": "mortgageLumpSumPrincipal",
+                "label": "Voluntary mortgage lump-sum principal"
+              },
+              {
+                "key": "liabilityCashPayment",
+                "label": "All liability payments (included total)"
+              },
+              {
+                "key": "otherLiabilityCashPayment",
+                "label": "Other liability payments"
+              },
+              {
+                "key": "discretionary",
+                "label": "Discretionary consumption"
+              },
+              {
+                "key": "oneTime",
+                "label": "Dated events"
+              },
+              {
+                "key": "tax",
+                "label": "Additional cash tax"
+              },
+              {
+                "key": "contributions",
+                "label": "Cash-funded saving"
+              },
+              {
+                "key": "totalCashOutflow",
+                "label": "Total cash outflow"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "72,039.96",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "30,389.24",
+                "Unavailable \u2014 use nominal dollars",
+                "24.96",
+                "1,168.82",
+                "5,516.07",
+                "56,600.05",
+                "165,739.1"
+              ],
+              [
+                "2028",
+                "72,039.96",
+                "29,714.29",
+                "6,081.84",
+                "23,632.45",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "2,376.86",
+                "10,136.5",
+                "25,048.19",
+                "139,340.76"
+              ],
+              [
+                "2029",
+                "72,039.96",
+                "29,714.29",
+                "5,127.09",
+                "24,587.2",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "1,142.86",
+                "1,265.98",
+                "0",
+                "104,188.05"
+              ],
+              [
+                "2030",
+                "72,039.96",
+                "29,714.29",
+                "4,133.77",
+                "25,580.52",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "190.48",
+                "1,289.72",
+                "0",
+                "103,259.41"
+              ],
+              [
+                "2031",
+                "72,039.96",
+                "29,714.29",
+                "3,100.32",
+                "26,613.97",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,316.19",
+                "0",
+                "103,095.4"
+              ],
+              [
+                "2032",
+                "72,039.96",
+                "29,714.29",
+                "2,025.11",
+                "27,689.18",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,341.18",
+                "0",
+                "103,120.39"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,003.33",
+                "2,476.19",
+                "118.88",
+                "2,357.31",
+                "8,479.52",
+                "0",
+                "2,476.19",
+                "0",
+                "2.08",
+                "0",
+                "0",
+                "0",
+                "8,481.6"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "72,039.96",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "30,389.24",
+                "Unavailable \u2014 use nominal dollars",
+                "24.96",
+                "1,168.82",
+                "5,516.07",
+                "56,600.05",
+                "165,739.1"
+              ],
+              [
+                "2028",
+                "72,039.96",
+                "29,714.29",
+                "6,081.84",
+                "23,632.45",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "2,376.86",
+                "10,136.5",
+                "25,048.19",
+                "139,340.76"
+              ],
+              [
+                "2029",
+                "72,039.96",
+                "29,714.29",
+                "5,127.09",
+                "24,587.2",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "1,142.86",
+                "1,265.98",
+                "0",
+                "104,188.05"
+              ],
+              [
+                "2030",
+                "72,039.96",
+                "29,714.29",
+                "4,133.77",
+                "25,580.52",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "190.48",
+                "1,289.72",
+                "0",
+                "103,259.41"
+              ],
+              [
+                "2031",
+                "72,039.96",
+                "29,714.29",
+                "3,100.32",
+                "26,613.97",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,316.19",
+                "0",
+                "103,095.4"
+              ],
+              [
+                "2032",
+                "72,039.96",
+                "29,714.29",
+                "2,025.11",
+                "27,689.18",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,341.18",
+                "0",
+                "103,120.39"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,003.33",
+                "2,476.19",
+                "118.88",
+                "2,357.31",
+                "8,479.52",
+                "0",
+                "2,476.19",
+                "0",
+                "2.08",
+                "0",
+                "0",
+                "0",
+                "8,481.6"
+              ]
+            ],
+            "matched": true
+          }
+        },
+        {
+          "mode": "nominal",
+          "section": {
+            "title": "Essential cash needs and other uses",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "essential",
+                "label": "Essential consumption"
+              },
+              {
+                "key": "requiredMortgagePayment",
+                "label": "Required primary-mortgage payment"
+              },
+              {
+                "key": "requiredMortgageInterest",
+                "label": "Included mortgage interest"
+              },
+              {
+                "key": "requiredMortgagePrincipal",
+                "label": "Included mortgage principal"
+              },
+              {
+                "key": "essentialCashNeeds",
+                "label": "Essential cash needs (consumption + required mortgage)"
+              },
+              {
+                "key": "mortgageLumpSumPrincipal",
+                "label": "Voluntary mortgage lump-sum principal"
+              },
+              {
+                "key": "liabilityCashPayment",
+                "label": "All liability payments (included total)"
+              },
+              {
+                "key": "otherLiabilityCashPayment",
+                "label": "Other liability payments"
+              },
+              {
+                "key": "discretionary",
+                "label": "Discretionary consumption"
+              },
+              {
+                "key": "oneTime",
+                "label": "Dated events"
+              },
+              {
+                "key": "tax",
+                "label": "Additional cash tax"
+              },
+              {
+                "key": "contributions",
+                "label": "Cash-funded saving"
+              },
+              {
+                "key": "totalCashOutflow",
+                "label": "Total cash outflow"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "73,976.5",
+                "31,200",
+                "7,349.5",
+                "23,850.5",
+                "105,176.5",
+                "0",
+                "31,200",
+                "0",
+                "25.63",
+                "1,200",
+                "5,769.64",
+                "58,148.95",
+                "170,320.72"
+              ],
+              [
+                "2028",
+                "75,641.96",
+                "31,200",
+                "6,385.93",
+                "24,814.07",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "2,495.7",
+                "10,643.33",
+                "26,300.6",
+                "146,307.8"
+              ],
+              [
+                "2029",
+                "75,641.96",
+                "31,200",
+                "5,383.45",
+                "25,816.55",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "1,200",
+                "1,329.28",
+                "0",
+                "109,397.45"
+              ],
+              [
+                "2030",
+                "75,641.96",
+                "31,200",
+                "4,340.46",
+                "26,859.54",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "200",
+                "1,354.21",
+                "0",
+                "108,422.38"
+              ],
+              [
+                "2031",
+                "75,641.96",
+                "31,200",
+                "3,255.33",
+                "27,944.67",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,382",
+                "0",
+                "108,250.17"
+              ],
+              [
+                "2032",
+                "75,641.96",
+                "31,200",
+                "2,126.37",
+                "29,073.63",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,408.24",
+                "0",
+                "108,276.41"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,303.5",
+                "2,600",
+                "124.82",
+                "2,475.18",
+                "8,903.5",
+                "0",
+                "2,600",
+                "0",
+                "2.18",
+                "0",
+                "0",
+                "0",
+                "8,905.68"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "73,976.5",
+                "31,200",
+                "7,349.5",
+                "23,850.5",
+                "105,176.5",
+                "0",
+                "31,200",
+                "0",
+                "25.63",
+                "1,200",
+                "5,769.64",
+                "58,148.95",
+                "170,320.72"
+              ],
+              [
+                "2028",
+                "75,641.96",
+                "31,200",
+                "6,385.93",
+                "24,814.07",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "2,495.7",
+                "10,643.33",
+                "26,300.6",
+                "146,307.8"
+              ],
+              [
+                "2029",
+                "75,641.96",
+                "31,200",
+                "5,383.45",
+                "25,816.55",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "1,200",
+                "1,329.28",
+                "0",
+                "109,397.45"
+              ],
+              [
+                "2030",
+                "75,641.96",
+                "31,200",
+                "4,340.46",
+                "26,859.54",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "200",
+                "1,354.21",
+                "0",
+                "108,422.38"
+              ],
+              [
+                "2031",
+                "75,641.96",
+                "31,200",
+                "3,255.33",
+                "27,944.67",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,382",
+                "0",
+                "108,250.17"
+              ],
+              [
+                "2032",
+                "75,641.96",
+                "31,200",
+                "2,126.37",
+                "29,073.63",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,408.24",
+                "0",
+                "108,276.41"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,303.5",
+                "2,600",
+                "124.82",
+                "2,475.18",
+                "8,903.5",
+                "0",
+                "2,600",
+                "0",
+                "2.18",
+                "0",
+                "0",
+                "0",
+                "8,905.68"
+              ]
+            ],
+            "matched": true
+          }
+        }
+      ]
+    },
+    {
+      "pathMode": "monthly",
+      "dashboard": [
+        {
+          "stage": "saved",
+          "mode": "real",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$157,736.86"
+            ],
+            [
+              "CPP",
+              "$2,560.08"
+            ],
+            [
+              "OAS",
+              "$2,195.08"
+            ],
+            [
+              "Pension",
+              "$2,919.10"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$165,411.12"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$72,039.96"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage interest",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "All liability payments (included total)",
+              "$30,333.33"
+            ],
+            [
+              "Other liability payments",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Discretionary consumption",
+              "$24.96"
+            ],
+            [
+              "Dated events",
+              "$1,166.67"
+            ],
+            [
+              "Additional cash tax",
+              "$5,494.90"
+            ],
+            [
+              "Cash-funded saving",
+              "$56,351.31"
+            ],
+            [
+              "Total cash outflow",
+              "$165,411.13"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "stage": "saved",
+          "mode": "nominal",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$162,262.74"
+            ],
+            [
+              "CPP",
+              "$2,688.09"
+            ],
+            [
+              "OAS",
+              "$2,304.83"
+            ],
+            [
+              "Pension",
+              "$3,065.06"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$170,320.72"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$74,141.13"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "$31,200.00"
+            ],
+            [
+              "Included mortgage interest",
+              "$7,349.50"
+            ],
+            [
+              "Included mortgage principal",
+              "$23,850.50"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "$105,341.13"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "$0.00"
+            ],
+            [
+              "All liability payments (included total)",
+              "$31,200.00"
+            ],
+            [
+              "Other liability payments",
+              "$0.00"
+            ],
+            [
+              "Discretionary consumption",
+              "$25.69"
+            ],
+            [
+              "Dated events",
+              "$1,200.00"
+            ],
+            [
+              "Additional cash tax",
+              "$5,769.64"
+            ],
+            [
+              "Cash-funded saving",
+              "$57,984.26"
+            ],
+            [
+              "Total cash outflow",
+              "$170,320.72"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "stage": "temporary",
+          "mode": "real",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$157,736.86"
+            ],
+            [
+              "CPP",
+              "$2,560.08"
+            ],
+            [
+              "OAS",
+              "$2,195.08"
+            ],
+            [
+              "Pension",
+              "$2,919.10"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$165,411.12"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$72,039.96"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage interest",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Included mortgage principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "All liability payments (included total)",
+              "$30,333.59"
+            ],
+            [
+              "Other liability payments",
+              "Unavailable \u2014 use nominal dollars"
+            ],
+            [
+              "Discretionary consumption",
+              "$24.96"
+            ],
+            [
+              "Dated events",
+              "$1,166.67"
+            ],
+            [
+              "Additional cash tax",
+              "$5,494.90"
+            ],
+            [
+              "Cash-funded saving",
+              "$56,351.05"
+            ],
+            [
+              "Total cash outflow",
+              "$165,411.13"
+            ]
+          ],
+          "matched": true
+        },
+        {
+          "stage": "temporary",
+          "mode": "nominal",
+          "year": 2027,
+          "sources": [
+            [
+              "Deposited employment income",
+              "$162,262.74"
+            ],
+            [
+              "CPP",
+              "$2,688.09"
+            ],
+            [
+              "OAS",
+              "$2,304.83"
+            ],
+            [
+              "Pension",
+              "$3,065.06"
+            ],
+            [
+              "Other external inflows",
+              "$0.00"
+            ],
+            [
+              "Cash withdrawals",
+              "$0.00"
+            ],
+            [
+              "Non-registered withdrawals",
+              "$0.00"
+            ],
+            [
+              "RRSP / RRIF withdrawals",
+              "$0.00"
+            ],
+            [
+              "TFSA withdrawals",
+              "$0.00"
+            ],
+            [
+              "Total cash sources",
+              "$170,320.72"
+            ]
+          ],
+          "uses": [
+            [
+              "Essential consumption",
+              "$74,141.13"
+            ],
+            [
+              "Required primary-mortgage payment",
+              "$31,200.26"
+            ],
+            [
+              "Included mortgage interest",
+              "$7,349.49"
+            ],
+            [
+              "Included mortgage principal",
+              "$23,850.77"
+            ],
+            [
+              "Essential cash needs (consumption + required mortgage)",
+              "$105,341.39"
+            ],
+            [
+              "Voluntary mortgage lump-sum principal",
+              "$0.00"
+            ],
+            [
+              "All liability payments (included total)",
+              "$31,200.26"
+            ],
+            [
+              "Other liability payments",
+              "$0.00"
+            ],
+            [
+              "Discretionary consumption",
+              "$25.69"
+            ],
+            [
+              "Dated events",
+              "$1,200.00"
+            ],
+            [
+              "Additional cash tax",
+              "$5,769.64"
+            ],
+            [
+              "Cash-funded saving",
+              "$57,984.00"
+            ],
+            [
+              "Total cash outflow",
+              "$170,320.72"
+            ]
+          ],
+          "matched": true
+        }
+      ],
+      "explain": [
+        {
+          "mode": "real",
+          "section": {
+            "title": "Essential cash needs and other uses",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "essential",
+                "label": "Essential consumption"
+              },
+              {
+                "key": "requiredMortgagePayment",
+                "label": "Required primary-mortgage payment"
+              },
+              {
+                "key": "requiredMortgageInterest",
+                "label": "Included mortgage interest"
+              },
+              {
+                "key": "requiredMortgagePrincipal",
+                "label": "Included mortgage principal"
+              },
+              {
+                "key": "essentialCashNeeds",
+                "label": "Essential cash needs (consumption + required mortgage)"
+              },
+              {
+                "key": "mortgageLumpSumPrincipal",
+                "label": "Voluntary mortgage lump-sum principal"
+              },
+              {
+                "key": "liabilityCashPayment",
+                "label": "All liability payments (included total)"
+              },
+              {
+                "key": "otherLiabilityCashPayment",
+                "label": "Other liability payments"
+              },
+              {
+                "key": "discretionary",
+                "label": "Discretionary consumption"
+              },
+              {
+                "key": "oneTime",
+                "label": "Dated events"
+              },
+              {
+                "key": "tax",
+                "label": "Additional cash tax"
+              },
+              {
+                "key": "contributions",
+                "label": "Cash-funded saving"
+              },
+              {
+                "key": "totalCashOutflow",
+                "label": "Total cash outflow"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "72,039.96",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "30,333.33",
+                "Unavailable \u2014 use nominal dollars",
+                "24.96",
+                "1,166.67",
+                "5,494.9",
+                "56,351.31",
+                "165,411.13"
+              ],
+              [
+                "2028",
+                "72,039.96",
+                "29,714.29",
+                "6,081.84",
+                "23,632.45",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "2,376.86",
+                "10,136.5",
+                "25,048.19",
+                "139,340.76"
+              ],
+              [
+                "2029",
+                "72,039.96",
+                "29,714.29",
+                "5,127.09",
+                "24,587.2",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "1,142.86",
+                "1,265.98",
+                "0",
+                "104,188.05"
+              ],
+              [
+                "2030",
+                "72,039.96",
+                "29,714.29",
+                "4,133.77",
+                "25,580.52",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "190.48",
+                "1,289.72",
+                "0",
+                "103,259.41"
+              ],
+              [
+                "2031",
+                "72,039.96",
+                "29,714.29",
+                "3,100.32",
+                "26,613.97",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,316.19",
+                "0",
+                "103,095.4"
+              ],
+              [
+                "2032",
+                "72,039.96",
+                "29,714.29",
+                "2,025.11",
+                "27,689.18",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,341.18",
+                "0",
+                "103,120.39"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,003.33",
+                "2,476.19",
+                "118.88",
+                "2,357.31",
+                "8,479.52",
+                "0",
+                "2,476.19",
+                "0",
+                "2.08",
+                "0",
+                "0",
+                "0",
+                "8,481.6"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "72,039.96",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "Unavailable \u2014 use nominal dollars",
+                "30,333.33",
+                "Unavailable \u2014 use nominal dollars",
+                "24.96",
+                "1,166.67",
+                "5,494.9",
+                "56,351.31",
+                "165,411.13"
+              ],
+              [
+                "2028",
+                "72,039.96",
+                "29,714.29",
+                "6,081.84",
+                "23,632.45",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "2,376.86",
+                "10,136.5",
+                "25,048.19",
+                "139,340.76"
+              ],
+              [
+                "2029",
+                "72,039.96",
+                "29,714.29",
+                "5,127.09",
+                "24,587.2",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "1,142.86",
+                "1,265.98",
+                "0",
+                "104,188.05"
+              ],
+              [
+                "2030",
+                "72,039.96",
+                "29,714.29",
+                "4,133.77",
+                "25,580.52",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "190.48",
+                "1,289.72",
+                "0",
+                "103,259.41"
+              ],
+              [
+                "2031",
+                "72,039.96",
+                "29,714.29",
+                "3,100.32",
+                "26,613.97",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,316.19",
+                "0",
+                "103,095.4"
+              ],
+              [
+                "2032",
+                "72,039.96",
+                "29,714.29",
+                "2,025.11",
+                "27,689.18",
+                "101,754.25",
+                "0",
+                "29,714.29",
+                "0",
+                "24.96",
+                "0",
+                "1,341.18",
+                "0",
+                "103,120.39"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,003.33",
+                "2,476.19",
+                "118.88",
+                "2,357.31",
+                "8,479.52",
+                "0",
+                "2,476.19",
+                "0",
+                "2.08",
+                "0",
+                "0",
+                "0",
+                "8,481.6"
+              ]
+            ],
+            "matched": true
+          }
+        },
+        {
+          "mode": "nominal",
+          "section": {
+            "title": "Essential cash needs and other uses",
+            "columns": [
+              {
+                "key": "periodLabel",
+                "label": "Period"
+              },
+              {
+                "key": "essential",
+                "label": "Essential consumption"
+              },
+              {
+                "key": "requiredMortgagePayment",
+                "label": "Required primary-mortgage payment"
+              },
+              {
+                "key": "requiredMortgageInterest",
+                "label": "Included mortgage interest"
+              },
+              {
+                "key": "requiredMortgagePrincipal",
+                "label": "Included mortgage principal"
+              },
+              {
+                "key": "essentialCashNeeds",
+                "label": "Essential cash needs (consumption + required mortgage)"
+              },
+              {
+                "key": "mortgageLumpSumPrincipal",
+                "label": "Voluntary mortgage lump-sum principal"
+              },
+              {
+                "key": "liabilityCashPayment",
+                "label": "All liability payments (included total)"
+              },
+              {
+                "key": "otherLiabilityCashPayment",
+                "label": "Other liability payments"
+              },
+              {
+                "key": "discretionary",
+                "label": "Discretionary consumption"
+              },
+              {
+                "key": "oneTime",
+                "label": "Dated events"
+              },
+              {
+                "key": "tax",
+                "label": "Additional cash tax"
+              },
+              {
+                "key": "contributions",
+                "label": "Cash-funded saving"
+              },
+              {
+                "key": "totalCashOutflow",
+                "label": "Total cash outflow"
+              }
+            ],
+            "browserRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "74,141.13",
+                "31,200",
+                "7,349.5",
+                "23,850.5",
+                "105,341.13",
+                "0",
+                "31,200",
+                "0",
+                "25.69",
+                "1,200",
+                "5,769.64",
+                "57,984.26",
+                "170,320.72"
+              ],
+              [
+                "2028",
+                "75,641.96",
+                "31,200",
+                "6,385.93",
+                "24,814.07",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "2,495.7",
+                "10,643.33",
+                "26,300.6",
+                "146,307.8"
+              ],
+              [
+                "2029",
+                "75,641.96",
+                "31,200",
+                "5,383.45",
+                "25,816.55",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "1,200",
+                "1,329.28",
+                "0",
+                "109,397.45"
+              ],
+              [
+                "2030",
+                "75,641.96",
+                "31,200",
+                "4,340.46",
+                "26,859.54",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "200",
+                "1,354.21",
+                "0",
+                "108,422.38"
+              ],
+              [
+                "2031",
+                "75,641.96",
+                "31,200",
+                "3,255.33",
+                "27,944.67",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,382",
+                "0",
+                "108,250.17"
+              ],
+              [
+                "2032",
+                "75,641.96",
+                "31,200",
+                "2,126.37",
+                "29,073.63",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,408.24",
+                "0",
+                "108,276.41"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,303.5",
+                "2,600",
+                "124.82",
+                "2,475.18",
+                "8,903.5",
+                "0",
+                "2,600",
+                "0",
+                "2.18",
+                "0",
+                "0",
+                "0",
+                "8,905.68"
+              ]
+            ],
+            "apiRows": [
+              [
+                "2026 (Nov\u2013Dec) \u00b7 partial period",
+                "12,006.66",
+                "5,200",
+                "1,315.95",
+                "3,884.05",
+                "17,206.66",
+                "0",
+                "5,200",
+                "0",
+                "4.16",
+                "100",
+                "0",
+                "9,421.95",
+                "26,732.77"
+              ],
+              [
+                "2027",
+                "74,141.13",
+                "31,200",
+                "7,349.5",
+                "23,850.5",
+                "105,341.13",
+                "0",
+                "31,200",
+                "0",
+                "25.69",
+                "1,200",
+                "5,769.64",
+                "57,984.26",
+                "170,320.72"
+              ],
+              [
+                "2028",
+                "75,641.96",
+                "31,200",
+                "6,385.93",
+                "24,814.07",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "2,495.7",
+                "10,643.33",
+                "26,300.6",
+                "146,307.8"
+              ],
+              [
+                "2029",
+                "75,641.96",
+                "31,200",
+                "5,383.45",
+                "25,816.55",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "1,200",
+                "1,329.28",
+                "0",
+                "109,397.45"
+              ],
+              [
+                "2030",
+                "75,641.96",
+                "31,200",
+                "4,340.46",
+                "26,859.54",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "200",
+                "1,354.21",
+                "0",
+                "108,422.38"
+              ],
+              [
+                "2031",
+                "75,641.96",
+                "31,200",
+                "3,255.33",
+                "27,944.67",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,382",
+                "0",
+                "108,250.17"
+              ],
+              [
+                "2032",
+                "75,641.96",
+                "31,200",
+                "2,126.37",
+                "29,073.63",
+                "106,841.96",
+                "0",
+                "31,200",
+                "0",
+                "26.21",
+                "0",
+                "1,408.24",
+                "0",
+                "108,276.41"
+              ],
+              [
+                "2033 (Jan) \u00b7 partial period",
+                "6,303.5",
+                "2,600",
+                "124.82",
+                "2,475.18",
+                "8,903.5",
+                "0",
+                "2,600",
+                "0",
+                "2.18",
+                "0",
+                "0",
+                "0",
+                "8,905.68"
+              ]
+            ],
+            "matched": true
+          }
+        }
+      ]
+    }
+  ]
+}
